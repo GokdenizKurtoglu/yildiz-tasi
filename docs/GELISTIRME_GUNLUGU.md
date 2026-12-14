@@ -457,12 +457,12 @@ Yeni silahlar, sayıları ve silah sisteminin korunup korunmayacağı Phase 1'de
 (silah listesi yerine karar metni), CLAUDE.md taslağı, bu günlüğün karar bölümü ve `PROJECT_AUDIT.md` düzeltildi. Kökte `CLAUDE.md`
 oluşturuldu, `CLAUDE.local.md` `.gitignore`'a eklendi, README'deki belge yolları `docs/` olarak güncellendi; belge taşımasıyla birlikte
 `yeniden-tasarim` dalına commit edildi. Push kullanıcı isteğiyle yapılmadı (gh kurulu, giriş yapılmamış).
+2026-12-15: kullanıcı GitHub'a giriş yaptı; `yeniden-tasarim` dalı ve `pre-redesign` etiketi push edildi. `main` (yayındaki oyun) değişmedi.
 
 ## Sıradaki adım
 
 **Geçerli (yeniden tasarım):**
-1. (İsteğe bağlı, kullanıcı hazır olunca) `gh auth login`, ardından onayla `pre-redesign` etiketi ve `yeniden-tasarim` dalının push'u.
-2. Phase 1 (kullanıcı başlatınca): kısa soru turları (hikâye öncülü, mevcut karakterlerin rolü ve akıbeti, ton sınırları, mevcut oyunda
+1. Phase 1 (kullanıcı başlatınca): kısa soru turları (hikâye öncülü, mevcut karakterlerin rolü ve akıbeti, ton sınırları, mevcut oyunda
    sevilen ve sevilmeyenler, silahların yeni hâli ve sayısı, silah sisteminin korunup korunmayacağı), ardından `docs/` altında GAME_DESIGN_DOCUMENT, ART_DIRECTION (+ küçük görsel örnek), NARRATIVE_DIRECTION,
    REFERENCE_GAME_ANALYSIS, WORLD_DESIGN, CORE_GAMEPLAY_PILLARS, ASSET_NEEDS ve OYUN_PLANI.md'de yeni yol haritası. Oyun koduna dokunulmaz.
 

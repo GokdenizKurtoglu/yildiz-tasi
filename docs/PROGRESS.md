@@ -23,7 +23,7 @@ Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa 
 - [x] Dosya yedeği: `yedek/2026-12-14_yeniden_tasarim_oncesi/`
 - [x] Yerel git: `yeniden-tasarim` dalı `origin/yeniden-tasarim`'i izliyor; yerel `pre-redesign` etiketi → `3479d38`
 - [x] Belgelerin `docs/` altına taşınması `yeniden-tasarim` dalına commit edildi (README yolları güncellendi, `CLAUDE.local.md` `.gitignore`'da)
-- [ ] `pre-redesign` etiketi ve `yeniden-tasarim` dalının push'u: kullanıcı şimdilik istemedi (önce `gh auth login`)
+- [x] `yeniden-tasarim` dalı (`25bc563`) ve `pre-redesign` etiketi (`3479d38`) GitHub'a gönderildi (2026-12-15)
 - [x] Oyunu çalıştırma ve test yöntemi doğrulandı (başsız Edge koşucusu; bütün testler geçti) → `PROJECT_AUDIT.md` > 2
 - [x] `docs/PROJECT_AUDIT.md` (araçlar, mimari, bağımlılık haritası, özellik envanteri, eski kararların akıbeti)
 - [x] `docs/EXISTING_SYSTEMS.md`
@@ -35,8 +35,7 @@ Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa 
 
 ## Kullanıcı onayı bekleyen kararlar
 
-1. Push: `pre-redesign` etiketi ve `yeniden-tasarim` dalı (kullanıcı GitHub'a giriş yapınca, onayıyla).
-2. Başsız test koşucusunun (`docs/test_kosucu_taslak.mjs`) `test/run.mjs` olarak projeye alınması (Phase 2'nin ilk adımı önerisi).
+1. Başsız test koşucusunun (`docs/test_kosucu_taslak.mjs`) `test/run.mjs` olarak projeye alınması (Phase 2'nin ilk adımı önerisi).
 
 ## Sıradaki adım
 
