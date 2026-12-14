@@ -1,7 +1,11 @@
 # Yıldız Taşı
 
 Dört yakın arkadaşın kırık bir yıldızın parçalarını aradığı, piksel grafikli, hikâyeli ve seçimli bir platform macerası.
-Tarayıcıda çalışır; kurulum gerekmez. Oynamak için `index.html` dosyasını açmanız yeterli.
+Tarayıcıda çalışır; kurulum gerekmez.
+
+**Hemen oyna:** https://gokdenizkurtoglu.github.io/yildiz-tasi/
+
+Bilgisayarda yerel olarak oynamak için `index.html` dosyasını açmanız da yeterli.
 
 ## Kontroller
 - **Ok tuşları + Z X C V:** Z zıpla, X saldır, C yetenek, V silah değiştir

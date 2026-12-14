@@ -381,6 +381,16 @@ aktarma şimdilik istenmiyor. Web yayını için en verimli yolu seçmem istendi
   1-3 geçilebilirlik 4 karakterle: hepsi geçti. Konsolda hata yok. Ekran görüntüsü: Kontroller ekranı, gösterge.
 - **Fare desteği (ileride):** yer tutucu sistemi buna hazır; fare eklendiğinde etiketler "sol tık" gibi değişecek. Öneri: sol tık
   saldır (imleç yönüne nişan), sağ tık yetenek, tekerlek silah değiştir, klavye hareket için kalır.
+- **Web yayını (GitHub Pages):** kullanıcı onayıyla herkese açık depo açıldı ve oyun yayınlandı.
+  - Oynama adresi: https://gokdenizkurtoglu.github.io/yildiz-tasi/
+  - Depo: https://github.com/GokdenizKurtoglu/yildiz-tasi (dal `main`, Pages kaynağı `main` kökü)
+  - GitHub aracı (gh) kuruldu, giriş kullanıcı tarafından tarayıcıdan onaylandı. Bu depoda kayıtlar kişisel e-posta yerine
+    GitHub'ın gizli "noreply" adresiyle atılıyor (yalnızca bu depo için ayarlı).
+  - `yedek/` ve `.claude/` yayına girmez (`.gitignore`). `test/` ve md belgeleri depoda var ama oyun onları yüklemez.
+  - Doğrulama: yayındaki sayfa HTTP 200; 31 betiğin hepsi yüklendi; konsolda hata yok; başlık menüsü ve hikâye açılışı çalışıyor.
+  - Not: tarayıcı kayıtları alan adına bağlıdır; yayındaki oyunun kaydı Claude içindeki önizlemenin kaydından ayrıdır.
+  - **Güncelleme akışı:** her oturum sonunda değişiklikler kaydedilir (commit) ve kullanıcıya sorulduktan sonra `git push` ile
+    yüklenir; Pages yaklaşık 1 dakikada yeni sürümü yayınlar.
 
 ## Sıradaki adım
 1. **Komik ve ödüllü NPC görevleri** (yönerge 3. madde): çok aşamalı ve gizli görevler, küs iki NPC'yi barıştırma, düşmanla konuşma
