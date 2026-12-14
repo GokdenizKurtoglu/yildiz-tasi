@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yıldız Taşı</title>
+<meta name="claude:search" content="Yıldız Taşı, piksel grafikli, hikâyeli ve komik bir platform aksiyon oyunu. Dört yakın arkadaştan birini seçip kırık yıldız taşının parçalarını toplamak için sisli ormanlarda koşar, zıplar, terlik ve su tabancası gibi silahlarla savaşır, avokado toplarsın. Tatlı karakterler, telsiz şakaları, dükkân ve klavye ya da dokunmatik kontroller var. Retro 2D platformer, macera oyunu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Jersey+10&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d1638;--ink:#f3ecff;--dim:#a99cd6;--acc:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:
+  radial-gradient(1px 1px at 12% 18%,#fff8 50%,#0000 51%),
+  radial-gradient(1px 1px at 72% 12%,#fff9 50%,#0000 51%),
+  radial-gradient(1.5px 1.5px at 40% 30%,#ffd23f99 50%,#0000 51%),
+  radial-gradient(1px 1px at 88% 40%,#fff7 50%,#0000 51%),
+  radial-gradient(1px 1px at 25% 70%,#fff6 50%,#0000 51%),
+  radial-gradient(1.5px 1.5px at 62% 82%,#fff8 50%,#0000 51%),
+  linear-gradient(#16102e,#2a1f52 70%,#3b2c6b);
+  background-attachment:fixed;color:var(--ink);font:16px/1.5 "Pixelify Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:14px 16px 24px;display:flex;flex-direction:column;align-items:center;gap:10px}
+header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;justify-content:center;text-align:center}
+h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;font-weight:700;color:var(--acc);text-shadow:3px 3px 0 #6b3fa0}
+header p{margin:0;color:var(--dim)}
+#frame{width:min(100%,1280px,calc((100vh - 150px) * 16 / 9));min-width:300px;padding:8px;border-radius:14px;
+  background:linear-gradient(#4b3a86,#2f2560);box-shadow:0 0 0 3px #120c26,0 12px 40px #0008,inset 0 2px 0 #7a68c4}
+canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;border-radius:6px;background:#000;touch-action:none;outline:none}
+canvas:focus-visible{box-shadow:0 0 0 3px var(--acc)}
+.keys{margin:0;color:var(--dim);font-size:15px;text-align:center}
+.keys b{color:var(--ink);font-weight:600}
+#touch{display:none;width:min(100%,1280px);justify-content:space-between;gap:12px;user-select:none;-webkit-user-select:none}
+#touch div{display:flex;gap:10px}
+#touch button{width:64px;height:64px;border-radius:50%;border:0;background:#4b3a86;color:var(--ink);font:700 22px "Pixelify Sans",sans-serif;
+  box-shadow:0 4px 0 #120c26;touch-action:none}
+#touch button.big{background:#e8584f}
+#touch button.sk{background:#4fb3ff;color:#16102e}
+#touch button.at{background:#ff8fae;color:#16102e}
+#touch button.sw{width:48px;height:48px;align-self:center;font-size:18px}
+@media (max-width:480px){#touch button{width:54px;height:54px}#touch div{gap:6px}}
+#touch button:active,#touch button.on{transform:translateY(3px);box-shadow:0 1px 0 #120c26}
+@media (pointer:coarse){#touch{display:flex}.keys{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Yıldız Taşı</h1>
+    <p>Dört dost, kırık bir yıldız ve sisle kaplı bir vadi</p>
+  </header>
+  <div id="frame"><canvas id="game" width="640" height="360" tabindex="0" aria-label="Yıldız Taşı oyun ekranı"></canvas></div>
+  <div id="touch" aria-hidden="true">
+    <div><button data-a="left">◀</button><button data-a="right">▶</button></div>
+    <div><button data-a="pause">II</button><button class="sw" data-a="swap">Q</button><button class="sk" data-a="skill">X</button><button class="at sw" data-a="aimup">↑C</button><button class="at" data-a="attack">C</button><button class="big" data-a="jump">▲</button></div>
+  </div>
+  <p class="keys"><b>Ok tuşları + Z X C V:</b> <b>Z</b> zıpla · <b>X</b> saldır · <b>C</b> yetenek · <b>V</b> silah &nbsp;|&nbsp; <b>WASD + J K L U:</b> <b>K</b> zıpla · <b>J</b> saldır · <b>L</b> yetenek · <b>U</b> silah &nbsp;|&nbsp; <b>Boşluk</b> zıpla · <b>↑ + saldır</b> yukarı vur · <b>Enter</b> onay · <b>Esc</b> duraklat · <b>M</b> ses · ayrıntı: ana menü &gt; Kontroller</p>
+</main>
+<script src="js/sprites.js"></script>
+<script src="js/sprites2.js"></script>
+<script src="js/sprites3.js"></script>
+<script src="js/data.js"></script>
+<script src="js/story.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/play.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/puzzles.js"></script>
+<script src="js/boss.js"></script>
+<script src="js/chapter3.js"></script>
+<script src="js/chapter4.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/visuals.js"></script>
+<script src="js/banter.js"></script>
+<script src="js/dynamics.js"></script>
+<script src="js/enemies.js"></script>
+<script src="js/lore.js"></script>
+<script src="js/decor.js"></script>
+<script src="js/dialog.js"></script>
+<script src="js/secim1.js"></script>
+<script src="js/secim2.js"></script>
+<script src="js/heroes.js"></script>
+<script src="js/memory.js"></script>
+<script src="js/npc_data.js"></script>
+<script src="js/npc.js"></script>
+<script src="js/iliski_data.js"></script>
+<script src="js/iliski.js"></script>
+<script src="js/kontrol.js"></script>
+</body>
+</html>

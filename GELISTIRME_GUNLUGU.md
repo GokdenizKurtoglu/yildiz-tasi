@@ -1,0 +1,402 @@
+# Yıldız Taşı: Geliştirme Günlüğü
+
+Bu belge oturumlar arası hafızadır. **Her yeni oturuma bu dosyayı ve OYUN_PLANI.md'yi okuyarak başla.**
+En alttaki "Sıradaki adım" bölümü kaldığımız yeri gösterir.
+
+## Değiştirilemez kararlar (kullanıcı, 2026-12-14)
+
+- 4 ana karakter (Göko, Eftu, Mete, Eşref) ve 6 silah (Terlik, Su Tabancası, Çekirdek Atar, Kepçe-rang, Işık Feneri, Baloncuk) korunur.
+- C silahları ve X kişisel yetenekleri tamamen bağımsız. Silahlar herkese açık, X yetenekleri karaktere özel.
+- Eşref'in mucit kimliği ve oynanıştaki önemi artırılacak.
+- Mert silinmez, hikâyede gerçek bir rolü olur. Avokado satış ve ödül sistemi **Tolga Hoca**'nın olur.
+- İtme ve çekme mekaniği eklenecek.
+- Her chapter normal oyuncu için en az 4 dakika (yapay uzatma yok).
+- Sataşma ve komedi artacak; karakterler önceki olayları hatırlayacak.
+- Mevcut hikâye ve Kont Pus finali korunur. Eski kayıtlar silinmez.
+- Test edilmemiş veya yarım özellik hazır diye raporlanmaz. Menüdeki her buton gerçekten çalışır.
+
+## Kalıcılık ve yedek kuralları
+
+- Büyük değişiklikten önce `yedek/<tarih>_<aşama>/` klasörüne kopya alınır.
+- Her alt adım sonunda bu günlük güncellenir ve artifact yeniden yayınlanır (md dosyaları dahil), böylece proje klasörü kaybolsa bile
+  bütün kod ve belgeler artifact'ta durur. Artifact: `3a35ce2b-943a-4705-97c8-0b1c18047dec`.
+- Kayıt anahtarı `yildiz-tasi-v2` (localStorage). Yeni alanlar `freshSave()`'e eklenir, yüklerken eskilerle birleştirilir; hiçbir alan silinmez.
+
+## Mimari analizi (Oturum 1, 2026-12-14)
+
+Saf HTML5 Canvas + JavaScript, kütüphane yok. 320x180 dünya tamponu, 640x360 ana tuvale 2x çizilir; yazılar ana tuvalde.
+Sabit 60 FPS adım (`game.js` ana döngü). Dosyalar sırayla yüklenir ve sonraki dosyalar öncekilerin yöntemlerini sarar
+(`Object.assign(Play.prototype, ...)` ve "orijinali çağır + ekle" deseni).
+
+| Dosya | Satır (yaklaşık) | Görevi |
+|---|---|---|
+| sprites.js | 430 | Kahraman çizici `charSprite(id, poz, kare)`, temel düşmanlar, eşyalar, `makeTiles`, `makeBG`, `themeArt` |
+| sprites2.js | 75 | Silah ikonları (`WSPR`), mermiler (`PSPR`), kasklı pus, Fısıltı Ağacı, `castSprite`/`speakerSprite` |
+| sprites3.js | 190 | Mağara teması, bulmaca parçaları (`PZ`), yarasa, sarkıt, Tosun Dede, Yankı, Duman |
+| data.js | 120 | `CHARS`, `WEAPONS`, `SPEAKERS`, `SHOP`, `SHOP_TALK`, `FLOW` |
+| story.js | 330 | `STORY` sahneleri, `QUIPS` telsiz şakaları |
+| levels.js | 330 | `LEVELS` 1-1…3-3 (C(genişlik,{satır}) parçaları, extra, quips, winds, switchTimes) |
+| engine.js | 560 | Girdi, ses efektleri, müzik çalar (`SONGS`, `Music`), `moveBody`, `Level`, `Player`, `Enemy` |
+| play.js | 470 | `Play` sahnesi: etkileşimler, kamera, dünya çizimi, HUD |
+| combat.js | 290 | Silahlar, mermiler, `hitEnemy`, telsiz sistemi (`queue/event/updateQuips`) |
+| puzzles.js | 230 | Şalter-kapı, sandık (sadece itme), anahtar-kapı, mağara ışığı, yarasa/sarkıt |
+| boss.js | 230 | Çavuş Duman |
+| chapter3.js | 330 | Gökyüzü teması, rüzgâr, zıplatan bulut, yıldırım bulutu, rüzgâr ruhu, Baloncuk, Rüzgâr Kardeşler |
+| chapter4.js | 450 | Kule teması, Sis Şövalyesi, Kont Pus final boss, 4-1…4-3, final hikâyesi, FLOW uzatma |
+| game.js | 520 | Menüler, seçim, hikâye, tezgâh, Kısımlar, kayıt, ana döngü |
+
+Test araçları (yayına girmez): `test/bot.js` (otomatik koşucu), `test/feasible.js` (zor bölümlerin her karakterle geçilebilirliği).
+
+### Çalışan sistemler (korunacak)
+4 bölüm / 12 kısım / 4 boss; 6 silah; telsiz şakaları; şalter-kapı, sandık itme, anahtar-kapı; asansörler, çürük platform,
+yay, zıplatan bulut, rüzgâr; mağara ve karanlık ışık sistemi; can/hayat/kalkan; tezgâh; Kısımlar menüsü; kayıt; dokunmatik tuşlar.
+
+### İsteğe göre eksikler (aşama aşama)
+| Konu | Şu anki durum | Gereken | Aşama |
+|---|---|---|---|
+| Animasyonlar | Koşu 4 kare, tek zıplama/düşme karesi, basit ölüm | Daha akıcı yürüme/koşma, saldırı, hasar, ölüm, yeniden doğma | 1 |
+| Sahne geçişleri, boss kamerası | Sadece kararma | Daire geçiş, boss girişi sinema çubukları, yenilgide ağır çekim | 1 |
+| Ana menü, karakter seçimi | Basit | Daha etkileyici (tüm menü maddeleri Aşama 9'da, çalışır halde) | 1 + 9 |
+| Eşref X | X = sapan (silaha benziyor) | X = icatlar: geçici platform, uzak şalter, düzenek, tuzak kapatma | 2 |
+| Göko X | Çift zıplama | + süzülme / hava kontrolü, hava bulmacaları | 2 |
+| Eftu X, Mete X | Atılma, yere çakılma | Korunur, kombinasyonlar ve özel parkurlar | 2 + 5 |
+| Kombo, kritik, sersemletme | Sadece tepeden basma kombosu | Silah kombosu, kritik vuruş, sersemletme | 3 |
+| Silah geliştirmeleri | Yok | Tolga Hoca'dan geliştirme | 3 + 7 |
+| İtme-çekme | Sandık yalnız itilir | Çekme, ağır taş blok, gizli geçit, mekanizmalar | 4 |
+| Chapter süresi | Bot bir kısmı 25-45 sn'de bitiriyor; normal oyuncu için kısım başına tahmini 1-2 dk, chapter yaklaşık 4-6 dk | Ölç, gerekirse içerikle uzat, gizli oda ve alternatif yollar | 5 |
+| Tolga Hoca | Yok (tezgâh Mert'te) | Yeni karakter + dükkân; Mert'e hikâyede yeni rol | 6 |
+| Koleksiyon, kostüm, başarım, derece | Sadece dev avokado sayımı | Gerçek kullanım amacı, kostümler, başarımlar, derecelendirme | 7 |
+| Modlar, mini oyunlar | Yok | Zor mod, zamana karşı, boss tekrarları, 4 karaktere özel mini oyun | 8 |
+| Ses ayarları | Tek ses aç/kapa | Müzik ve efekt ayrı ses seviyesi | 9 |
+| Menüler | Devam/Kısımlar/Yeni/Ses | Karakterler, Koleksiyon, Başarımlar, Mini Oyunlar, Ayarlar, Kontroller | 9 |
+
+## Oturum kayıtları
+
+### Oturum 1 (2026-12-14): Analiz, yedek, Aşama 1 başlangıcı
+- Yedek: `yedek/2026-12-14_asama0_oncesi/` (index.html, OYUN_PLANI.md, js/*.js). Ayrıca artifact sürüm geçmişi de yedek görevi görür
+  (bu oturum öncesi son sürüm: `1797199615-87af`).
+- Belgeler artifact'a da yüklendi: `docs/OYUN_PLANI.md`, `docs/GELISTIRME_GUNLUGU.md`.
+
+**Tamamlanan geliştirmeler (Aşama 1, birinci bölüm):**
+- Kahraman animasyonları: 6 karelik koşu döngüsü (`run6`), 2 karelik düşme, yere iniş çömelmesi (`land`, uzun düşüşten sonra),
+  ara sıra göz kırpma (`blink`), 2 karelik saldırı (hazırlanma `windup` + vuruş). Koşarken her adımda toz.
+- Hasar: ilk 12 karede beyaz parlama, sonra yanıp sönme.
+- Ölüm: kahraman dönerek fırlar, başının üstünde yıldızlar döner, sonunda "puf" bulutu.
+- Yeniden doğma: ışık sütunundan aşağıdan yukarı belirme, parıltılar ve ses (hem can kaybında hem çukur/dikende).
+- Sahne geçişleri: kahramanın üstüne kapanıp açılan altın kenarlı daire (hikâye, seçim, kısım başı/sonu, ana menü).
+- Ortam parçacıkları: bahçe ve ormanda yaprak, koruda ateş böceği, mağarada toz, bulutta parıltı, kulede kıvılcım (paralakslı).
+- Boss sinema efektleri: savaş başlayınca sinema çubukları, boss'a yakınlaşan kamera, isim kartı; boss yenilince ağır çekim ve beyaz parlama.
+- Ana menü: arka plan 5 tema arasında yumuşakça değişir, harfleri dalgalanan başlık, dönen parıltılar, gökyüzünde uçan Kont Pus,
+  toplanan yıldız parçaları göstergesi, seçili maddede ok ve nabız efekti.
+- Karakter seçimi: seçili kahraman sırayla koşu, zıplama, düşme, saldırı ve kendi X yeteneği pozunu gösterir.
+
+**Değiştirilen dosyalar:** `js/sprites.js` (yeni pozlar), `js/engine.js` (poz seçimi, iniş sayacı), `js/play.js` (ölüm/doğma/parlama çizimi),
+`js/game.js` (kamera yakınlaştırma kancası, seçim önizlemesi, oyunun tüm dosyalar yüklendikten sonra başlaması),
+yeni `js/visuals.js`, `index.html` (visuals.js eklendi).
+
+**Test edilenler:** 12 kısmın hepsi 4 karakterle girişli kısa koşu (hata yok); önsözden finale tam akış (hasar, ölüm, çukur,
+yeniden doğma, 3 boss sahnesi dahil; hata yok); ana menü, boss sinema efekti, yeniden doğma ve daire geçişi ekran görüntüsüyle kontrol edildi.
+
+**Bulunan ve giderilen hatalar:**
+- Yazı tipi önbellekteyse oyun son dosya yüklenmeden başlıyordu (geçiş efekti çalışmıyordu). Oyun artık sayfanın tamamı yüklenince başlıyor.
+- Hikâye sahnesinde Kont Pus hem sahnede hem konuşurken iki kez çiziliyordu.
+- Kısım sonu kutlamasında havadayken kahraman bir anlığına yanlış kareye düşüyordu.
+
+**Eksik kalan (Aşama 1'in devamı):** daha detaylı çevre süslemeleri (temaya özel ön plan ve dekor nesneleri), yavaş yürüme ile koşmanın
+ayrı animasyonu, karakter seçim ekranında daha zengin bilgi düzeni. Bunlar elle oynanış testinden sonra değerlendirilecek.
+
+**Elle oynanış testi notları (kullanıcıdan rica):** Ölüm/doğma animasyonlarının süresi rahatsız ediyor mu; boss sinema efekti sırasında
+kontrol kaybı hissi var mı (efekt 2,5 sn sürüyor, oyun durmuyor); geçişler çok mu sık geliyor.
+
+### Oturum 2 (2026-12-14): Yönlü saldırı, telsiz atışmaları, Göko süzülmesi
+Kullanıcı isteği: alttaki telsiz yazıları daha komik ve karmaşık olsun ama sürekli olmasın; uçan düşmanlara karşı yukarı saldırı olsun.
+- Yedek: `yedek/2026-12-14_oturum2_oncesi/`.
+
+**Tamamlanan geliştirmeler:**
+- **Yönlü saldırı (bütün silahlar):** ↑ + C yukarı, ↑ + ← / → + C çapraz yukarı. Terlik başın üstünde yay çizer; su, çekirdek, baloncuk,
+  kepçe-rang ve Işık Feneri nişana göre gider. Fener ışığı ve mağara karanlığındaki ışık konisi de nişanla döner (`beamPoly`).
+  Eşref'in sapanı da yönlü. Yeni "yukarı saldırı" pozu (`atkup`).
+- **Terlikle aşağı vuruş:** havada ↓ + C. İsabet edince kahraman seker (pogo), çift zıplama ve atılma yenilenir.
+- **Kontrol değişikliği:** ↑ ve W artık zıplamıyor, yukarı nişan alıyor. Zıplama Z / Boşluk / K. Tuş açıklaması güncellendi;
+  dokunmatik ekrana "↑C" düğmesi eklendi.
+- **Telsiz atışmaları (`js/banter.js`):** rastgele olay konuşmaları arasında en az ~35 sn bekleme; kısım konuşmalarından sonra da bekleme.
+  2-4 satırlık atışmalar, öndeki kahramana göre seçim, lakaplar (Turbo, Buzdolabı, Profesör, Kartal Göz...), sayaçlar
+  (kısımdaki çukur ve ölüm sayısı, kısımdan kısıma artan Mete açlık seviyesi `save.memo.aclik`), bölüme özel girişler, aynı atışmanın
+  tekrarını önleme. Yeni olaylar: terlik sekmesi, uçan düşmanı yukarıdan vurma, Göko süzülmesi, uçan düşman ipucu (oyun başına en çok 2 kez).
+  Boss'ların rastgele lafları en az 15 sn arayla.
+- **Aşama 2 başlangıcı, Göko:** çift zıplamadan sonra zıplamayı basılı tutunca en fazla ~1,7 sn süzülme (yeni `glide` pozu, iz parçacıkları).
+  Karakter açıklaması güncellendi.
+
+**Değiştirilen dosyalar:** `js/combat.js`, `js/engine.js`, `js/sprites.js`, `js/puzzles.js`, `js/chapter3.js`, `js/data.js`,
+`js/visuals.js`, yeni `js/banter.js`, `index.html`.
+
+**Test edilenler:** 6 silah + sapan ile yukarı vuruş (hepsi isabet), çapraz su, terlik yukarı (yakın), aşağı vuruş ve sekme, Göko
+süzülmesi (havada kalma 52 → 101 kare), 3 dakikalık zorlanmış olay testinde telsiz sıklığı (~35 sn'de bir atışma), önsözden finale
+tam akış (hata yok), 4 zor bölümde dört karakterle geçilebilirlik (hepsi geçiyor), görsel kontrol (mağarada çapraz fener).
+
+**Bulunan ve giderilen hatalar:** test modunda (anında geçiş) bekleyen eski bir sahne geçişi kahramanı donduruyordu; anında geçiş artık
+bekleyenleri temizliyor. (Oyuncuyu etkileyen bir hata değildi.)
+
+**Elle oynanış notları:** ↑ artık zıplamıyor; alışkanlıkla ↑'a basan oyuncular için bu değişikliğin rahat olup olmadığını kullanıcıya sor.
+Telsiz sıklığı (35 sn) gerçek oyunda az/çok geliyorsa `QUIP_GAP` (banter.js) ile ayarlanır.
+
+### Oturum 3 (2026-12-14): Dinamikler (kullanım limiti nedeniyle yarıda kaldı)
+Kullanıcı isteği: grafikleri geliştirmeye devam; oyun dinamiklerini gözden geçir; hikâyeyi daha karışık yap; diyaloglar daha komik
+olsun, **argo kullanılabilir** (küfür yok); 4 ana karakter **yakın arkadaş**; hikâyeye başka karakterler ekle (uzun geçmiş gerekmez,
+kullanıcı sonra değiştirecek, sadece küçük iç hikâyeler).
+- Yedek: `yedek/2026-12-14_oturum3_oncesi/`.
+- **Yapılan (yeni `js/dynamics.js` + küçük düzenlemeler):** kafa köşesi düzeltmesi (≤4 px), zıplama tepesinde kısa askı (engine.js),
+  düşerken kamera aşağıyı önceden gösterir (play.js), vuruş kombosu sayacı ve kombo bitince avokado ödülü, kritik vuruş
+  (Mete %16, diğerleri %8, iki kat hasar), ağır vuruşlarla sersemletme (dönen yıldızlar), Eftu'nun atılırken terlikle dönme saldırısı.
+- **Test:** 12 kısım kısa girişli koşu, hata yok; Eftu dönme saldırısı düşmanı vurdu. Kombo ödülü ve kritik vuruş görsel olarak henüz
+  kontrol edilmedi. Tam akış ve zor bölüm testleri bu değişiklikten sonra yeniden yapılmadı.
+- `hitcombo` ve `spin` telsiz olaylarının metinleri henüz yazılmadı (şu an sessiz geçiyor, hata vermiyor).
+
+### Oturum 4 (2026-12-14): Yeni düşmanlar, gizem hikâyesi, Tolga Hoca, temaya özel süslemeler
+Kullanıcı isteği: geliştirmeye devam; oyunu daha eğlenceli yap; **yeni düşmanlar** ekle; oyunun **tonu hafif daha ciddi** olsun.
+(Oturum 3'ün istekleri de geçerli: argo serbest ama küfür yok, 4 ana karakter yakın arkadaş, kısa iç hikâyeli yeni karakterler.)
+- Yedek: `yedek/2026-12-14_oturum4_oncesi/`.
+- **Oturum 3'ün eksik testleri tamamlandı:** tam akış 4 karakterle hatasız; kritik vuruş yazısı, sersemletme (70 kare) ve kombo
+  ödülü doğrulandı.
+- **Yeni düşmanlar (`js/enemies.js`):**
+  - `h` Sisli Kirpi: seni görünce top olup yuvarlanır; yuvarlanırken üstüne basılmaz (Mete hariç); duvara çarpınca sersemler; terlik
+    yuvarlanmayı durdurur.
+  - `t` Boynuzlu Toynak: titreyerek uyarır ("!"), sonra hücum eder (hız 3.3); duvara toslarsa uzun sersemler, sersemken iki kat hasar alır.
+  - `c` Sis Kargası: havada süzülür; altına girince kısa uyarıdan sonra çapraz pike yapar, sonra yerine döner.
+  - `w` Sis Hayaleti: görünür ve kaybolur; görünmezken ona hiçbir şey değmez ve o da sana değmez; Işık Feneri onu açığa çıkarır,
+    yavaşlatır ve iki kat hasar verir.
+  - Yerleşim: 1-1, 1-2, 1-3, 2-1, 2-2, 3-1, 3-2, 4-1, 4-2 (toplam 22 yeni düşman; boss kısımlarına konmadı).
+  - İlk karşılaşmada bir kez telsiz açıklaması (`save.memo.seen`). Yeni sesler: curl, snort, charge, bonk, caw, ghost.
+- **Hikâye (`js/lore.js`, story.js ve chapter4.js düzenlemeleri), ton biraz daha ciddi:**
+  - Gizem katmanı: postacı kirpi **Pıtırcık** "G." imzalı mektuplar getirir; pelerinli **Gölge** uzaktan izler. İpuçları: fener yağı
+    kokusu, eski fener jetonları, Rüzgâr Kardeşler'e uçurtma sözünü veren kukuletalı kişi, kulenin altındaki makine uğultusu.
+  - **Profesör Zıpzıp** (kurbağa mucit, Eşref'in rakibi): bilmeden sis makinesini yapan o; kulede kapatma anahtarını Eşref'e verir.
+  - Final öncesi açıklama: Gölge, eski Fener Bekçisi **Gece**. Yıldız Taşı vadiyi aydınlatınca feneri kapanmış ve unutulmuş; vadi
+    karanlık kalırsa hatırlanacağını sanmış, sis elinden kaçmış. Pişman olur; Eşref makineyi kapatır, feneri yeniden yanar.
+  - Yeni düşmanlar hikâyeye bağlandı: Sisli Kirpiler Pıtırcık'ın kuzenleri, sise yakalanmış hayvanlar; sis dağılınca kendilerine gelirler.
+  - Prologa daha ciddi bir tehlike eklendi (ağaçlar grileşiyor) ve çitin ardındaki pelerinli figür.
+  - **Tolga Hoca dükkânı devraldı** ("Tolga Hoca'nın Tezgâhı", çizim, dükkân konuşmaları, satın alma mesajları). Mert'in yeni rolü:
+    Avokado Kamyoneti şoförü, Merve ile ipucu bulur; kepçe hediyesi ve kötü şakaları duruyor.
+  - Yeni sahneler (FLOW değişmedi, kayıtlar güvende): tolga1, golge1, zipzip1, mektup2, mektup3, zipzip2, gece. `next` ile
+    ara1, son1, magara, son2, son3, kule, son4 sahnelerine bağlandı. `castAt` ile sahne içinde Gölge→Gece kılık değişimi.
+  - Telsiz: gizemle ilgili yakın arkadaş atışmaları (hafif argo: kanka, abi, aşırı, efsane), `hitcombo` ve `spin` metinleri yazıldı.
+- **Grafik (`js/decor.js`):** her temaya özel zemin nesneleri (avokado fidanı, çit, kova, eğrelti, kütük, kök, ışıklı mantar,
+  kristal, dikit, bulut pofuduğu, kurdele, mum, varil, bayrak); kristal, mantar ve mumlar karanlıkta yumuşak parlar; ekranın altında
+  hızlı kayan ön plan siluetleri; açık hava bölümlerinde ışık huzmeleri.
+- **Değişen dosyalar:** yeni `js/enemies.js`, `js/lore.js`, `js/decor.js`; düzenlenen `index.html`, `js/engine.js` (yeni düşman
+  harfleri ve boyları), `js/play.js` (yeni düşman çizimi, saydamlık, hayalet temas), `js/story.js`, `js/chapter4.js`, `js/data.js`,
+  `js/game.js` (dükkân). Test aracı: `test/flow.js` (kaydı koruyarak tüm akış; zincirli sahnelerin her satırını çizer).
+- **Testler:** tam akış (24 sahne, 12 kısım, 4 boss) 4 karakterle hatasız, kayıt adımı 37 (öncekiyle aynı). 12 kısımın her birinde
+  4 karakterle 700 karelik karışık girişli koşu hatasız. Yeni düşmanların davranışları tek tek doğrulandı. 12 zor bölümün
+  geçilebilirliği 4 karakterle doğrulandı (1-1 81-97 ve 119-137, 1-2 60-79, 1-3 40-61, 2-1 41-60 ve 100-120, 3-1 41-60 ve 81-100,
+  3-2 21-39, 4-1 61-80, 4-2 21-39 ve 61-80). Konsolda hata yok. Ekran görüntüleriyle bakıldı: yeni düşman çizimleri, Tolga Hoca
+  sahnesi, Gölge sahnesi, dükkân, bahçe ışık huzmeleri, mağara kristalleri, kule mumları.
+- **Bilinen eksik:** yeni düşmanlar bot tarafından düşmanlı olarak baştan sona oynanmadı (geçilebilirlik testleri düşmansız);
+  zorluğu gerçek oyuncu hissiyle değerlendirmek gerekir.
+
+### Oturum 5 (2026-12-14): Diyalog seçim sistemi
+Kullanıcı isteği: diyalogları seçebilmek ve hikâyenin gidişatına yön vermek; her karakterin kendine özel karakteristik diyalogları
+olsun, her karakterle oynamak yeni bir oyun gibi ilgi çeksin; **diyalog seçimi çok çok önemli**. Her seçimin bir sonucu olması
+gerekmez ama her seçim başka diyaloglara yol açsın (Disco Elysium, Baldur's Gate 3 örnek). Her şeyi sıfırdan yazma, açık
+kaynak metinlerden ve internetten yararlan.
+- Yedek: `yedek/2026-12-14_oturum5_oncesi/`.
+- **Araştırma:** Nasreddin Hoca fıkraları sözlü halk geleneğinden derlenmiştir (en eski yazma 1571), atasözleri de halk malıdır;
+  belirli modern basımların metni kopyalanmadı, fıkralar kendi sözlerimizle uyarlandı. Kullanılanlar: "Kazan doğurdu" (Eşref ile
+  Zıpzıp), "Ya tutarsa!" (Göko, Mete'yi bulutta sakinleştirir), "Sakla samanı gelir zamanı" ve "Acele işe şeytan karışır" (Tolga Hoca).
+  Kaynaklar: TDV İslâm Ansiklopedisi "Nasreddin Hoca" maddesi; Akşehir Belediyesi fıkra derlemesi; TDK Atasözleri ve Deyimler Sözlüğü.
+- **Diyalog motoru (`js/dialog.js`):** sahne satırları artık seçim düğümü, koşullu satır, dallanma (`if`), bayrak (`set`) ve
+  sahne içi kadro değişimi (`cast`) içerebilir. Seçenek özellikleri: yalnızca bir karaktere özel (`pov`), koşullu (`req`, ekranda
+  [HATIRLA] etiketiyle), arkadaş onayı (`bond`), bayrak (`set`), soru-cevap merkezi (`hub`: seçilen soru düşer, liste geri gelir,
+  `end` ile çıkılır). Konuşan `@` = bakış açısı karakteri, `~x` = x (bakış açısı karakteri x ise satır atlanır), `ic` = iç ses,
+  `$dost` = en yüksek onaylı arkadaş. Yer tutucular: `{ad}`, `{dost}`. Koşullar: `pov`, `npov`, `f`, `nf`, `bond`, `any`, `maxbond`, `lowbond`.
+  Bayraklar `save.flags`, onaylar `save.bond`, bakış açısı `save.pov` içinde. Eski kayıtlarda bakış açısı son seçilen karakter olur.
+- **Arayüz:** seçenekler numaralı listede (↑ ↓, 1-5, Enter, tıklama/dokunma); karaktere özel seçenekler iç ses etiketiyle renkli,
+  ipucuna bağlı seçenekler [HATIRLA]; onay bildirimi sağ üstte ("Eftu bunu beğendi."); Esc artık sahneyi değil, sıradaki seçime kadar atlar.
+- **Bakış açısı seçimi:** "Maceraya Başla / Baştan Başla" sonrası "Bu hikâyeyi kimin gözünden yaşayacaksın?" ekranı. İç sesler (Disco
+  Elysium'daki beceri seslerinden esinlenme): Göko HAVALILIK, Eftu KRONOMETRE, Mete MİDE, Eşref TEORİ.
+- **İçerik (`js/secim1.js`, `js/secim2.js`):** 23 seçim noktası (3'ü soru-cevap merkezi), her birinde iç ses satırı, herkese açık
+  seçenekler ve dört karaktere ayrı ayrı özel seçenekler. Hikâyeyi değiştiren başlıca dallar: Kont Pus'a terlik atmak, ilk mektubu
+  saklamak/yırtmak (sonra Merve sorar, Gece hatırlar), ipuçlarını toplayıp Gölge'nin kim olduğunu önceden çözmek (Tosun Dede, jeton,
+  su damgası, danışman), Duman'a sert ya da dost davranmak, Rüzgâr Kardeşler'e uçurtma sözü ya da alay, Gölge'ye cevap mektubu (kulede
+  ve yüzleşmede farklı cevaplar), Kont Pus'tan parçayı zorla ya da nazikçe almak, Gece'yi affetmek/özür istemek/kızgın kalmak, terliğin
+  akıbeti. Final bu bayraklara, en yakın arkadaşa (en yüksek onay) ve bakış açısı karakterine göre değişir.
+- **Değişen dosyalar:** yeni `js/dialog.js`, `js/secim1.js`, `js/secim2.js`; düzenlenen `index.html`, `js/story.js`, `js/lore.js`,
+  `js/chapter4.js` (paneli taşıran üç uzun satır kısaltıldı). Test aracı `test/flow.js` artık seçim stratejisi alır.
+- **Testler:** bütün seçim bağlantı noktaları bulundu (`SECIM_HATA` boş). 4 karakter × 3 strateji (hep ilk, hep son, rastgele) =
+  12 tam oyun, hepsi sona ulaştı (kayıt adımı 37), hata yok, bilinmeyen konuşan ya da kalan yer tutucu yok; oyun başına 25-40 seçim,
+  446-489 diyalog satırı. Gerçek tuş olaylarıyla ↓ ve 2 tuşu denendi, seçim ve bayrak kaydı doğrulandı. Ekran görüntüleri: bakış açısı
+  ekranı, seçim listesi ([MİDE] etiketi, onay bildirimi), iç ses satırı. Konsolda hata yok.
+- **Bilinen eksik:** seçim listesi uzun olduğunda panel yukarı büyüyüp sahnedeki karakterlerin alt kısmını örtüyor (okunabilirlik
+  sorun değil). Telsiz atışmaları (`banter.js`) henüz bayraklara ve bakış açısına bağlı değil.
+
+### Oturum 6 (2026-12-14): Kapsamlı analiz, yol haritası v3, metin ve diyalog arayüzü
+Kullanıcı yeni kapsamlı bir yönerge verdi (17 madde): grafiksel yenileme, dallanan hikâye (küçük/orta/büyük seçimler, seçim geçmişi),
+diyaloglar hikâyenin merkezinde, yeni sahne ve yan görevler, yeni platform alanları (kısım başına en az 4 dk), silah dengesi
+(Su Tabancası fazla güçlü) ve yükseltme sistemi (Tolga Hoca), düşman ve boss geliştirme, gizli alanlar ve koleksiyonlar, ses ve
+müzik, gerçek oyun testleri. Sabit takvim yok; bir aşama gerçekten bitmeden sonrakine geçilmeyecek. Değiştirilemez kurallar
+`OYUN_PLANI.md` ve aşağıdaki kurallarla aynı.
+- Yedek: `yedek/2026-12-14_oturum6_oncesi/`.
+- **Analiz** (ayrıntısı `OYUN_PLANI.md` > "Mevcut durum analizi"): yazılar düşük çözünürlükte çizilip büyütüldüğü için bulanık;
+  diyalog kutusunda sayfalama yok (taşma riski); Su Tabancası saniyede 4,3 hasarla ve doldurma cezası olmadan en güçlü silah;
+  Işık Feneri de alan hasarıyla fazla güçlü; mağarada kahramanın ışık yarıçapı ekranın %40'ı olduğundan karanlık hissedilmiyor;
+  seçimlerin sonuçları neredeyse yalnızca diyalogda; müzik ve efekt sesi ayrı ayarlanamıyor.
+- **Yol haritası v3** yazıldı (11 aşama, her birinin "bitti" ölçütü var). Sıra gerekçesi: diyalog ağırlıklı aşamalar (5-7) metin
+  arayüzüne dayandığı için önce metin arayüzü; yeni bölümler son silah setine göre tasarlanacağı için silah dengesi bölümlerden önce.
+- **Font değerlendirmesi:** Pixelify Sans, VT323, Jersey 10, Tiny5, Silkscreen ve Handjet aynı Türkçe metinle iki kat çözünürlükte
+  karşılaştırıldı. Silkscreen küçük Türkçe harfleri bozuyor, Handjet yüklenmedi, VT323 çok geniş, Tiny5 uzun metin için çok küçük.
+  Asıl sorun font değil bulanıklıktı. Karar: başlık ve adlar Jersey 10, uzun metin Pixelify Sans (daha ince, 500 kalınlık).
+- **Yapılan (yeni `js/ui.js`, `js/dialog.js` ve `js/game.js` düzenlemeleri, `index.html` font bağlantısı):**
+  - Tuval 1280x720; oyun koordinatları 640x360 kaldı, dünya yine 320x180 piksel sanatı. Bütün yazılar keskin.
+  - Ortak piksel çerçeve (`panel`): basamaklı köşeler, koyu dış çizgi, renkli iç çizgi, üst parlama. Bütün menüler ve kutular bunu kullanıyor.
+  - Zengin metin: `*vurgu*`, `^uyarı^`, `%ipucu%`, özel adların otomatik renklenmesi, soluk sahne notları.
+  - Diyalog kutusu: konuşmacı adı plakası, çerçeveli portre (konuşurken sallanır, telsizde tarama çizgisi ve anten, iç seste
+    yarı saydam, bağırınca titrer), 3 satırlık otomatik sayfalama ("1/2", "▼ devamı"), daktilo noktalamada duraklar.
+  - Kontroller: Enter tamamını gösterir veya ilerler, C basılı tutunca 3 kat hızlanır, Esc sıradaki seçime kadar geçer.
+  - Karaktere özgü konuşma sesleri (20 konuşmacının her birinin perdesi ve ses tipi ayrı, iç ses daha pes ve yumuşak).
+  - Telsiz kutusu: ad plakası, daktilo (oyun karesiyle ilerler), metne göre büyüyen kutu; kahraman kutunun arkasına girince kutu saydamlaşır.
+  - Tabela ve dükkân kutuları aynı tasarımda; sığmayan metin önce küçülür, yine sığmazsa "…" ile kesildiği gösterilir.
+  - Seçim listesi yeni tasarımda (ad plakası, seçili satırda sarı çizgi, özel adlar renkli).
+  - **Ayarlar ekranı** (ana menü): yazı hızı (Yavaş/Normal/Hızlı/Anında), yazı akışı (harf harf/kelime kelime), müzik sesi, efekt
+    sesi, konuşma sesleri; canlı örnek konuşma. Ayrı anahtarda (`yildiz-tasi-ayar`) saklanır, oyun kaydından bağımsız.
+  - Ses kanalları: müzik ve efektler ayrı kazanç düğümlerinden geçiyor.
+- **Testler:** 959 hikâye metni ölçüldü: yalnızca 1 satır 3 satıra sığmıyor ve artık 2 sayfaya bölünüyor (ekranda doğrulandı); 3
+  satırdan uzun seçenek yok. Hız ölçümü 60 karede: yavaş 27, normal 54 harf; C basılıyken 30 karede 78 harf; kelime kelime akış doğru.
+  Ayarlar değiştirilip sayfa yenilendi, değerler korundu; müzik kanalı 6/8 = 0,75 kazanç. "Anında" hızı kelime akışıyla birlikte
+  çalışmıyordu, düzeltildi. Tam akış 4 karakterle (rastgele/ilk/son seçim) hatasız, 12 kısım uzun telsiz cümlesiyle hatasız, dükkân
+  konuşmalarının hepsi ve ayarlar/bakış açısı ekranları hatasız çizildi, konsolda hata yok. Ekran görüntüleri: başlık, hikâye
+  kutusu, sayfalama, seçim listesi, telsiz, tabela, dükkân, ayarlar, karakter seçimi.
+- **Bilinen eksikler:** Ayarlar yalnızca ana menüden açılıyor (duraklatma menüsünde yok). Telsizde konuşma sesi yok (oyun sırasında
+  yorucu olmasın diye bilerek). Önizleme panelinde animasyon kareleri arka planda durduğu için bazı testler kareler elle ilerletilerek yapıldı.
+
+### Oturum 7 (2026-12-14): Aşama 3a, kahramanların yeni çizimi ve pozları
+- Yedek: `yedek/2026-12-14_oturum7_oncesi/`.
+- **Analiz:** kahraman çizici (`charSprite`) tek kol, düz renkli gömlek ve yüz, tek tip siyah dış çizgi kullanıyordu; saldırı
+  pozu bütün silahlarda aynıydı; hasar alınca poz yoktu (yalnızca yanıp sönme); bölüm sonunda zıplayan "idle" pozu vardı.
+- **Yapılan (yeni `js/heroes.js`, `index.html`'de en sona yüklenir):**
+  - Aynı 20x22 ölçü ve aynı poz adlarıyla yeni çizici; bütün insan karakterler (4 kahraman, Melisa, Mert, Tolga Hoca, Gece) aynı
+    çizicide olduğu için tutarlı biçimde yenilendi. Merve de aynı dış çizgiye geçirildi.
+  - Sol üstten ışık: ten (sağ yan, çene, uzak kulak gölgesi), gömlek (açık sol, koyu sağ, alt şerit), pantolon, ayakkabı parlaması.
+  - **Renkli dış çizgi** (selective outline): kenar pikseli komşu rengin koyusu; alt ve sağ kenarlar daha koyu. Düz siyah çizgiyle
+    yan yana karşılaştırıldı, karanlık mağarada siluetin okunduğu doğrulandı.
+  - Yüz ifadeleri: normal, odak (çatık kaş), bağırma (açık ağız, dil), göz kırpma, hasar (kısık gözler, kalkık kaşlar, dalgalı ağız),
+    mutlu (yay gözler, gülümseme), şaşkın (düşerken), konuşma.
+  - İkincil hareket: koşuda saç bir kare geriden gelir, zıplarken aşağı, düşerken yukarı savrulur (Eşref ve Tolga Hoca'da gözlük
+    kaymasın diye kapalı). Arkadaki kol artık görünür ve koşuda öndeki kolla zıt sallanır. Eftu'nun atkısı dalgalanır.
+  - Kimlik ayrıntıları: Göko'ya pilot ceketi yakası ve fermuar, Eftu'ya forma şeridi, Mete'ye cebinden sarkan sandviç, Eşref'e kalemli cep ve alet kemeri.
+  - Yeni pozlar: terlik için 3 kare (hazırlık, vuruş, takip), atışlı silahlar (Su Tabancası, Işık Feneri) için iki elle nişan ve geri
+    tepme, fırlatılan silahlar (Çekirdek Atar, Kepçe-rang, Baloncuk) ve Eşref'in sapanı için 2 kare fırlatma, 2 kare hasar, sevinme.
+  - Poz seçimi: silah türüne göre doğru saldırı pozu; hasar alınca 26 kare hasar pozu; bölüm sonunda yerdeyken sevinme.
+- **Testler:** eski çizim, yeni düz çizgi ve yeni renkli çizgi 5 kat büyütülerek yan yana karşılaştırıldı (4 kahraman, 6 poz).
+  Oyun içinde poz eşleşmeleri ölçüldü: hasar → hurt0/hurt1; terlik → attack0, attack1, attack2; su → shoot1, shoot0; fener → shoot0;
+  çekirdek, kepçe, baloncuk → throw0, throw1; bölüm sonu → cheer. Mağarada ve hikâye sahnesinde ekran görüntüsü. Tam akış 4 karakterle
+  hatasız, 4 zor bölüm 4 karakterle geçilebilir, konsolda hata yok.
+- **Kalan (3b):** yetenek efektleri, hayvan/özel yan karakterler (Pıtırcık, Zıpzıp, Gölge, Kont Pus, Duman) aynı dış çizgiye, düşman
+  ve boss animasyonları ile saldırı uyarı kareleri.
+
+### Oturum 8 (2026-12-14): Kalıcı hafıza sistemi
+Kullanıcı iki yeni yönerge verdi: (1) gelişmiş diyalog, düşman zekâsı, karakter ve düşman hafızası (12 madde); (2) çok sayıda
+değiştirilebilir NPC, merkezi NPC kayıt sistemi, görevler, `NPC_LISTESI.md`. Sıra: önce hafıza (ikisinin de temeli), sonra NPC
+sistemi, sonra düşman ekosistemi. Plan `OYUN_PLANI.md` > "Hafıza, düşman zekâsı ve etkileşim planı".
+- Yedek: `yedek/2026-12-14_oturum8_oncesi/`.
+- **Yapılan (yeni `js/memory.js`; `js/dialog.js`'e `memo` ve `npc` düğümleri):**
+  - `save.mem`: kısım sayaçları (ölüm, çukur ve çukur noktası, gizli kutu, dev avokado, düşen sandık, kalkana vuruş, en iyi süre),
+    boss sonuçları (karşılaşma, yenme, boss önünde ölüm, ilk denemede yenme, kullanılan silahlar), önemli anlar (en çok 40, aynı an
+    bir kez), seçim geçmişi (en çok 80), Tolga Hoca'dan alınanlar, söylenen replikler (tekrar önleme, en çok 300). Eski kayıtlar uyumlu.
+  - Kayıt kancaları: çukur (konum kovası), dev avokado, sis topunu geri sektirme, terlik sekmesi, dönme saldırısı, kalkana önden vuruş,
+    gizli kutu, uçurumdan düşen sandık, ölüm, boss başlama/ölüm/kazanma/silah kullanımı, kısım bitişi ve süresi, satın alma, seçimler.
+  - Hafızaya bağlı diyaloglar (her olay için 4 kahramanın kendi yorumu; konuşan hiçbir zaman öndeki ya da bakış açısı karakteri değil):
+    kısım başı telsizi (önceki kısımdaki gerçek olaya gönderme: sandık, aynı çukur, gizli kutu, çok ölüm, hızlı bitiş, dev avokado,
+    terlik sekmesi, sis topu sektirme, şövalye kalkanı, zorlu boss), aynı çukura 3., 5., 8. düşüş, boss önünde ölüm (Duman için
+    doğru taktik ipucu), hikâye sahnelerindeki 8 hafıza düğümü (ara1, magara, son2, bulut, son3, kule, son4, final).
+  - **Boss hafızası:** kahraman düşünce boss savaşı baştan kurulur; dönüşte boss oyuncuyu tanır ("Yine mi siz?! Geçen sefer 1 kere
+    fenerden döndünüz!"); Kısımlar menüsünden tekrar oynanınca yenildiğini hatırlar; Esinti alay edilmeyi, Kont Pus terliği hatırlar;
+    savaştan sonraki sahnede kaç denemede yenildiğine göre konuşur.
+  - **NPC hafızası:** Pıtırcık'a ilgi gösterildiyse ya da sandviç verildiyse hatırlar, hiç sorulmadıysa küskün konuşur; Fısıltı
+    Ağacı'na soru sorulmadan gidildiyse kuzeni Fidan bunu söyler; Tolga Hoca tezgâhta son alışverişi, hiç harcamamayı, çok alışverişi hatırlar.
+- **Testler (`test/memory.js`, 19 denetim, hepsi geçti):** NPC yardım edildi → hatırlıyor; NPC görmezden gelindi → farklı konuşma
+  (Pıtırcık ve Fidan); boss ilk karşılaşmada tanımıyor, ölümden dönünce tanıyor, ikinci ziyarette yenildiğini hatırlıyor, boss önünde
+  ölünce iki arkadaş konuşuyor (öndeki değil); aynı çukura 1. ve 2. düşüşte tepki yok, 3.'de var; gizli kutu aynı adımda "geçmiş"
+  sayılmıyor, sonraki adımda kısım adıyla anılıyor; kayıt/yükleme ve gerçek sayfa yenilemesinden sonra hafıza aynen korunuyor;
+  karaktere özel replikler doğru kişiden; yaşanmamış olay için hiçbir replik yok; eski kayıt hatasız. Tam akış 3 karakterle hatasız.
+
+### Oturum 8 (devam): NPC sistemi
+- **Yapılan:** yeni `js/npc_data.js` (merkezi kayıt; bütün metinler burada, başında alan açıklamaları), yeni `js/npc.js` (motor,
+  metin yok), yeni `NPC_LISTESI.md` (düzenleme kılavuzu ve tablo).
+  - 15 geçici NPC, 4 bölümün 9 kısmında: 5 görev veren (bul, yen, ulaş, ilet türleri), 3 bilgi veren, 1 ödül veren, 2 atmosfer
+    (baş üstü balonları), 1 gizli alanda açılan, 1 seçime bağlı (Sisçik: Duman'a dost ya da sert davranıldıysa), 1 görevle açılan
+    (Kristalci: Madenci'nin görevi bitince), 1 ilerledikçe yer değiştiren (Mantarcı: ormandan mağaraya), 1 teslim noktası.
+  - İnsan NPC'ler kahraman çizicisiyle (saç stili, sakal, etek, şapka, kask veriden), hayvanlar 5 şablonla (tavşan, kurbağa, kuş,
+    sincap, sis) ve aynı renkli dış çizgiyle çizilir. Hareket: sabit, gezer, uçar; kahramana döner.
+  - Konuşma: ↑ ile; oyun durur, hikâyedeki diyalog motoru (seçim, koşul, bayrak, sayfalama, konuşma sesi) kullanılır. İlk konuşma,
+    sonraki konuşmalar sırayla, öndeki kahramana özel satırlar, görev öncesi/sırası/tamamı/sonrası, hafıza ve seçime bağlı satırlar.
+  - Görevler kayıtta (`q_<id>` bayrakları, eşya/sayaç bayrakları, `save.npc[id].n` konuşma sayısı). Görev işareti (! ve ?),
+    kısımla ilgili görev listesi, ödülde avokado ve bayrak. Kayıtlarda NPC adı geçmez; ad değişince hiçbir şey bozulmaz.
+  - Hikâye sahnelerine `{ npc: 'id' }` düğümüyle NPC konuşması eklenebilir (altyapı hazır, henüz kullanılmıyor).
+- **Bulunan ve düzeltilen hata:** zıplatan bulutun ('O') üstüne yerleşen NPC'nin yanında kahraman hiç yere basamadığı için konuşamıyordu;
+  NPC'ler artık çürük ve zıplatan zemine konmuyor.
+- **Testler (`test/npc.js`, 25 denetim, hepsi geçti):** 4 görev türünün her biri baştan sona (kabul, eşya/sayaç/hedef, ödül, sonraki
+  konuşma); ödül bir kez veriliyor; gizli kutu bulunmadan Kovuk Bilgesi yok, bulununca var; Kristalci görevden önce yok, sonra var;
+  Sisçik seçimsiz yok, `duman_sert` ile sert davranışı hatırlayan cümleler; Mantarcı adıma göre yer değiştiriyor ve taşındığını
+  söylüyor; Mete öndeyken özel satır; kayıt/yüklemede görev ve konuşma sayıları korunuyor; kayıtta NPC adı yok; ad değişince görev
+  durumu aynı. Ekran görüntüsü: görev işareti, oyun içi konuşma kutusu. Tam akış 2 karakterle ve hafıza testlerinin 19'u yeniden
+  hatasız, konsolda hata yok.
+
+### Oturum 9 (2026-12-14): NPC ilişki sistemi
+Kullanıcı yeni kapsamlı yönerge verdi (11 madde): sürükleyici diyaloglar, **NPC ilişki sistemi** (çok önemli), komik ve ödüllü NPC
+görevleri, yeni marketler, grafik, yeni silahlar, mekanikler, kayıt uyumu, testler. Önerilen sıra izleniyor; plan `OYUN_PLANI.md` >
+"İlişki, görev, market ve oynanış planı". Düşman ekosistemi planı korunuyor (sonraki aşamalara yerleştirildi).
+- Yedek: `yedek/2026-12-14_oturum9_oncesi/`.
+- **Yapılan:** yeni `js/iliski_data.js` (kurallar, NPC'ye özel ayarlar ve ödüller, zulalar, seçenek etkileri; bütün metinler burada),
+  yeni `js/iliski.js` (motor, metin yok); `js/npc.js` (teslim işareti, konuşma sırasında ekran kararmasının bitmesi, menü etiketleri).
+  - NPC başına 0-100 puan, 5 seviye; öndeki kahramana göre başlangıç; kolay/zor ikna; mizah tercihi; tekrar edilemeyen olay
+    anahtarları; sohbet sınırı; bozuk kayıtta kendini onaran veri.
+  - Tekrar konuşmalarda seviyeye göre karşılama ve sohbet menüsü: sohbet, hediye (5 avokado), takılma, ters cevap (öndeki kahramanın
+    kişiliğine göre cümleler), açılan özel konular, seviyeye göre veda.
+  - Gerçek sonuçlar: özel konuşma konuları, avokado, anahtar ve anahtarla açılan gizli zulalar (Bahçe kulübesi, maden sandığı),
+    kalıcı +1 can, gizli patika bayrağı, indirim değeri (marketler için), bir kez kurtarma (gizli).
+  - Görev kabul/red/tamam ve söz tutmama ilişkiyi etkiler; söz tutulmasa da görev sonradan bitirilip ilişki düzeltilebilir.
+  - Bildirimler (tanışma, puan değişimi, seviye atlama, yeni ödül) ve üç yeni ses. İlişkiler ekranı (ana menü ve oyun içinde Tab).
+- **Bulunan ve düzeltilen hatalar:** konuşma oyunu durdurduğu için açılış kararması da donuyor ve menü soluk görünüyordu; oyun
+  içi menüde seçenek etiketleri çizilmiyordu; İlişkiler ekranındaki alt satır panelden taşıyordu.
+- **Testler (`test/iliski.js`, 25 denetim, hepsi geçti):** kahramana göre başlangıç (Göko, Eftu, Mete), artış ve azalış, hediye
+  avokado harcıyor, aynı ziyarette tekrar puan yok, kabalık düşürüyor, sohbet sınırı, seviyeyle açılan konu (39'da yok, 41'de var),
+  anahtar ve ödüller bir kez, zula bir kez açılıyor, gizli kurtarma bir kez, indirim değeri, görev kabul ve tamam bir kez, söz tutmama
+  bir kez ve telafi, kayıt/yükleme, bozuk kayıt çökmüyor, takılma cümleleri kahramana göre. NPC (25) ve hafıza (19) testleri yeni sisteme
+  uyarlandı, hepsi geçti; tam akış 2 karakterle hatasız; konsolda hata yok. Ekran görüntüleri: sohbet menüsü ve bildirimler, İlişkiler ekranı.
+- **Kalan:** market indirimlerinin uygulanması (market aşamasında), Sisçik, Güvercin ve Çırak Şövalye için ilişki ödülleri,
+  hikâye sahnelerinde NPC ilişkisine gönderme.
+
+### Oturum 10 (2026-12-14): Yeni kontrol düzeni
+Kullanıcı: kontrol şeması rahatsız ediyor (X, C, Q çok ayrı yerlerde); ileride fareyle oynama fikri var (şimdi değil). Kayıt
+aktarma şimdilik istenmiyor. Web yayını için en verimli yolu seçmem istendi.
+- Yedek: `yedek/2026-12-14_oturum10_oncesi/`.
+- **Yapılan (yeni `js/kontrol.js`):** iki düzen aynı anda çalışıyor: **Ok tuşları + Z X C V** (Z zıpla, X saldır, C yetenek, V silah)
+  ve **WASD + J K L U** (K zıpla, J saldır, L yetenek, U ya da I silah). Ortak: Boşluk zıpla, Enter onay, Esc/P duraklat, M ses,
+  Tab silah ve duraklatınca İlişkiler, 1-5 diyalog seçimi. Q ve Shift artık bağlı değil.
+  - Metinlerde tuş adı yerine `{tus:saldir}` gibi yer tutucular; son kullanılan düzenin tuşu sarı vurguyla gösterilir. 15 metin
+    (tabela, telsiz, hikâye, dükkân, karakter açıklamaları, gösterge, diyalog ipucu) ve sayfa altındaki tuş satırı güncellendi.
+  - Ana menüde **Kontroller** ekranı: iki düzen yan yana, tuş kapaklarıyla, son kullanılan işaretli.
+- **Testler:** gerçek tuş olaylarıyla 15 tuşun eylemi doğrulandı; oyun içinde V/U silah değiştiriyor, X/J saldırıyor, C atılma, K
+  zıplama; tuş adları düzene göre değişiyor (X/J); göstergeler doğru. Tam akış 4 karakterle, hafıza 19, NPC 25, ilişki 25 denetim,
+  1-3 geçilebilirlik 4 karakterle: hepsi geçti. Konsolda hata yok. Ekran görüntüsü: Kontroller ekranı, gösterge.
+- **Fare desteği (ileride):** yer tutucu sistemi buna hazır; fare eklendiğinde etiketler "sol tık" gibi değişecek. Öneri: sol tık
+  saldır (imleç yönüne nişan), sağ tık yetenek, tekerlek silah değiştir, klavye hareket için kalır.
+
+## Sıradaki adım
+1. **Komik ve ödüllü NPC görevleri** (yönerge 3. madde): çok aşamalı ve gizli görevler, küs iki NPC'yi barıştırma, düşmanla konuşma
+   görevi, gereksiz eşyayı çok önemliymiş gibi arayan NPC, çekirdek koleksiyoncusu; ödüller: silah geliştirme malzemesi, kostüm,
+   koleksiyon eşyası, anahtar, yeni NPC ilişkisi.
+2. **Yeni marketler** (bölüme özgü, ilerledikçe açılan), ürün kategorileri, stok, ilişkiye göre fiyat ve ürünler, market arayüzü.
+3. Düşman ekosistemi (planı `OYUN_PLANI.md`'de).
+4. **Aşama 3b:** yetenek efektleri (Göko çift zıplama halkası ve süzülme izi, Eftu atılma hız çizgileri, Mete çakılma toz dalgası ve ekran
+sarsıntısı, Eşref sapan çekme pozu), hayvan ve özel karakterlerin yeni dış çizgiye geçmesi, düşmanlara 3-4 karelik yürüme ve saldırı
+öncesi uyarı kareleri, boss'lara ek pozlar. Ardından Aşama 4 (ortam ve atmosfer, mağaranın gerçekten karanlık olması).
+0. Seçim sistemini genişletme fikirleri: telsiz atışmalarının bayraklara ve onaylara tepki vermesi; onay seviyesine göre arkadaş
+   yetenek bonusu; ikinci oynanışta "önceki seçimlerin" özeti; Kısımlar menüsünden hikâye sahnelerini tekrar oynama.
+1. **Aşama 2 devam: Eşref'in X'i.** X artık sapan değil, mucit icatları olacak: geçici mekanik platform, uzak şalter çalıştırma,
+   tuzak etkisizleştirme. Sapan nereye gidecek? Öneri: silah listesine "Sapan" olarak eklenmesi değil, Eşref'in icat menüsünde bir icat
+   olarak kalması (X basılı tut = icat seç). Karar verilirken "silahlar X'in yerini almasın" kuralı esas.
+2. Eftu ve Mete için X geliştirmeleri (atılma + saldırı kombinasyonu, Mete'nin ağır nesne etkileşimi Aşama 4 ile birlikte).
+3. Aşama 4: itme-çekme mekaniği (Kontroller menüsünde görünmeli, mevcut tuşlarla çakışmamalı).
+4. Aşama 5: her bölüm en az 4 dakika (yeni düşmanlar biraz uzattı; ölçüm yapılmalı).
+5. Aşama 7: Tolga Hoca ödülleri (kostüm, başarımlar, dev avokadoların gerçek kullanımı); Tolga'nın "ilerlemeyi takip" etmesi.

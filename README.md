@@ -1,0 +1,15 @@
+# Yıldız Taşı
+
+Dört yakın arkadaşın kırık bir yıldızın parçalarını aradığı, piksel grafikli, hikâyeli ve seçimli bir platform macerası.
+Tarayıcıda çalışır; kurulum gerekmez. Oynamak için `index.html` dosyasını açmanız yeterli.
+
+## Kontroller
+- **Ok tuşları + Z X C V:** Z zıpla, X saldır, C yetenek, V silah değiştir
+- **WASD + J K L U:** K zıpla, J saldır, L yetenek, U silah değiştir
+- Boşluk zıpla, Enter onay, Esc duraklat, M ses. Ayrıntılar oyunda: ana menü > Kontroller
+
+## Geliştirme belgeleri
+- `OYUN_PLANI.md`: oyun planı, analiz ve yol haritası
+- `GELISTIRME_GUNLUGU.md`: oturum oturum yapılanlar ve testler
+- `NPC_LISTESI.md`: NPC'ler ve ilişki sistemi nasıl düzenlenir
+- `test/`: otomatik test araçları (oyuna yüklenmez)
