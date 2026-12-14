@@ -1,3 +1,5 @@
 # Yerel yedekler (sürüm geçmişini git tutuyor) ve uygulama ayarları yayına girmez
 yedek/
 .claude/
+# Kişisel Claude tercihleri (yerel, depoya girmez)
+CLAUDE.local.md

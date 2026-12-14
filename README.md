@@ -13,7 +13,7 @@ Bilgisayarda yerel olarak oynamak için `index.html` dosyasını açmanız da ye
 - Boşluk zıpla, Enter onay, Esc duraklat, M ses. Ayrıntılar oyunda: ana menü > Kontroller
 
 ## Geliştirme belgeleri
-- `OYUN_PLANI.md`: oyun planı, analiz ve yol haritası
-- `GELISTIRME_GUNLUGU.md`: oturum oturum yapılanlar ve testler
-- `NPC_LISTESI.md`: NPC'ler ve ilişki sistemi nasıl düzenlenir
+- `docs/OYUN_PLANI.md`: oyun planı, analiz ve yol haritası
+- `docs/GELISTIRME_GUNLUGU.md`: oturum oturum yapılanlar ve testler
+- `docs/NPC_LISTESI.md`: NPC'ler ve ilişki sistemi nasıl düzenlenir
 - `test/`: otomatik test araçları (oyuna yüklenmez)

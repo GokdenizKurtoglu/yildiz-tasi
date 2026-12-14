@@ -121,7 +121,14 @@ Fısıltı Ağacı ve Fidanı, Rüzgâr Kardeşler (Esinti ve Bora), Kont Pus, G
 7. Yeni mekanikler (itme-çekme, ışık-gölge, eşlikçi NPC bölümleri) = Aşama 8.
 8. Bütün sistemlerin birlikte testi.
 
-## Yol haritası v3 (aşamalar ve "bitti" ölçütleri)
+## Yeniden tasarım yol haritası (etkin)
+
+Henüz yazılmadı. Phase 1'de hazırlanıp kullanıcı onayıyla buraya girecek (öncelikli, test edilebilir; her madde must-have,
+should-have ya da nice-to-have). Ana yönerge: `docs/YILDIZ_TASI_DIRECTIVE.md`, durum: `docs/PROGRESS.md`.
+
+## Yol haritası v3 (aşamalar ve "bitti" ölçütleri) — GEÇERSİZ, tarihçe olarak duruyor
+
+> 2026-12-14 yeniden tasarım kararıyla geçersiz oldu. Maddelerin akıbeti (koru / yeniden tasarla / değiştir / bırak): `docs/PROJECT_AUDIT.md` > 6.
 
 Bir aşama ölçütlerinin hepsi gerçek oyun testiyle sağlanmadan bitti sayılmaz. Her aşama birden çok oturum sürebilir.
 

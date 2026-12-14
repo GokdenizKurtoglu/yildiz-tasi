@@ -3,7 +3,34 @@
 Bu belge oturumlar arası hafızadır. **Her yeni oturuma bu dosyayı ve OYUN_PLANI.md'yi okuyarak başla.**
 En alttaki "Sıradaki adım" bölümü kaldığımız yeri gösterir.
 
-## Değiştirilemez kararlar (kullanıcı, 2026-12-14)
+> **Yeniden tasarım (2026-12-14):** Oyun yeni, daha karanlık yöne geçti. Ana yönerge `docs/YILDIZ_TASI_DIRECTIVE.md`, durum panosu
+> `docs/PROGRESS.md`. Her oturuma ayrıca bu iki dosyayı ve yönergenin ilgili bölümlerini okuyarak başla.
+
+## Yeniden tasarım kararları (kullanıcı, 2026-12-14; geçerli)
+
+Bu kararlar aşağıdaki eski "Değiştirilemez kararlar"ın yerini alır. Ayrıntı: yönerge, Bölüm 4-30 ve XIII. bölüm.
+
+- **Yön:** keşif odaklı, atmosferik, gizemli, karakter ve sonuç odaklı bir aksiyon-macera. Çocuk oyunu sunumu (pastel, sürekli şaka) bırakılır;
+  güzel yerler, komik karakterler, sıcak ilişkiler olabilir ama dünya inandırıcı olmalı. Her düşman iyi değildir, her hikâye mutlu bitmez.
+- **Dünya:** kısa ve ayrık kısımlar yerine birbirine bağlı bölgeler (mağaralar, gizli geçitler, kestirmeler, ilerleme kapıları, harita).
+  "Kısım başına en az 4 dakika" kuralı kalktı.
+- **Korunan çekirdek:** Pırıltı Vadisi, Yıldız Taşı ve tanınır dünya öğeleri; yeniden yorumlanabilirler. Göko, Eftu, Mete, Eşref,
+  Tolga Hoca ve Mert açık gerekçe ve onay olmadan çıkarılmaz; Mert bağımsız ve anlamlı bir rol taşır, Tolga Hoca'ya dönüşmez.
+  **Silahlar (kullanıcı kararı, Phase 0 onayında):** altı silah (Terlik, Su Tabancası, Çekirdek Atar, Kepçe-rang, Işık Feneri, Baloncuk)
+  korunmaz; şakacı kimlikleri yeni tona uymuyor. Yeni silahlar, sayıları ve mevcut silah sisteminin (değiştirme, menzil türleri, depo/dolum,
+  yönlü saldırı) kalıp kalmayacağı Phase 1'de seçeneklerle kullanıcıya sorulur. Sonradan gelen silah otomatik daha güçlü olmaz.
+- **Hikâye:** mevcut hikâye ve Kont Pus finali yönergenin 5. bölümüne göre yeniden yorumlanabilir (Phase 1'de kullanıcıyla).
+  Sataşma ve komedi yeni tona uyar: kasıtlı ve ölçülü.
+- **Dil:** oyun içi metinler Türkçe; belgeler Türkçe.
+- **Çalışma:** aşama aşama (Phase 0-9), her aşama sonunda kullanıcı onayı. Phase 1 belgeleri onaylanmadan oyun koduna dokunulmaz.
+  Bütün iş `yeniden-tasarim` dalında; `main` yayındaki oyun, kullanıcı onayıyla birleşir. Geri dönüş noktası `pre-redesign` etiketi.
+- **Süregelen kurallar:** eski kayıtlar sessizce silinmez (sürümleme ve göç); test edilmemiş özellik bitti diye raporlanmaz;
+  menüdeki her buton çalışır; ücretli üretim araçları onaysız kullanılmaz.
+- Yönergenin değinmediği eski kararların tek tek akıbeti: `docs/PROJECT_AUDIT.md` > 6.
+
+## Değiştirilemez kararlar (kullanıcı, 2026-12-14) — GEÇERSİZ, tarihçe olarak duruyor
+
+> Yeniden tasarım kararıyla (yukarıda) geçersiz oldu. Çelişen maddelerde yönerge geçerlidir; çelişmeyenlerin akıbeti `docs/PROJECT_AUDIT.md` > 6.
 
 - 4 ana karakter (Göko, Eftu, Mete, Eşref) ve 6 silah (Terlik, Su Tabancası, Çekirdek Atar, Kepçe-rang, Işık Feneri, Baloncuk) korunur.
 - C silahları ve X kişisel yetenekleri tamamen bağımsız. Silahlar herkese açık, X yetenekleri karaktere özel.
@@ -392,7 +419,55 @@ aktarma şimdilik istenmiyor. Web yayını için en verimli yolu seçmem istendi
   - **Güncelleme akışı:** her oturum sonunda değişiklikler kaydedilir (commit) ve kullanıcıya sorulduktan sonra `git push` ile
     yüklenir; Pages yaklaşık 1 dakikada yeni sürümü yayınlar.
 
+### Oturum 11 (2026-12-14): Yeniden tasarım, Phase 0 (denetim ve yedek)
+Kullanıcı yeni ana yönerge verdi (`docs/YILDIZ_TASI_DIRECTIVE.md`) ve oyunu yeni, daha karanlık yöne taşıma kararını aldı. Bu oturum yalnızca
+Phase 0. Oturum ortasında kullanıcı kısıt koydu: push yok, `js/` değişmez, dosya silinmez; yalnızca okuma, yedek ve `docs/` içine yazma.
+
+**Tamamlanan işler:**
+- Yerel klasör git deposu değildi; `test/`, `README.md`, `.gitignore`, `yedek/` yoktu, belgeler `docs/` altındaydı. GitHub deposuyla
+  karşılaştırıldı: yerel kod ve belgeler `origin/yeniden-tasarim` (`e3da9a5`) ile satır sonları dışında aynı (kayıp iş yok).
+- Yedek: `yedek/2026-12-14_yeniden_tasarim_oncesi/` (37 dosya).
+- Yerel git (kısıttan önce): `git init`, `origin`, yerel `yeniden-tasarim` dalı uzak dalı izliyor, `pre-redesign` etiketi `3479d38`'de
+  (yerel), depodan `test/`, `README.md`, `.gitignore` geri yüklendi. Commit ve push yapılmadı.
+- Oyun başsız Edge'de (Chrome DevTools Protokolü, Node koşucusu) açılıp bütün test araçları çalıştırıldı.
+- Denetim: mimari, sarma zincirleri, kayıt şeması, sistemler, riskler, eski kararların akıbeti.
+- Belgeler: eski kararlar ve eski "Sıradaki adım" geçersiz olarak işaretlendi; yeni karar bölümü eklendi; OYUN_PLANI'nda Yol haritası v3 geçersiz.
+
+**Değişen dosyalar:** yeni `docs/PROJECT_AUDIT.md`, `docs/EXISTING_SYSTEMS.md`, `docs/TECHNICAL_RISKS.md`, `docs/PROGRESS.md`,
+`docs/CLAUDE_MD_TASLAK.md`; düzenlenen `docs/GELISTIRME_GUNLUGU.md`, `docs/OYUN_PLANI.md`. Proje kökünde: `.git/` (yeni), `test/`,
+`README.md`, `.gitignore` (depodan geri yüklendi), `yedek/…`. **Oyun koduna (`js/`, `index.html`) dokunulmadı.**
+
+**Uygulanan sistemler:** yok (Phase 0).
+
+**Testler:** `fullFlow` 4 karakter (random/first/last/random): hepsi sona ulaştı, adım 37, hata yok, kötü satır yok. `memTests` 19/19,
+`npcTests` 25/25, `relTests` 25/25. `feasible` 8 zor bölüm × 4 karakter: hepsi geçilebilir. `simAll` (basit bot) bilgi amaçlı: bulmaca ve
+boss kısımlarında takılıyor (beklenen). Konsol hatası 0. Ekran görüntüsü: 1-1 ve 2-2.
+
+**Bilinen hatalar:** oyunda yeni hata bulunmadı. Test kurulumu notu: `sim`/`feasible` öncesinde `Game.instant = true` gerekli.
+Gözlem: Pixelify Sans'ta küçük boyda Z/2 ve C/O karışıyor.
+
+**Doğrulanmayanlar:** elle oynanış yapılmadı; FPS/performans ölçülmedi; pixellab ve elevenlabs denenmedi; günlükteki "4 boss" ifadesi
+kodda 3 boss kaydıyla (Duman, Rüzgâr Kardeşler, Kont Pus) eşleşiyor, dördüncüsü doğrulanmadı.
+
+**Kalanlar (onay bekleyen):** Phase 0 onayı; belge taşımasının commit'i ve `pre-redesign` + `yeniden-tasarim` push'u (`gh auth login`
+gerekli); `docs/CLAUDE_MD_TASLAK.md` metninin kökteki `CLAUDE.md`'ye yazılması; test koşucusunun `test/run.mjs` olarak eklenmesi.
+
+**Phase 0 onayı (aynı gün, kullanıcı):** onaylandı, bir değişiklikle: **altı silah korunmuyor** (şakacı silahlar yeni tona uymuyor).
+Yeni silahlar, sayıları ve silah sisteminin korunup korunmayacağı Phase 1'de seçeneklerle belirlenecek. Buna göre yönerge Bölüm 12
+(silah listesi yerine karar metni), CLAUDE.md taslağı, bu günlüğün karar bölümü ve `PROJECT_AUDIT.md` düzeltildi. Kökte `CLAUDE.md`
+oluşturuldu, `CLAUDE.local.md` `.gitignore`'a eklendi, README'deki belge yolları `docs/` olarak güncellendi; belge taşımasıyla birlikte
+`yeniden-tasarim` dalına commit edildi. Push kullanıcı isteğiyle yapılmadı (gh kurulu, giriş yapılmamış).
+
 ## Sıradaki adım
+
+**Geçerli (yeniden tasarım):**
+1. (İsteğe bağlı, kullanıcı hazır olunca) `gh auth login`, ardından onayla `pre-redesign` etiketi ve `yeniden-tasarim` dalının push'u.
+2. Phase 1 (kullanıcı başlatınca): kısa soru turları (hikâye öncülü, mevcut karakterlerin rolü ve akıbeti, ton sınırları, mevcut oyunda
+   sevilen ve sevilmeyenler, silahların yeni hâli ve sayısı, silah sisteminin korunup korunmayacağı), ardından `docs/` altında GAME_DESIGN_DOCUMENT, ART_DIRECTION (+ küçük görsel örnek), NARRATIVE_DIRECTION,
+   REFERENCE_GAME_ANALYSIS, WORLD_DESIGN, CORE_GAMEPLAY_PILLARS, ASSET_NEEDS ve OYUN_PLANI.md'de yeni yol haritası. Oyun koduna dokunulmaz.
+
+**Eski "Sıradaki adım" listesi — GEÇERSİZ, tarihçe olarak duruyor** (her maddenin akıbeti `docs/PROJECT_AUDIT.md` > 6):
+
 1. **Komik ve ödüllü NPC görevleri** (yönerge 3. madde): çok aşamalı ve gizli görevler, küs iki NPC'yi barıştırma, düşmanla konuşma
    görevi, gereksiz eşyayı çok önemliymiş gibi arayan NPC, çekirdek koleksiyoncusu; ödüller: silah geliştirme malzemesi, kostüm,
    koleksiyon eşyası, anahtar, yeni NPC ilişkisi.

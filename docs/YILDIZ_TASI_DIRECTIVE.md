@@ -598,18 +598,9 @@ Evaluate and improve:
 
 Every weapon should have a distinct gameplay identity.
 
-Preserve the existing six weapons:
+**DECISION (made by me on 2026-12-14):** The existing six weapons (Terlik, Su Tabancası, Çekirdek Atar, Kepçe-rang, Işık Feneri, Baloncuk) are NOT preserved. Their playful, joke-like identity does not fit the new darker tone, and they will be replaced. The new weapons, how many there are, and whether the current weapon system (weapon switching, range types, ammo and recharge, directional attacks) is kept, are decided in Phase 1: present me with options and your recommendation, and wait for my choice.
 
-1. Terlik.
-2. Su Tabancası.
-3. Çekirdek Atar.
-4. Kepçe-rang.
-5. Işık Feneri.
-6. Baloncuk.
-
-New weapons may be added.
-
-Do not make new weapons automatically stronger than old ones.
+Do not make later weapons automatically stronger than earlier ones.
 
 Create meaningful trade-offs.
 
