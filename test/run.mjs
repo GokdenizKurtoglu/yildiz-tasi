@@ -59,6 +59,11 @@ const SUITES = {
   savas: { ad: 'Savaş, düşman, merhamet (Phase 3)', file: 'savas', run: `savasTests()`, check: allTrue },
   grup: { ad: 'Grup itibarı, kapılar, ekonomi (Phase 4.8-4.9)', file: 'grup', run: `Object.assign(grupTests(), ekonomiTests())`, check: allTrue },
   ihanet: { ad: 'Kırılma ve ihanet (Phase 4.10)', file: 'ihanet', run: `ihanetTests()`, check: allTrue },
+  ihsim: {
+    ad: 'İhanet simülasyonu (Phase 4.10b: lider × hainler × zaman × akıbet × ittifak)', file: 'ihanet', run: `ihanetSim()`,
+    check: r => r && !r.istisna && r.durum > 6000 ? { ok: r.kalan === 0, note: `${r.durum} durum, ${r.gecen} geçti, ${r.kalan} kaldı · ölçüt hataları ${JSON.stringify(r.olcut)} · sonlar ${JSON.stringify(r.sonlar)} · ihanet sayısı ${JSON.stringify(r.ihanetSayisi)} · ${r.sure_ms} ms` + (r.ilkHata ? ' · İLK HATA ' + JSON.stringify(r.ilkHata).slice(0, 600) : '') }
+      : { ok: false, note: JSON.stringify(r).slice(0, 400) },
+  },
   kisi: { ad: 'NPC veritabanı (Phase 4.4)', file: 'kisi', run: `kisiTests()`, check: allTrue },
   anlati: { ad: 'Tepki havuzu, ilişki, telsiz (Phase 4)', file: 'anlati', run: `Object.assign(anlatiTests(), iliskiTests(), sahneTests())`, check: allTrue },
   sim: {
@@ -85,7 +90,7 @@ const SUITES = {
     },
   },
 };
-const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'fps', 'shots'];
+const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'fps', 'shots'];
 const ifadeI = process.argv.indexOf('--ifade'), IFADE = ifadeI >= 0 ? process.argv[ifadeI + 1] : null;   // ayıklama: tek ifade değerlendir, sonucu yaz
 let which = IFADE ? ['-'] : process.argv.slice(2);
 if (!which.length) which = DEFAULT;

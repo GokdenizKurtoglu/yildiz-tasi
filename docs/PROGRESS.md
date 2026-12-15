@@ -206,6 +206,13 @@ ara sahneden çıkar; rakip telsize "kanalı açık bıraktın" diye çıkar. Or
 Test (`ihanet` birim): 29/29.
 Durum: **bitti.**
 
+### Adım 4.10b: ihanet simülasyonu (`test/ihanet.js` > `ihanetSim`, takım `ihsim`)
+Plan: bayrak düzeyinde, oynamadan: lider (4) × her arkadaş için {sadık | (kendi penceresi | son pencere) × (dönüş | rakip | ölüm)} (7³) × ittifak (5) = 6860,
+ayrıca sahte ihanetin iki çözümü (dönüşümlü), çift ajan (24) ve her 7. durumda Ortak Ateş koşulları. Altı ölçüt (GDD > 14). Rapor `test/run.mjs` çıktısında.
+Durum: **bitti.** **6884 durum, 6884 geçti, 0 kaldı** (~1,3 sn). Sonların dağılımı: Hainin Zaferi 2523, Demir Taht 2229, Uzun Gece 1837, Mum Işığı 285,
+Ortak Ateş 10 (Yeni Kont simülasyonda ayartma olmadığı için yok; 4.11 testinde ayrıca). Testin kendisi de sınandı: konuşma kuralı, çocuk koruması,
+eşik ve sahte ihanet kasıtlı bozulunca simülasyon binlerce hata yakaladı.
+
 ## OTOMATİK KARARLAR (Phase 4)
 
 Her karar: ne · neden · alternatif · geri alma.

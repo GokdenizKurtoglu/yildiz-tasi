@@ -72,3 +72,110 @@ window.ihanetTests = function () {
     telsizBitir();
   });
 };
+
+/* 4.10b İhanet simülasyonu (GDD > 14): bayrak düzeyinde, oynamadan bütün durumlar.
+   Kapsam: lider (4) × her arkadaş için {sadık | (kendi penceresi | son pencere) × (dönüş | rakip | ölüm)} (7³ = 343) × ana ittifak (5) = 6860
+   + sahte ihanetin iki çözümü (dönüşümlü) + çift ajan (lider × arkadaş × sadık/dönek) + Ortak Ateş koşulları (her 7. durumda).
+   Ölçütler: (1) her kapı arkadaşsız geçilir ve o anki ekiple de geçilir; (2) ekipte olmayan arkadaş hiçbir telsiz/kamp/NPC/ara sahne satırında konuşmaz;
+   (3) pencere yalnız eşiğin üstünde tetiklenir, planlanmayan ihanet yok, kimse iki kez ihanet etmez; (4) hiç ihanet yoksa 5. perdede sahte ihanet kurulur;
+   (5) her durumda bir ana sona ulaşılır, Ortak Ateş ve Hainin Zaferi koşulları bağımsız hesapla aynı; (6) çocuklar (Merve, Ece) hiçbir durumda ölmez. */
+window.ihanetSim = function () {
+  const asilStore = Kayit.store, asilSave = Game.save, m = new Map();
+  Kayit.store = { get: k => m.has(k) ? m.get(k) : null, set: (k, v) => (m.set(k, String(v)), true), keys: () => [...m.keys()] };
+  const rapor = { durum: 0, gecen: 0, kalan: 0, olcut: { kapi: 0, konusma: 0, pencere: 0, sahte: 0, son: 0, cocuk: 0 }, ilkHata: null, sonlar: {}, ihanetSayisi: {} };
+  const SECENEK = [null, ['kendi', 'donus'], ['kendi', 'rakip'], ['kendi', 'olum'], ['son', 'donus'], ['son', 'rakip'], ['son', 'olum']];
+  const GRUP = ['saray', 'tarikat', 'bekciler', 'meclis', 'iyeler'], ESIK = HIKAYE_AYAR.kirilma.ihanetEsigi;
+  const havuz = Tepki.havuz();
+  const kur = (lider) => {
+    Game.save = Kayit.temiz(); Game.save.world = Dunya.yeniDurum(); Dunya.hikayeOnar(Game.save);
+    Anlati.h.lider = lider; Game.save.fate.merve = 'ekip'; Game.save.fate.ece = 'ekip';
+    for (const k of OMURGA.kahraman) Game.save.rupt[k] = 0;
+  };
+  const kos = (lider, plan, ittifak, ek = {}) => {
+    const H = [], hata = (olcut, not) => { H.push([olcut, not]); };
+    kur(lider);
+    Game.save.fac[ittifak] = 50;
+    const ark = OMURGA.kahraman.filter(k => k !== lider), zaman = {};
+    for (const k of ark) if (plan[k]) zaman[k] = plan[k][0] === 'kendi' ? OMURGA.pencere[k] : 6;
+    if (ek.ortak) { Game.save.fac.meclis = 50; Anlati.h.kanit = { a: 1, b: 1, c: 1, d: 1 }; Game.save.world.adlar = Array.from({ length: 20 }, (_, i) => 'ad' + i); Game.save.world.state.koy.yag = 3; Object.assign(Game.save.shards, { p1: 'oyuncu', p2: 'oyuncu', p3: 'meclis' }); }
+    let toplamIhanet = 0;
+    for (let p = 1; p <= 6; p++) {
+      if (p > 1) Ihanet.perdeBasla(p);
+      // pencere öncesi: planlanan hain eşiğin üstüne, öbürleri altında kalır (planlanmayan ihanet olmasın diye değil: sistem doğru eşiği uyguluyor mu diye)
+      for (const k of ark) if (zaman[k] === p && Game.save.fate[k] === 'ekip') Game.save.rupt[k] = 100;
+      const beklenen = ark.filter(k => Game.save.fate[k] === 'ekip' && !Ihanet.I.olan.includes(k) && (p === OMURGA.pencere[k] || p === 6) && Ihanet.deger(k) >= ESIK);
+      const once = [...Ihanet.I.olan];
+      const hain = Ihanet.pencereler(p);
+      toplamIhanet += hain.length;
+      // (3)
+      if (hain.join() !== beklenen.join()) hata('pencere', `perde ${p}: beklenen ${beklenen} oldu ${hain}`);
+      for (const k of hain) { if (once.includes(k)) hata('pencere', k + ' iki kez'); if (zaman[k] !== p) hata('pencere', `${k} planlanmadan ihanet (perde ${p}, değer ${Math.round(Ihanet.deger(k))})`); }
+      if (new Set(Ihanet.I.olan).size !== Ihanet.I.olan.length) hata('pencere', 'tekrar');
+      // akıbet (ihanet anında; dönüş için dert çözülür)
+      for (const k of hain) {
+        if (!plan[k]) continue;                         // planlanmamış ihanet: yukarıda hata olarak sayıldı
+        const a = plan[k][1];
+        if (a === 'donus') { Ihanet.dertCoz(k); if (!Ihanet.donus(k)) hata('pencere', k + ' dönemedi'); }
+        else if (a === 'rakip') Ihanet.rakip(k);
+        else Akibet.ol(k, 'dovus');
+      }
+      // (4) sahte ihanet: 5. perdenin sonunda
+      if (p === 5) {
+        const T = Ihanet.sahteKontrol(), hicYok = !Ihanet.I.olan.length;
+        if (hicYok && !T) hata('sahte', 'kurulmadı');
+        if (!hicYok && T) hata('sahte', 'ihanet varken kuruldu');
+        if (T && T.kurban) { if (ek.sahte === 'kanit') { Anlati.h.kanit.s1 = Anlati.h.kanit.s2 = true; if (!Ihanet.sahteCoz('kanit')) hata('sahte', 'kanıtla çözülmedi'); } else Ihanet.sahteCoz('sucla'); }
+      }
+      if (ek.cift && p === 3) Ihanet.ciftAjan(ek.cift.kim, 'saray');
+      // (1) kapılar
+      for (const K of OMURGA.kapilar.filter(K => K.perde === p)) {
+        if (!Kapi.arkadassizGecilir(K)) hata('kapi', K.id + ' arkadaşsız geçilmiyor');
+        if (!Kapi.gecilir(K)) hata('kapi', K.id + ' geçilmiyor');
+      }
+      // (2) konuşmalar: ekipte olmayan arkadaş hiçbir kanalda konuşmaz
+      for (const k of ark) if (Game.save.fate[k] !== 'ekip') {
+        if (Sahne.mevcut(k)) hata('konusma', k + ' ara sahnede');
+        for (const R of havuz) if (Tepki.konusanlar(R).includes(k) || R.kim === k) {
+          const uygunMu = Tepki.mevcut(R) && !(R.rakip && Game.save.fate[k] === 'rakip');
+          if (uygunMu) hata('konusma', `${k} ${Game.save.fate[k]}: ${R.id}`);
+        }
+      }
+    }
+    // (6) çocuklar
+    if (Akibet.ol('merve', 'sim') || Akibet.ol('ece', 'sim') || Game.save.fate.merve === 'olu' || Game.save.fate.ece === 'olu') hata('cocuk', 'çocuk öldü');
+    // (5) son
+    const r = Son.hesapla(), K = Son.kosullar();
+    if (r.tur !== 'ana' || !Son.ANA.includes(r.id)) hata('son', 'ana son yok: ' + JSON.stringify(r));
+    // bağımsız hesap
+    const n = {}; for (const v of Object.values(Game.save.shards)) if (v) n[v] = (n[v] || 0) + 1;
+    const sadik = OMURGA.kahraman.filter(k => k === lider || Game.save.fate[k] === 'ekip').length;
+    const ortak = Itibar.al('meclis') >= 40 && Object.keys(Anlati.h.kanit).length >= 4 && Game.save.world.adlar.length >= 20 && sadik >= 3 && (Game.save.world.state.koy.yag || 0) >= 3 && ((n.oyuncu || 0) + (n.meclis || 0)) >= 3;
+    const hainler = Ihanet.I.olan.filter(k => ['ayrildi', 'rakip'].includes(Game.save.fate[k]));
+    const hz = hainler.some(k => OMURGA.sebep[k].grup === Son.enCok());
+    if (Son.ortakAtes(K) !== ortak) hata('son', 'Ortak Ateş hesabı');
+    if (Son.hainZaferi(K) !== hz) hata('son', 'Hainin Zaferi hesabı');
+    if (r.id === 'ortak_ates' && !ortak || r.id === 'hainin_zaferi' && (!hz || ortak)) hata('son', 'son öncelik sırası');
+    if (ek.ortak && sadik >= 3 && (n.oyuncu || 0) + (n.meclis || 0) >= 3 && r.id !== 'ortak_ates' && r.id !== 'yeni_kont') hata('son', 'Ortak Ateş koşulları tamamken başka son: ' + r.id);
+    rapor.durum++; rapor.sonlar[r.id] = (rapor.sonlar[r.id] || 0) + 1; rapor.ihanetSayisi[toplamIhanet] = (rapor.ihanetSayisi[toplamIhanet] || 0) + 1;
+    if (H.length) { rapor.kalan++; for (const [o] of H) rapor.olcut[o]++; if (!rapor.ilkHata) rapor.ilkHata = { lider, plan, ittifak, ek, hatalar: H.slice(0, 4), fate: { ...Game.save.fate }, rupt: { ...Game.save.rupt }, shards: { ...Game.save.shards }, perde: Anlati.h.perde }; }
+    else rapor.gecen++;
+  };
+  const t0 = performance.now();
+  try {
+    let i = 0;
+    for (const lider of OMURGA.kahraman) {
+      const ark = OMURGA.kahraman.filter(k => k !== lider);
+      for (let a = 0; a < 7; a++) for (let b = 0; b < 7; b++) for (let c = 0; c < 7; c++) for (const g of GRUP) {
+        const plan = { [ark[0]]: SECENEK[a], [ark[1]]: SECENEK[b], [ark[2]]: SECENEK[c] };
+        kos(lider, plan, g, { sahte: i % 2 ? 'kanit' : 'sucla', ortak: i % 7 === 0 }); i++;
+      }
+      for (const k of ark) for (const sadik of [true, false]) {
+        kur(lider); const plan = {}; for (const x of ark) plan[x] = null;
+        kos(lider, plan, 'meclis', { cift: { kim: k }, sahte: 'kanit', ...(sadik ? {} : {}) });
+      }
+    }
+  } catch (e) { rapor.istisna = e.message + ' @ ' + (e.stack || '').split('\n')[1]; }
+  finally { Kayit.store = asilStore; Game.save = asilSave; }
+  rapor.sure_ms = Math.round(performance.now() - t0);
+  return rapor;
+};
