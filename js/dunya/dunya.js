@@ -1069,7 +1069,7 @@ const Dunya = {
   },
   TUSLAR: [['← →', 'yürü'], ['Z', 'zıpla · havada tekrar: çift zıplama · basılı: süzül'], ['X', 'vur · ↑+X yukarı · havada ↓+X pike · basılı tut: şarjlı yarma'],
     ['C / Shift', 'kaç (dokunulmaz atılma) · Mete: havada yere çakılma · Eşref: platform'], ['A', '1. araç (fener: basılı tut)'], ['S', '2. araç'], ['Q', 'efsun'],
-    ['↑', 'etkileşim · tutunurken tırman'], ['↓ + Z', 'tek yönlü daldan in · tutunurken ↓ bırak'], ['Tab', 'harita'], ['Esc', 'durdur']],
+    ['↑', 'incele · konuş · tutunurken tırman'], ['↓ + Z', 'tek yönlü daldan in · tutunurken ↓ bırak'], ['Tab', 'harita'], ['Esc / P', 'menü (durdur)']],
   tuslarCiz(c) {
     c.fillStyle = 'rgba(7,8,12,0.94)'; c.fillRect(0, 0, 640, 360);
     text(c, 'Tuşlar · Fısıltı Ormanı', 320, 44, 22, PAL.kehribar[3], 'center', 700);

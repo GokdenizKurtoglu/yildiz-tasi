@@ -3,15 +3,18 @@
 const TS = 16, VW = 320, VH = 180, GRAV = 0.3, MAXFALL = 6.5;
 
 /* ---------------- Girdi ---------------- */
-/* Yeni dünyanın eylemleri (vur, kac, arac1, arac2, efsun, harita) eski tuşlara ek olarak basılır; eski oyun bu adları okumaz.
-   Dünyada A ve S araç tuşudur (yürüme/aşağı sayılmaz; js/dunya/dunya.js > girdiOku). */
+/* Tuş haritası: tek kaynak burası (js/kontrol.js bunu artık yeniden yazmaz). Bir tuş birden çok eylem basar:
+   eski oyun (arşiv) left/right/up/down/jump/attack/skill/swap okur; Fısıltı Ormanı vur/kac/arac1/arac2/efsun/harita okur.
+   Yeni düzen: Z zıpla · X vur · C (ya da Shift) kaç · A/S araçlar · Q efsun · Tab harita · ↑ incele · Esc menü.
+   Dünyada A ve S araç tuşudur (yürüme/aşağı sayılmaz; js/dunya/dunya.js > girdiOku). Alternatif: J vur · K zıpla · L kaç · U/I araçlar · O efsun.
+   Eski oyunun iki düzeni (js/kontrol.js): A) oklar + Z X C V, B) WASD + J K L U. 1-5 diyalog seçimi js/dialog.js'te eklenir. */
 const KEYMAP = {
-  ArrowLeft: ['left'], KeyA: ['left', 'arac1'], ArrowRight: ['right'], KeyD: ['right'],
-  ArrowUp: ['up'], KeyW: ['up'], ArrowDown: ['down'], KeyS: ['down', 'arac2'],
-  Space: ['jump', 'ok'], KeyZ: ['jump', 'ok'], KeyK: ['jump'], Enter: ['ok'], NumpadEnter: ['ok'],
-  KeyX: ['skill', 'vur'], KeyJ: ['skill', 'vur'], ShiftLeft: ['skill', 'kac'], ShiftRight: ['skill', 'kac'],
-  KeyC: ['attack', 'kac'], KeyL: ['attack', 'kac'], KeyQ: ['swap', 'efsun'], Tab: ['swap', 'harita'], KeyV: ['swap'],
-  KeyU: ['arac1'], KeyI: ['arac2'], KeyO: ['efsun'],
+  ArrowLeft: ['left'], ArrowRight: ['right'], ArrowUp: ['up'], ArrowDown: ['down'],
+  KeyZ: ['jump', 'ok'], KeyX: ['attack', 'vur'], KeyC: ['skill', 'kac'], KeyV: ['swap'],
+  KeyA: ['left', 'arac1'], KeyD: ['right'], KeyW: ['up'], KeyS: ['down', 'arac2'],
+  KeyK: ['jump', 'ok'], KeyJ: ['attack', 'vur'], KeyL: ['skill', 'kac'], KeyU: ['swap', 'arac1'], KeyI: ['swap', 'arac2'], KeyO: ['efsun'],
+  KeyQ: ['swap', 'efsun'], ShiftLeft: ['kac'], ShiftRight: ['kac'],
+  Space: ['jump', 'ok'], Enter: ['ok'], NumpadEnter: ['ok'], Tab: ['swap', 'harita'],
   KeyP: ['pause'], Escape: ['pause', 'back'], Backspace: ['back'], KeyM: ['mute'],
 };
 const Input = {

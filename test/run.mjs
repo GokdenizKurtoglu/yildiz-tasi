@@ -4,7 +4,7 @@
 // (tarayıcı her koşuda geçici, boş bir profille açılır).
 //
 // Kullanım (proje kökünden):
-//   node test/run.mjs                 varsayılan takım: flow mem npc rel feas kayit dunya savas fps shots
+//   node test/run.mjs                 varsayılan takım: flow mem npc rel feas kayit dunya savas ... statik klavye fps shots
 //   node test/run.mjs flow mem        yalnız seçilen takımlar
 //   node test/run.mjs hepsi           varsayılan + sim (bilgi amaçlı bot, yavaş)
 //   node test/run.mjs --ifade "<js>"  ayıklama: test betikleri yüklenir, ifadenin sonucu yazılır (--png <dosya>: PNG veri adresi dönerse dosyaya)
@@ -68,6 +68,7 @@ const SUITES = {
   statik: { ad: 'Kaynak taraması (eski metin globalleri, his değerlerine yazma, yasak sözcük)', node: () => statikTarama(), check: allTrue },
   kisi: { ad: 'NPC veritabanı (Phase 4.4)', file: 'kisi', run: `Object.assign(kisiTests(), gorevTests(), defterTests())`, check: allTrue },
   anlati: { ad: 'Tepki havuzu, ilişki, telsiz (Phase 4)', file: 'anlati', run: `Object.assign(anlatiTests(), iliskiTests(), sahneTests())`, check: allTrue },
+  klavye: { ad: 'Gerçek klavye olayları (CDP keydown/keyup → KEYMAP → eylem → oyun)', cdp: () => klavyeTesti(), check: allTrue },
   sim: {
     ad: 'Bot (bilgi amaçlı; bulmaca ve boss çözmez)', info: true,
     run: `(Game.instant = true, Game.trans = null, simAll())`,
@@ -92,6 +93,64 @@ const SUITES = {
     },
   },
 };
+/* Gerçek klavye: tarayıcıya CDP ile gerçek keydown/keyup gönderilir (Input.dispatchKeyEvent); sayfadaki dinleyiciler,
+   KEYMAP ve oyunun girdi okuması baştan sona sınanır. Girdiyi doğrudan veren testlerin göremediği hatalar için
+   (ör. bir dosyanın KEYMAP'i sonradan yeniden yazması). */
+const TUS = {
+  KeyZ: ['z', 90], KeyX: ['x', 88], KeyC: ['c', 67], KeyV: ['v', 86], KeyA: ['a', 65], KeyS: ['s', 83], KeyD: ['d', 68], KeyW: ['w', 87],
+  KeyQ: ['q', 81], KeyJ: ['j', 74], KeyK: ['k', 75], KeyL: ['l', 76], KeyU: ['u', 85], KeyI: ['i', 73], KeyO: ['o', 79], KeyP: ['p', 80],
+  Tab: ['Tab', 9], Escape: ['Escape', 27], Enter: ['Enter', 13], Space: [' ', 32], ShiftLeft: ['Shift', 16, 1],
+  ArrowUp: ['ArrowUp', 38], ArrowDown: ['ArrowDown', 40], ArrowLeft: ['ArrowLeft', 37], ArrowRight: ['ArrowRight', 39], Digit1: ['1', 49],
+};
+const tus = (type, code) => { const [key, vk, location = 0] = TUS[code];
+  return cmd('Input.dispatchKeyEvent', { type, code, key, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, location }); };
+const bas = code => tus('rawKeyDown', code), birak = code => tus('keyUp', code);
+async function klavyeTesti() {
+  const R = {};
+  await cmd('Page.bringToFront'); await ev(`(window.focus(), Input.clear(), 1)`);
+  // 1) Fısıltı Ormanı: her tuş, dünya donukken (girdi tüketilmesin) girdiOku'da doğru alanı açar, bırakınca kapanır
+  await ev(`(Game.instant = true, Game.trans = null, Dunya.testBaslat(Dunya.testOdalari()[0], { sifirla: true }), Dunya.testDondur = true, Game.instant = false, 1)`);
+  const DUNYA = [
+    ['KeyZ', 'g.ziplaBasili'], ['Space', 'g.ziplaBasili'], ['KeyX', 'g.vurBasili'], ['KeyC', "Input.held('kac')"], ['ShiftLeft', "Input.held('kac')"],
+    ['KeyA', 'g.arac1Basili && !g.sol'], ['KeyS', 'g.arac2Basili && !g.asagi'], ['KeyQ', "Input.held('efsun')"], ['Tab', "Input.held('harita')"],
+    ['ArrowUp', 'g.yukariBasili'], ['ArrowDown', 'g.asagi'], ['ArrowLeft', 'g.sol'], ['ArrowRight', 'g.sag'], ['Escape', "Input.held('pause')"], ['KeyP', "Input.held('pause')"],
+    ['KeyJ', 'g.vurBasili'], ['KeyK', 'g.ziplaBasili'], ['KeyL', "Input.held('kac')"], ['KeyU', 'g.arac1Basili && !g.sol'], ['KeyI', 'g.arac2Basili'], ['KeyO', "Input.held('efsun')"],
+  ];
+  for (const [code, kosul] of DUNYA) {
+    await bas(code);
+    const acik = await ev(`(() => { const g = Dunya.girdiOku(); return !!(${kosul}); })()`);
+    await birak(code);
+    const kapali = await ev(`Input.down.size === 0`);
+    R['dunya_' + code] = acik === true && kapali === true;
+  }
+  // 2) çalışan oyun döngüsü: tuşa basınca dünyanın kendi karesi o girdiyi alır (Dunya.adim'e gelen girdi kaydedilir)
+  await ev(`(Dunya.testDondur = false, window.__iz = new Set(), window.__adim = Dunya.adim, Dunya.adim = function (g) { const G = g || this.girdiOku();
+    for (const k in G) if (G[k] === true) __iz.add(k); return __adim.call(this, G); }, 1)`);
+  for (const [code, alan] of [['KeyZ', 'zipla'], ['KeyX', 'vur'], ['KeyC', 'kac'], ['KeyA', 'arac1'], ['KeyS', 'arac2'], ['KeyQ', 'efsun'], ['ArrowUp', 'yukari'], ['ArrowRight', 'sag']]) {
+    await ev(`(Input.clear(), __iz.clear(), Dunya.harita = Dunya.durdu = Dunya.tuslar = false, Dunya.yazi = null, Dunya.kuyruk = [], 1)`);   // donuk kısımdan kalan tek basışlar (hit) da silinsin
+    await bas(code); await sleep(150); await birak(code); await sleep(50);
+    R['dongu_' + code + '_' + alan] = await ev(`__iz.has(${JSON.stringify(alan)})`);
+  }
+  await ev(`(Dunya.adim = __adim, Input.clear(), Dunya.harita = Dunya.durdu = Dunya.tuslar = false, Dunya.yazi = null, Dunya.kuyruk = [], 1)`);
+  const durum = async (code, ifade) => { await bas(code); await sleep(120); await birak(code); await sleep(60); return ev(ifade); };
+  R.dongu_Tab_harita_acar = await durum('Tab', `Dunya.harita === true`);
+  R.dongu_Tab_harita_kapar = await durum('Tab', `Dunya.harita === false`);
+  R.dongu_Esc_menu_acar = await durum('Escape', `Dunya.durdu === true`);
+  R.dongu_Esc_menu_kapar = await durum('Escape', `Dunya.durdu === false`);
+  // 3) eski oyun (arşiv): A düzeni ve B düzeni eski eylemleri basar; ok tuşu oyuncuyu gerçekten yürütür
+  await ev(`(Input.clear(), Game.instant = true, Game.trans = null, Game.save.lives = 3, Game.levelId = '1-1', Game.sel = 0, Game.startLevel(), Game.instant = false, 1)`);
+  const ESKI = [['KeyZ', 'jump'], ['KeyX', 'attack'], ['KeyC', 'skill'], ['KeyV', 'swap'], ['KeyK', 'jump'], ['KeyJ', 'attack'], ['KeyL', 'skill'], ['KeyU', 'swap'],
+    ['KeyA', 'left'], ['KeyD', 'right'], ['KeyW', 'up'], ['KeyS', 'down'], ['Tab', 'swap'], ['Enter', 'ok'], ['Digit1', 'c1']];
+  for (const [code, a] of ESKI) { await bas(code); R[`eski_${code}_${a}`] = await ev(`Input.held(${JSON.stringify(a)})`); await birak(code); }
+  const x0 = await ev(`Game.scene === 'play' && Game.play ? Game.play.p.x : null`);
+  await bas('ArrowRight'); await sleep(400); await birak('ArrowRight');
+  const x1 = await ev(`Game.play ? Game.play.p.x : null`);
+  R.eski_sag_ok_yurutur = typeof x0 === 'number' && x1 > x0 + 4;
+  R.son_temiz = await ev(`Input.down.size === 0`);
+  await ev(`(Input.clear(), Game.play = null, Game.toTitle(), 1)`);
+  return R;
+}
+
 /* statik kaynak taraması (tarayıcısız): yeni dünya dosyaları eski oyunun metin tablolarını kullanmaz; Phase 4 dosyaları Phase 3'ün his tablolarına yazmaz;
    kod (yorumlar hariç) yasak sözcük içermez. */
 function statikTarama() {
@@ -107,7 +166,7 @@ function statikTarama() {
   R.kodda_yasak_sozcuk_yok = dosyalar.every(f => !yasak.test(kod(f)));
   return R;
 }
-const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'fps', 'shots'];
+const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'klavye', 'fps', 'shots'];
 const ifadeI = process.argv.indexOf('--ifade'), IFADE = ifadeI >= 0 ? process.argv[ifadeI + 1] : null;   // ayıklama: tek ifade değerlendir, sonucu yaz
 let which = IFADE ? ['-'] : process.argv.slice(2);
 if (!which.length) which = DEFAULT;
@@ -181,6 +240,14 @@ for (const k of which) {
   if (S.node) { const ts = Date.now(); let r; try { r = S.node(); } catch (e) { r = { istisna: e.message }; } const c = S.check(r); rapor.sonuc[k] = { ad: S.ad, gecti: c.ok, not: c.note, ham: r }; rapor.sureler[k] = Date.now() - ts;
     if (!c.ok) fail++; satir.push(`${c.ok ? '✓ ' : '✗ '} ${k.padEnd(6)} ${S.ad} (${rapor.sureler[k]} ms): ${c.note}`); continue; }
   const e0 = errors.length, ts = Date.now();
+  if (S.cdp) {                                  // tarayıcıya gerçek olay gönderen takım (Node tarafında koşar)
+    let r; try { r = await S.cdp(); } catch (e) { r = { istisna: e.message }; }
+    rapor.sureler[k] = Date.now() - ts;
+    let c = S.check(r);
+    if (errors.length > e0) c = { ok: false, note: c.note + ` · konsol hatası: ${errors.slice(e0).join(' / ').slice(0, 300)}` };
+    rapor.sonuc[k] = { ad: S.ad, gecti: c.ok, not: c.note, ham: r }; if (!c.ok) fail++;
+    satir.push(`${c.ok ? '✓ ' : '✗ '} ${k.padEnd(6)} ${S.ad} (${rapor.sureler[k]} ms): ${c.note}`); continue;
+  }
   await ev(`Game.instant = true; Game.trans = null; Input.clear(); 1`);
   // takım bittiği anda (aynı değerlendirmede) oyunu başlığa döndür: gerçek oyun döngüsü test sonrası yarım kalmış bir sahneyi oynatmasın
   const r = await ev(`(() => { try { return (${S.run}); } finally { Input.clear(); Game.play = null; Game.save = loadSave(); Game.instant = true; Game.trans = null; Game.toTitle(); Game.instant = false; } })()`);

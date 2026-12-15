@@ -46,5 +46,18 @@ window.dokunmatikTests = function () {
   b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 }));
   R.dokunmatik_basinca_eylem = Input.held('vur') && Input.tap('vur');
   b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 })); Input.clear();
+  // her düğme: basınca kendi eylemi (ve dünyada girdiOku alanı) açılır, bırakınca kapanır
+  const ALAN = { jump: 'ziplaBasili', vur: 'vurBasili', arac1: 'arac1Basili', arac2: 'arac2Basili', up: 'yukariBasili', down: 'asagi', left: 'sol', right: 'sag' };
+  const dene = (sec, dunya) => [...T.querySelectorAll(sec)].every(b => {
+    const a = b.dataset.a, eylem = { aimup: 'attack' }[a] || a;
+    b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 2 }));
+    const g = dunya ? Dunya.girdiOku() : null, ok = Input.held(eylem) && (!dunya || !ALAN[a] || g[ALAN[a]] === true);
+    b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 2 }));
+    const temiz = Input.down.size === 0; Input.clear();
+    if (!(ok && temiz)) R['dokunmatik_' + (dunya ? 'dunya_' : 'eski_') + a] = false;
+    return ok && temiz;
+  });
+  R.dokunmatik_dunya_her_dugme = dene('.dunya button, button.dunya, #touch > div:first-child button', true);
+  R.dokunmatik_eski_her_dugme = dene('.eski button, #touch > div:first-child button:not(.dunya)', false);
   return R;
 };

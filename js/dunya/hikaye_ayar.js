@@ -5,7 +5,7 @@
      vuruş      → SALDIRI, SARJ_SURE, ARAC        (js/dunya/savas.js)
      düşman     → DUSMAN, odaların dusman listesi (js/dunya/dusman.js, js/dunya/orman.js)
      efsun      → EFSUN                           (js/dunya/efsun.js)
-     tuşlar     → KEYMAP                          (js/kontrol.js)
+     tuşlar     → KEYMAP                          (js/engine.js)
      fener yağı → YAG_MAX, YAG_HIZ                (js/dunya/dunya.js)
    Bu değerler değişirse Phase 4 sistemleri etkilenmez. */
 const HIKAYE_AYAR = {

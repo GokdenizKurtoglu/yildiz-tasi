@@ -6,7 +6,7 @@ Sayılar 2026-12-14 kodundan ve başsız tarayıcıdaki ölçümden alındı. Ka
 ## 1. Çekirdek motor (`engine.js`, `game.js`, `play.js`)
 
 - **Sabitler:** karo `TS=16`, görüntü `VW=320 VH=180`, yerçekimi `0.3`, en hızlı düşüş `6.5`.
-- **Girdi:** `Input` (basılı/bu karede basıldı), `KEYMAP`, dokunmatik düğmeler; `kontrol.js` iki düzen ekler.
+- **Girdi:** `Input` (basılı/bu karede basıldı), `KEYMAP`, dokunmatik düğmeler; `KEYMAP` tek kaynak `engine.js` (eski ve yeni eylemler birlikte); `kontrol.js` eski oyunun iki düzeninin ekran adlarını yönetir.
 - **Fizik:** `moveBody` eksen eksen karo çarpışması (önce x, sonra y). Tek yönlü platform (`=`, `K`), kafa çarpması (`bonk`), duvar teması.
   Eğim yok, duvar tutunma yok, kenar tutunma yok.
 - **Kahraman hissi (mevcut):** zıplama arabelleği 7 kare, coyote 6 kare, değişken zıplama yüksekliği (tuş bırakılınca ek yerçekimi),

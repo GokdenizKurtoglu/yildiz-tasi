@@ -4,6 +4,7 @@
      A) Ok tuşları + Z X C V : sağ el hareket, sol el tek sırada  Z zıpla · X saldır · C yetenek · V silah değiştir
      B) WASD + J K L U       : sol el hareket, sağ el              K zıpla · J saldır · L yetenek · U (ya da I) silah değiştir
    Ortak: Boşluk zıpla, Enter onay, Esc ya da P duraklat, M ses, Tab silah/İlişkiler, 1-5 diyalog seçimi.
+   Tuş haritası js/engine.js > KEYMAP (yeni oyunun eylemleriyle birlikte); bu dosya yalnız ekrandaki adları yönetir.
    Metinlerde tuş adı yazmak yerine {tus:zipla}, {tus:saldir}, {tus:yetenek}, {tus:silah}, {tus:yukari}, {tus:asagi},
    {tus:sol}, {tus:sag} yazılır; oyun bunu o anki düzenin tuşuyla değiştirir (ileride fare ve dokunmatik için de). */
 
@@ -17,16 +18,7 @@ const KONTROL = {
   metin(s) { return typeof s === 'string' && s.includes('{tus:') ? s.replace(/\{tus:(\w+)\}/g, (_, k) => this.label(k)) : s; },
 };
 {
-  const keepDigits = {}; for (let i = 1; i <= 5; i++) keepDigits['Digit' + i] = ['c' + i];
-  for (const k of Object.keys(KEYMAP)) delete KEYMAP[k];
-  Object.assign(KEYMAP, keepDigits, {
-    ArrowLeft: ['left'], ArrowRight: ['right'], ArrowUp: ['up'], ArrowDown: ['down'],
-    KeyZ: ['jump', 'ok'], KeyX: ['attack'], KeyC: ['skill'], KeyV: ['swap'],
-    KeyA: ['left'], KeyD: ['right'], KeyW: ['up'], KeyS: ['down'],
-    KeyK: ['jump', 'ok'], KeyJ: ['attack'], KeyL: ['skill'], KeyU: ['swap'], KeyI: ['swap'],
-    Space: ['jump', 'ok'], Enter: ['ok'], NumpadEnter: ['ok'], Tab: ['swap'],
-    KeyP: ['pause'], Escape: ['pause', 'back'], Backspace: ['back'], KeyM: ['mute'],
-  });
+  // tuş haritası js/engine.js > KEYMAP'te (tek kaynak; eski ve yeni oyunun eylemleri birlikte). Burada yalnız ekrandaki düzen adı izlenir.
   const B = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyJ', 'KeyK', 'KeyL', 'KeyU', 'KeyI']), A = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyZ', 'KeyX', 'KeyC', 'KeyV']);
   addEventListener('keydown', e => { if (B.has(e.code)) KONTROL.son = 'B'; else if (A.has(e.code)) KONTROL.son = 'A'; }, true);
   // metinlerdeki {tus:...} yer tutucuları: zengin metinde sarı vurguyla, düz metinde harf olarak

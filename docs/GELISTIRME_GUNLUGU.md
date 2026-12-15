@@ -596,6 +596,25 @@ düşmanlar uçurum kenarında durur ama dikenleri tanımaz; muhafızın devriye
 - **Bilinen hatalar / doğrulanmayanlar:** prototip elle oynanmadı; dokunmatik gerçek cihazda denenmedi; 2-6. perdeler yalnız bayrak düzeyinde (omurga).
 - **Kalanlar:** Phase 5 (bölge içeriği), Ninni boss dövüşü, Merve, köy; eski `Play`'in koddan kaldırılması (Phase 8, onayla).
 
+## Oturum: gerçek klavye hatası (2026-12-15)
+
+- **Hata:** gerçek klavyede X (vur) ve öbür yeni eylemler çalışmıyordu. `js/kontrol.js` `engine.js`'ten sonra yükleniyor ve `KEYMAP`'i silip eski
+  düzenle yeniden yazıyordu; vur, kac, arac1, arac2, efsun, harita kayboluyordu. Testler girdiyi doğrudan verdiği için yakalamamıştı.
+- **Yapılan:** `KEYMAP`'in tek kaynağı `js/engine.js` oldu; eski oyunun eylemleri (attack, skill, swap...) ile yeninin eylemleri aynı tuşta birlikte
+  (Z zıpla · X vur · C/Shift kaç · A/S araçlar · Q efsun · Tab harita · ↑ incele · Esc/P menü; alternatif J K L U I O). `kontrol.js` artık haritaya
+  dokunmuyor, yalnız ekrandaki düzen adını izliyor. Eski oyunun A ve B düzeni aynen çalışıyor.
+- **Tuş yazıları:** Tuşlar ekranında ↑ "incele · konuş", Esc "menü"; sayfanın altındaki tuş satırı (index.html) yeni düzene geçti; eski dokunmatik
+  düğmelerde X/C harfleri klavyeyle aynı olacak şekilde düzeltildi (yalnız etiket).
+- **Test:** yeni `klavye` takımı (varsayılanda): CDP `Input.dispatchKeyEvent` ile gerçek keydown/keyup; 21 tuş dünyada girdiOku'ya, 8 tuş çalışan
+  oyun döngüsünde `Dunya.adim`'e ulaşıyor mu, Tab haritayı ve Esc menüyü açıp kapıyor mu, eski oyunda 15 tuş ve sağ okla gerçek yürüme. Eski kodla
+  koşturuldu: 18 ölçüt kaldı (hatayı yakalıyor). `dokunmatikTests` her düğmeyi (dünya ve eski) pointer olayıyla sınıyor.
+- **Değişen dosyalar:** js/engine.js, js/kontrol.js, js/dunya/dunya.js, js/dunya/hikaye_ayar.js (yorum), index.html, test/run.mjs, test/metin.js,
+  docs/EXISTING_SYSTEMS.md.
+- **Kontrol (4. madde):** gerçek klavye yolunda başka bozuk eylem bulunmadı; dokunmatikte bütün düğmeler doğru eylemi basıyor. Not: yeni oyunun
+  seçim penceresinde 1-5 rakam tuşları yok (yalnız eski oyunda); Defter'in tuşu yok, durdurma menüsünden açılıyor.
+- **Testler:** `node test/run.mjs` GEÇTİ (klavye 50/50).
+- **Doğrulanmayanlar:** elle gerçek klavyeyle oynanmadı (test gerçek tarayıcı olayı kullanıyor); dokunmatik gerçek cihazda denenmedi.
+
 ## Sıradaki adım
 
 **Geçerli (yeniden tasarım):**
