@@ -131,7 +131,7 @@ window.savasTests = function () {
     const ok = Dunya.testBaslat('kamp', { sifirla: true }); const Bn = ok.nesneler.find(n => n.tip === 'B');
     Object.assign(Dunya.p, { x: Bn.x - 5, y: Bn.y - 30 }); kare(2); const bIstem = Dunya.yakinNesne && Dunya.yakinNesne.n === Bn;
     kare(1, { yukari: true }); for (let i = 0; i < 2000 && (Sahne.aktif || !Telsiz.bos()); i++) kare(1);
-    const eftuOynanir = Dunya.p.kim === 'eftu' && Dunya.aktif.id === 'kuzey_yolu' && Dunya.p.canMax === 2;
+    const eftuOynanir = Dunya.p.kim === 'eftu' && Dunya.aktif.id === 'kuzey_yolu' && Dunya.p.canMax === Lider.KAHRAMAN.eftu.can;
     const Xn = Dunya.aktif.nesneler.find(n => n.tip === 'X'); Object.assign(Dunya.p, { x: Xn.x - 5, y: Xn.y - 30 }); kare(2); kare(1, { yukari: true });
     for (let i = 0; i < 20 && Dunya.yazi; i++) Dunya.sonrakiYazi(); kare(2);
     R.kisa_bolum_lider_degisip_doner = bIstem && eftuOynanir && Dunya.p.kim === 'goko' && Dunya.aktif.id === 'kamp' && Dunya.d.state.gorulen.eftu_kuzey === true && !Dunya.kisa;
@@ -154,12 +154,12 @@ window.savasTests = function () {
     Dunya.p = Object.assign(new Lider(Dunya.p.x, Dunya.p.y, 'goko'), { safe: Dunya.p.safe });
     const sira = []; for (let i = 0; i < 4; i++) { Dunya.kahramanDene(); Dunya.yazi = null; Dunya.kuyruk = []; sira.push(Dunya.p.kim); }
     R.kahraman_deneme_dongusu = sira.join() === 'eftu,mete,esref,goko';
-    // diğer kahramanların saldırıları: Eftu hançer hızlı, Mete balyoz çift hasar, Eşref arbalet mermi
+    // diğer kahramanların saldırıları: Mete balyoz ağır (HİS TURU 1: çarpan yok, değer SALDIRI.balyoz'da), Eşref arbalet mermi
     koy('kamp', 16); e = dusman('oduncu', 'kamp', 18); e.can = 99; Dunya.p = Object.assign(new Lider(Dunya.p.x, Dunya.p.y, 'mete'), { safe: Dunya.p.safe }); kare(2);
-    kare(1, { vur: true }); bekleBitis(60); R.mete_balyoz_cift_hasar = e.can === 99 - 8;
-    Dunya.p = Object.assign(new Lider(Dunya.p.x, Dunya.p.y, 'esref'), { safe: Dunya.p.safe }); e.x = 24 * TS; e.can = 99; kare(2);
+    kare(1, { vur: true }); bekleBitis(60); R.mete_balyoz_agir_hasar = e.can === 99 - SALDIRI.balyoz.hasar;
+    Dunya.p = Object.assign(new Lider(Dunya.p.x, Dunya.p.y, 'esref'), { safe: Dunya.p.safe }); e.x = 24 * TS; e.can = 99; e.durumAyarla('kovala'); e.denge = DUSMAN.oduncu.denge; kare(2);
     kare(1, { vur: true }); let mermiVar = false; for (let i = 0; i < 30; i++) { kare(1); if (Dunya.varliklar.some(v => v instanceof Mermi)) mermiVar = true; }
-    R.esref_arbalet_mermi = mermiVar && e.can === 97;
+    R.esref_arbalet_mermi = mermiVar && e.can === 99 - MERMI.civata.hasar;
     // 15) düşmanlı odada kare süresi (Sisli Geçit, oduncu + muhafız, fener yanık)
     Dunya.testBaslat('sisli_gecit', { sifirla: true, dusman: true, fener: true }); Dunya.d.yag = 100;
     const olc = []; for (let i = 0; i < 240; i++) { const t0 = performance.now(); Dunya.adim({ ...bos, sag: i % 80 < 40, sol: i % 80 >= 40, fener: i % 30 < 20, vur: i % 25 === 0 }); Game.draw(); olc.push(performance.now() - t0); }

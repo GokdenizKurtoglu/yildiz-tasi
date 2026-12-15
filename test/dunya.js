@@ -403,8 +403,9 @@ window.dunyaTests = function () {
     const agir = Dunya.p.agirInis && Dunya.p.landT > 0; const vx0 = Dunya.p.x; kare(3, { sag: true }); const yavasMesafe = Dunya.p.x - vx0;
     R.agir_inis_toparlanma = agir && yavasMesafe < Lider.HIZ.yer * 3 * 0.6;
     kare(1, { kac: true }); R.inis_kacisla_iptal = Dunya.p.durum === 'kac' && Dunya.p.landT === 0;
-    // saldırı arabelleği
-    kare(1, { vur: true }); R.saldiri_arabellegi = Dunya.p.saldirTampon === Lider.HIZ.saldirTampon - 0 || Dunya.p.saldirTampon >= Lider.HIZ.saldirTampon - 1;
+    // HİS TURU 1: kaçışın içinde X atılma kesiği başlatır; saldırı arabelleği vuruş duraklamasında basılanı saklar
+    kare(1, { vur: true }); R.kacista_atilma_kesigi = Savas.s && Savas.s.ad === 'atilma';
+    Savas.s = null; Dunya.p.durum = 'normal'; Savas.donma = 4; kare(1, { vur: true }); R.saldiri_arabellegi = Dunya.p.saldirTampon >= Lider.HIZ.saldirTampon - 1; kare(10);
     window.__dunyaOlcu.hareket = { kacisMesafePx: +kacMesafe.toFixed(1), kacisKare: Lider.HIZ.kacSure, dokunulmazKare: Lider.HIZ.kacDokunulmaz, kacisBekleme: Lider.HIZ.kacBekleme,
       tutunTolerans: Lider.HIZ.tutunTolerans, tirmanKare: Lider.HIZ.tirmanSure, agirInisKare: Lider.HIZ.inisAgir, agirInisEsik: Lider.HIZ.inisYuksek, saldiriTampon: Lider.HIZ.saldirTampon };
     // diğer kahramanlar (3.8): Mete çakılma duvar kırar, Eşref platform kurar, Eftu uzun dokunulmaz atılma
@@ -412,9 +413,9 @@ window.dunyaTests = function () {
     kare(2); kare(1, { kac: true }); for (let i = 0; i < 80 && Dunya.p.durum === 'cakil'; i++) kare(1);
     R.mete_cakilma_duvar_kirar = Dunya.kapiAcik('sisli_gecit_C');
     Dunya.testBaslat('kamp', { sifirla: true }); Dunya.p = new Lider(18 * TS, zemin('kamp', 18) * TS - 30, 'esref'); kare(3);
-    kare(1, { kac: true }); R.esref_icat_platform = Dunya.gecici.size === 3; kare(250); R.esref_platform_soner = Dunya.gecici.size === 0;
-    Dunya.p = new Lider(18 * TS, zemin('kamp', 18) * TS - 30, 'eftu'); kare(3); kare(1, { kac: true }); kare(18);
-    R.eftu_uzun_dokunulmaz_atilma = Dunya.p.durum === 'kac' && Dunya.p.dokunulmaz && Dunya.p.canMax === 2;
+    kare(1, { kac: true, yukariBasili: true }); R.esref_icat_platform = Dunya.gecici.size === 3; kare(HIS_AYAR.esref.platformSure + 10); R.esref_platform_soner = Dunya.gecici.size === 0;
+    Dunya.p = new Lider(18 * TS, zemin('kamp', 18) * TS - 30, 'eftu'); kare(3); kare(1, { kac: true }); kare(4);
+    R.eftu_dokunulmaz_golge_adimi = Dunya.p.durum === 'kac' && Dunya.p.dokunulmaz && Dunya.golge > 0 && Dunya.p.canMax === Lider.KAHRAMAN.eftu.can;
     // 15) her odada çizim hatasız
     let cizimOk = true; for (const r of O) { Dunya.testBaslat(r.id); try { Game.draw(); } catch (e) { cizimOk = false; R['cizim_hata_' + r.id] = e.message; } }
     R.butun_odalar_cizilir = cizimOk;

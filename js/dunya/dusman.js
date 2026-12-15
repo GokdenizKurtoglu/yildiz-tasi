@@ -12,23 +12,18 @@
      Dengesi ilk kırıldığında baltası elinden düşer (kapma silahı, 3.9). Fener yaklaşınca yüzü görünür (unutulmuş bir köylü).
    - Yaprak Pusucu (yaban): yaprak yığını gibi yatar; yaklaşınca açılır, sıçrar (uyarı 18). Az can, hızlı.
    - Saray Muhafızı (insan): kalkanı önden gelen vuruşu tutar (arkadan, yukarıdan, zincirle kalkanını çekince, kuburluk ya da testiyle kırılır).
-     Görünce borazan çalar (alarm 240 px), mızrakla dürter (uyarı 20). Canı azalıp dengesi kırılınca teslim olur: Bitir ya da bırak (↑). */
+     Görünce borazan çalar (alarm 240 px), mızrakla dürter (uyarı 22). Canı azalıp dengesi kırılınca teslim olur: Bitir ya da bırak (↑).
+     HİS TURU 1: gard (önden tutulan vuruşlar gardı düşürür, bitince gardı açılır), saldırıdan sonra toparlanırken açık, ağır zırhla yavaş döner;
+     balyoz ve delici cıvata da kalkanı söker. Kapan (Eşref) düşmanı sabitler. Görmediği oyuncuya dönmez, son gördüğü yere yürür (Gölge Adımı). */
 
-const DUSMAN = {
-  oduncu: { ad: 'Sisli Oduncu', aile: 'sisli', w: 12, h: 30, can: 6, denge: 4, hiz: 0.45, kovala: 0.75, gorus: 110, alarmR: 0, figur: 'oduncu',
-    saldiri: { menzil: 30, uyari: 24, akt: 6, top: 30, kutu: [0, 30, -6, 30], hasar: 1, itme: 2.8 }, bagislanir: true, kapma: 'balta' },
-  pusucu: { ad: 'Yaprak Pusucu', aile: 'yaban', w: 14, h: 12, can: 3, denge: 2, hiz: 0.9, kovala: 1.25, gorus: 60, her: true, alarmR: 0, gizli: true,
-    saldiri: { menzil: 70, uyari: 18, akt: 16, top: 28, kutu: [-2, 16, 0, 12], hasar: 1, itme: 2.2, sicra: true } },
-  muhafiz: { ad: 'Saray Muhafızı', aile: 'muhafiz', w: 12, h: 30, can: 7, denge: 6, hiz: 0.5, kovala: 0.95, gorus: 140, alarmR: 240, figur: 'muhafiz', kalkan: true,
-    saldiri: { menzil: 38, uyari: 20, akt: 8, top: 26, kutu: [2, 40, 10, 18], hasar: 1, itme: 3.2 }, teslim: true },
-};
+/* DUSMAN tablosu js/dunya/his_ayar.js'te (tek ayar yeri). */
 
 class Dusman {
   constructor(tur, oda, tx, ty, id) {
     const T = this.T = DUSMAN[tur];
     Object.assign(this, { tur, oda, id, w: T.w, h: T.h, x: tx * TS + 8 - T.w / 2, y: (ty + 1) * TS - T.h, vx: 0, vy: 0, face: -1, onGround: false,
       can: T.can, denge: T.denge, durum: T.gizli ? 'gizli' : 'devriye', t: 0, dt: 0, fark: 0, gormeT: 0, parla: 0, kalkan: !!T.kalkan, baltaVar: !!T.kapma,
-      ev: tx * TS + 8, isT: 0, sonSes: Dunya.sesNo || 0, kare: 0, anim: 0, hedef: null, canli: true, alarmVerdi: false });
+      ev: tx * TS + 8, isT: 0, sonSes: Dunya.sesNo || 0, kare: 0, anim: 0, hedef: null, canli: true, alarmVerdi: false, gard: T.gard || 0, donT: 0, sonGx: null, tuzakT: 0 });
   }
   get R() { return Dunya.odalar[this.oda]; }
   kutu(D) { const R = this.R; return { x0: R.x * TS + this.x, x1: R.x * TS + this.x + this.w, y0: R.y * TS + this.y, y1: R.y * TS + this.y + this.h }; }
@@ -37,13 +32,17 @@ class Dusman {
   yakin(D, r) { return this.uzaklik(D) < r; }
   fenerde(D) { const { gx, gy } = this.merkez(), o = Savas.oyuncuMerkez(D), dx = gx - o.gx; return D.fenerYanik && Math.sign(dx) !== -D.p.face && Math.abs(dx) < 90 && Math.abs(gy - o.gy - 15) < 40; }
   durumAyarla(d) { this.durum = d; this.dt = 0; }
+  /* yöne dön: ağır zırhlı (T.donus) geç döner; arkasına geçene zaman kalır */
+  yonel(s) { if (!s || s === this.face) { this.donT = 0; return; } if (this.T.donus && ++this.donT < this.T.donus) return; this.face = s; this.donT = 0; }
+  /* Eşref'in kapanı: sabitlenir; o sırada kalkanı tutmaz, saldırmaz */
+  tuzaga(D, sure) { if (!this.canli || this.durum === 'olu') return; this.fark = 2; this.tuzakT = sure; this.vx = 0; this.itme = 0; this.durumAyarla('tuzak'); D.ses('sersem'); }
 
   /* ---------------- algı ---------------- */
   gorur(D) {
     if (typeof Itibar === 'object' && Itibar.barisci(this)) return false;     // grubu sana yakın: görür ama saldırmaz (4.9)
     const p = D.p; if (p.olu || D.golge > 0 && this.uzaklik(D) > 16) return false;
     const { gx, gy } = this.merkez(), o = Savas.oyuncuMerkez(D), dx = o.gx - gx, dy = o.gy + 15 - gy;
-    const menzil = this.T.gorus * (D.fenerYanik ? 1.4 : 1);
+    const menzil = this.T.gorus * (D.fenerYanik ? 1.4 : 1) * (p.kim === 'eftu' ? HIS_AYAR.eftu.sessizGorus : 1);
     if (Math.abs(dx) > menzil || Math.abs(dy) > 56) return false;
     if (!this.T.her && Math.sign(dx) === -this.face && Math.abs(dx) > 18) return false;
     const n = Math.ceil(Math.hypot(dx, dy) / 8);
@@ -100,13 +99,15 @@ class Dusman {
         break;
       }
       case 'borazan': { if (this.dt === 6) { D.ses('borazan'); if (typeof Anlati === 'object') Anlati.olay('borazan'); D.gurultu({ gx, gy: this.merkez().gy }, T.alarmR); this.alarmla(D, T.alarmR); } if (this.dt > 40) this.durumAyarla('kovala'); break; }
-      case 'tepki': { this.face = Math.sign(dx) || this.face; if (this.dt > 24) this.durumAyarla('kovala'); break; }
+      case 'tepki': { this.yonel(Math.sign(dx)); if (this.dt > 24) this.durumAyarla('kovala'); break; }
       case 'kovala': {
-        if (this.gorur(D)) this.gormeT = 0; else if (++this.gormeT > 180) { this.fark = 0; this.durumAyarla(T.gizli ? 'gizli' : 'devriye'); break; }
-        this.face = Math.sign(dx) || this.face;
+        const gor = this.gorur(D);
+        if (gor) { this.gormeT = 0; this.sonGx = o.gx; } else if (++this.gormeT > 180) { this.fark = 0; this.durumAyarla(T.gizli ? 'gizli' : 'devriye'); break; }
+        const hx = gor || this.sonGx == null ? o.gx : this.sonGx;      // görmüyorsa son gördüğü yere (Gölge Adımı ile arkasına geçilir)
+        this.yonel(Math.sign(hx - gx));
         const dy = Math.abs(o.gy + 15 - this.merkez().gy);
-        if (Math.abs(dx) < S.menzil && dy < 30 && !p.olu) { this.durumAyarla('uyari'); D.ses('uyari'); break; }
-        hedefVx = this.face * T.kovala;
+        if (gor && Math.abs(dx) < S.menzil && dy < 30 && !p.olu && Math.sign(dx) === this.face) { this.durumAyarla('uyari'); D.ses('uyari'); break; }
+        hedefVx = !gor && Math.abs(hx - gx) < 8 ? 0 : this.face * T.kovala;
         // uçurum ve duvar kontrolü
         const onX = Math.floor((this.x + (this.face > 0 ? this.w + 2 : -2)) / TS), ayak = Math.floor((this.y + this.h + 2) / TS);
         if (R.tile(onX, ayak) === '.' && R.tile(onX, ayak + 1) === '.' || R.solid(onX, ayak - 1) && R.solid(onX, ayak - 2)) hedefVx = 0;
@@ -123,7 +124,8 @@ class Dusman {
         break;
       }
       case 'toparlan': { if (this.dt > S.top) this.durumAyarla('kovala'); break; }
-      case 'sendele': { if (this.dt > 60) { this.denge = T.denge; this.durumAyarla('kovala'); } break; }
+      case 'sendele': { if (this.dt > 60) { this.denge = T.denge; this.gard = T.gard || 0; this.durumAyarla('kovala'); } break; }
+      case 'tuzak': { if (this.dt > this.tuzakT) { this.denge = T.denge; this.durumAyarla('kovala'); } break; }
       case 'sersem': {                                  // sisli: Bitir ya da Bağışla bekler
         if (this.dt > 220) { this.denge = T.denge; this.durumAyarla('kovala'); }
         break;
@@ -135,14 +137,14 @@ class Dusman {
     }
     // fizik
     if (this.durum === 'saldiri' && S.sicra) this.vx = hedefVx;
-    else if (this.durum === 'itilme') { }
+    else if (this.durum === 'tuzak') { this.vx = 0; }
     else this.vx += (hedefVx - this.vx) * 0.25;
     if (this.itme) { this.vx = this.itme; this.itme *= 0.8; if (Math.abs(this.itme) < 0.2) this.itme = 0; }
     this.vy = Math.min(MAXFALL, this.vy + GRAV);
     moveBody(this, R, false);
     if (this.y > R.h * TS + 40) { this.sil = true; this.canli = false; }
     // gövde teması (pusucu ve sıçrayan): az hasar
-    if (this.canli && this.durum !== 'gizli' && this.durum !== 'sersem' && this.durum !== 'teslim' && this.durum !== 'sendele' && this.temas(D)) D.oyuncuVur(1, gx);
+    if (this.canli && this.durum !== 'gizli' && !ACIK_DURUM.has(this.durum) && this.temas(D)) D.oyuncuVur(1, gx);
   }
   temas(D) { const a = this.kutu(D), p = D.p, o = D.aktif, b = { x0: o.x * TS + p.x + 1, x1: o.x * TS + p.x + p.w - 1, y0: o.y * TS + p.y + 2, y1: o.y * TS + p.y + p.h }; return this.tur === 'pusucu' && Savas.kutuKes(a, b); }
   saldiriKontrol(D) {
@@ -158,13 +160,28 @@ class Dusman {
     this.saldirildi = true;
     if (!this.canli || this.durum === 'olu') return 'yok';
     const D = Dunya;
+    // Eftu'nun suikastı: fark edilmeden arkadan. Boss'u indirmez (büyük hasar); sisliyi sersemletir (Bitir / Bağışla seçimi korunur)
+    if (o.suikast) {
+      this.fark = 2; this.parla = 6; this.itme = o.yon * 1.5;
+      if (this.T.boss) { this.can -= HIS_AYAR.eftu.suikastBoss; if (this.can <= 0) { this.ol(D, 'bitir'); } else if (this.durum !== 'acil') this.durumAyarla('kovala'); return 'suikast'; }
+      if (this.T.bagislanir) { this.denge = 0; if (this.baltaVar) { this.baltaVar = false; D.varliklar.push(new YerEsya('balta', this.oda, this.x, this.y + 14)); } this.durumAyarla('sersem'); D.ses('sersem'); return 'suikast'; }
+      this.can = 0; this.ol(D, 'bitir'); return 'suikast';
+    }
     if (this.durum === 'gizli') { this.farkEt(D); }
-    if (this.fark < 2 && this.durum !== 'sersem' && this.durum !== 'teslim') { this.fark = 2; if (this.durum !== 'acil') this.durumAyarla('kovala'); }
-    // kalkan: önden gelen vuruşu tutar
-    if (this.kalkan && !o.arka && !o.yukaridan && this.durum !== 'sendele' && this.durum !== 'teslim') {
-      if (o.kalkanCek) { this.kalkan = false; this.durumAyarla('sendele'); this.dt = 20; D.ses('kirildi'); const m = this.merkez(); D.patla(m.gx, m.gy, 10, [PAL.tas[0], PAL.kehribar[1]], 2); return 'kirdi'; }
-      if (o.kalkanKir) { this.denge = 0; }
-      else { this.itme = o.yon * 1.2; return 'blok'; }
+    if (this.fark < 2 && !ACIK_DURUM.has(this.durum)) { this.fark = 2; if (this.durum !== 'acil') this.durumAyarla('kovala'); }
+    // kalkan: önden gelen vuruşu tutar (açıkken, toparlanırken, yukarıdan ve arkadan tutmaz)
+    if (this.kalkan && !o.arka && !o.yukaridan && !ACIK_DURUM.has(this.durum) && !(this.T.toparlanAcik && this.durum === 'toparlan')) {
+      const m = this.merkez();
+      if (o.kalkanCek) { this.kalkan = false; this.durumAyarla('sendele'); this.dt = 20; D.ses('kirildi'); D.patla(m.gx, m.gy, 10, [PAL.tas[0], PAL.kehribar[1]], 2); return 'kirdi'; }
+      if (o.kalkanKir) { this.kalkan = false; this.denge = 0; D.ses('kirildi'); D.patla(m.gx, m.gy, 14, [PAL.tas[0], PAL.tas[1], PAL.kehribar[1]], 2.4); }    // kalkan parçalanır
+      else {
+        this.gard -= o.gardKir || 1; this.itme = o.yon * 1.2;
+        if (this.gard <= 0) {                     // gard açıldı: sendeler, o sırada kalkan tutmaz
+          this.gard = this.T.gard || 0; this.durumAyarla('sendele'); this.dt = 60 - (this.T.gardAcik || 60);
+          D.ses('denge'); D.patla(m.gx, m.gy, 10, [PAL.kemik[0], PAL.kehribar[4]], 2); return 'kirdi';
+        }
+        return 'blok';
+      }
     }
     this.can -= h; this.denge -= o.denge; this.parla = 4;
     this.itme = o.yon * (o.itme || 1) * (this.tur === 'pusucu' ? 1.5 : 1);
@@ -210,7 +227,7 @@ class Dusman {
       if (this.durum === 'uyari') { poz = 'saldir'; kare = 0; }
       else if (this.durum === 'saldiri') { poz = 'saldir'; kare = this.dt < this.T.saldiri.akt / 2 ? 1 : 2; }
       else if (this.durum === 'toparlan') { poz = 'saldir'; kare = 3; }
-      else if (this.durum === 'sendele' || this.durum === 'sersem') { poz = 'sendele'; kare = (this.anim >> 4) % 2; }
+      else if (this.durum === 'sendele' || this.durum === 'sersem' || this.durum === 'tuzak') { poz = 'sendele'; kare = this.durum === 'tuzak' ? 0 : (this.anim >> 4) % 2; }
       else if (this.durum === 'teslim') { poz = 'in'; kare = 0; }
       else if (this.durum === 'olu') { poz = 'olum'; kare = Math.min(3, this.dt >> 3); }
       else if (this.durum === 'bagislandi') { tip = this.dt > 40 ? 'koylu' : tip; poz = hiz > 0.2 ? 'kos' : 'dur'; kare = hiz > 0.2 ? (this.anim >> 3) % 8 : 0; silah = undefined; }
@@ -233,6 +250,13 @@ class Dusman {
       const mx = Math.round(x + this.w / 2), my = Math.round(y - (this.tur === 'pusucu' ? 10 : 16));
       text(g, this.durum === 'supheli' ? '?' : '!', mx, my, 8, this.durum === 'supheli' ? PAL.kemik[0] : PAL.tehlike[2], 'center', 700);
     }
+    // Eşref zayıf noktayı görür: kalkan kayışı (kehribar kıvılcım) ve açıktaki düşmanın üstünde nişan
+    if (D.p && D.p.kim === 'esref' && this.canli && this.tur !== 'pusucu') {
+      const mx = Math.round(x + this.w / 2), my = Math.round(y + 12);
+      if (this.kalkan && (D.t >> 3) % 3) { g.fillStyle = PAL.kehribar[4]; g.fillRect(mx + this.face * 7, my, 1, 2); }
+      if (ACIK_DURUM.has(this.durum)) { g.fillStyle = PAL.kehribar[3]; for (const [ax, ay] of [[-7, -4], [6, -4], [-7, 4], [6, 4]]) g.fillRect(mx + ax, my + ay, 2, 1); }
+    }
+    if (this.durum === 'tuzak') { const mx = Math.round(x + this.w / 2), my = Math.round(y + this.h); g.fillStyle = PAL.tas[1]; g.fillRect(mx - 5, my - 3, 11, 2); g.fillStyle = PAL.kemik[0]; for (let i = -4; i <= 4; i += 2) g.fillRect(mx + i, my - 5, 1, 2); }
     if (this.durum === 'sersem' || this.durum === 'teslim') { const mx = Math.round(x + this.w / 2), my = Math.round(y - 8); for (let i = 0; i < 3; i++) { const a = D.t / 12 + i * 2.1; g.fillStyle = PAL.kemik[0]; g.fillRect(mx + Math.round(Math.cos(a) * 6), my + Math.round(Math.sin(a) * 2), 1, 1); } }
   }
   /* Yaprak Pusucu: gizliyken yaprak yığını; açılınca dalları diken diken, iki soluk göz */

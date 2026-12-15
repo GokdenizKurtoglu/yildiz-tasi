@@ -6,29 +6,12 @@
    - Şarjlı vuruş: X'i 34 kare basılı tut, bırak → ağır yarma (hasar 3, denge 5, duraklama 6, büyük sarsıntı).
    - Denge (poise): her vuruş düşmanın dengesini düşürür; sıfırlanınca sendeler (sisli: sersemler → Bitir / Bağışla).
    - Araçlar iki yuvada (A, S); kayıt fenerinde değiştirilir. Fener: basılı; zincir: kanca/çekme; kuburluk: tek atım, uzun dolum; testi: alan patlaması.
+   Kahramanların oyun tarzları (HİS TURU 1; GDD > 3.1): Göko üçlü kesik + atılma kesiği + şarjlı yarma; Eftu arkadan kritik, fark edilmeden suikast,
+   Gölge Adımı; Mete balyoz şok dalgası, kalkan söker, zırhlı hücum, çakılma; Eşref cıvata, şarjlı delici cıvata, kapan, geçici platform.
    Kan yok: hasarda kırmızı kıvılcım (ART > 8). */
 
-const SALDIRI = {
-  //            poz         haz akt top hasar denge durak  kutu [ileri x0, x1, üst y0, y1] (gövde ortasına göre)  itme  adım
-  yan:      { poz: 'saldir',    haz: 4, akt: 4, top: 10, hasar: 1, denge: 1, durak: 3, kutu: [-2, 30, -6, 24], itme: 1.8, adim: 1.0, ses: 'pala', sars: 2 },
-  yukari:   { poz: 'saldirY',   haz: 3, akt: 5, top: 10, hasar: 1, denge: 1, durak: 3, kutu: [-12, 18, -30, 6], itme: 1.2, adim: 0, ses: 'pala', sars: 2 },
-  hava:     { poz: 'havaKesik', haz: 2, akt: 8, top: 6, hasar: 1, denge: 1, durak: 3, kutu: [-20, 26, -14, 28], itme: 1.6, adim: 0, ses: 'pala', sars: 2, hava: true },
-  pike:     { poz: 'pike',      haz: 4, akt: 40, top: 6, hasar: 1, denge: 2, durak: 3, kutu: [-6, 12, 22, 42], itme: 0.8, adim: 0, ses: 'pala', sars: 3, hava: true, pike: true },
-  agir:     { poz: 'agir',      haz: 3, akt: 6, top: 18, hasar: 3, denge: 5, durak: 6, kutu: [-4, 40, -12, 28], itme: 3.6, adim: 2.2, ses: 'agir', sars: 8 },
-  balta:    { poz: 'agir',      haz: 9, akt: 5, top: 16, hasar: 3, denge: 4, durak: 5, kutu: [-2, 28, -8, 26], itme: 2.8, adim: 1.4, ses: 'agir', sars: 6, silah: 'balta' },
-  // kısa bölüm kahramanları (3.8)
-  hancer:   { poz: 'saldir',    haz: 2, akt: 3, top: 5, hasar: 1, denge: 1, durak: 2, kutu: [-2, 20, -4, 22], itme: 1.0, adim: 0.6, ses: 'hancer', sars: 1 },
-  balyoz:   { poz: 'agir',      haz: 12, akt: 6, top: 20, hasar: 4, denge: 6, durak: 6, kutu: [-4, 34, -10, 30], itme: 4.0, adim: 1.0, ses: 'agir', sars: 9 },
-  arbalet:  { poz: 'atis',      haz: 6, akt: 2, top: 14, hasar: 0, denge: 0, durak: 0, kutu: null, itme: 0, adim: 0, ses: 'arbalet', sars: 0, mermi: 'cıvata' },
-};
-const SARJ_SURE = 34;
-
-const ARAC = {
-  fener:    { ad: 'Bekçi Feneri', kisa: 'Fener', tur: 'basili' },
-  zincir:   { ad: 'Çeki Zinciri', kisa: 'Zincir', tur: 'bas', bekleme: 40 },
-  kuburluk: { ad: 'Kuburluk', kisa: 'Kuburluk', tur: 'bas', dolum: 75, sayac: 'barut' },
-  testi:    { ad: 'Barut Testisi', kisa: 'Testi', tur: 'bas', bekleme: 30, sayac: 'testi' },
-};
+/* SALDIRI, SARJ_SURE, MERMI, ARAC ve kahraman yetenek sayıları js/dunya/his_ayar.js'te (tek ayar yeri). */
+const AGIR_SALDIRI = new Set(['agir', 'balta', 'balyoz', 'yan3', 'hucum', 'delici']);   // zincirlenmez, toparlanması uzun
 
 const Savas = {
   s: null,              // etkin saldırı { tanim, t, vurulan: Set, sonuc }
@@ -36,8 +19,8 @@ const Savas = {
   donma: 0,             // vuruş duraklaması
   efekt: [],            // kesik yayları, namlu alevi, patlama halkası
   bekleme: { zincir: 0, testi: 0 }, dolum: 0, aracAnim: null,
-  bagislaT: 0, bagislaHedef: null, sonVurus: null,
-  sifirla() { this.s = null; this.sarj = 0; this.donma = 0; this.efekt = []; this.bekleme = { zincir: 0, testi: 0 }; this.dolum = 0; this.aracAnim = null; this.bagislaT = 0; this.bagislaHedef = null; },
+  bagislaT: 0, bagislaHedef: null, sonVurus: null, komboSon: null,
+  sifirla() { this.komboSon = null; this.s = null; this.sarj = 0; this.donma = 0; this.efekt = []; this.bekleme = { zincir: 0, testi: 0 }; this.dolum = 0; this.aracAnim = null; this.bagislaT = 0; this.bagislaHedef = null; },
 
   /* -------- hedefler: düşmanlar (Dusman) ve test hedefleri; hepsi Dunya.varliklar'da, vurul(h, o) yöntemiyle -------- */
   hedefler(D) { const K = D.komsular(D.aktif); return D.varliklar.filter(v => v.vurul && !v.sil && K.has(v.oda) && v.canli !== false); },
@@ -62,15 +45,18 @@ const Savas = {
     else if (!this.aracAnim) this.saldiriBasla(D, G);
     if (!this.s && !this.aracAnim) p.silah = p.kapma ? p.kapma.tur : null;
   },
+  sarjSure(kim) { return kim === 'esref' ? HIS_AYAR.esref.sarjSure : SARJ_SURE; },
   saldiriBasla(D, G) {
-    const p = D.p, kim = p.kim;
-    // şarj: tuş basılıyken say; bırakınca dolmuşsa ağır yarma
-    if (G.vurBasili && p.onGround && kim === 'goko' && !p.kapma) { this.sarj++; if (this.sarj === SARJ_SURE) { D.ses('sarj'); D.patla(this.oyuncuMerkez(D).gx, this.oyuncuMerkez(D).gy + 14, 6, [PAL.kehribar[3], PAL.kehribar[4]], 0.8); } }
-    else if (this.sarj >= SARJ_SURE && !G.vurBasili) { this.sarj = 0; return this.baslat(D, 'agir'); }
+    const p = D.p, kim = p.kim, SS = this.sarjSure(kim), sarjli = kim === 'goko' && !p.kapma || kim === 'esref';
+    // şarj: tuş basılıyken say; bırakınca dolmuşsa ağır yarma (Göko) ya da delici cıvata (Eşref)
+    if (G.vurBasili && p.onGround && sarjli && p.durum !== 'kac') { this.sarj++; if (this.sarj === SS) { D.ses('sarj'); D.patla(this.oyuncuMerkez(D).gx, this.oyuncuMerkez(D).gy + 14, 6, [PAL.kehribar[3], PAL.kehribar[4]], 0.8); } }
+    else if (this.sarj >= SS && !G.vurBasili) { this.sarj = 0; p.saldirTampon = 0; return this.baslat(D, kim === 'esref' ? 'delici' : 'agir'); }
     else if (!G.vurBasili) this.sarj = 0;
-    if (this.sarj > 10 && p.onGround) { p.poz = 'sarj'; p.kare = this.sarj >= SARJ_SURE ? (D.t >> 2) % 2 : 0; p.vx *= 0.6; p.silah = null; }
+    if (this.sarj > 10 && p.onGround) { p.poz = kim === 'esref' ? 'atis' : 'sarj'; p.kare = kim === 'esref' ? 0 : this.sarj >= SS ? (D.t >> 2) % 2 : 0; p.vx *= 0.6; p.silah = null; }
+    // Göko: kaçışın içinde X → atılma kesiği (kaçışın hızıyla ileri)
+    if (p.saldirTampon > 0 && p.durum === 'kac' && kim === 'goko' && !p.kapma && HIS_AYAR.goko.atilmaKesik) { p.saldirTampon = 0; p.durum = 'normal'; p.kacBekle = p.H.kacBekleme; return this.baslat(D, 'atilma'); }
     if (!(p.saldirTampon > 0) || p.durum === 'kac' || p.durum === 'tutun' || p.durum === 'cakil') return;
-    if (this.sarj > 0 && this.sarj < SARJ_SURE && G.vurBasili && !G.vur && p.saldirTampon < Lider.HIZ.saldirTampon - 1) return;
+    if (this.sarj > 0 && this.sarj < SS && G.vurBasili && !G.vur && p.saldirTampon < Lider.HIZ.saldirTampon - 1) return;
     p.saldirTampon = 0;
     if (kim === 'eftu') return this.baslat(D, 'hancer');
     if (kim === 'mete') return this.baslat(D, 'balyoz');
@@ -78,12 +64,15 @@ const Savas = {
     if (p.kapma) return this.baslat(D, 'balta');
     if (!p.onGround && G.asagi) return this.baslat(D, 'pike');
     if (G.yukariBasili) return this.baslat(D, 'yukari');
-    return this.baslat(D, p.onGround ? 'yan' : 'hava');
+    if (!p.onGround) return this.baslat(D, 'hava');
+    // üçlü kesik: önceki kesik az önce bittiyse dizinin sonraki halkası
+    const K = this.komboSon, onceki = K && D.t - K.t <= HIS_AYAR.goko.komboPencere ? K.ad : null;
+    return this.baslat(D, onceki === 'yan' ? 'yan2' : onceki === 'yan2' ? 'yan3' : 'yan');
   },
   baslat(D, ad) {
     const p = D.p, T = SALDIRI[ad];
-    this.s = { ad, T, t: 0, vurulan: new Set(), sonuc: null, kombo: this.sonVurus && D.t - this.sonVurus < 30 ? 1 : 0 };
-    p.durum = 'saldir'; this.sarj = 0;
+    this.s = { ad, T, t: 0, vurulan: new Set(), sonuc: null, kombo: T.ters ? 1 : 0 };
+    p.durum = 'saldir'; this.sarj = 0; this.komboSon = null;
     if (T.adim && p.onGround) p.vx = p.face * T.adim;
   },
   saldiriAdim(D, G) {
@@ -99,19 +88,35 @@ const Savas = {
     if (T.poz === 'havaKesik' && faz !== 'haz') p.kare = Math.min(3, Math.floor((S.t - T.haz) / 2));
     if (faz === 'akt' && S.t === T.haz + 1) {
       D.ses(T.ses); D.gurultu(p, 60);
-      if (T.mermi) this.mermiAt(D, 'civata');
+      if (T.mermi) this.mermiAt(D, T.mermi);
       else this.efekt.push({ tur: 'yay', ad: S.ad, t: 9, face: p.face, gx: this.oyuncuMerkez(D).gx, gy: this.oyuncuMerkez(D).gy, kombo: S.kombo });
     }
     if (T.pike && faz === 'akt') { p.vy = 6.5; p.vx *= 0.9; }
     if (T.hava && faz !== 'haz' && p.onGround && !T.pike) { /* yere değince havadaki kesik biter */ S.t = Math.max(S.t, T.haz + T.akt); }
     if (faz === 'akt' && T.kutu) this.vurusKontrol(D, S);
+    if (T.dalga && faz === 'akt' && S.t === T.haz + 1 && p.onGround) this.dalga(D, S);           // Mete: balyoz yere iner, şok dalgası
+    if (S.ad === 'hucum' && faz === 'akt') p.vx = p.face * T.adim;                                // Mete: hücum hızını korur
     if (T.pike && faz === 'akt' && p.onGround) { S.t = T.haz + T.akt; D.ses('stomp'); D.toz(p, 6); }
     // toparlanmada kaçış ve zıplama iptal eder (Lider.update kaçışı başlatır)
     if (faz === 'top' && (G.kac || (G.zipla && p.onGround))) { this.bitir(D); return; }
-    if (faz === 'top' && S.ad !== 'agir' && S.ad !== 'balta' && S.ad !== 'balyoz' && p.saldirTampon > 0 && S.t > T.haz + T.akt + 3) { this.bitir(D); return; }   // zincirleme
+    if (faz === 'top' && !AGIR_SALDIRI.has(S.ad) && p.saldirTampon > 0 && S.t > T.haz + T.akt + 3) { this.bitir(D); return; }   // zincirleme
     if (S.t >= toplam) this.bitir(D);
   },
-  bitir(D) { this.s = null; if (D.p.durum === 'saldir') D.p.durum = 'normal'; },
+  bitir(D) { const S = this.s; this.komboSon = S && (S.ad === 'yan' || S.ad === 'yan2') ? { ad: S.ad, t: D.t } : null; this.s = null; if (D.p.durum === 'saldir') D.p.durum = 'normal'; },
+  /* Mete: balyozun şok dalgası. Ana vuruşun değmediği, yerdeki yakın düşmanları sarsar (iki yana). */
+  dalga(D, S) {
+    const A = HIS_AYAR.mete, { gx, gy } = this.oyuncuMerkez(D), ay = gy + 30;
+    D.sarsinti = Math.max(D.sarsinti, 6); D.toz(D.p, 10);
+    this.efekt.push({ tur: 'halka', gx: gx + D.p.face * 20, gy: ay - 2, r: A.dalgaR, t: 12, t0: 12 });
+    for (const h of this.hedefler(D)) {
+      if (S.vurulan.has(h)) continue;
+      const k = h.kutu(D), hx = (k.x0 + k.x1) / 2;
+      if (Math.abs(hx - gx) > A.dalgaR + 6 || Math.abs(k.y1 - ay) > 18) continue;
+      S.vurulan.add(h);
+      const yon = Math.sign(hx - gx) || D.p.face, r = h.vurul(A.dalgaHasar, { denge: A.dalgaDenge, yon, itme: A.dalgaItme, tur: 'dalga', arka: true, yukaridan: true });
+      this.vurusSonucu(D, r, { durak: 2, sars: 3 }, hx, k.y1 - 6, yon);
+    }
+  },
   vurusKontrol(D, S) {
     const T = S.T, K = this.dunyaKutusu(D, T.kutu), p = D.p;
     let vurdu = false;
@@ -120,11 +125,15 @@ const Savas = {
       const hk = h.kutu(D);
       if (!this.kutuKes(K, hk)) continue;
       S.vurulan.add(h);
-      const yon = Math.sign((hk.x0 + hk.x1) / 2 - (K.x0 + K.x1) / 2) || p.face;
-      const golge = D.golge > 0 && h.face === yon;                // Gölge efsunu: arkadan vuruş iki kat, vurunca görünürsün
-      const r = h.vurul(T.hasar * (p.kim === 'mete' ? 2 : 1) * (golge ? 2 : 1), { denge: T.denge * (golge ? 2 : 1), yon, itme: T.itme, tur: S.ad, arka: h.face === yon, yukaridan: S.ad === 'pike' });
+      const yon = Math.sign((hk.x0 + hk.x1) / 2 - (K.x0 + K.x1) / 2) || p.face, arka = h.face === yon;
+      let hasar = T.hasar, denge = T.denge, ozel = null;
+      if (p.kim === 'eftu') {                                     // Eftu: fark edilmeden (ya da görünmezken) arkadan suikast; arkadan ya da açıktayken kritik
+        if (arka && h.canli && (h.fark < 2 || D.golge > 0) && !ACIK_DURUM.has(h.durum)) ozel = 'suikast';
+        else if (arka || ACIK_DURUM.has(h.durum)) { hasar *= HIS_AYAR.eftu.kritikCarpan; denge *= 2; ozel = 'kritik'; }
+      } else if (D.golge > 0 && arka) { hasar *= 2; denge *= 2; }            // Gölge efsunu: arkadan vuruş iki kat, vurunca görünürsün
+      const r = h.vurul(hasar, { denge, yon, itme: T.itme, tur: S.ad, arka, yukaridan: S.ad === 'pike', gardKir: T.gardKir, kalkanKir: T.kalkanKir, suikast: ozel === 'suikast' });
       if (D.golge > 0) D.golge = 0;
-      this.vurusSonucu(D, r, T, (Math.max(K.x0, hk.x0) + Math.min(K.x1, hk.x1)) / 2, (Math.max(K.y0, hk.y0) + Math.min(K.y1, hk.y1)) / 2, yon);
+      this.vurusSonucu(D, r, T, (Math.max(K.x0, hk.x0) + Math.min(K.x1, hk.x1)) / 2, (Math.max(K.y0, hk.y0) + Math.min(K.y1, hk.y1)) / 2, yon, r === 'blok' ? null : ozel);
       if (r !== 'yok') vurdu = true;
     }
     // kalın sarmaşık: yalnız balta (ve Kor efsunu) keser
@@ -132,7 +141,15 @@ const Savas = {
     if (vurdu && T.pike) { p.vy = -5.4; p.canDouble = true; p.havaKac = true; p.glideT = 0; this.bitir(D); D.ses('jump2'); }
     if (vurdu) this.sonVurus = D.t;
   },
-  vurusSonucu(D, r, T, gx, gy, yon) {
+  vurusSonucu(D, r, T, gx, gy, yon, ozel) {
+    if (r === 'suikast' || ozel === 'kritik' && r !== 'yok') {           // Eftu: suikast ve kritik ayrı görünür (beyaz kesik, uzun duraklama)
+      const su = r === 'suikast';
+      this.donma = Math.max(this.donma, su ? 9 : T.durak + 2); D.sarsinti = Math.max(D.sarsinti, su ? 8 : 4);
+      D.ses(su ? 'denge' : 'vurus'); if (su) D.ses('kirildi');
+      D.patla(gx, gy, su ? 22 : 12, [PAL.kemik[0], PAL.kehribar[4], PAL.tehlike[2]], su ? 2.8 : 2.2);
+      this.efekt.push({ tur: 'kritik', gx, gy, t: su ? 16 : 10, t0: su ? 16 : 10, yazi: su ? 'suikast' : 'kritik' });
+      return;
+    }
     if (r === 'vurdu' || r === 'kirdi') {
       this.donma = Math.max(this.donma, T.durak + (r === 'kirdi' ? 2 : 0)); D.sarsinti = Math.max(D.sarsinti, T.sars + (r === 'kirdi' ? 3 : 0));
       D.ses(r === 'kirdi' ? 'denge' : 'vurus'); D.patla(gx, gy, r === 'kirdi' ? 14 : 8, [PAL.tehlike[2], PAL.kehribar[3], PAL.kemik[0]], 2.2);
@@ -170,8 +187,9 @@ const Savas = {
     }
   },
   mermiAt(D, tur) {
-    const p = D.p, { gx, gy } = this.oyuncuMerkez(D);
-    D.varliklar.push(new Mermi(tur, D.aktif.id, gx + p.face * 10, gy + 14, p.face * 5.5, 0));
+    const p = D.p, { gx, gy } = this.oyuncuMerkez(D), M = MERMI[tur] || MERMI.civata;
+    D.varliklar.push(new Mermi(tur, D.aktif.id, gx + p.face * 10, gy + 14, p.face * M.hiz, 0));
+    if (tur === 'delici') { D.sarsinti = Math.max(D.sarsinti, 3); p.vx = -p.face * 1.2; }
   },
   zincirAt(D, G) {
     const p = D.p, { gx, gy } = this.oyuncuMerkez(D), yukari = G.yukariBasili;
@@ -199,7 +217,7 @@ const Savas = {
     D.ses('kuburluk'); D.gurultu(p, 240); D.sarsinti = Math.max(D.sarsinti, 6); p.vx = -p.face * 1.6;
     D.patla(gx + p.face * 16, y, 8, [PAL.kehribar[4], PAL.kehribar[3], PAL.tas[1]], 1.5);
     for (let i = 0; i < 6; i++) D.parca.push({ x: gx + p.face * 16, y: y - 2, vx: p.face * (0.3 + Math.random() * 0.5), vy: -0.2 - Math.random() * 0.3, life: 50 + Math.random() * 30 | 0, c: PAL.tas[i % 2], g: -0.005 });
-    if (vurulan) { const r = vurulan.vurul(4, { denge: 8, yon: p.face, itme: 3.2, tur: 'kuburluk', arka: vurulan.face === p.face, kalkanKir: true }); this.vurusSonucu(D, r, { durak: 6, sars: 6 }, x, y, p.face); }
+    if (vurulan) { const r = vurulan.vurul(ARAC.kuburluk.hasar, { denge: ARAC.kuburluk.denge, yon: p.face, itme: 3.2, tur: 'kuburluk', arka: vurulan.face === p.face, kalkanKir: true }); this.vurusSonucu(D, r, { durak: 6, sars: 6 }, x, y, p.face); }
   },
   testiAt(D) {
     const d = D.d, p = D.p;
@@ -235,6 +253,13 @@ const Savas = {
         const y = Math.round(e.gy - ky); g.globalAlpha = e.t / 6;
         g.fillStyle = PAL.kehribar[4]; g.fillRect(Math.round(Math.min(e.gx, e.x1) - kx), y, Math.round(Math.abs(e.x1 - e.gx)), 1);
         g.fillStyle = PAL.kehribar[3]; g.fillRect(Math.round(e.gx - kx) - 3, y - 3, 7, 7); g.globalAlpha = 1;
+      } else if (e.tur === 'kritik') {
+        const k = 1 - e.t / e.t0, x = Math.round(e.gx - kx), y = Math.round(e.gy - ky), r = 4 + k * (e.yazi === 'suikast' ? 14 : 9);
+        g.globalAlpha = 1 - k; g.fillStyle = PAL.kemik[0];
+        for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.fillRect(x + Math.round(Math.cos(a) * r), y + Math.round(Math.sin(a) * r), i % 2 ? 1 : 2, 1); }
+        g.fillRect(x - Math.round(r), y, Math.round(r * 2), 1);
+        if (e.yazi === 'suikast') text(g, 'suikast', x, y - 14 - Math.round(k * 6), 8, PAL.kemik[0], 'center', 700);
+        g.globalAlpha = 1;
       } else if (e.tur === 'halka') {
         const k = 1 - e.t / e.t0, r = e.r * (0.3 + k * 0.7); g.strokeStyle = k < 0.5 ? PAL.kehribar[4] : PAL.kehribar[2]; g.globalAlpha = 1 - k; g.lineWidth = 2;
         g.beginPath(); g.arc(Math.round(e.gx - kx), Math.round(e.gy - ky), r, 0, 7); g.stroke(); g.globalAlpha = 1;
@@ -242,12 +267,13 @@ const Savas = {
     }
     // şarj parıltısı
     const p = D.p;
-    if (this.sarj > 10 && !this.s) { const { gx, gy } = this.oyuncuMerkez(D), dolu = this.sarj >= SARJ_SURE; if (dolu ? (D.t >> 1) % 2 : (D.t >> 3) % 2) { g.fillStyle = dolu ? PAL.kehribar[4] : PAL.kehribar[2]; g.fillRect(Math.round(gx - kx - p.face * 9), Math.round(gy - ky + 20), 2, 2); } }
+    if (this.sarj > 10 && !this.s) { const { gx, gy } = this.oyuncuMerkez(D), dolu = this.sarj >= this.sarjSure(p.kim); if (dolu ? (D.t >> 1) % 2 : (D.t >> 3) % 2) { g.fillStyle = dolu ? PAL.kehribar[4] : PAL.kehribar[2]; g.fillRect(Math.round(gx - kx - p.face * 9), Math.round(gy - ky + 20), 2, 2); } }
   },
   /* kesik yayı: kemik beyazı çekirdek, kehribar kenar; dithering ile söner */
   yayCiz(g, e, kx, ky) {
     const k = 1 - e.t / 9, f = e.face, cx = e.gx - kx, cy = e.gy - ky;
-    const Y = { yan: [10, 22, -70, 70, 12], yukari: [2, -2, -170, -10, 15], hava: [4, 14, 0, 360, 17], agir: [12, 18, -90, 80, 22], balta: [10, 18, -80, 70, 17], hancer: [8, 16, -40, 40, 10], balyoz: [12, 18, -100, 60, 20], pike: [0, 34, 60, 120, 8] }[e.ad];
+    const Y = { yan: [12, 20, -75, 75, 20], yan2: [12, 20, -75, 75, 20], yan3: [12, 18, -95, 85, 27], atilma: [10, 20, -40, 40, 26], yukari: [2, -2, -170, -10, 21], hava: [4, 14, 0, 360, 22],
+      agir: [14, 16, -95, 85, 30], balta: [12, 18, -80, 70, 21], hancer: [8, 16, -45, 45, 15], balyoz: [14, 18, -105, 65, 26], pike: [0, 34, 60, 120, 10] }[e.ad];
     if (!Y) return;
     const [ox, oy, a0, a1, R] = Y, yon = e.kombo ? -1 : 1;
     for (let i = 0; i <= 24; i++) {
@@ -264,15 +290,45 @@ const Savas = {
 
 /* ---------------- mermiler ve atılanlar (varlık) ---------------- */
 class Mermi {
-  constructor(tur, oda, gx, gy, vx, vy) { Object.assign(this, { tur, oda, gx, gy, vx, vy, t: 0 }); }
+  constructor(tur, oda, gx, gy, vx, vy) { Object.assign(this, { tur, oda, gx, gy, vx, vy, t: 0, M: MERMI[tur] || MERMI.civata, vurulan: new Set() }); }
   update(D) {
+    const M = this.M;
     this.t++; this.gx += this.vx; this.gy += this.vy;
     const R = D.odaBul(Math.floor(this.gx / TS), Math.floor(this.gy / TS));
-    if (!R || this.t > 90 || R.solid(Math.floor(this.gx / TS) - R.x, Math.floor(this.gy / TS) - R.y)) { this.sil = true; D.patla(this.gx, this.gy, 4, [PAL.kabuk[3], PAL.tas[1]], 1); return; }
-    for (const h of Savas.hedefler(D)) { const k = h.kutu(D); if (this.gx >= k.x0 && this.gx <= k.x1 && this.gy >= k.y0 && this.gy <= k.y1) {
-      const r = h.vurul(2, { denge: 3, yon: Math.sign(this.vx), itme: 2, tur: 'civata', arka: h.face === Math.sign(this.vx) }); Savas.vurusSonucu(D, r, { durak: 3, sars: 2 }, this.gx, this.gy, Math.sign(this.vx)); this.sil = true; return; } }
+    if (!R || this.t > M.omur || R.solid(Math.floor(this.gx / TS) - R.x, Math.floor(this.gy / TS) - R.y)) { this.sil = true; D.patla(this.gx, this.gy, 4, [PAL.kabuk[3], PAL.tas[1]], 1); return; }
+    for (const h of Savas.hedefler(D)) { const k = h.kutu(D); if (this.vurulan.has(h) || !(this.gx >= k.x0 && this.gx <= k.x1 && this.gy >= k.y0 && this.gy <= k.y1)) continue;
+      this.vurulan.add(h);
+      const yon = Math.sign(this.vx), zayif = ACIK_DURUM.has(h.durum) ? HIS_AYAR.esref.zayifCarpan : 1;      // Eşref zayıf noktayı görür: açıktaki düşmana iki kat
+      const r = h.vurul(M.hasar * zayif, { denge: M.denge * zayif, yon, itme: M.itme, tur: this.tur, arka: h.face === yon, kalkanKir: M.kalkanKir });
+      Savas.vurusSonucu(D, r, { durak: this.tur === 'delici' ? 5 : 3, sars: this.tur === 'delici' ? 5 : 2 }, this.gx, this.gy, yon, zayif > 1 && r !== 'blok' ? 'kritik' : null);
+      if (r === 'blok' || this.vurulan.size >= (M.deler || 1)) { this.sil = true; return; }
+    }
   }
-  draw(g, D, kx, ky) { const x = Math.round(this.gx - kx), y = Math.round(this.gy - ky); g.fillStyle = PAL.kabuk[4]; g.fillRect(x - 4, y, 7, 1); g.fillStyle = PAL.kemik[0]; g.fillRect(x + (this.vx > 0 ? 3 : -4), y, 1, 1); }
+  draw(g, D, kx, ky) {
+    const x = Math.round(this.gx - kx), y = Math.round(this.gy - ky), u = this.tur === 'delici' ? 10 : 7;
+    g.fillStyle = this.tur === 'delici' ? PAL.kehribar[3] : PAL.kabuk[4]; g.fillRect(this.vx > 0 ? x - u + 3 : x - 3, y, u, 1);
+    g.fillStyle = PAL.kemik[0]; g.fillRect(x + (this.vx > 0 ? 3 : -4), y, 1, 1);
+    if (this.tur === 'delici') { g.globalAlpha = 0.5; g.fillRect(this.vx > 0 ? x - 18 : x + 4, y, 14, 1); g.globalAlpha = 1; }
+  }
+}
+/* Eşref'in kapanı (yerde C): üstüne basan düşman sabitlenir (HIS_AYAR.esref.kapanSure); sabitlenen düşman açıktadır (kalkan tutmaz). */
+class Kapan {
+  constructor(oda, gx, gy) { Object.assign(this, { oda, gx, gy, t: 0 }); }
+  update(D) {
+    this.t++;
+    if (this.t < 20) return;                                          // kurulma
+    for (const h of Savas.hedefler(D)) {
+      if (!h.tuzaga || h.durum === 'gizli' || !h.onGround) continue;
+      const k = h.kutu(D);
+      if (this.gx > k.x0 - 6 && this.gx < k.x1 + 6 && Math.abs(k.y1 - this.gy) < 8) { h.tuzaga(D, HIS_AYAR.esref.kapanSure); this.sil = true; D.ses('kirildi'); D.patla(this.gx, this.gy - 3, 8, [PAL.tas[1], PAL.kemik[0]], 1.4); return; }
+    }
+  }
+  draw(g, D, kx, ky) {
+    const x = Math.round(this.gx - kx), y = Math.round(this.gy - ky), acik = this.t < 20 ? 1 : 0;
+    g.fillStyle = PAL.gece[0]; g.fillRect(x - 5, y - 2, 11, 2);
+    g.fillStyle = PAL.tas[1]; for (let i = -4; i <= 4; i += 2) g.fillRect(x + i, y - 3 - acik, 1, 2);
+    if ((D.t >> 4) % 3 === 0) { g.fillStyle = PAL.kehribar[3]; g.fillRect(x, y - 4, 1, 1); }
+  }
 }
 /* Çeki Zinciri: ileri (ya da ↑ basılıysa çapraz yukarı) fırlar. Kanca halkasına (H) takılırsa lideri çeker; düşmana değerse vurur,
    kalkanlıyı kalkanından eder. Duvara değerse geri döner. */
@@ -329,7 +385,7 @@ class Testi {
     Savas.efekt.push({ tur: 'halka', gx: this.gx, gy: this.gy, r, t: 14, t0: 14 });
     D.patla(this.gx, this.gy, 26, [PAL.kehribar[4], PAL.kehribar[3], PAL.kehribar[2], PAL.tas[0]], 3);
     for (let i = 0; i < 10; i++) D.parca.push({ x: this.gx + (Math.random() - 0.5) * 20, y: this.gy - Math.random() * 10, vx: (Math.random() - 0.5) * 0.6, vy: -0.3 - Math.random() * 0.4, life: 60 + Math.random() * 40 | 0, c: PAL.tas[i % 2], g: -0.004 });
-    for (const h of Savas.hedefler(D)) { const k = h.kutu(D), hx = (k.x0 + k.x1) / 2, hy = (k.y0 + k.y1) / 2; if (Math.hypot(hx - this.gx, hy - this.gy) < r + 10) h.vurul(4, { denge: 8, yon: Math.sign(hx - this.gx) || 1, itme: 3.4, tur: 'testi', kalkanKir: true, arka: true }); }
+    for (const h of Savas.hedefler(D)) { const k = h.kutu(D), hx = (k.x0 + k.x1) / 2, hy = (k.y0 + k.y1) / 2; if (Math.hypot(hx - this.gx, hy - this.gy) < r + 10) h.vurul(ARAC.testi.hasar, { denge: ARAC.testi.denge, yon: Math.sign(hx - this.gx) || 1, itme: 3.4, tur: 'testi', kalkanKir: true, arka: true }); }
     // oyuncu da yanar (yakınsa)
     const { gx, gy } = Savas.oyuncuMerkez(D);
     if (Math.hypot(gx - this.gx, gy + 15 - this.gy) < r - 8) D.oyuncuVur(1, this.gx);
@@ -341,13 +397,24 @@ class Testi {
     g.fillStyle = (this.t >> 2) % 2 ? PAL.kehribar[4] : PAL.tehlike[2]; g.fillRect(x, y - 6, 1, 2);
   }
 }
-/* yerdeki eşya: kapma silahı (balta) */
+/* yerdeki eşya: kapma silahı (balta) ↑ ile alınır; ardıç tanesi (iyileşme) değince alınır (can doluysa yerde bekler) */
 class YerEsya {
   constructor(tur, oda, x, y) { Object.assign(this, { tur, oda, x, y, vy: -2, w: 10, h: 6, t: 0, onGround: false, vx: 0 }); }
-  update(D) { this.t++; if (!this.onGround) { this.vy = Math.min(5, this.vy + GRAV); moveBody(this, D.odalar[this.oda], false); } if (this.t > 60 * 60) this.sil = true; }
+  update(D) {
+    this.t++; if (!this.onGround) { this.vy = Math.min(5, this.vy + GRAV); moveBody(this, D.odalar[this.oda], false); }
+    if (this.tur === 'tane') { if (this.t > 20 && this.yakin(D) && D.p.can < D.p.canMax && !D.p.olu) { D.iyiles(HIS_AYAR.iyilesme.taneCan, 'tane'); this.sil = true; } if (this.t > HIS_AYAR.iyilesme.taneOmur) this.sil = true; }
+    else if (this.t > 60 * 60) this.sil = true;
+  }
   yakin(D) { const R = D.odalar[this.oda], p = D.p, o = D.aktif; return Math.abs(R.x * TS + this.x + 5 - (o.x * TS + p.x + 5)) < 18 && Math.abs(R.y * TS + this.y - (o.y * TS + p.y + 24)) < 20; }
   draw(g, D, kx, ky) {
     const R = D.odalar[this.oda], x = Math.round(R.x * TS + this.x - kx), y = Math.round(R.y * TS + this.y - ky);
+    if (this.tur === 'tane') {                                       // ardıç tanesi: üç koyu mavi-yeşil tane, kehribar parıltı
+      if (this.t > HIS_AYAR.iyilesme.taneOmur - 180 && (this.t >> 3) % 2) return;
+      g.fillStyle = PAL.gece[0]; g.fillRect(x + 2, y + 2, 7, 4); g.fillStyle = PAL.yaprak[3]; g.fillRect(x + 3, y + 3, 2, 2); g.fillRect(x + 6, y + 3, 2, 2); g.fillRect(x + 4, y + 1, 2, 2);
+      g.fillStyle = PAL.kemik[0]; g.fillRect(x + 4, y + 1, 1, 1);
+      if ((D.t >> 3) % 4 === 0) { g.fillStyle = PAL.kehribar[4]; g.fillRect(x + 5, y - 3, 1, 1); }
+      return;
+    }
     if (this.tur === 'balta') { g.fillStyle = PAL.gece[0]; g.fillRect(x - 1, y + 2, 13, 4); g.fillStyle = PAL.kabuk[3]; g.fillRect(x, y + 3, 11, 1); g.fillStyle = PAL.tas[1]; g.fillRect(x + 8, y, 3, 5); g.fillStyle = PAL.kemik[0]; g.fillRect(x + 10, y, 1, 5); }
     if ((D.t >> 4) % 2) { g.fillStyle = PAL.kehribar[3]; g.fillRect(x + 5, y - 4, 1, 1); }
   }

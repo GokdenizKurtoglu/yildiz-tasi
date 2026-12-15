@@ -58,6 +58,50 @@ Dörtlü hikâyede bilerek **ayrılır** (Orman'ın açılış sahnesi: "İz ü�
   Ayrılan arkadaş telsize cevap vermez, kamplarda beklemez, çağrı noktalarına gelmez; o kapılar **liderin kendi yolu ya da araç yolu**yla geçilir
   (WORLD > 4.1). Akıbeti `fate` alanında (`ekip` / `ayrildi` / `olu` / `kayip`). Dönen arkadaş yeniden telsizde ve kamplarda görünür.
 
+### 3.1 Oyun tarzları (HİS TURU 1, 2026-12-15)
+
+Her kahramanın tarzı kişiliğine ve derdine bağlı. Sayılar tek yerde: `js/dunya/his_ayar.js` (`HIS_AYAR`, `SALDIRI`, `MERMI`, `DUSMAN`).
+Göko ana oyunun lideri: en geniş araç seti. Diğer üçü yan bölümlerde (ve Kahraman denemesi menüsünde) oynanır; her biri kendi başına eksiksiz.
+
+**Göko: uyum sağlayan.** Babasının planör pervanesinden dövülmüş pala; kaybettiği babanın bıraktığı her aleti kullanmayı öğrenmiş biri.
+- Tuşlar: X üçlü kesik (yan → ters yan → ağır bitirici; 14 kare pencere) · ↑+X yukarı · havada X dönen kesik · havada ↓+X pike (sekme) ·
+  X basılı 34 kare: şarjlı yarma · C kaç (dokunulmaz) · kaçışın içinde X: atılma kesiği · A/S araçlar (fener, zincir, kuburluk, testi) · Q efsun.
+- Güçlü: her durum için bir araç; havada en rahat kahraman (çift zıplama, süzülme). Zayıf: hiçbir şeyde en iyi değil; barutu ve efsunu kıt.
+- Kalkanlıya karşı: şarjlı yarma gardı tek vuruşta açar · üçlü kesiğin sonu gardı iki düşürür · pike yukarıdan girer · zincir kalkanı çeker ·
+  kuburluk ve testi kalkanı söker · kaçışla arkasına geçince yavaş döner.
+
+**Eftu: görünmeden bitiren.** Saray'a paket taşıyan, ne taşıdığını sormamış biri: görünmemeyi öğrenmiş, bunun bedelini de.
+- Tuşlar: X ikiz hançer (çok hızlı, kısa) · C Gölge Adımı (atılma + 75 kare görünmezlik; 120 kare bekleme, arada sıradan atılma).
+- Kritik: arkadan ya da sersemlemiş/sabitlenmiş/teslim düşmana ×3. Suikast: fark edilmemişken (ya da görünmezken) arkadan tek vuruş:
+  insanı ve yabanı indirir; sisliyi sersemletir (Bitir / Bağışla seçimi korunur); boss'a yalnız büyük hasar (12).
+- Sessiz: düşmanlar onu %70 menzilden görür, çıkardığı sesler %40. Can 4 (en az).
+- Güçlü: hazırlıklı girerse odayı sessizce temizler. Zayıf: önden kalkanlıya ve kalabalığa karşı kırılgan; hata affetmez.
+- Kalkanlıya karşı: Gölge Adımıyla içinden geçip arkasına (görmediği için dönmez) → suikast.
+
+**Mete: yıkan.** Değirmenci oğlu; adını unutmak üzere olan bir köyün taşını taşıyan. Yavaş, ağır, durdurulamaz.
+- Tuşlar: X balyoz (hazırlık 12, hasar 5, denge 6; yere inince 52 px şok dalgası iki yana) · yerde C omuz hücumu (zırhlı, iter, gard düşürür) ·
+  havada C yere çakılma (56 px çevreyi sersemletir, çatlak duvar kırar).
+- Zırh: balyoz sallarken ve hücumda vurulursa hasarı alır ama geri tepmez, saldırısı bölünmez. Can 8 (en çok).
+- Güçlü: kalabalık, kalkan, duvar. Zayıf: yavaş; uzun toparlanma; kaçışı yok (hücum yerine geçer); zıplaması alçak.
+- Kalkanlıya karşı: balyoz kalkanı önden tek vuruşta söker ve sendeletir.
+
+**Eşref: hesaplayan.** Mucit; bir şeyin nasıl kırılacağını önce görür. Uzaktan, hazırlıkla savaşır.
+- Tuşlar: X cıvata (hasar 2) · X basılı 30 kare: delici cıvata (hasar 4, kalkanı söker, iki düşman deler) · yerde C kapan (30 px öne; en çok 2;
+  basan düşman 150 kare sabitlenir) · ↑+C önüne iki karo yukarı platform · havada C ayağının altına platform (4 sn).
+- Zayıf nokta: Eşref kalkan kayışını (kehribar kıvılcım) ve açıktaki düşmanı (nişan) görür; cıvatası açıktaki düşmana iki kat işler.
+- Güçlü: menzil, hazırlık, yol açma (platform). Zayıf: yakında zayıf; atış arası uzun; can 5.
+- Kalkanlıya karşı: delici cıvata kalkanı söker · kapan sabitler (sabitlenen kalkan tutmaz) · platformla üstünden geçip arkadan.
+
+**Saray Muhafızı (kalkanlı) artık imkânsız duvar değil:** gard 4 (önden tutulan vuruşlar düşürür, bitince 75 kare açık) · saldırısının
+toparlanmasında (40 kare) kalkan iner · ağır zırhla 30 kare geç döner · barut, balyoz, delici cıvata kalkanı söker · zincir çeker · yukarıdan tutmaz.
+
+**Can ve iyileşme:** Göko 6 (can kabıyla artar), Eftu 4, Mete 8, Eşref 5. Kayıt feneri canı tam doldurur. **Merhem**: 3 tane, ↓ basılı
+40 kare (dururken, saldırı yokken) +2 can; fenerde ve fenerde uyanınca dolar. **Ardıç tanesi**: bağışlanan köylü bırakır; öldürülen düşmandan
+%30, üç öldürmede bir kez garanti; değince +1 can. Gerekçe: zor ama haksız değil; iyileşme hem sınırlı hem riskli (merhem sürerken açıksın).
+
+**Kahraman denemeleri:** duraklatma menüsü > Kahraman denemesi (ya da Hikâye masası): Eftu · Kuzey Yolu, Mete · Değirmen Yolu, Eşref · Saray Deposu.
+Hikâyeye ve dünya durumuna yazılmaz; her seferinde baştan; ölünce bölümün başından; sondaki telsizle Göko'ya dönülür.
+
 ## 4. Hareket ve keşif yetenekleri
 
 ### 4.1 Hareket (yönerge Bölüm 11)
@@ -109,17 +153,19 @@ Mağarada gerçek karanlık: liderin kendi ışık yarıçapı ~24 px'e iner (ş
 
 **Uygulanan değerler (Phase 3.3-3.7, `js/dunya/savas.js` > `SALDIRI`, `js/dunya/dusman.js` > `DUSMAN`; test/savas.js ölçer):**
 
-| Saldırı (Pervane Palası) | Hazırlık / etkin / toparlanma (kare) | Hasar | Denge | Duraklama | Not |
-|---|---|---|---|---|---|
-| Yan kesik (X) | 4 / 4 / 10 | 1 | 1 | 3 (orta) | toparlanmada kaçış ve zıplama iptal eder; ardışık basışla zincirlenir |
-| Yukarı kesik (↑+X) | 3 / 5 / 10 | 1 | 1 | 3 | |
-| Havada dönen kesik (havada X) | 2 / 8 / 6 | 1 | 1 | 3 | çevreyi tarar |
-| Pike (havada ↓+X) | 4 / yere ya da hedefe kadar / 6 | 1 | 2 | 3 | değince sekme, çift zıplama ve hava kaçışı yenilenir |
-| Ağır yarma (X'i 34 kare tut, bırak) | 3 / 6 / 18 | 3 | 5 | 6 (ağır) | büyük sarsıntı; düşman hazırlığını böler |
-| Balta (kapma, 8 vuruş) | 9 / 5 / 16 | 3 | 4 | 5 | kalın sarmaşığı keser |
+| Saldırı (Pervane Palası) | Hazırlık / etkin / toparlanma (kare) | Hasar | Denge | Duraklama | Menzil (ileri, px) | Not |
+|---|---|---|---|---|---|---|
+| Yan kesik (X) → ters yan → bitirici | 4/4/10 → 3/4/10 → 5/5/16 | 1 → 1 → 2 | 1 → 1 → 3 | 3 → 3 → 5 | 42 → 42 → 48 | üçlü kesik; bitirici gardı 2 düşürür |
+| Atılma kesiği (kaçışta X) | 1 / 6 / 12 | 1 | 2 | 3 | 44 | kaçışın hızıyla |
+| Yukarı kesik (↑+X) | 3 / 5 / 10 | 1 | 1 | 3 | 40 yukarı | |
+| Havada dönen kesik | 2 / 8 / 6 | 1 | 1 | 3 | 34 | çevreyi tarar |
+| Pike (havada ↓+X) | 4 / yere ya da hedefe kadar / 6 | 1 | 2 | 3 | 46 aşağı | sekme; kalkan yukarıyı tutmaz |
+| Ağır yarma (X'i 34 kare tut) | 3 / 6 / 18 | 3 | 5 | 6 | 56 | gardı tek vuruşta açar |
+| Balta (kapma, 8 vuruş) | 9 / 5 / 16 | 3 | 4 | 5 | 40 | kalın sarmaşığı keser |
 
+HİS TURU 1: menziller ~%40 uzadı, kutular daha yüksek; duraklama ve sarsıntı aynı kaldı (tokluk). Eski değerler: yan 30, ağır 40 px.
 Ölçülen: Sisli Oduncu (can 6) pala ile **90 kare ≈ 1,5 sn** (ölçüt 1-3 sn; orta silah ~2 sn). Düşman uyarıları: oduncu 24, muhafız 20, pusucu 18 kare.
-Oyuncu: can 3 (kandil simgeleri), vurulunca 16 kare geri tepme + 70 kare dokunulmazlık, 5 kare duraklama. Diken/uçurum 1 can ve son güvenli yer.
+Oyuncu: can 6 (HİS TURU 1; kandil simgeleri, kahramana göre 4-8), vurulunca 16 kare geri tepme + 70 kare dokunulmazlık, 5 kare duraklama. Diken/uçurum 1 can ve son güvenli yer.
 Can biterse ölüm: son kayıt fenerinde uyanış, düşmanlar yerine döner (sislilerle ilgili kararlar kalıcı).
 Kayıt feneri: can ve yağ dolar, düşmanlar yerine döner; ikiden fazla araç varsa araç menüsü açılır.
 

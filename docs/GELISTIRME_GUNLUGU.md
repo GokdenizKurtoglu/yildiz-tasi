@@ -615,11 +615,30 @@ düşmanlar uçurum kenarında durur ama dikenleri tanımaz; muhafızın devriye
 - **Testler:** `node test/run.mjs` GEÇTİ (klavye 50/50).
 - **Doğrulanmayanlar:** elle gerçek klavyeyle oynanmadı (test gerçek tarayıcı olayı kullanıyor); dokunmatik gerçek cihazda denenmedi.
 
+## Oturum: HİS TURU 1 ve karakter yetenekleri (2026-12-15)
+
+- **Yapılan:** kullanıcının prototip notlarına göre his turu. Ayrıntı ve değerler: `docs/PROGRESS.md` > HİS TURU 1; tasarım: GDD > 3.1.
+  Kalkanlı muhafıza birden çok yol (gard, açık toparlanma, yavaş dönüş, kalkan sökme); menziller ~%40 uzun; can arttı, merhem ve ardıç tanesi;
+  dört kahramana ayrı oyun tarzı (Göko üçlü kesik + atılma kesiği; Eftu suikast/kritik/Gölge Adımı; Mete şok dalgası/hücum/zırh/çakılma alanı;
+  Eşref delici cıvata/kapan/zayıf nokta/platform); iki yeni deneme odası ve "Kahraman denemesi" menüsü.
+- **Sistemler:** yeni `js/dunya/his_ayar.js` (tek ayar yeri; SALDIRI, MERMI, ARAC, DUSMAN ve Lider.HIZ/KAHRAMAN buraya taşındı).
+  `savas.js` (kombo, atılma, dalga, kritik/suikast sonucu, Mermi tablosu, Kapan, ardıç tanesi), `dusman.js` (gard, yonel, tuzak, suikast,
+  görmediğine dönmeme), `dunya.js` (Gölge Adımı, hücum, kapan, zırh, merhem, tane düşürme, deneme modu, HUD, Tuşlar), `orman.js` (iki oda,
+  iki deneme bölümü, Kuzey Yolu'na muhafız), `ihanet.js` (Hikâye masasında deneme).
+- **Değişen dosyalar:** index.html, js/dunya/{his_ayar (yeni), savas, dusman, dunya, orman, ihanet, hikaye_ayar}.js, test/{his.js (yeni), savas.js,
+  dunya.js, run.mjs}, docs/{GAME_DESIGN_DOCUMENT, PROGRESS, GELISTIRME_GUNLUGU}.md.
+- **Testler:** `node test/run.mjs` GEÇTİ; yeni `his` takımı 41/41, `klavye` 55/55 (gerçek tuşla merhem, atılma kesiği, delici, menüden deneme).
+  Bilerek değişen ölçütler güncellendi: Eftu canı, Mete balyoz hasarı (×2 hilesi kalktı), Eşref platformu (↑+C), kaçışta X artık atılma kesiği.
+- **Bilinen hatalar / doğrulanmayanlar:** elle oynanmadı; deneme odalarının zorluğu ve sayıları yalnız betikle sınandı (Eşref çukuru ve seti,
+  Mete duvarı geçilebilir). Yeni pozlar çizilmedi: hücum 'kac', kapan 'firlat', delici 'atis' pozunu kullanıyor. Boss yok; suikastın boss kuralı
+  (`T.boss`) yalnız kodda. Sandık yok (iyileşme düşmandan).
+- **Kalanlar:** kullanıcının his denemesi ve H1-H5 kararları; gerekirse sayı ayarı (his_ayar.js).
+
 ## Sıradaki adım
 
 **Geçerli (yeniden tasarım):**
 1. Kullanıcı `PROGRESS.md` > "DÖNÜNCE ONAYLANACAKLAR"ı okur; Phase 2, 3 ve 4'ü onaylar ya da düzeltme ister; prototipi oynar (Yolculuk).
-2. His turu (vuruş/kaçış/düşman değerleri, dokunmatik yerleşim), sonra Phase 5.1 (dikey dilim: önsöz + Fısıltı Ormanı).
+2. HİS TURU 1'in denemesi (PROGRESS > HİS TURU 1 > "Yeniden denemen gerekenler", H1-H5); sonra Phase 5.1 (dikey dilim: önsöz + Fısıltı Ormanı).
 
 **Eski "Sıradaki adım" listesi — GEÇERSİZ, tarihçe olarak duruyor** (her maddenin akıbeti `docs/PROJECT_AUDIT.md` > 6):
 

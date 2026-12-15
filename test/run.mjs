@@ -68,6 +68,7 @@ const SUITES = {
   statik: { ad: 'Kaynak taraması (eski metin globalleri, his değerlerine yazma, yasak sözcük)', node: () => statikTarama(), check: allTrue },
   kisi: { ad: 'NPC veritabanı (Phase 4.4)', file: 'kisi', run: `Object.assign(kisiTests(), gorevTests(), defterTests())`, check: allTrue },
   anlati: { ad: 'Tepki havuzu, ilişki, telsiz (Phase 4)', file: 'anlati', run: `Object.assign(anlatiTests(), iliskiTests(), sahneTests())`, check: allTrue },
+  his: { ad: 'HİS TURU 1: menzil, muhafız, can ve iyileşme, kahraman tarzları, denemeler', file: 'his', run: `hisTests()`, check: allTrue },
   klavye: { ad: 'Gerçek klavye olayları (CDP keydown/keyup → KEYMAP → eylem → oyun)', cdp: () => klavyeTesti(), check: allTrue },
   sim: {
     ad: 'Bot (bilgi amaçlı; bulmaca ve boss çözmez)', info: true,
@@ -137,6 +138,27 @@ async function klavyeTesti() {
   R.dongu_Tab_harita_kapar = await durum('Tab', `Dunya.harita === false`);
   R.dongu_Esc_menu_acar = await durum('Escape', `Dunya.durdu === true`);
   R.dongu_Esc_menu_kapar = await durum('Escape', `Dunya.durdu === false`);
+  // 2b) HİS TURU 1 eylemleri gerçek tuşla: ↓ basılı merhem, C içinde X atılma kesiği, Eşref X basılı delici, menüden kahraman denemesi
+  await ev(`(Input.clear(), Dunya.testBaslat(Dunya.testOdalari()[0], { sifirla: true }), Dunya.p.can = 1, Dunya.d.merhem = 1, Dunya.yazi = null, Dunya.kuyruk = [],
+    window.__sald = [], window.__baslat = Savas.baslat, Savas.baslat = function (D, ad) { __sald.push(ad); return __baslat.call(this, D, ad); }, 1)`);
+  await bas('ArrowDown'); await sleep(1100); await birak('ArrowDown'); await sleep(60);
+  R.his_asagi_basili_merhem = await ev(`Dunya.p.can === 1 + HIS_AYAR.iyilesme.merhemCan && Dunya.d.merhem === 0`);
+  await bas('KeyC'); await sleep(50); await bas('KeyX'); await sleep(40); await birak('KeyX'); await birak('KeyC'); await sleep(400);
+  R.his_kacista_x_atilma = await ev(`__sald.includes('atilma')`);
+  await ev(`(Dunya.p = Object.assign(new Lider(Dunya.p.x, Dunya.p.y, 'esref'), { safe: Dunya.p.safe }), __sald.length = 0, 1)`); await sleep(100);
+  await bas('KeyX'); await sleep(1400); await birak('KeyX'); await sleep(100);   // ilk basış atar, basılı kalınca dolar
+  R.his_esref_basili_x_delici = await ev(`__sald.includes('delici')`);
+  await ev(`(Savas.baslat = __baslat, Input.clear(), Dunya.testBaslat(Dunya.testOdalari()[0], { sifirla: true }), Dunya.yazi = null, Dunya.kuyruk = [], 1)`);
+  await durum('Escape', `Dunya.durdu`);
+  const sira = await ev(`Dunya.DURDUR.indexOf('Kahraman denemesi')`);
+  for (let i = 0; i < sira; i++) { await bas('ArrowDown'); await sleep(50); await birak('ArrowDown'); await sleep(50); }
+  await bas('Enter'); await sleep(60); await birak('Enter'); await sleep(400);
+  R.his_menuden_deneme_secimi = await ev(`!!Secenek.aktif && Secenek.aktif.L.length === 4`);
+  await bas('ArrowDown'); await sleep(60); await birak('ArrowDown'); await sleep(60);                 // ikinci: Mete
+  await bas('Enter'); await sleep(60); await birak('Enter');
+  let mete = false; for (let i = 0; i < 40 && !mete; i++) { await sleep(150); mete = await ev(`Dunya.p.kim === 'mete' && !!Dunya.kisa && Dunya.kisa.deneme`); }
+  R.his_menuden_mete_denemesi = mete;
+  await ev(`(Dunya.kisa = null, Sahne.sifirla(), Telsiz.sifirla(), Input.clear(), 1)`);
   // 3) eski oyun (arşiv): A düzeni ve B düzeni eski eylemleri basar; ok tuşu oyuncuyu gerçekten yürütür
   await ev(`(Input.clear(), Game.instant = true, Game.trans = null, Game.save.lives = 3, Game.levelId = '1-1', Game.sel = 0, Game.startLevel(), Game.instant = false, 1)`);
   const ESKI = [['KeyZ', 'jump'], ['KeyX', 'attack'], ['KeyC', 'skill'], ['KeyV', 'swap'], ['KeyK', 'jump'], ['KeyJ', 'attack'], ['KeyL', 'skill'], ['KeyU', 'swap'],
@@ -147,7 +169,7 @@ async function klavyeTesti() {
   const x1 = await ev(`Game.play ? Game.play.p.x : null`);
   R.eski_sag_ok_yurutur = typeof x0 === 'number' && x1 > x0 + 4;
   R.son_temiz = await ev(`Input.down.size === 0`);
-  await ev(`(Input.clear(), Game.play = null, Game.toTitle(), 1)`);
+  await ev(`(Input.clear(), Game.instant = true, Game.trans = null, Game.play = null, Game.toTitle(), Game.instant = false, 1)`);
   return R;
 }
 
@@ -166,7 +188,7 @@ function statikTarama() {
   R.kodda_yasak_sozcuk_yok = dosyalar.every(f => !yasak.test(kod(f)));
   return R;
 }
-const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'klavye', 'fps', 'shots'];
+const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'klavye', 'fps', 'shots'];
 const ifadeI = process.argv.indexOf('--ifade'), IFADE = ifadeI >= 0 ? process.argv[ifadeI + 1] : null;   // ayıklama: tek ifade değerlendir, sonucu yaz
 let which = IFADE ? ['-'] : process.argv.slice(2);
 if (!which.length) which = DEFAULT;
@@ -224,7 +246,7 @@ rapor.boot = await ev(`({ scene: Game.scene, scripts: document.scripts.length, l
 if (!booted || !rapor.boot || rapor.boot.HATA) { console.error('Oyun açılmadı:', JSON.stringify(rapor.boot), errors); finish(2); await sleep(5000); }
 
 // test betiklerini yükle (varsa)
-const files = ['bot', 'feasible', 'flow', 'memory', 'npc', 'iliski', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'metin'].filter(f => existsSync(`${ROOT}/test/${f}.js`));
+const files = ['bot', 'feasible', 'flow', 'memory', 'npc', 'iliski', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'metin', 'his'].filter(f => existsSync(`${ROOT}/test/${f}.js`));
 for (const f of files) { const r = await ev(readFileSync(`${ROOT}/test/${f}.js`, 'utf8') + ';"ok"'); if (r !== 'ok') rapor.hatalar.push(`test/${f}.js yüklenemedi: ${JSON.stringify(r)}`); }
 await ev(`Sound.muted = true; 1`);
 

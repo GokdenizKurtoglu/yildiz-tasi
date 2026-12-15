@@ -1,9 +1,8 @@
 'use strict';
 /* Yıldız Taşı: Phase 4 ayarları (anlatı ve dünya sistemleri). Bütün sayılar burada; sistem kodu bunları okur.
    Phase 3'ün HİS değerleri bu dosyada DEĞİL, kendi tablolarındadır ve Phase 4 kodu onlara bağlanmaz (test: statik tarama):
-     hareket    → Lider.HIZ, Lider.KAHRAMAN        (js/dunya/dunya.js)
-     vuruş      → SALDIRI, SARJ_SURE, ARAC        (js/dunya/savas.js)
-     düşman     → DUSMAN, odaların dusman listesi (js/dunya/dusman.js, js/dunya/orman.js)
+     hareket, kahramanlar, vuruş, mermi, araç, düşman, can ve iyileşme → HIS_AYAR, SALDIRI, MERMI, ARAC, DUSMAN (js/dunya/his_ayar.js)
+     odaların düşman listeleri → js/dunya/orman.js
      efsun      → EFSUN                           (js/dunya/efsun.js)
      tuşlar     → KEYMAP                          (js/engine.js)
      fener yağı → YAG_MAX, YAG_HIZ                (js/dunya/dunya.js)

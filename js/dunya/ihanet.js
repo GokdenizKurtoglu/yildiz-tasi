@@ -167,6 +167,7 @@ const HikayeMasasi = {
       { metin: 'Sahte ihanet: kanıtla çöz', kosul: [() => Ihanet.I.sahte && !Ihanet.I.sahte.cozuldu && !Ihanet.I.sahte.suclandi], fn: () => { Dunya.soyle([['not', Ihanet.sahteCoz('kanit') ? 'Kontes\'in mektubu sahteydi. Mürekkep yeni, mühür eski.' : 'Kanıtın yetmiyor (en az iki kanıt ya da Eşref).']]); } },
       { metin: 'Sahte ihanet: suçla', kosul: [() => Ihanet.I.sahte && !Ihanet.I.sahte.cozuldu && !Ihanet.I.sahte.suclandi], fn: () => { const k = Ihanet.I.sahte.kurban; Ihanet.sahteCoz('sucla'); Dunya.soyle([['not', `${this.AD[k] || 'Kimse'} suçlandı ve gitti. Mektup sahteydi. İhaneti yapan sendin.`]]); } },
       { metin: 'Sonu hesapla', fn: () => { const r = Son.hesapla(), T = (r.tur === 'tuhaf' ? HIKAYE_VERI.tuhafSonlar : HIKAYE_VERI.sonlar)[r.id]; Dunya.soyle([['not', `Son: *${T.ad}.* ${T.ozet}`]]); } },
+      { metin: 'Kahraman denemesi (Eftu, Mete, Eşref)', fn: () => Dunya.denemeMenu() },
       { metin: 'Durum', fn: () => Dunya.soyle([['not', this.durum()]]) },
       { metin: 'Kapat.' },
     ];

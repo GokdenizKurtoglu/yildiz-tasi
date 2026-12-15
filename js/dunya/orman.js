@@ -272,8 +272,56 @@ const ORMAN = {
       notlar: {
         1: "Saray mühürlü bir sandık. Kilidin üstünde kehribar renkli bir el izi. Paketi teslim ettiğin adamın eldiveni de bu renkteydi.",
       },
-      dusman: [['muhafiz', 21, 10], ['muhafiz', 41, 10]],
+      dusman: [['muhafiz', 21, 10], ['muhafiz', 41, 10], ['muhafiz', 9, 10, 1]],      // üçüncüsü ateşte ısınır, sırtı dönük (suikast)
       ilk: [["eftu", "Altı asker, dört sandık. Saymak kolay. Durmamak zor."]],
+    },
+    /* KAHRAMAN DENEMESİ (HİS TURU 1): Mete'nin oyun tarzı. Kalabalık (şok dalgası), çatlak duvar (yere çakılma), kalkanlı muhafızlar (balyoz kalkanı söker). */
+    mete_degirmen: {
+      ad: "Değirmen Yolu", x: 260, y: 0, w: 56, h: 14, karanlik: 0.55, malzeme: 'toprak', sis: 0.6, giris: [3, 10], gizli: true,
+      harita: [
+        '#.......................................................',
+        '#.......................................................',
+        '#.......................................................',
+        '#.......................................................',
+        '#.......................................................',
+        '#.......................................................',
+        '#.......................................................',
+        '#.............................CC........................',
+        '#.............................CC........................',
+        '#.............................CC........................',
+        '#..P....1.....................CC....................X...',
+        '########################################################',
+        '########################################################',
+        '########################################################',
+      ],
+      dekor: [["sandik", 11, 10], ["ates", 24, 10], ["sandik", 47, 10]],
+      notlar: { 1: "Yarılmış bir değirmen taşı. Üstünde Saray'ın mührü. Mete'nin babası bu taşı otuz yıl önce yontmuştu." },
+      dusman: [['oduncu', 13, 10], ['oduncu', 17, 10], ['pusucu', 22, 10], ['muhafiz', 38, 10], ['muhafiz', 45, 10]],
+      ilk: [["mete", "Yol kapalı, değirmen Saray'ın. İkisini de açarım."]],
+    },
+    /* KAHRAMAN DENEMESİ: Eşref'in oyun tarzı. Kalkanlı muhafız (delici cıvata ya da kapan), dikenli çukur (havada platform), yüksek set (↑+C platform). */
+    esref_depo: {
+      ad: "Saray Deposu", x: 330, y: 0, w: 56, h: 14, karanlik: 0.6, malzeme: 'toprak', sis: 0.5, giris: [3, 10], gizli: true,
+      harita: [
+        '#.......................................................',
+        '#.......................................................',
+        '#.......................................................',
+        '#.......................................................',
+        '#.......................................................',
+        '#.......................................................',
+        '#...................................................X...',
+        '#...................................####################',
+        '#...................................####################',
+        '#...................................####################',
+        '#..P.....1..........................####################',
+        '####################.......#############################',
+        '####################.......#############################',
+        '####################^^^^^^^#############################',
+      ],
+      dekor: [["sandik", 6, 10], ["sandik", 31, 10], ["sandik", 44, 6]],
+      notlar: { 1: "Barut fıçıları, üstünde tebeşirle sayılar. Eşref hesabı yapar: sayılar tutmuyor. Bir fıçı eksik." },
+      dusman: [['muhafiz', 14, 10], ['pusucu', 31, 10], ['oduncu', 42, 6], ['muhafiz', 48, 6]],
+      ilk: [["esref", "Depo nöbetli. Kapı yok, set yüksek. Hesap basit: önce bakarım, sonra kurarım."]],
     },
     sisli_gecit: {
       ad: "Sisli Geçit", x: 102, y: -6, w: 40, h: 20, karanlik: 0.74, malzeme: 'toprak', sis: 1.0, giris: [2, 16],
@@ -400,6 +448,13 @@ const ORMAN = {
     eftu_kuzey: { kim: 'eftu', oda: 'kuzey_yolu', ad: 'Eftu · Kuzey Yolu',
       giris: [['eftu', 'Göko, askerlerin peşindeyim. Sandıklarda bir şey var. Bir dakika sende kal.'], ['goko', 'Yalnız gitme.'], ['eftu', 'Bir dakika dedim. Altmış saniye.']],
       cikis: [['eftu', 'Saray sandığında... benim taşıdığım paketin izi. Aynı el.'], ['eftu', 'Göko\'ya söylemeyeceğim. Henüz.']] },
+    /* kahraman denemeleri (HİS TURU 1): hikâyeye ve dünya durumuna yazılmaz; duraklatma menüsü > Kahraman denemesi ya da Hikâye masası */
+    mete_deneme: { kim: 'mete', oda: 'mete_degirmen', ad: 'Mete · Değirmen Yolu', deneme: true,
+      giris: [['mete', 'Göko, değirmen yolundayım. Kapalı. Biraz gürültü olacak.']],
+      cikis: [['mete', 'Yol açık. Taşı da geri aldım.']] },
+    esref_deneme: { kim: 'esref', oda: 'esref_depo', ad: 'Eşref · Saray Deposu', deneme: true,
+      giris: [['esref', 'Saray deposuna bakıyorum. Kimse fark etmeden. Ya da çok az kişi.']],
+      cikis: [['esref', 'Bir fıçı eksik. Kim aldıysa hesap bilmiyor.']] },
   },
   /* telsiz ve kamp konuşmaları Phase 4'te tepki havuzuna taşındı: js/dunya/hikaye_veri.js (HIKAYE_VERI.tepki) */
 };

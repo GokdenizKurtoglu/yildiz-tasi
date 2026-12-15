@@ -46,6 +46,53 @@ Her satır: karar · geri alma/değiştirme yolu. "Onaylıyorum" ya da "şunu de
 - Teknik: P4-1 (tepki havuzu yeni çalışma zamanında), P4-2/3 (gönderme güvencesi, grup), P4-6/7 (başlangıç bağları), P4-12, P4-15, P4-16, P4-19, P4-28
 - **Phase 4: bitti, kullanıcı onayı bekliyor.** His değerleri (hareket, vuruş, düşman, tuşlar) Phase 4'te değişmedi; `HIKAYE_AYAR` yalnız anlatı/ekonomi sayılarını tutar.
 
+## HİS TURU 1 (2026-12-15; kullanıcının prototip notları)
+
+Bütün sayılar tek dosyada: `js/dunya/his_ayar.js` (`HIS_AYAR`, `SALDIRI`, `MERMI`, `ARAC`, `DUSMAN`). Tasarım: GDD > 3.1 Oyun tarzları.
+
+**1. Kalkanlı muhafız artık "imkânsız duvar" değil** (birden çok yol):
+
+| Yol | Değer |
+|---|---|
+| Gard: önden tutulan her vuruş gardı düşürür; bitince gardı açılır (sendeler, kalkan tutmaz) | gard 4 · açık 75 kare · pala 1, üçlü kesiğin sonu 2, Mete hücumu 3, şarjlı yarma hepsi |
+| Saldırısından sonra toparlanırken kalkan iner | toparlanma 26 → 40 kare; uyarı 20 → 22 |
+| Ağır zırh: arkasına geçene geç döner (kaçış, Gölge Adımı) | dönüş 30 kare; kovalama 0,95 → 0,85 |
+| Kalkanı söker (kalıcı): kuburluk, testi, Mete'nin balyozu, Eşref'in delici cıvatası | kuburluk/testi hasar 4, denge 8 |
+| Diğer: zincir kalkanı çeker; pike (yukarıdan) ve şok dalgası kalkana takılmaz; kapan sabitler | |
+
+**2. Menzil** (~%40 uzun, kutular daha yüksek; duraklama ve sarsıntı aynı): yan kesik 30 → 42 px, ağır yarma 40 → 56, yukarı 30 → 40,
+havada 26 → 34, pike 42 → 46, hançer 20 → 30, balyoz 34 → 48. Kesik yayları da büyüdü.
+
+**3. Can ve iyileşme:** Göko 3 → 6 (can kabıyla artar), Eftu 2 → 4, Mete 4 → 8, Eşref 3 → 5. Kayıt feneri tam doldurur (değişmedi).
+Merhem: 3 tane, ↓ basılı 40 kare (dururken) = +2 can; fenerde ve fenerde uyanınca dolar (kayıtta `world.merhem`; eski kayıtlar dolu başlar).
+Ardıç tanesi (+1): bağışlanan köylü bırakır; öldürülenden %30, üç öldürmede bir garanti. Karışım gerekçesi: fener güvenli nokta, merhem
+sınırlı ve riskli (sürerken açıksın), tane savaşın içinde küçük bir nefes; merhametin de küçük bir karşılığı olur.
+
+**4. Kahramanların oyun tarzı** (ayrıntı GDD > 3.1):
+- **Göko:** üçlü kesik (yan → ters → ağır bitirici, pencere 14 kare), kaçışın içinde X atılma kesiği; şarjlı yarma, pike, fener, zincir, barut, efsun.
+- **Eftu (baştan):** arkadan/açıktakine kritik ×3; fark edilmeden arkadan suikast (insanı ve yabanı indirir, sisliyi sersemletir, boss'a 12 hasar);
+  C = Gölge Adımı (atılma + 75 kare görünmezlik, bekleme 120); sessiz (görülme menzili %70, ses %40). Atılma 22 → 16 kare ama 5,4 → 5,6 hız.
+- **Mete:** balyoz hasar 5 (eski "×2" hilesi kalktı), kalkanı söker, 52 px şok dalgası; yerde C zırhlı omuz hücumu; havada C çakılma
+  (56 px çevreyi sersemletir); balyoz sallarken ve hücumda zırhlı (geri tepmez).
+- **Eşref:** cıvata 2; X basılı 30 kare delici cıvata (4, kalkanı söker, iki düşman deler); yerde C kapan (30 px öne, en çok 2, 150 kare sabitler);
+  ↑+C platform önüne iki karo yukarı (eskiden üç), havada C ayağının altına; zayıf nokta: açıktaki düşmana cıvata ×2, kalkan kayışını görür.
+- **Kahraman denemeleri:** duraklatma menüsü > **Kahraman denemesi** (ya da Hikâye masası): Eftu · Kuzey Yolu, Mete · Değirmen Yolu (yeni oda),
+  Eşref · Saray Deposu (yeni oda). Hikâyeye ve dünya durumuna yazılmaz, her seferinde baştan. Kuzey Yolu'na ateşte ısınan üçüncü bir muhafız
+  (sırtı dönük: suikast dersi) eklendi.
+
+**Testler:** yeni `his` takımı (41 ölçüt), `klavye` takımına gerçek tuşla ↓ merhem, C→X atılma kesiği, Eşref'in basılı X'i ve menüden deneme
+(55 ölçüt). `node test/run.mjs` GEÇTİ.
+
+**Onayına sunulan kararlar** (değiştirmek kolay; hepsi `his_ayar.js`'te):
+- H1 · Eftu'nun sisliye suikastı öldürmez, sersemletir (Bitir/Bağışla seçimi kaybolmasın).
+- H2 · Merhem tuşu ↓ basılı (yeni tuş eklemeden). İstersen ayrı bir tuş yapılır.
+- H3 · Mete'nin kaçışı yok; yerinde zırhlı omuz hücumu var. Eşref'in yerdeki C'si kapan, platform ↑+C ya da havada.
+- H4 · İlk X basışı hemen vurur, basılı kalınca şarj dolar (eskisi gibi); Eşref'in delicisi için X'i bir an daha uzun tut.
+- H5 · Sandıklar henüz yok (dekor); iyileşme düşmandan ve bağışlamadan gelir.
+
+**Yeniden denemen gerekenler:** muhafızla dövüş (gard, arkaya geçme, şarjlı yarma), vuruş menzili ve tokluğu, can ve merhem dengesi,
+üç deneme bölümü (özellikle Eşref'in çukuru ve yüksek seti, Mete'nin duvarı), Eftu ile Kuzey Yolu'nun başındaki suikast.
+
 ## OTOMATİK ÇALIŞMA RAPORU (Phase 4; 2026-12-15)
 
 Gözetimsiz çalışıldı. Phase 4 bitince durdum, Phase 5'e geçilmedi. Her adım ayrı commit, `yeniden-tasarim`'e push edildi; `main`'e dokunulmadı.
