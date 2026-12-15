@@ -10,6 +10,7 @@ const Kisi = {
   kayit(id) { const h = Anlati.h; return h.npc[id] || (h.npc[id] = { durum: 'normal' }); },
   durumu(id) { const n = Anlati.h.npc[id]; return n ? n.durum : 'normal'; },
   durum(id, d, neden) {
+    const V = this.veri(id); if (V && V.cocuk && (d === 'olu' || d && d.durum === 'olu')) return this.kayit(id);   // çocuklar ölmez (Merve, Ece)
     const K = this.kayit(id);
     if (typeof d === 'string') K.durum = d; else Object.assign(K, d);
     K.neden = neden || K.neden;
@@ -54,6 +55,7 @@ const Kisi = {
       const K = this.kayit(id); K.gecis = K.gecis || {};
       if (K.gecis[i]) continue;
       K.gecis[i] = true;
+      if (V.cocuk && g.durum === 'olu') continue;
       if (!K.eskiYer) K.eskiYer = this.yer(id);
       K.durum = g.durum;
       if ('yer' in g) K.yer = g.yer;

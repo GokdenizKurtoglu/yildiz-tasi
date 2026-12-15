@@ -219,6 +219,15 @@ karakter kapılarında üç yol (lider, araç, miras). Gerçek Orman haritasınd
 açıkken bütün odalar ve bütün izler erişilir; Barut Testisi kapıdan önce alınabilir ve duvarı gerçekten kırar; Eftu'nun kısa bölümü Eftu yoksa açılmaz.
 Durum: **bitti.** `ihanet` takımı 37/37 (kapı 8 ölçüt); simülasyon da her perdede kapıları denetler.
 
+### Adım 4.5: karakter akıbeti ve miras eşyası
+Plan: `Akibet` (ekip/ayrildi/rakip/olu/kayip; çocuklar ve lider ölmez; NPC verisinde `cocuk` bayrağı da ölümü reddeder); ölüm: miras eşyası (Mete: balyozun
+başı · Eftu: durmuş saat · Eşref: Işık Ölçer · Göko: Pervane Palası), seçim geçmişine yazılır, kalanlar telsizde yas tutar, ölen hiçbir kanalda konuşmaz;
+bedel: Ortak Ateş en az üç yaşayan kahraman ister, çağrı noktası yalnız mirasla çalışır. Orman'da Mete ölüyse Sisli Geçit'teki çağrı noktasında lider
+duvarı balyozun başıyla kendisi yıkar.
+Test: çocuk/lider/çocuk NPC ölmez; miras; yas; ölen konuşmaz; ölümün son bedeli; mirasla kapı; **8 ölüm alt kümesinin her birinde** Orman'ın bütün odaları
+ve omurganın bütün kapıları geçilir.
+Durum: **bitti.** `ihanet` takımı 48/48.
+
 ## OTOMATİK KARARLAR (Phase 4)
 
 Her karar: ne · neden · alternatif · geri alma.
@@ -287,6 +296,9 @@ P4-24. **Göko'nun Orman'daki ayartması:** teslim olan muhafız "Konuştur" se�
    seçilirse ayartma kabul (Bekçiler +6, Saray −10, Mete'yle bağda korku +8, Yeni Kont sayacı) ve infaz sonuçları da gelir. Göko Duman'ın adını 2. perdeden
    önce, söylenti olarak öğrenir (NARRATIVE > 4.1 ile uyumlu: kesin itiraf yine 2. perdede). Geri alma: `ORMAN.metin.muhafizKonusur`, `HIKAYE_VERI.ayartma`.
 P4-25. **Teslim olan muhafızda ↑ artık bir seçim açar** (Bırak / Konuştur). Phase 3 testi `teslim_ve_birak` buna göre güncellendi (ilk seçenek bırakır).
+P4-26. **Miras eşyaları ve yas** (hikâyeyi etkiler): ölen arkadaşın eşyası lidere geçer ve o arkadaşın kapı türünü açar (balyozun başı: çatlak duvar; durmuş saat:
+   uzun boşluk; Işık Ölçer: uzak şalter ve gizli nesne; Pervane Palası: yüksek çıkıntı). Kalanlar telsizde birer kısa yas satırı söyler ("Mete'nin kanalı hâlâ açık.
+   Kapatamadım."; Eftu, Eşref'in sırrını bildiğini ölünce söyler). Ölüm bedeli: Ortak Ateş için en az üç yaşayan kahraman. Geri alma: `HIKAYE_VERI.miras`, `yas_*`.
 P4-19. **Güç dengesi = parça sayısı + olaylar** (Ninni Tarikat'a verilirse Tarikat +1). Saray'ın her gücü yağı %35 pahalılaştırır ve Tolga'nın stoğunu azaltır;
    Tarikat Saray'dan güçlüyse kendi presi ucuzlar. Fiyatlar: yağ 14, barut 6, testi 11 akçe (taban); başlangıç 12 akçe. Geri alma: `HIKAYE_AYAR.ekonomi`.
 

@@ -120,7 +120,11 @@ const Akibet = {
     if (kim === Anlati.h.lider && durum !== 'ekip') return false;
     S.fate[kim] = durum;
     Anlati.olay(durum + '_' + kim, { neden });
-    if (durum === 'olu' && HIKAYE_VERI.miras[kim]) { Anlati.h.ihanet.miras[kim] = true; Anlati.olay('miras_' + kim); }
+    if (durum === 'olu' && HIKAYE_VERI.miras[kim]) {
+      Anlati.h.ihanet.miras[kim] = true; Anlati.olay('miras_' + kim);
+      Anlati.secim('olum_' + kim, neden || 'olu', `${HikayeMasasi.AD[kim]} öldü. Geriye ${HIKAYE_VERI.miras[kim].ad} kaldı.`);
+      if (Game.scene === 'dunya' && typeof Dunya === 'object' && Dunya.p) Dunya.soyle([['not', `*${HIKAYE_VERI.miras[kim].ad}.* ${HIKAYE_VERI.miras[kim].metin}`]]);
+    }
     return true;
   },
   ol(kim, neden) { return this.ata(kim, 'olu', neden); },

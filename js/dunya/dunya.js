@@ -608,7 +608,7 @@ const Dunya = {
     const d = this.d;
     if (n.tip === 'S') return 'kaydet';
     if (n.tip === 'L') return this.kapiAcik(this.aktif.id + '_D') ? null : 'kolu çek';
-    if (n.tip === 'M') return this.kapiAcik(this.aktif.id + '_C') ? null : 'telsizle Mete\'yi çağır';
+    if (n.tip === 'M') return this.kapiAcik(this.aktif.id + '_C') ? null : !this.arkadasVar('mete') && Akibet.miras('mete') ? 'balyozun başıyla vur' : 'telsizle Mete\'yi çağır';
     if (n.tip === 'K') { const k = this.kamp(this.aktif); return k ? (k.bos ? 'boş yatak' : this.AD[k.K.kim] + ' ile konuş') : null; }
     if (n.tip === 'A') return this.fenerYanik ? (d.adlar.includes('saadet') ? null : 'dinle') : null;
     if (n.tip === 'F') return null;
@@ -690,7 +690,10 @@ const Dunya = {
     }
     else if (n.tip === 'L') { d.gates[o.id + '_D'] = true; o.tuval = null; this.kaydet(); Sound.sfx('gate'); this.sarsinti = 12; this.soyle(ORMAN.metin.kolAc); }
     else if (n.tip === 'M') {
-      if (!this.arkadasVar('mete')) this.soyle(ORMAN.metin.cevapYok);
+      if (!this.arkadasVar('mete') && Akibet.miras('mete')) {         // miras: Mete'nin balyozunun başıyla lider kendisi yıkar (4.5)
+        this.duvarOda = o; Sahne.baslat([{ soyle: ORMAN.metin.mirasDuvar }, { fn: D => D.duvarVur(1) }, { bekle: 30 }, { fn: D => D.duvarVur(3) }, { bekle: 30 }, { fn: D => D.duvarYik('miras') }]);
+      }
+      else if (!this.arkadasVar('mete')) this.soyle(ORMAN.metin.cevapYok);
       else if (Kirilma.bant('mete') === 'esik') { Anlati.olay('sustu_mete'); this.soyle(ORMAN.metin.meteSusuyor); }   // kırılma işareti: telsiz açık, cevap yok
       else { this.duvarOda = o; Sahne.baslat(ORMAN.sahneler.meteDuvar); }
     }

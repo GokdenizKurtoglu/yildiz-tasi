@@ -317,6 +317,7 @@ const ORMAN = {
     kayit: [['not', 'Fener yandı. Yolculuk kaydedildi; fener yağı doldu.']],
     yagBitti: [['goko', 'Yağ bitti. Bir kayıt fenerine dönmem lazım.']],
     cevapYok: [['goko', 'Mete. Mete, duyuyor musun?'], ['not', 'Telsizden yalnız cızırtı geliyor.']],
+    mirasDuvar: [['not', 'Telsizi açmadın. Mete\'nin balyozunun başını iki elinle kaldırdın.'], ['goko', 'Buradan yıkarım, demişti.']],
     meteSusuyor: [['goko', 'Mete. Duvarın önündeyim.'], ['not', 'Mete\'nin telsizi açık. Cızırtının altında nefes sesi var. Cevap vermiyor.'], ['goko', 'Mete?']],
     balta: [['not', '*Oduncu baltası.* X ile ağır vurur; sekiz vuruşta kırılır. Kalın sarmaşığı keser.']],
     esya: {

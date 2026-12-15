@@ -203,3 +203,42 @@ window.kapiTests = function () {
     R.orman_kisa_bolum_arkadassiz_acilmaz = Dunya.istem(B) === null;
   });
 };
+
+/* 4.5 akıbet ve miras: ölüm bedelli; her ölüm durumunda erişilebilirlik; çocuklar ölmez */
+window.akibetTests = function () {
+  return hikayeKorumali((R, { kare, yaziBitir, telsizBitir, yeni }) => {
+    const sahneBitir = () => { for (let i = 0; i < 4000 && (Sahne.aktif || Dunya.yazi || Secenek.aktif); i++) { if (Secenek.aktif) Secenek.sec(0); else if (Dunya.yazi) Dunya.sonrakiYazi(); else kare(1); } };
+    yeni('kenar');
+    R.akibet_cocuk_olmez = !Akibet.ol('merve') && !Akibet.ol('ece') && Game.save.fate.merve !== 'olu' && Game.save.fate.ece !== 'olu';
+    R.akibet_lider_olmez = !Akibet.ol('goko') && Game.save.fate.goko === 'ekip';
+    R.akibet_cocuk_npc_olmez = (() => { KISI_VERI.__cocuk = { ad: 'x', cocuk: true, figur: 'koylu', yer: { oda: 'kenar', tx: 5, ty: 10 }, gecis: [{ olay: 'cocuk_deneme', durum: 'olu' }] };
+      Kisi.durum('__cocuk', 'olu'); Anlati.olay('cocuk_deneme'); const ok = Kisi.durumu('__cocuk') !== 'olu'; delete KISI_VERI.__cocuk; return ok; })();
+    // ölüm: miras, seçim geçmişi, yas telsizi, ölen konuşmaz
+    Akibet.ol('mete', 'deneme'); telsizBitir();
+    R.akibet_miras = Akibet.miras('mete') && Anlati.oldu('miras_mete') && Anlati.h.secim.some(x => x.id === 'olum_mete' && /balyoz/i.test(x.ozet));
+    R.akibet_yas_telsizi = Anlati.h.said.yas_mete_eftu === 1 && !Anlati.h.said.yas_mete_esref;
+    R.akibet_olen_konusmaz = !Tepki.havuz().some(x => Tepki.uygun(x, 'telsiz') && Tepki.konusanlar(x).includes('mete'));
+    // bedel: Ortak Ateş en az üç yaşayan ve ekipte kahraman ister
+    Object.assign(Game.save.fac, { meclis: 60 }); Anlati.h.kanit = { a: 1, b: 1, c: 1, d: 1 }; Game.save.world.adlar = Array.from({ length: 20 }, (_, i) => 'a' + i);
+    Game.save.world.state.koy.yag = 3; Object.assign(Game.save.shards, { p1: 'oyuncu', p2: 'oyuncu', p3: 'oyuncu' });
+    const s1 = Son.hesapla().id; Game.save.fate.mete = 'ekip'; const s2 = Son.hesapla().id; Game.save.fate.mete = 'olu'; Game.save.fate.eftu = 'olu';
+    R.akibet_olum_bedeli_son = s2 === 'ortak_ates' && s1 === 'ortak_ates' && Son.hesapla().id !== 'ortak_ates';
+    // miras ile çağrı noktası: Mete yokken balyozun başıyla duvar yıkılır
+    yeni('sisli_gecit'); Akibet.ol('mete', 'deneme'); yaziBitir();
+    const M = Dunya.aktif.nesneler.find(n => n.tip === 'M'); Object.assign(Dunya.p, { x: M.x - 5, y: M.y - 30, vx: 0 }); kare(2);
+    R.miras_istemi = Dunya.yakinNesne && Dunya.yakinNesne.ist === 'balyozun başıyla vur';
+    kare(1, { yukari: true }); sahneBitir();
+    R.miras_kapiyi_acar = Dunya.kapiAcik('sisli_gecit_C') && Anlati.oldu('duvar_kendin') && !Anlati.oldu('mete_duvar');
+    // her ölüm durumunda (8 alt küme) erişilebilirlik: Orman'ın bütün odaları ve omurganın bütün kapıları
+    Dunya.kur(); const O = Object.values(Dunya.odalar).filter(r => !r.gizli); let erisim = true, kapi = true;
+    const ark = ['eftu', 'mete', 'esref'];
+    for (let m = 0; m < 8; m++) {
+      yeni('kenar'); ark.forEach((k, i) => { if (m & (1 << i)) Akibet.ol(k, 'deneme'); }); yaziBitir();
+      const S = dunyaErisim({ fener: true, kapilar: { mum_sofrasi_T: true, kamp_V: true } });
+      if (!O.every(r => S.odaDugum[r.id] > 0)) erisim = false;
+      for (const K of OMURGA.kapilar) if (!Kapi.gecilir(K)) kapi = false;
+    }
+    R.her_olum_durumunda_orman_erisilir = erisim;
+    R.her_olum_durumunda_kapilar_gecilir = kapi;
+  });
+};

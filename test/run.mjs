@@ -58,7 +58,7 @@ const SUITES = {
   dunya: { ad: 'Oda tabanlı dünya prototipi', file: 'dunya', run: `dunyaTests()`, check: allTrue },
   savas: { ad: 'Savaş, düşman, merhamet (Phase 3)', file: 'savas', run: `savasTests()`, check: allTrue },
   grup: { ad: 'Grup itibarı, kapılar, ekonomi (Phase 4.8-4.9)', file: 'grup', run: `Object.assign(grupTests(), ekonomiTests())`, check: allTrue },
-  ihanet: { ad: 'Kırılma ve ihanet (Phase 4.10)', file: 'ihanet', run: `Object.assign(ihanetTests(), kapiTests())`, check: allTrue },
+  ihanet: { ad: 'Kırılma ve ihanet (Phase 4.10)', file: 'ihanet', run: `Object.assign(ihanetTests(), kapiTests(), akibetTests())`, check: allTrue },
   ihsim: {
     ad: 'İhanet simülasyonu (Phase 4.10b: lider × hainler × zaman × akıbet × ittifak)', file: 'ihanet', run: `ihanetSim()`,
     check: r => r && !r.istisna && r.durum > 6000 ? { ok: r.kalan === 0, note: `${r.durum} durum, ${r.gecen} geçti, ${r.kalan} kaldı · ölçüt hataları ${JSON.stringify(r.olcut)} · sonlar ${JSON.stringify(r.sonlar)} · ihanet sayısı ${JSON.stringify(r.ihanetSayisi)} · ${r.sure_ms} ms` + (r.ilkHata ? ' · İLK HATA ' + JSON.stringify(r.ilkHata).slice(0, 600) : '') }

@@ -33,6 +33,19 @@ const HIKAYE_VERI = {
       satirlar: [['esref', 'Bir borazan duydum. Saray borazanı. Teorik olarak ormanda Saray yok.'], ['goko', 'Teorik olarak.']] },
     { id: 'mete_infaz', kanal: 'telsiz', tetik: 'olay:muhafiz_infaz',
       satirlar: [['mete', 'Biri yalvardı. Adını söyledi. Sonra sustu.'], ['mete', 'Göko... o sen miydin?'], ['goko', 'Asker mızrağını bırakmamıştı, arkamı dönsem saplayacaktı, başka yolu yoktu.'], ['mete', 'Hı.']] },
+    /* ölüm (4.5): ekipte kalanların yası. Ölen telsizden çıkar; kanalı boş kalır. */
+    { id: 'yas_mete_eftu', kanal: 'telsiz', tetik: 'olay:olu_mete', grup: 'yas_mete', oncelik: 2,
+      satirlar: [['eftu', 'Mete\'nin kanalı hâlâ açık. Kapatamadım.'], ['goko', 'Kapatma.']] },
+    { id: 'yas_mete_esref', kanal: 'telsiz', tetik: 'olay:olu_mete', grup: 'yas_mete', oncelik: 1,
+      satirlar: [['esref', 'Mete için ölçecek bir şey yok, Göko. Bunu ilk kez söylüyorum.']] },
+    { id: 'yas_eftu_mete', kanal: 'telsiz', tetik: 'olay:olu_eftu', grup: 'yas_eftu', oncelik: 2,
+      satirlar: [['mete', 'Eftu hiç durmazdı. Şimdi duruyor.'], ['mete', 'Kardeşine kim söyleyecek, kanka?'], ['goko', 'Ben.']] },
+    { id: 'yas_eftu_esref', kanal: 'telsiz', tetik: 'olay:olu_eftu', grup: 'yas_eftu', oncelik: 1,
+      satirlar: [['esref', 'Eftu\'nun saati durmuş. Saat durmaz, derdi.']] },
+    { id: 'yas_esref_mete', kanal: 'telsiz', tetik: 'olay:olu_esref', grup: 'yas_esref', oncelik: 2,
+      satirlar: [['mete', 'Eşref\'in defteri bende. Okuyamıyorum. Hepsi sayı.']] },
+    { id: 'yas_esref_eftu', kanal: 'telsiz', tetik: 'olay:olu_esref', grup: 'yas_esref', oncelik: 1,
+      satirlar: [['eftu', 'Eşref biliyordu. Paketi. Hiç söylemedi. Şimdi söyleyemez.']] },
     /* rakip: ihanet edip ayrılan arkadaş bazen telsize çıkar (kanalı açık bırakmıştır) */
     { id: 'eftu_rakip', kanal: 'telsiz', rakip: true, kosul: ['fate:eftu=rakip'],
       satirlar: [['eftu', 'Telsizini kapatmadın.'], ['eftu', 'Kontes\'in askerleri senin kampını sayıyor. Ben saydırdım.'], ['goko', 'Eftu.'], ['eftu', 'Kapat şunu.']] },
@@ -160,6 +173,7 @@ const HIKAYE_VERI = {
     { re: /Mete sofraya geldi/i, gerek: ['secim:mete_soz=al'] },
     { re: /Tolga'yla konuşmuşsun|Kaça gittiğimi/i, gerek: ['olay:sir_satildi_paket_itiraf'] },
     { re: /Sözü saydım/i, gerek: ['olay:mete_soz_tutuldu'] },
+    { re: /kanalı hâlâ açık|ölçecek bir şey yok|Eftu hiç durmazdı|saati durmuş|defteri bende|Eşref biliyordu/i, gerek: ['olay:olu_mete', 'olay:olu_eftu', 'olay:olu_esref'] },
     { re: /Telsizini kapatmadın|Sofrada yerin hazır|frekansını ben değiştirmiştim/i, gerek: ['fate:eftu=rakip', 'fate:mete=rakip', 'fate:esref=rakip'] },
   ],
 
