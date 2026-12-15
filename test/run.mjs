@@ -11,7 +11,7 @@
 // Ortam değişkenleri: EDGE (tarayıcı yolu), YT_OUT (çıktı klasörü), YT_PORT (hata ayıklama portu)
 // Çıkış kodu: 0 bütün ölçütler geçti, 1 en az bir ölçüt kaldı ya da konsol hatası var, 2 koşucu hatası.
 import { spawn } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -64,6 +64,8 @@ const SUITES = {
     check: r => r && !r.istisna && r.durum > 6000 ? { ok: r.kalan === 0, note: `${r.durum} durum, ${r.gecen} geçti, ${r.kalan} kaldı · ölçüt hataları ${JSON.stringify(r.olcut)} · sonlar ${JSON.stringify(r.sonlar)} · ihanet sayısı ${JSON.stringify(r.ihanetSayisi)} · ${r.sure_ms} ms` + (r.ilkHata ? ' · İLK HATA ' + JSON.stringify(r.ilkHata).slice(0, 600) : '') }
       : { ok: false, note: JSON.stringify(r).slice(0, 400) },
   },
+  metin: { ad: 'Metin taraması: yeni oyunda eski şakacı metin yok (Phase 4.1)', file: 'metin', run: `metinTests()`, check: allTrue },
+  statik: { ad: 'Kaynak taraması (eski metin globalleri, his değerlerine yazma, yasak sözcük)', node: () => statikTarama(), check: allTrue },
   kisi: { ad: 'NPC veritabanı (Phase 4.4)', file: 'kisi', run: `Object.assign(kisiTests(), gorevTests(), defterTests())`, check: allTrue },
   anlati: { ad: 'Tepki havuzu, ilişki, telsiz (Phase 4)', file: 'anlati', run: `Object.assign(anlatiTests(), iliskiTests(), sahneTests())`, check: allTrue },
   sim: {
@@ -90,7 +92,22 @@ const SUITES = {
     },
   },
 };
-const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'fps', 'shots'];
+/* statik kaynak taraması (tarayıcısız): yeni dünya dosyaları eski oyunun metin tablolarını kullanmaz; Phase 4 dosyaları Phase 3'ün his tablolarına yazmaz;
+   kod (yorumlar hariç) yasak sözcük içermez. */
+function statikTarama() {
+  const R = {}, dir = ROOT + '/js/dunya/', dosyalar = readdirSync(dir).filter(f => f.endsWith('.js'));
+  const kod = f => readFileSync(dir + f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const FAZ4 = ['hikaye_ayar.js', 'hikaye_veri.js', 'anlati.js', 'kirilma.js', 'kisi.js', 'kisi_veri.js', 'itibar.js', 'ekonomi.js', 'omurga.js', 'ihanet.js', 'son.js', 'gorev.js', 'defter.js'];
+  const eskiGlobal = /\b(QUIPS|LAKAP|BANTER|WIND_LINES|SHOP_TALK|STORY|DLG|MEM_PAST|MEM_FINAL|NPC_DATA|ILISKI_[A-Z]+|REL|MEM)\b/;
+  R.yeni_dunya_eski_metin_kullanmaz = dosyalar.every(f => !eskiGlobal.test(kod(f)) || (R['eski_' + f] = (kod(f).match(eskiGlobal) || [])[0], false));
+  const yazma = /\b(Lider\.HIZ|Lider\.KAHRAMAN|SALDIRI|ARAC|DUSMAN|EFSUN|KEYMAP)(\.[\w$]+|\[[^\]]+\])+\s*(=[^=]|\+=|-=)|\b(YAG_MAX|YAG_HIZ|SARJ_SURE)\s*=[^=]/;
+  R.faz4_his_degerlerine_yazmaz = FAZ4.every(f => existsSync(dir + f) && !yazma.test(kod(f)));
+  R.faz4_dosyalari_var = FAZ4.every(f => existsSync(dir + f));
+  const yasak = /avokado|ponçik|tatlış|şapşal|hihi|haha|kıkır/i;
+  R.kodda_yasak_sozcuk_yok = dosyalar.every(f => !yasak.test(kod(f)));
+  return R;
+}
+const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'fps', 'shots'];
 const ifadeI = process.argv.indexOf('--ifade'), IFADE = ifadeI >= 0 ? process.argv[ifadeI + 1] : null;   // ayıklama: tek ifade değerlendir, sonucu yaz
 let which = IFADE ? ['-'] : process.argv.slice(2);
 if (!which.length) which = DEFAULT;
@@ -148,7 +165,7 @@ rapor.boot = await ev(`({ scene: Game.scene, scripts: document.scripts.length, l
 if (!booted || !rapor.boot || rapor.boot.HATA) { console.error('Oyun açılmadı:', JSON.stringify(rapor.boot), errors); finish(2); await sleep(5000); }
 
 // test betiklerini yükle (varsa)
-const files = ['bot', 'feasible', 'flow', 'memory', 'npc', 'iliski', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet'].filter(f => existsSync(`${ROOT}/test/${f}.js`));
+const files = ['bot', 'feasible', 'flow', 'memory', 'npc', 'iliski', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'metin'].filter(f => existsSync(`${ROOT}/test/${f}.js`));
 for (const f of files) { const r = await ev(readFileSync(`${ROOT}/test/${f}.js`, 'utf8') + ';"ok"'); if (r !== 'ok') rapor.hatalar.push(`test/${f}.js yüklenemedi: ${JSON.stringify(r)}`); }
 await ev(`Sound.muted = true; 1`);
 
@@ -161,6 +178,8 @@ for (const k of which) {
   const S = SUITES[k];
   if (!S) { satir.push(`?  ${k}: bilinmeyen takım`); fail++; continue; }
   if (S.file && !files.includes(S.file)) { satir.push(`-  ${k}: test/${S.file}.js yok, atlandı`); continue; }
+  if (S.node) { const ts = Date.now(); let r; try { r = S.node(); } catch (e) { r = { istisna: e.message }; } const c = S.check(r); rapor.sonuc[k] = { ad: S.ad, gecti: c.ok, not: c.note, ham: r }; rapor.sureler[k] = Date.now() - ts;
+    if (!c.ok) fail++; satir.push(`${c.ok ? '✓ ' : '✗ '} ${k.padEnd(6)} ${S.ad} (${rapor.sureler[k]} ms): ${c.note}`); continue; }
   const e0 = errors.length, ts = Date.now();
   await ev(`Game.instant = true; Game.trans = null; Input.clear(); 1`);
   // takım bittiği anda (aynı değerlendirmede) oyunu başlığa döndür: gerçek oyun döngüsü test sonrası yarım kalmış bir sahneyi oynatmasın

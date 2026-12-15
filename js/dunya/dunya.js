@@ -1213,11 +1213,40 @@ Game.u_yuva = function () { Dunya.kur(); YuvaEkrani.update(); };
 Game.d_yuva = function () { Dunya.kur(); YuvaEkrani.draw(ctx); };
 Game.d_dunya = function () { Dunya.draw(); ctx.drawImage(buf, 0, 0, 640, 360); Dunya.drawUI(ctx); };
 {
+  /* ana menü (ROADMAP 4.1): yeni oyun önde; eski oyun (şakacı metinleri ve eski sahneleriyle) yalnız "Eski oyun (arşiv)" altında.
+     Eski Play kodu eski testler için yerinde duruyor; yeni oyun ona hiç dokunmuyor (docs/ESKI_OYUN_EMEKLILIK.md). */
   const ti = Game.titleItems;
+  Game.eskiMenu = false;
   Game.titleItems = function () {
-    const it = ti.call(this);
-    if (!it.some(i => i.dunya)) it.splice(Math.min(1, it.length), 0, { label: 'Fısıltı Ormanı (prototip)', dunya: true, go: () => YuvaEkrani.ac() });
+    let it;
+    if (this.eskiMenu) { it = ti.call(this); it.push({ label: 'Geri', go: () => { this.eskiMenu = false; this.menu = 0; Sound.sfx('ok'); } }); }
+    else it = [
+      { label: 'Yolculuk', dunya: true, go: () => YuvaEkrani.ac() },
+      { label: 'Kontroller', go: () => { this.scene = 'kontrol'; this.t = 0; this.kontrolSayfa = 1; Sound.sfx('select'); } },
+      { label: Sound.muted ? 'Ses: Kapalı' : 'Ses: Açık', go: () => this.toggleMute() },
+      { label: 'Eski oyun (arşiv)', go: () => { this.eskiMenu = true; this.menu = 0; Sound.sfx('select'); } },
+    ];
+    if (this.menu >= it.length) this.menu = 0;
     return it;
+  };
+  /* yeni başlık: Fısıltı Ormanı'nın gecesi, kodla çizilmiş; eski menüde eski başlık */
+  const dt = Game.d_title;
+  Game.d_title = function () {
+    if (this.eskiMenu) { dt.call(this); text(ctx, 'Eski oyun · arşiv (yeni yolculukla bağı yok)', 320, 18, 11, '#c9c2a8', 'center'); return; }
+    const t = this.t, A = Sanat.arka(), g = bg;
+    g.drawImage(A.gok, 0, 0);
+    const kat = (img, k, y) => { const w = img.width, x = -(((t * k) % w) + w) % w; for (let xx = x; xx < VW; xx += w) g.drawImage(img, xx, y); };
+    kat(A.uzak, 0.05, 58); g.drawImage(A.kayin, Math.round(VW / 2 - A.kayin.width / 2 + 60), -150); kat(A.orta, 0.12, 82);
+    g.globalAlpha = 0.25; kat(A.sis2, 0.3, 96 + Math.sin(t / 200) * 4); kat(A.sis1, 0.45, 118); g.globalAlpha = 1;
+    ctx.drawImage(buf, 0, 0, 640, 360);
+    ctx.fillStyle = 'rgba(7,8,12,0.35)'; ctx.fillRect(0, 0, 640, 360);
+    text(ctx, 'Yıldız Taşı', 320, 120, 52, PAL.kehribar[3], 'center', 700);
+    text(ctx, 'Vadi otuz yıldır bir şeyi unutuyor.', 320, 152, 15, PAL.sis[4], 'center');
+    this.titleItems().forEach((it, i) => {
+      const on = i === this.menu, y = 196 + i * 38;
+      if (on) { ctx.fillStyle = 'rgba(138,74,28,0.55)'; ctx.fillRect(220, y, 200, 34); ctx.fillStyle = PAL.kehribar[2]; ctx.fillRect(220, y, 2, 34); }
+      text(ctx, it.label, 320, y + 23, 18, on ? PAL.kehribar[4] : PAL.kemik[0], 'center', 700);
+    });
   };
   // Kontroller ekranı: ← → ile ikinci sayfa (Fısıltı Ormanı tuşları)
   const uk = Game.u_kontrol, dk = Game.d_kontrol;

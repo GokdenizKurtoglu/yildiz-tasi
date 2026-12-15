@@ -251,6 +251,12 @@ iz), Gruplar (tavır sözcüğü ve tek cümle; gizli grup "???"; S ile sayı), 
 Duraklatma menüsü 8 maddeye çıktı (sıkıştırıldı).
 Durum: **bitti.** `kisi` takımı 50/50 (Defter 10 ölçüt). Görüntüler `28_defter_gorevler`, `29_defter_secimler`, `29b_defter_sonlar`, `44_durdur_menu`.
 
+
+### Adım 4.1: eski hikâye metinlerinin emekliye ayrılması
+Plan: eski `Play` kodu eski testler için kalır (bilinçli karar, aşağıda P4-30); ana menü yeni oyunla açılır, eski oyun yalnız "Eski oyun (arşiv)" altında;
+başlık yeni tonda; eski metin dosyalarının kopyası `yedek/2026-12-15_phase4_eski_metinler/`; metin taraması testleri. Ayrıntı `docs/ESKI_OYUN_EMEKLILIK.md`.
+Durum: **bitti.** `metin` 6/6, `statik` 4/4. Görüntü `01_baslik.png`.
+
 ## OTOMATİK KARARLAR (Phase 4)
 
 Her karar: ne · neden · alternatif · geri alma.
@@ -334,6 +340,10 @@ P4-29. **Sonların koşulları ve önceliği** (sonu belirgin etkiler): Yeni Kon
    ≥20 ad, lider dahil ≥3 yaşayan ve ekipte kahraman, köye ≥3 şişe yağ, parçaların ≥3'ü oyuncuda ya da Meclis'te. Hainin Zaferi = karşılıksız (dönmemiş,
    ölmemiş) bir hainin grubu en çok parçayı tutuyor. Sonra çoğunluk: Saray → Demir Taht, Tarikat → Mum Işığı, Bekçiler ya da çoğunluk yok/İyeler/Meclis →
    Uzun Gece (kimse tek başına yönetemez). Parça vermek grubu +20, rakipleri −5; çalmak −30; yok etmek Bekçiler +15, Saray −10. Geri alma: `Son`, `Parca`.
+P4-30. **Eski oyun koddan silinmedi, arşive alındı** (bilinçli emeklilik): ana menüde yeni oyun önde ("Yolculuk"); eski oyun ve bütün şakacı metinleri (QUIPS,
+   avokado, eski 24 sahne, telsiz lakapları) yalnız "Eski oyun (arşiv)" altında. Neden: eski testleri kırmadan yeni oyunu eski metinden tamamen ayırmak;
+   eski kodu silmek Phase 8'in işi (onayla). Alternatif: eski oyunu ve testlerini şimdi tamamen kaldırmak (geri dönüşü zor). Yeni başlık: kodla çizilmiş gece
+   ormanı ve "Vadi otuz yıldır bir şeyi unutuyor." Geri alma: `dunya.js` sonundaki `Game.titleItems`/`Game.d_title` sarmalayıcısı.
 P4-19. **Güç dengesi = parça sayısı + olaylar** (Ninni Tarikat'a verilirse Tarikat +1). Saray'ın her gücü yağı %35 pahalılaştırır ve Tolga'nın stoğunu azaltır;
    Tarikat Saray'dan güçlüyse kendi presi ucuzlar. Fiyatlar: yağ 14, barut 6, testi 11 akçe (taban); başlangıç 12 akçe. Geri alma: `HIKAYE_AYAR.ekonomi`.
 

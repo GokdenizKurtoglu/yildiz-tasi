@@ -22,3 +22,13 @@ Kanca yazmak, emekliye ayrılacak koda yatırım olurdu. Eski oyun olduğu gibi 
 
 Kural: hiçbir adımda dosya silinmez; taşınan dosya `yedek/` altında kalır ve geri alınabilir (git geçmişi de var).
 Eski kayıt (`yildiz-tasi-v2`) ve arşivi hiçbir adımda değişmez.
+
+## Phase 4.1 uygulaması (2026-12-15, otomatik çalışma)
+
+- Ana menü yeni oyunla açılır: **Yolculuk** (kayıt yuvası → Fısıltı Ormanı), Kontroller (Fısıltı Ormanı sayfası), Ses, **Eski oyun (arşiv)**.
+  Eski oyunun bütün maddeleri (Maceraya Başla, Devam Et, Kısımlar) yalnız arşiv altında; arşiv başlığında "yeni yolculukla bağı yok" notu.
+- Başlık yeni tonda (kodla çizilmiş gece ormanı, "Vadi otuz yıldır bir şeyi unutuyor."); avokado sayacı ve eski çocuksu başlık yalnız arşivde.
+- Eski metin taşıyan dosyaların birebir kopyası `yedek/2026-12-15_phase4_eski_metinler/` (yerel; git geçmişinde de var). Asıl dosyalar eski testler için yerinde.
+- Testler: `metin` (yeni oyunun bütün metinlerinde yasak sözcük ve eski şaka satırı yok, menü düzeni) ve `statik` (yeni dünya kodu eski metin tablolarını kullanmaz).
+- Eski testler (flow, mem, npc, rel, feas) emekliye ayrılmadı; eski oyun arşivde çalışmaya devam ediyor. Eski oyunun `newGame`'i artık yeni hikâye alanını (`hikaye`) da korur.
+- Kalan adımlar (eski `Play`'in koddan kaldırılması, eski testlerin emekliye ayrılması): Phase 8, kullanıcı onayıyla.
