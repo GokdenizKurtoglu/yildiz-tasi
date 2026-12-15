@@ -53,6 +53,7 @@ const Anlati = {
     h.olay[id] = Object.assign({ s: ++h.sira, p: h.perde }, veri || {});
     this.etkiUygula(id);
     if (typeof Iliski === 'object') Iliski.olayaGore(id);
+    if (typeof Kisi === 'object') Kisi.olayaGore(id);
     if (typeof Gorev === 'object') Gorev.olayaGore(id);
     if (this.dinleyici) this.dinleyici('olay:' + id);
     return true;

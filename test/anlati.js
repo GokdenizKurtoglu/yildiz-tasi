@@ -80,8 +80,8 @@ window.anlatiTests = function () {
     let hata = 0, secilen = 0, ekipHata = 0;
     for (let t = 1; t <= 400; t++) {
       hikayeRastgele(t);
-      for (const kanal of ['telsiz', 'kamp']) for (const opt of [{}, ...Object.keys(ORMAN.odalar).map(o => ({ tetik: 'oda:' + o })), { tetik: 'olay:fener' }, { tetik: 'olay:ilk_bitir' }]) {
-        for (const x of Tepki.adaylar(kanal, kanal === 'kamp' ? {} : opt)) {
+      for (const kanal of ['telsiz', 'kamp', 'npc']) for (const opt of [{}, ...Object.keys(ORMAN.odalar).map(o => ({ tetik: 'oda:' + o })), { tetik: 'olay:fener' }, { tetik: 'olay:ilk_bitir' }]) {
+        for (const x of Tepki.adaylar(kanal, kanal === 'telsiz' ? opt : {})) {
           secilen++;
           const metin = x.satirlar.map(s => s[1]).join(' ');
           for (const A of V.anahtar) if (A.re.test(metin) && !A.gerek.some(g => Anlati.kosul(g))) hata++;

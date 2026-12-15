@@ -575,7 +575,7 @@ const Dunya = {
     if (cy >= o.h * TS) { if (p.y > o.h * TS + 24) this.olum('tuzak'); return; }
     p.x = clamp(p.x, 0, o.w * TS - p.w); p.y = Math.max(p.y, 0);
   },
-  yaricap(n) { return { H: 150, A: 44, S: 26, M: 22, K: 30, E: 18, Y: 22, B: 26, X: 26 }[n.tip] || 20; },
+  yaricap(n) { return { H: 150, A: 44, S: 26, M: 22, K: 30, E: 18, Y: 22, B: 26, X: 26, npc: 24, iz: 20 }[n.tip] || 20; },
   /* ---------------- kısa bölüm (3.8): lider geçici olarak değişir, bitince Göko'ya dönülür ---------------- */
   kisaBasla(id) {
     const B = ORMAN.kisaBolumler[id], p = this.p, o = this.aktif;
@@ -626,6 +626,8 @@ const Dunya = {
       const ist = this.istem(n);
       if (ist && u < enU) { en = { n, ist }; enU = u; }      // en yakın etkileşim (yarıçapa göre oransal)
     }
+    // NPC'ler ve ölen/kaybolan NPC'lerin izleri (4.4)
+    for (const n of [...Kisi.odadakiler(o.id), ...Kisi.izler(o.id)]) { const u = this.yakin(n); if (u !== false && u < enU) { en = { n, ist: n.tip === 'npc' ? KISI_VERI[n.id].ad + ' ile konuş' : 'incele' }; enU = u; } }
     // kayıt fenerinin yanındaki kamp (haritada K yoksa)
     { const k = this.kamp(o); if (k && k.n.kampFener) { const u = this.yakin(k.n); if (u !== false && u < enU) { en = { n: k.n, ist: k.bos ? 'boş yatak' : this.AD[k.K.kim] + ' ile konuş' }; enU = u; } } }
     // yerdeki kapma silahı ve teslim olmuş muhafız
@@ -649,6 +651,8 @@ const Dunya = {
       else if (E.ad === 'can') { d.canKabi++; this.p.canMax++; this.p.can = this.p.canMax; }
       this.kaydet(); this.soyle(ORMAN.metin.esya[E.ad] || [['not', E.ad]]);
     }
+    else if (n.tip === 'npc') Kisi.konus(n.id, this);
+    else if (n.tip === 'iz') { this.soyle([['not', n.metin]]); Anlati.olay('iz_' + n.id); this.kaydet(); }
     else if (n.tip === 'B') this.kisaBasla('eftu_kuzey');
     else if (n.tip === 'X') this.kisaBitir();
     else if (n.tip === 'Y') { const ad = o.efsun; d.efsun = ad; Efsun.bekleme = 0; this.kaydet(); Sound.sfx('secret'); this.soyle(ORMAN.metin.efsun[ad]); }
@@ -752,6 +756,7 @@ const Dunya = {
     }
     // arkadaşlar yalnız ara sahnede ve kampta görünür; sonra lider
     Sahne.draw(g, this, kx, ky);
+    this.kisiCiz(g, kx, ky);
     this.varlikCiz(g, kx, ky);
     const p = this.p;
     const gorun = p.olu ? p.olumTur === 'can' || (p.olu >> 2) % 2 === 0 : !(p.dokunulmazT > 0 && (p.dokunulmazT >> 2) % 2);
@@ -769,6 +774,23 @@ const Dunya = {
     // ışık
     Sanat.isikCiz(g, this.isiklar(kx, ky), o.karanlik);
     if (this.solma > 0) { g.fillStyle = PAL.gece[0]; g.globalAlpha = Math.min(1, this.solma / 10); g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
+  },
+  /* NPC'ler (etkin oda ve komşular) ve izleri */
+  kisiCiz(g, kx, ky) {
+    const p = this.p, pgx = this.aktif.x * TS + p.x + p.w / 2;
+    for (const id of this.komsular(this.aktif)) {
+      const R = this.odalar[id];
+      for (const n of Kisi.odadakiler(id)) {
+        const gx = R.x * TS + n.x, gy = R.y * TS + n.y;
+        if (gx - kx < -30 || gx - kx > VW + 30) continue;
+        this.figurCiz(g, Kisi.figur(n.id), 'dur', (this.t >> 5) % 4, gx - 5 - kx, gy - 30 - ky, pgx < gx ? -1 : 1);
+      }
+      for (const n of Kisi.izler(id)) {
+        const x = Math.round(R.x * TS + n.x - kx), y = Math.round(R.y * TS + n.y - ky);
+        g.fillStyle = PAL.kabuk[1]; g.fillRect(x - 6, y - 2, 13, 2); g.fillStyle = PAL.kemik[0]; g.fillRect(x - 1, y - 6, 2, 4);
+        g.fillStyle = this.t % 9 < 5 ? PAL.kehribar[4] : PAL.kehribar[3]; g.fillRect(x - 1 + (this.t % 13 < 6 ? 0 : 1), y - 8, 1, 2);
+      }
+    }
   },
   /* kahraman çizimi: x, y gövdenin (10x30) sol üstü. beyaz: vuruş parlaması */
   figurCiz(g, tip, poz, kare, x, y, face, silah, beyaz) {

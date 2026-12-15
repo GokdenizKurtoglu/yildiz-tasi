@@ -172,6 +172,14 @@ konuşmaları (Eftu: sandık yalanıyla yüzleşme; Mete: köy açlığı ve Tar
 Test: seçim, sahne dalı, kırılma bantlarına göre telsiz, susan konuşmanın işaretlenmemesi, çağrı noktasında susma, kamp konuşmaları ve kalıcı sonuçları, boş yatak.
 Durum: **bitti.** `anlati` takımı 61/61. Ekran görüntüsü `test/cikti/27_secim_kamp.png`.
 
+### Adım 4.4: NPC veritabanı genişlemesi
+Plan: `KISI_VERI` (`js/dunya/kisi_veri.js`; yönerge Bölüm 19'un bütün alanları: geçici ad, görünüş, yer, kısa kişilik, diyalog setleri, etkileşim türü,
+ilişki, görünme koşulu, durumlar, geçişler, eylemler) + `Kisi` çalışma zamanı (durum değişimi olaydan, taşınma, ölüm/kayıp, iz, duruma ve tavra göre
+satır, tek seferlik olaya bağlı satırlar tepki havuzunda). Orman'a 5 NPC: Tolga Hoca, Kova Nine, Mum Bacı, Ninni Ana, Sisten Dönen. Kodla çizilmiş 5 yeni figür.
+Test (`npcTests`'in yeni dünya sürümü, `kisi` takımı): veri, yerler geçerli, görünme koşulu, ilk tanışma, tavra göre satır, ölüm + iz, taşınma, hâl değişimi,
+kayıp, iz incelenir, geçiş bir kez, kayıtta korunur, çizim.
+Durum: **bitti.** `kisi` 22/22.
+
 ## OTOMATİK KARARLAR (Phase 4)
 
 Her karar: ne · neden · alternatif · geri alma.
@@ -203,6 +211,12 @@ P4-9. **Eftu yüzleşmesi** (hikâyeyi etkiler): Göko Oduncu Kampı'ndaki balta
 P4-10. **Mete'nin kampı** (hikâyeyi etkiler): köy aç, Tarikat ekmek dağıtıyor. "Söz" (kırılma −8; söz kayda geçer, tutulup tutulmadığı sonra sayılır),
    "uzak dur" (kırılma +6, Tarikat −3; "karnı tok olanın öğüdü"), "al" (kırılma −3, Tarikat +5; Mete'nin Tarikat sofrasına ilk adımı: 3. perdedeki
    penceresinde çekim olarak sayılacak). Geri alma: `kamp_mete`, `HIKAYE_VERI.etki['secim:mete_soz=…']`.
+P4-11. **Orman'ın NPC'leri** (adlar geçici): *Tolga Hoca* Orman Kenarı'nda tezgâh açmış sıradan tüccar (Göko'nun babasını hatırlamaz: taşın unutturması);
+   Tarikat ormanı tutarsa onların yanına taşınır. *Kova Nine* Meclis adına yağ toplar ("on iki ev"). *Mum Bacı* Sisli Geçit'te Tarikat öncüsü. *Ninni Ana*
+   Kovuk'un dibinde boş beşik sallayan sisli anne. *Sisten Dönen* ilk bağışlanan sislinin köylü hâli (bağışlayınca Orman Kenarı'nda belirir; Saadet'in adını
+   bulduysan "karım mıydı?" diye sorar). Geri alma: `js/dunya/kisi_veri.js`, 4.4 commit'i.
+P4-12. **Ölüm ve kayıp NPC'de iz bırakır** (incelenebilir not ve yanan bir mum), taşınan NPC bırakmaz. Ninni Ana Kovuk'un kapağının üstünde durur
+   (sisli; kapak açılınca havada kalması kasıtlı tekinsizlik). Geri alma: `KISI_VERI.*.durumlar`.
 
 ## OTOMATİK ÇALIŞMA (Phase 2 sonu + Phase 3; gözetimsiz, 2026-12-15)
 

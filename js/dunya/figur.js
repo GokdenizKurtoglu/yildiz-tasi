@@ -38,6 +38,22 @@ const Figur = {
     muhafiz: { ad: 'Saray Muhafızı', silah: 'mizrak', gen: 1, boy: 0,
       ceket: [PAL.kabuk[0], PAL.kabuk[1], PAL.kabuk[2]], astar: PAL.kehribar[0], etek: 'orta', atki: null, serit: PAL.kehribar[1],
       pant: [PAL.gece[1], PAL.gece[2]], bot: [PAL.gece[0], PAL.gece[1]], sac: [PAL.gece[1], PAL.gece[2], PAL.tas[0]], migfer: true, kalkan: true, el: PAL.kabuk[0] },
+    /* NPC görünüşleri (4.4; geçici, kullanıcı yeniden çizebilir) */
+    tolga: { ad: 'Tolga Hoca', silah: null, gen: 2, boy: 0,                    // tüccar: uzun kahverengi palto, kehribar şerit, yuvarlak gözlük, çanta
+      ceket: [PAL.kabuk[1], PAL.kabuk[2], PAL.kabuk[3]], astar: PAL.kehribar[0], etek: 'uzun', atki: null, serit: PAL.kehribar[1],
+      pant: [PAL.gece[1], PAL.gece[2]], bot: [PAL.kabuk[1], PAL.kabuk[2]], sac: [PAL.tas[0], PAL.tas[1], PAL.kemik[0]], gozluk: 'yuvarlak', canta: true, el: PAL.ten[1] },
+    kova: { ad: 'Kova Nine', silah: null, gen: 0, boy: 1,                       // yaşlı kadın: koyu şal, başörtüsü, sırtında yağ şişeleri
+      ceket: [PAL.sis[0], PAL.sis[1], PAL.sis[2]], astar: PAL.kabuk[1], etek: 'uzun', atki: [PAL.tehlike[0], PAL.tehlike[1], PAL.kabuk[3]],
+      pant: [PAL.gece[1], PAL.gece[2]], bot: [PAL.kabuk[0], PAL.kabuk[1]], sac: [PAL.tas[0], PAL.tas[1], PAL.kemik[0]], baslik: true, canta: true, el: PAL.ten[1] },
+    mumbaci: { ad: 'Mum Bacı', silah: null, gen: 0, boy: 0,                    // Tarikat öncüsü: soluk cübbe, kehribar şerit, başlık
+      ceket: [PAL.tas[1], PAL.kemik[0], PAL.kemik[0]], astar: PAL.kehribar[1], etek: 'uzun', atki: null, serit: PAL.kehribar[2],
+      pant: [PAL.tas[0], PAL.tas[1]], bot: [PAL.kabuk[1], PAL.kabuk[2]], sac: [PAL.tas[1], PAL.kemik[0], PAL.kemik[0]], baslik: true, el: PAL.ten[2] },
+    ninni: { ad: 'Ninni Ana', silah: null, gen: 1, boy: -1, sisli: true,        // sisli anne: uzun yırtık örtü, yüz yok
+      ceket: [PAL.sis[1], PAL.sis[2], PAL.sis[3]], astar: PAL.gece[2], etek: 'uzun', atki: null,
+      pant: [PAL.gece[2], PAL.tas[0]], bot: [PAL.gece[1], PAL.gece[2]], sac: [PAL.sis[2], PAL.sis[3], PAL.sis[4]], baslik: true, yuz: 'bos', el: PAL.sis[4] },
+    ninni_insan: { ad: 'Ninni Ana', silah: null, gen: 1, boy: -1,             // hatırladıktan sonra: koyu örtü, gerçek yüz
+      ceket: [PAL.gece[2], PAL.tas[0], PAL.tas[1]], astar: PAL.kabuk[1], etek: 'uzun', atki: null,
+      pant: [PAL.gece[2], PAL.tas[0]], bot: [PAL.gece[1], PAL.gece[2]], sac: [PAL.tas[0], PAL.tas[1], PAL.kemik[0]], baslik: true, el: PAL.ten[1] },
   },
   _c: {},
   _acik: null,

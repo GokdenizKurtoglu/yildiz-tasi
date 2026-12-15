@@ -11,7 +11,8 @@
 const ORMAN = {
   ad: 'Fısıltı Ormanı',
   baslangic: 'kenar',
-  konusmaci: { goko: ['Göko', '#f0b85a'], eftu: ['Eftu', '#d8a886'], mete: ['Mete', '#c9c2a8'], esref: ['Eşref', '#a9c4bc'], ad: ['Fısıltı', '#6b8582'], not: ['', '#c9c2a8'], koylu: ['Sisten Dönen', '#c9c2a8'], muhafiz: ['Muhafız', '#8c6440'] },
+  konusmaci: { goko: ['Göko', '#f0b85a'], eftu: ['Eftu', '#d8a886'], mete: ['Mete', '#c9c2a8'], esref: ['Eşref', '#a9c4bc'], ad: ['Fısıltı', '#6b8582'], not: ['', '#c9c2a8'], koylu: ['Sisten Dönen', '#c9c2a8'], muhafiz: ['Muhafız', '#8c6440'],
+    tolga: ['Tolga Hoca', '#c9a06a'], kova: ['Kova Nine', '#b8a88a'], mumbaci: ['Mum Bacı', '#e8d8a8'], ninni: ['Ninni Ana', '#8fb0aa'], donen: ['Sisten Dönen', '#c9c2a8'] },
   odalar: {
     kenar: {
       ad: "Orman Kenarı", x: 0, y: 0, w: 44, h: 14, karanlik: 0.42, malzeme: 'toprak', sis: 0.5, giris: [4, 10],
