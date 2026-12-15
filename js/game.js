@@ -74,7 +74,7 @@ const Game = {
   start() { Sound.muted = !!this.save.muted; this.sel = this.save.lastChar || 0; this.toTitle(); },
   toTitle() { this.scene = 'title'; this.menu = 0; this.t = 0; this.replay = false; Music.play('menu'); },
   canContinue() { const s = FLOW[this.save.step]; return this.save.step > 0 && s && !s.end; },
-  newGame() { const keep = { muted: this.save.muted, best: this.save.best, eskiKayit: this.save.eskiKayit }; this.save = { ...freshSave(), ...keep }; writeSave(this.save); this.runStep(); },
+  newGame() { const keep = { muted: this.save.muted, best: this.save.best, eskiKayit: this.save.eskiKayit, dunya: this.save.dunya }; this.save = { ...freshSave(), ...keep }; writeSave(this.save); this.runStep(); },
   runStep() {
     const s = FLOW[this.save.step] || { end: true };
     this.t = 0;

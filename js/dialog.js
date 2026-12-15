@@ -237,7 +237,7 @@ const SAHNE = {
 
 /* ---- yeni oyun: hikâyeyi kimin gözünden yaşayacaksın? ---- */
 Game.newGame = function () {
-  const keep = { muted: this.save.muted, best: this.save.best, eskiKayit: this.save.eskiKayit };
+  const keep = { muted: this.save.muted, best: this.save.best, eskiKayit: this.save.eskiKayit, dunya: this.save.dunya };
   this.save = { ...freshSave(), ...keep }; writeSave(this.save);
   this.scene = 'pov'; this.povSel = this.sel || 0; this.t = 0;
 };
