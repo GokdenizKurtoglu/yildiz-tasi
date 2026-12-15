@@ -33,3 +33,18 @@ window.metinTests = function () {
   R.baslik_cizilir = ok;
   return R;
 };
+
+/* 15 (isteğe bağlı): dokunmatik düğmeler yeni eylemlere bağlı */
+window.dokunmatikTests = function () {
+  const R = {}, T = document.getElementById('touch');
+  const d = [...T.querySelectorAll('.dunya button, button.dunya')].map(b => b.dataset.a);
+  R.dokunmatik_yeni_eylemler = ['jump', 'vur', 'kac', 'arac1', 'arac2', 'efsun', 'up', 'down', 'harita', 'pause'].every(a => d.includes(a));
+  Dunya.dokunmatikMod('dunya'); R.dokunmatik_dunya_modu = T.dataset.mod === 'dunya';
+  Dunya.dokunmatikMod('title'); R.dokunmatik_eski_mod = T.dataset.mod === 'eski';
+  // düğmeye basmak eylemi basar (pointer olayı)
+  const b = T.querySelector('.dunya button[data-a="vur"]');
+  b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 }));
+  R.dokunmatik_basinca_eylem = Input.held('vur') && Input.tap('vur');
+  b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 })); Input.clear();
+  return R;
+};

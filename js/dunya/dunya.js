@@ -1209,6 +1209,13 @@ const YuvaEkrani = {
 
 /* ---------------- oyuna bağlama ---------------- */
 Game.u_dunya = function () { Dunya.update(); };
+/* dokunmatik: dünyada yeni eylem düğmeleri (Z zıpla, X vur, C kaç, A/S araçlar, Q efsun, ↑ etkileşim, ▼, harita); başka sahnelerde eski düğmeler.
+   Yalnız teknik bağlama; düğme boyutu ve yerleşim his turunda (kullanıcı notlarıyla) ayarlanacak. */
+Dunya.dokunmatikMod = function (scene) {
+  const T = typeof document === 'object' && document.getElementById('touch'), m = scene === 'dunya' ? 'dunya' : 'eski';
+  if (T && T.dataset.mod !== m) T.dataset.mod = m;
+};
+{ const gu = Game.update; Game.update = function () { gu.call(this); Dunya.dokunmatikMod(this.scene); }; }
 Game.u_yuva = function () { Dunya.kur(); YuvaEkrani.update(); };
 Game.d_yuva = function () { Dunya.kur(); YuvaEkrani.draw(ctx); };
 Game.d_dunya = function () { Dunya.draw(); ctx.drawImage(buf, 0, 0, 640, 360); Dunya.drawUI(ctx); };

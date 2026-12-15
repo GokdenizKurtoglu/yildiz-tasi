@@ -257,6 +257,10 @@ Plan: eski `Play` kodu eski testler için kalır (bilinçli karar, aşağıda P4
 başlık yeni tonda; eski metin dosyalarının kopyası `yedek/2026-12-15_phase4_eski_metinler/`; metin taraması testleri. Ayrıntı `docs/ESKI_OYUN_EMEKLILIK.md`.
 Durum: **bitti.** `metin` 6/6, `statik` 4/4. Görüntü `01_baslik.png`.
 
+### Adım 15 (isteğe bağlı): dokunmatik düğmeler yeni eylemlere
+Plan: yalnız teknik bağlama (değer ve yerleşim ayarı yok): dünyada Z, X, C, A, S, Q, ↑, ▼, harita, durdur düğmeleri; başka sahnelerde eski düğmeler (`#touch[data-mod]`).
+Durum: **bitti.** `metin` takımında 4 ölçüt (eylemler, iki mod, basınca eylem). Gerçek dokunmatik cihazda **denenmedi**.
+
 ## OTOMATİK KARARLAR (Phase 4)
 
 Her karar: ne · neden · alternatif · geri alma.

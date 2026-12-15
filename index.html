@@ -42,6 +42,7 @@ canvas:focus-visible{box-shadow:0 0 0 3px var(--acc)}
 @media (max-width:480px){#touch button{width:54px;height:54px}#touch div{gap:6px}}
 #touch button:active,#touch button.on{transform:translateY(3px);box-shadow:0 1px 0 #120c26}
 @media (pointer:coarse){#touch{display:flex}.keys{display:none}}
+#touch[data-mod=dunya] .eski,#touch:not([data-mod=dunya]) .dunya{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -53,8 +54,9 @@ canvas:focus-visible{box-shadow:0 0 0 3px var(--acc)}
   </header>
   <div id="frame"><canvas id="game" width="640" height="360" tabindex="0" aria-label="Yıldız Taşı oyun ekranı"></canvas></div>
   <div id="touch" aria-hidden="true">
-    <div><button data-a="left">◀</button><button data-a="right">▶</button></div>
-    <div><button data-a="pause">II</button><button class="sw" data-a="swap">Q</button><button class="sk" data-a="skill">X</button><button class="at sw" data-a="aimup">↑C</button><button class="at" data-a="attack">C</button><button class="big" data-a="jump">▲</button></div>
+    <div><button data-a="left">◀</button><button data-a="right">▶</button><button class="sw dunya" data-a="down">▼</button><button class="sw dunya" data-a="up">↑</button></div>
+    <div class="dunya"><button class="sw" data-a="pause">II</button><button class="sw" data-a="harita">▦</button><button class="sw at" data-a="efsun">Q</button><button class="sk" data-a="arac1">A</button><button class="sk" data-a="arac2">S</button><button class="at" data-a="kac">C</button><button class="at" data-a="vur">X</button><button class="big" data-a="jump">Z</button></div>
+    <div class="eski"><button data-a="pause">II</button><button class="sw" data-a="swap">Q</button><button class="sk" data-a="skill">X</button><button class="at sw" data-a="aimup">↑C</button><button class="at" data-a="attack">C</button><button class="big" data-a="jump">▲</button></div>
   </div>
   <p class="keys"><b>Ok tuşları + Z X C V:</b> <b>Z</b> zıpla · <b>X</b> saldır · <b>C</b> yetenek · <b>V</b> silah &nbsp;|&nbsp; <b>WASD + J K L U:</b> <b>K</b> zıpla · <b>J</b> saldır · <b>L</b> yetenek · <b>U</b> silah &nbsp;|&nbsp; <b>Boşluk</b> zıpla · <b>↑ + saldır</b> yukarı vur · <b>Enter</b> onay · <b>Esc</b> duraklat · <b>M</b> ses · ayrıntı: ana menü &gt; Kontroller</p>
 </main>
