@@ -2,7 +2,7 @@
 
 Bu belge **sistemleri** tanımlar. Hikâye: NARRATIVE_DIRECTION · dünya ve kapılar: WORLD_DESIGN · ölçütler: CORE_GAMEPLAY_PILLARS ·
 görünüş ve ses: ART_DIRECTION · sıra ve öncelik: ROADMAP. Mevcut sistemlerin durumu: EXISTING_SYSTEMS.
-Kullanıcı kararı bekleyen konular **[KARAR]** ile işaretli; özet Bölüm 15'te.
+Kararların durumu Bölüm 15'te. Öncül: **Kırık Kut, V2 "Açık Kut"** (NARRATIVE > 3; onaylı). Phase 1 onaylandı (2026-12-15).
 
 ## 1. Özet
 
@@ -13,13 +13,14 @@ Kullanıcı kararı bekleyen konular **[KARAR]** ile işaretli; özet Bölüm 15
 | Yaş | 16+ (stilize ölüm, kan yok ya da çok az) |
 | Süre | İlk oynayış 5-7 saat, %100 10-12 saat |
 | Kahramanlar | Göko, Eftu, Mete, Eşref (18-19 yaş); biri lider, üçü ekip |
-| Ayırt edici | Seçilen lidere göre değişen bakış açısı; Bitir / Bağışla; unutulanı gösteren Bekçi Feneri (öncül A); bedelli seçimler |
+| Ayırt edici | Kut için güç savaşı ve dörtlünün içinden gelen ihanetler; seçilen lidere göre değişen bakış açısı; Bitir / Bağışla; unutulan geçmişi gösteren Bekçi Feneri; bedelli seçimler |
 
 ## 2. Oyun döngüleri
 
 - **Dakika:** keşfet → düşmanla karşılaş (oku, kaç, vur) → engel gör → çöz ya da aklına yaz.
 - **Saat (bölge):** bölgeye gir → işaret yapısını gör → araç/yetenek kazan → boss (öldür ya da çöz) → köye kestirme → köyde değişikliği gör.
-- **Oyun:** perdeler ilerledikçe sırlar açılır; seçimler kimin yaşayacağını ve sonu belirler; oyun bitince başka liderle tekrar.
+- **Oyun:** perdeler ilerledikçe sırlar açılır; her parça bir gruba verilir, alınır ya da yok edilir; arkadaşların sebepleri ya çözülür ya ihanete döner;
+  seçimler kimin yaşayacağını, kutun kime geçeceğini ve sonu belirler; oyun bitince başka liderle tekrar.
 
 ## 3. Karakter sistemi (yönerge Bölüm 8: gerekçeli öneri ve kullanıcı kararı)
 
@@ -40,7 +41,11 @@ Uygulama aşamalı: ilk tamamlanabilir oyunda yalnız **Göko** seçilebilir; di
 - Ekip: çarpışmasız takipçi varlıklar; liderin son ~1 sn'lik konum geçmişini izler (konum tamponu), ışınlanarak yetişir. Savaşa
   girmezler (hasar almazlar), yalnız **ekip hamlesi** ve yardım animasyonu yapar.
 - Kısa oynanabilir bölümler: lider geçici olarak başka `Player` ile değiştirilir; bölüm bitince geri döner.
-- Kahramanlar arası bağ (`save.bond`) korunur; ölüm ve gerçek son koşullarında kullanılır.
+- Kahramanlar arası bağ (`save.bond`) korunur; **kırılma** (ihanet riski, NARRATIVE > 3.5) ve son koşullarında kullanılır.
+- Lider seçimi ayrıca hangi arkadaşların ihanet edebileceğini belirler: liderin kendi sebebi oyuncuya **ayartma** olarak sunulur.
+- **İhanet ve ayrılık (V2):** bir arkadaş kendi perdesindeki pencerede ihanet edip ekipten ayrılabilir; aynı oyunda birden çok kişi ayrılabilir.
+  Ayrılan arkadaşın takipçi varlığı kaldırılır, ekip hamlesi sırası kalanlarla döner (hiç arkadaş kalmazsa ekip hamlesi yerine liderin şarjlı vuruşu güçlenir).
+  Ayrılanın yardım noktaları **araç yoluna** düşer (WORLD > 4.1). Dönen arkadaş takipçi olarak geri eklenir.
 
 ## 4. Hareket ve keşif yetenekleri
 
@@ -58,13 +63,14 @@ Kural: başarısız atlayışta oyuncu sebebi görebilmeli (kesin karo çarpış
 | Mete | yere çakılma (taş kırar, şok dalgası) | en kısa | 4 | çok dayanıklı, 2 kat hasar |
 | Eşref | **icat** (geçici platform / uzak şalter / yem; sapan icat menüsüne geçer) | orta | 3 | gizli nesneleri görür |
 
-### 4.2 Bekçi Feneri (A'ya özel çekirdek araç)
+### 4.2 Bekçi Feneri ve fener yağı
 
-Tuşa basılı tutunca önde bir ışık konisi. Koni içinde **unutulmuş katman** görünür: gizli kapılar ve platformlar, eşyaların sahibinin adı,
-sislilerin gerçek yüzü, "Unutulmuşlar" (savaşmayan, adını fısıldayan figürler; adı okunursa Unutulanlar Defteri'ne geçer).
-Yakıt: dolan bir çubuk (kayıt noktasında ve bazı kandillerde dolar; para değildir). Yan etki: fener açıkken bazı düşmanlar (pervaneler)
-çekilir. Mağarada gerçek karanlık: liderin kendi ışık yarıçapı ~24 px'e iner (şu an 64), fener şarttır (ART > 4).
-Başka öncül seçilirse fener sıradan bir ışık aracına dönüşür ve gizli katman kapıları yerini standart gizli geçitlere bırakır.
+Tuşa basılı tutunca önde bir ışık konisi. Koni içinde **unutulan geçmiş** görünür: gizli kapılar ve platformlar, sislilerin gerçek yüzü,
+suçların izleri (kanıt: Saray baskınının izleri, Doğan'ın defter sayfaları) ve "Unutulmuşlar" (savaşmayan, adını fısıldayan figürler; adı okunursa
+Unutulanlar Defteri'ne geçer: Ortak Ateş sonu için kanıt).
+**Yakıt: fener yağı** (sınırlı kaynak; kandillerden, Bekçi zulalarından, kaçakçıdan, akçeyle sınırlı miktarda). Aynı yağ köylere ve NPC'lere verilebilir
+(NARRATIVE > 3.4): fenerini mi yakarsın, köyü mü korursun? Yan etki: fener açıkken bazı düşmanlar (pervaneler) çekilir.
+Mağarada gerçek karanlık: liderin kendi ışık yarıçapı ~24 px'e iner (şu an 64), fener şarttır (ART > 4).
 
 ## 5. Savaş (yönerge Bölüm 12)
 
@@ -90,49 +96,45 @@ Başka öncül seçilirse fener sıradan bir ışık aracına dönüşür ve giz
 Yükseltme: her imza silahında **çatallı yükseltme** (iki yön, biri seçilince öteki o oyunda kapanır); araçlarda tek yükseltme.
 Sonradan gelen silah otomatik daha güçlü değildir; her aracın üstün olduğu bir durum vardır.
 
-### 5.3 Silah setleri [KARAR]
+### 5.3 Silah seti: karma "Miras ve Zanaat" (kullanıcı kararı, 2026-12-15)
 
-Üç set de aynı sistemi kullanır (imza + araç); fark tema, his ve iş yükü. Roller yönergedeki listeye göre (yavaş-ağır, hızlı-kısa, alan,
-kalabalık, çevre, yüksek risk, hassas, savunma).
+Temel Set 1; buna **birkaç barutlu araç** ve **az sayıda basit büyü** eklenir. Dönem karışık olabilir (kullanıcı: belirli bir dönemde geçmesi gerekmiyor):
+çelik ve zanaat ana dokudur, barut nadir ve pahalıdır, büyü iyelerden ve gruplardan öğrenilen küçük "efsun"lardır.
 
-**★ Set 1: "Miras ve Zanaat"** (çelik ve alet, az barut; önerim). İş yükü **1,0x**.
+**İmza silahları (her kahramanın kendi silahı, hep elde):**
 
 | | Silah | Rol | Artı | Eksi | Çatal |
 |---|---|---|---|---|---|
 | Göko | **Pervane Palası** (babasının planör pervanesinden dövülmüş kavisli pala) | orta menzil, hava | havada dönen kesik, aşağı pike | yerde sıradan | Pike ↔ Girdap |
 | Eftu | **Akrep ve Yelkovan** (ikiz hançer) | çok hızlı, kısa, yüksek risk | dizi, arkadan kritik, kaçışla iptal | kalkanlıya zayıf | Saniye ↔ Gece Yarısı (12. vuruş ağır) |
 | Mete | **Değirmen Balyozu** | yavaş, çok ağır | kalkan ve duvar kırar, şok dalgası, basılı tutunca siper | uzun toparlanma | Değirmen (dönen) ↔ Örs (sersemletir) |
-| Eşref | **Kurgulu Arbalet** | hassas, uzak | şarjlı delici atış; cıvata türleri (ip cıvatası tırmanma hattı kurar) | yakında zayıf | Keskin ↔ Çoklu |
+| Eşref | **Kurgulu Arbalet** | hassas, uzak | şarjlı delici atış; ip cıvatası tırmanma hattı kurar | yakında zayıf | Keskin ↔ Çoklu |
 
-Araçlar: **Bekçi Feneri** (ışın: gizli katman, sisi yakar) · **Çeki Zinciri** (bumerang altyapısı: fırlat-çek, kanca, kalkan çekme, uzak şalter) ·
-**Kuburluk** (tek atımlık çakmaklı tabanca: çok tok, uzun dolum; işaret fişeği atar, karanlığa ışık bırakır) · **Tuz Kesesi** (tuzak: hayaletlerin
-geçemediği çizgi) · **Yankı Çanı** (alan: sersemletir, kristal kırar, karanlıkta yankı haritası) · **Kıymık** (lanetli, 5.5).
-Neden önerim: halk masalı ve zanaat dokusu tona en uygun olanı; her silah bir karakterin geçmişine bağlı (pervane = Doğan); barut tek araçta
-"tok" vurgu olarak kalır.
+**Araçlar (2 yuva; dünyada bulunur, fenerde değiştirilir):**
 
-**Set 2: "Barut ve Demir"** (sert, gürültülü). İş yükü **~1,1x** (mermi ekonomisi, dolum animasyonları, daha çok ses tasarımı).
+| Araç | Tür (mevcut altyapı) | Ne yapar | Bedel | Rol |
+|---|---|---|---|---|
+| **Bekçi Feneri** | ışın | unutulan geçmiş, sisi yakar, Bağışla | fener yağı | keşif, merhamet |
+| **Çeki Zinciri** | bumerang | kanca, kalkan çekme, uzak şalter | kısa bekleme | çevre, savunma kırma |
+| **Kuburluk** (barut) | atış | tek atımlık çakmaklı tabanca: çok tok, sersemletir, işaret fişeği de atar | uzun dolum, barut | hassas, yüksek hasar |
+| **Barut Testisi** (barut) | fırlatma | yay çizerek atılan testi bomba: alan hasarı, çatlak duvar kırar | az taşınır, pahalı | alan, çevre |
+| **Yankı Çanı** | alan | sersemletir, kristal kırar, karanlıkta yankı haritası | uyuyan düşmanları uyandırır | kalabalık kontrolü |
+| **Kıymık** (lanetli) | yakın | her şeyi keser | her öldürmede bir şey unutulur (5.5) | yüksek risk |
 
-| | Silah | Rol |
-|---|---|---|
-| Göko | Süvari kılıcı + tek atımlık tabanca (kılıçla aç, yakından atışla bitir) | orta, ritimli |
-| Eftu | Çift namlulu cep tabancası (iki hızlı atış, kısa menzil, hızlı dolum) | hızlı, kısa |
-| Mete | Çifte av tüfeği (saçma, büyük geri itme, 2 fişek, uzun dolum) + dipçik | yakın, alan |
-| Eşref | Barut topu atar (yay çizen atış, alan hasarı) | uzak, alan |
+Barut: 2 araç, mermi ve testi sayısı sınırlı. Barut Saray depolarında ve kaçakçıda bulunur; Saray'la düşmansan kıt (grup itibarına bağlı).
 
-Araçlar: karbür lambası, kanca tüfeği, dinamit, ayı kapanı, duman bombası. Artı: en tok his. Eksi: western/asker havası halk masalı tonundan
-uzaklaşır; dört ateşli silah birbirine benzeyebilir.
+**Efsunlar (basit büyü; 1 yuva; should-have):**
 
-**Set 3: "Kıymık Büyüsü"** (büyü). İş yükü **~1,25x** (kodla parçacık efektleri, büyü kaynağı sistemi).
+| Efsun | Kaynak | Etki | Teknik (mevcut kod) |
+|---|---|---|---|
+| **Yel Efsunu** | Yel İyeleri (hayatta kalan kardeş) | önündeki düşmanları ve mermileri iten rüzgâr dalgası | alan itme |
+| **Kor Efsunu** | Işık Tarikatı (itibar) | kısa menzilli alev patlaması; ağları ve sarmaşıkları yakar | ışın / alan hasarı |
+| **Gölge Efsunu** | Fener Bekçileri (Gece) | 2 sn görünmezlik; arkadan saldırı kritik | görünürlük bayrağı |
 
-| | Silah | Rol |
-|---|---|---|
-| Göko | Işık Mızrağı (fırlatılıp geri çağrılır) | orta, hava |
-| Eftu | Gölge Adımı (kısa ışınlanma + kesik) | hızlı, yüksek risk |
-| Mete | Kut Yumruğu (taş eldiven, yer sarsar) | yakın, alan |
-| Eşref | Rün Düzenekleri (yere kurulan tuzak ve kuleler) | alan kontrolü |
+En basit hâliyle: tek tuş, bekleme süresi, mana yok, yükseltme yok. Hangi efsunu alacağın **hangi grupla yakın olduğuna** bağlı: siyaset oynanışa girer.
+İş yükü: küçük (~2 oturum; mevcut mermi/alan kodu + kodla parçacık efekti). Zaman daralırsa Phase 7'ye ertelenir.
 
-Kaynak: düşman yenince dolan "ışık". Artı: görsel olarak en gösterişli. Eksi: "tok" his kodla çizimde en zor olanı; taşın gücünü her yere
-yaymak Kıymık'ın tekilliğini ve temayı (taşın bedeli) sulandırır.
+**İş yükü:** temel Set 1'e göre ~1,08x (barut: dolum animasyonu ve sesi; efsunlar: üç efekt).
 
 ### 5.4 Kapma silahları (Cactus McCoy'dan uyarlandı)
 
@@ -142,13 +144,13 @@ yerine geçici olarak geçer, çevreyle etkileşebilir (balta kalın sarmaşığ
 ### 5.5 Kıymık (lanetli araç; kullanıcı onayladı)
 
 Taş parçasından bıçak. Her şeyi keser, kalkan ve sis duvarı tanımaz. **Bedel:** onunla her öldürmede bir şey unutulur, sırayla: harita
-parçaları, NPC adları ("???"), diyalog seçenekleri, sonunda ekip arkadaşlarının adları (isim karışması). Çok kullanım "Yeni Kont" sonuna iter.
+parçaları, NPC adları ("???"), diyalog seçenekleri, sonunda ekip arkadaşlarının adları (isim karışması). Çok kullanım "Yeni Kont" sonuna iter; Kıymık Kontes'in ayartmalarından biridir.
 Geri alınamaz; ama Unutulanlar Defteri'ndeki adlar bir kısmını geri getirir.
 
 ## 6. Bitir / Bağışla (yönerge Bölüm 15, Undertale'den uyarlandı)
 
 Sisli düşman sersemleyince (poise kırılınca) iki seçenek: **Bitir** (tek tuş, hızlı, güvenli) ya da **Bağışla** (fener ışığını 1,5 sn üstünde tut;
-yakıt harcar, o sırada açıksın). Bağışlanan sisli köylüye döner: köyde penceresi yanar, bazıları görev ya da dükkân açar. Bitirilenlerin yerinde
+fener yağı harcar, o sırada açıksın). Bağışlanan sisli köylüye döner: köyde penceresi yanar, bazıları görev ya da dükkân açar. Bitirilenlerin yerinde
 köyde mezar olur. Karma çubuğu yok: **dünyanın kendisi gösterir.** Boss'ların çoğunun öldürmeden çözümü var (Bölüm 8).
 Sayaçlar `save.mem` içinde; köy, son koşulları ve bazı replikler bunlara bakar. Tarikat ve Muhafız gibi insan düşmanlar bağışlanmaz,
 ama bazıları kaçar ya da teslim olur.
@@ -186,7 +188,8 @@ Kural: zorluk can artırarak değil, davranış ve karışımla yükselir.
 | Zıpzıp'ın Makinesi | Kule | buhar, dişliler, alarm | Eşref sabote eder | makine kapanınca kule katları değişir |
 | Kont Pus | Kule | o karanlıkta görür; kavanoz kırıp ışık yaparsın → kavanoz yutar, bir arkadaşını taklit eder → ışıklar söner | peruğu düşürmek, ona kendi anısını geri vermek | öl / bağışla / tutukla |
 | Kontes Peçe | Kule (balo) | maskeli davetliler arasında yer değiştirir; fener gerçek yüzünü gösterir | planını herkesin önünde ifşa etmek | taht ya da sürgün |
-| Işığın Kalbi | Çukur | saldırılarından korunurken toplanan anıları ona geri vermek | (dövüşün kendisi bir hatırlatma) | son seçim |
+| Kırık Kut (birleşen taş) | Çukur | taş, onu en son tutanın arzusuyla şekillenir; evreler parçaların hangi gruplarda olduğuna göre değişir | kanıtları göstermek (Ortak Ateş yolunda dövüş bir yüzleşmeye döner) | son seçim |
+| Hain (koşullu, birden çok olabilir) | ihanetten sonraki perde ya da 6. perde | ihanet eden arkadaş, kendi imza silahı + yeni grubunun aracı (ör. Eftu Kontes'in muhafızlarıyla, Mete Tarikat mumcularıyla) | konuşmak (sebebi çözüldüyse) | dönüş / sürgün / ölüm |
 | Gizli: Senin Yankın, Dip Han | oyun sonrası | oyun tarzını kopyalar / fenerini söndürür | — | gizli son parçası |
 
 Her boss: isim kartı, ilk karşılaşma ve tekrar denemelerinde farklı replik (mevcut boss hafızası), en az bir çevre etkileşimi, karşılaşma sonrası
@@ -208,6 +211,7 @@ dünyada kalıcı sonuç.
 | storyFlags, choiceHistory | `flags` (korunur), `mem.ch` (seçim geçmişi, korunur) |
 | characterMemories, questHistory, bossHistory | `mem.ep`, `npc`, `mem.boss` (korunur) |
 | relationshipValues | `rel` → `rel2` (Güven/Korku/Borç) |
+| (yeni) grup itibarı, kırılma, ayartmalar, parça sahipliği | `fac` (Saray, Tarikat, Bekçiler, Meclis, İyeler), `rupt` (arkadaş başına), `tempt`, `shards` |
 | discoveredLocations, unlockedRoutes | yeni `world.rooms` (gezilen), `world.gates` (açılan kapılar) |
 | worldStateChanges | yeni `world.state` (gelgit, makine, köy pencereleri/mezarlar) |
 | characterSurvivalStates | yeni `fate` (karakter → yaşıyor / ölü / kayıp / sürgün) |
@@ -217,14 +221,17 @@ Kural: yaşanmamış olaya gönderme yok (her koşullu replik bir alana bağlı;
 
 ## 10. Ekonomi ve ilerleme (yönerge Bölüm 21-22)
 
-**Para birimi [KARAR]** (avokado kaldırıldı):
-- ★ **Akçe** (vadinin eski sikkesi): sade, ton nötr, her yerde anlaşılır. Önerim.
-- **Kor** (taş kırıntısı): tematik ama tehlikeli bir anlam yükler (para toplamak taşı besler mi?); sistemi karıştırır.
-- **Takas** (para yok, eşya değiş tokuşu): en özgün, ama her satıcı için takas tablosu: iş yükü yüksek.
+**Para birimi: Akçe** (kullanıcı kararı; avokado kaldırıldı). Vadinin eski sikkesi; sade, her yerde geçer.
+**Fener yağı** para değildir: sınırlı bir kaynak (fener yakıtı, köylere ve NPC'lere verilebilir, akçeyle sınırlı miktarda alınır; fiyatı güç dengesine bağlı).
+**Barut** da sınırlı: Saray depoları ve kaçakçı.
 
-**Satıcılar:** Tolga Hoca'nın Tezgâhı (köy; omurga ihanetinden sonra değişir) · Mantarcı (orman: iyileşme, zehir) · Madenci Usta (mağara: araç yükseltme)
-· Kayıkçı (Fener Burnu: anı karşılığı geçiş, nadir eşya) · Uçurtmacı (bulut: harita parçası, rüzgâr eşyaları) · Kule Karaborsası (kule: yasak eşyalar,
-Kontes ilişkisine bağlı). Mert artık satıcı değil: yolculuk ve iyileşme (ezme kavanozu: şişe benzeri iyileşme, fenerde dolar).
+**Gruplar ve itibar:** her grubun itibarı (-100..100) dükkân erişimini, fiyatları, yolları (grup kapıları), boss dövüşlerindeki müttefikleri,
+efsunları ve sonu etkiler. Bir gruba yardım çoğu zaman başka birini kızdırır. İtibar sayı olarak değil, grubun tavrıyla gösterilir (selam, fiyat, nöbetçi davranışı);
+Ayarlar'da sayı görünümü açılabilir.
+
+**Satıcılar:** Tolga Hoca'nın Tezgâhı (köy; her gruba bilgi de satar) · Mantarcı (orman: iyileşme, zehir) · Madenci Usta (mağara: araç yükseltme)
+· Kayıkçı (Fener Burnu: anı karşılığı geçiş, nadir eşya) · Uçurtmacı (bulut: harita parçası, rüzgâr eşyaları) · Kule Karaborsası (kule: barut, yasak eşyalar,
+Saray itibarına bağlı) · Tarikat Mumcusu (Kor Efsunu, iyileşme; Tarikat itibarı) · Bekçi Zulaları (fener yağı; Bekçi itibarı). Mert artık satıcı değil: yolculuk, fener yağı kaçakçılığı ve iyileşme (ezme kavanozu: şişe benzeri iyileşme, fenerde dolar).
 Fiyatlar ilişki ve seçimlerle değişir; bazı eşyalar yalnız görev ya da ilişkiyle açılır.
 
 **İlerleme (sayı enflasyonu yok):** can kabı (sırlarda) · imza silahı çatallı yükseltmeleri · araçlar ve araç yükseltmeleri · keşif yetenekleri ·
@@ -234,18 +241,15 @@ Her yükseltme oyunda bir şeyi değiştirmeli (yeni hamle, yeni yol, yeni çöz
 ## 11. Kayıt (yönerge Bölüm 28)
 
 - Yeni anahtar `yildiz-tasi-v3`, `ver` alanı, sıralı göç fonksiyonları, eksik alan onarımı, 3 kayıt yuvası (lider başına oyun tutmak için).
-- **Eski kayıtlar [KARAR]:**
-  - ★ **Arşivle:** `yildiz-tasi-v2` hiç değiştirilmez, ayrıca yedek anahtara kopyalanır; yeni oyun temiz başlar. Eski kaydı olan oyuncuya ana menüde
-    kısa bir not ve gizli bir mektup (ton uygun, şakasız). İçerik tamamen değiştiği için anlamlı tek yol bu.
-  - **Göç et:** eski `step`'e göre yeni oyunda ilerleme vermek. Eski içerik yeni dünyada karşılıksız: önermiyorum.
-  - **Sıfırla:** eski kaydı silmek. Yönerge yasaklıyor ("sessizce silme"); yalnız kullanıcı açıkça isterse.
+- **Eski kayıtlar: Arşivle** (kullanıcı kararı). `yildiz-tasi-v2` hiç değiştirilmez, ayrıca yedek anahtara kopyalanır; yeni oyun temiz başlar.
+  Eski kaydı olan oyuncuya ana menüde kısa bir not ve gizli bir mektup (ton uygun, şakasız).
 
 ## 12. Tekrar oynanabilirlik ve isteğe bağlı içerik (yönerge Bölüm 25-26)
 
 - Başka lider (kişisel katman, başka kesişen sırlar) · 4 ana son + lider kapanışları + 8 tuhaf son · seçime bağlı ölümler ve dünya durumları
   · gizli bölge (Kök Altı), gizli boss'lar, gizli silahlar (Kont'un Bastonu, Duman'ın Nöbet Kalkanı, Gece'nin Fener Mızrağı).
 - **Sonlar ekranı:** bulunan sonlar ve ipuçlu boş kutular (Reventure'dan uyarlandı).
-- **Yeni Oyun+** (should-have): gerçeği bilen ikinci oyun; bazı karakterler "bunu daha önce yaşamış gibiyim" der (öncül A'da döngü katmanı).
+- **Yeni Oyun+** (should-have): kanıtlar ve Unutulanlar Defteri'nin bir kısmı taşınır; bazı grup liderleri seni "tanır".
 - Meydan okuma odaları: bölge başına 1; ödülü güçlü ama ana yol için gerekli değil.
 
 ## 13. Zorluk, erişilebilirlik, arayüz
@@ -262,15 +266,27 @@ Her yükseltme oyunda bir şeyi değiştirmeli (yeni hamle, yeni yol, yeni çöz
 - **Erişilebilirlik testi:** her kritik kapı, her lider ve her olası ölüm durumu için çözülebilir mi (softlock taraması).
 - **Hafıza testi:** yaşanmamış olaya gönderme yok (`memTests` genişler).
 - **Son erişimi:** her son en az bir yol ile ulaşılabilir (bayrak simülasyonu).
+- **İhanet simülasyonu (V2, zorunlu):** bayrak düzeyinde (oynamadan) bütün durumları dolaşan otomatik test:
+  - Kapsam: her lider × hainlerin her alt kümesi (lider olmayan 3 arkadaş için 8 durum) × ihanet zamanı (kendi penceresi ya da 6. perde son pencere)
+    × ihanet sonrası akıbet (dönüş, rakip, ölüm) × ana ittifak (5 grup). Ayrıca sahte ihanet ve çift ajan durumları.
+  - Ölçütler: (1) her ekip kapısı ayrılan arkadaş olmadan da araç yoluyla geçilebilir (softlock yok); (2) hiçbir diyalog ya da ekip konuşması ekipte olmayan,
+    ölmüş ya da ayrılmış bir arkadaşı mevcut gibi anmaz; (3) ihanet penceresi yalnız kırılma eşiğin üstündeyken tetiklenir ve aynı arkadaş iki kez ihanet etmez;
+    (4) hiç ihanet yoksa 5. perdede sahte ihanet mutlaka kurulur; (5) her durumda en az bir ana sona ulaşılır, Ortak Ateş ve Hainin Zaferi koşulları doğru hesaplanır;
+    (6) çocuk karakterler (Merve, Ece) hiçbir durumda ölmez.
+  - Rapor: durum sayısı, geçen/kalan, ilk hatalı durumun bayrak dökümü. Dosya: `test/ihanet.js` (Phase 4'te, `test/run.mjs` üstünden).
 - **FPS ölçümü** büyük odalarda.
 - Elle oynanış ve ekran görüntüsü kontrolü her bölge için; doğrulanamayan her şey raporda açıkça yazılır.
 
-## 15. Karar özeti (kullanıcıya)
+## 15. Karar özeti
 
-| # | Karar | Seçenekler | Önerim |
-|---|---|---|---|
-| 1 | Hikâye öncülü | A / B / C (NARRATIVE > 3) | A |
-| 2 | Silah seti | 1 Miras ve Zanaat / 2 Barut ve Demir / 3 Kıymık Büyüsü | 1 |
-| 3 | Para birimi | Akçe / Kor / Takas | Akçe |
-| 4 | Eski kayıtlar | Arşivle / Göç et / Sıfırla | Arşivle |
-| 5 | Tolga'nın ihaneti (A'da) | Tolga / Kontes | Tolga |
+| # | Konu | Durum |
+|---|---|---|
+| 1 | Hikâye öncülü | **Kırık Kut**, V2 "Açık Kut" (onaylı); Eftu'nun kardeşi Ece eklendi |
+| 2 | Silah seti | Karma "Miras ve Zanaat" + barut + basit efsun (karar) |
+| 3 | Para birimi | Akçe; fener yağı ayrı kaynak (karar) |
+| 4 | Eski kayıtlar | Arşivle (karar) |
+| 5 | Küfür | serbest, karaktere göre (karar) |
+| 6 | Portreler | kodla çizilir; pixellab denemesi yok (karar) |
+| 7 | Test koşucusu | `test/run.mjs` (onaylı; Phase 2'nin ilk işi) |
+
+**Phase 1 onaylandı (kullanıcı, 2026-12-15).**

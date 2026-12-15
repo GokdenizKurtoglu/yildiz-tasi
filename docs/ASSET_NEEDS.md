@@ -10,7 +10,7 @@ Kural: ücretli/kotalı araçla üretilen her varlık burada kaynağıyla kayded
 |---|---|---|
 | Bütün mevcut çizimler (kahramanlar 20x22, düşmanlar, temalar, arka planlar) | **geçici** (eski yön) | Yeni yönde yeniden çizilecek; pastel olduğu için hiçbiri son sunumda kalmaz |
 | Yeni kahraman sprite'ları (4 × ~30 kare) | kod | Phase 3 (Göko), Phase 5-7 (diğerleri) |
-| Diyalog portreleri (48x48, kahraman ve ana NPC başına 3-4 ifade) | kod / araç? | Kotayla en verimli kullanım adayı: 1 deneme önerildi (ART > 11) |
+| Diyalog portreleri (48x48, kahraman ve ana NPC başına 3-4 ifade) | kod | Kullanıcı kararı: pixellab denemesi yok, kodla çizilir |
 | Bölge karo setleri (6 bölge + merkez) | kod | Orman Phase 5'te |
 | Boss sprite'ları (64-128 px, çok parçalı) | kod / insan | En zor kalem; kodla çizilir, istenirse insan sanatçıya devredilebilir |
 | Arayüz panelleri, simgeler | kod | |

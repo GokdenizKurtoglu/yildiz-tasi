@@ -2,7 +2,7 @@
 
 Dayanak: yönerge Bölüm 6-10; kullanıcı kararları (orta ölçek, dikey dilim Fısıltı Ormanı, lider + bağlamsal yardım, Türk mitolojisi esini).
 Hikâye ayrıntısı NARRATIVE_DIRECTION'da, kapı ve yetenek mekaniği GDD'de. Bu belge **nerede ne var ve nasıl bağlanıyor** sorusunu cevaplar.
-Bölge ve yapı öncül seçiminden bağımsızdır; "A'ya özel" işaretli satırlar başka öncülde değişir.
+Öncül: **Kırık Kut, V2 "Açık Kut"** (NARRATIVE > 3; onaylı). Gruplar, parçalar ve fener yağı dünyaya Bölüm 3.1'de bağlanır.
 
 ## 1. İskelet: üç katlı vadi
 
@@ -36,28 +36,45 @@ Kural: her bölge **en az iki** başka bölgeye bağlanır; biri ilk ziyarette a
 |---|---|---|---|---|---|---|---|---|
 | 0 | **Pırıltı Köyü** + Melisa'nın Bahçesi (merkez) | 8 | Sönmüş şenlik süsleri, kapalı kepenkler; köy oyuncunun seçimleriyle değişir (bağışlanan sislilerin pencereleri yanar, ölenlerin yerinde mezar) | Dükkânlar, yolculuk durağı, kuyu | — | Melisa, Merve, Tolga, Mert, Kova Nine | Kırık şenlik kulesi | Kuyu → Yankı Mağaraları |
 | 1 | **Fısıltı Ormanı** + Sisli Koru | 18+4 | Yosun yeşili, kemik beyazı, kehribar ışık; terk edilmiş oduncu kampı | Fener ve gizli katman öğretimi; dikey ağaç gövdeleri | Ninni Ana | Pıtırcık, Mantarcı, Fısıltı Ağacı | Fısıltı Kayını | Doğan'ın planör enkazı |
-| 2 | **Yankı Mağaraları** + Kristal Galeri | 20+5 | Gerçek karanlık, camgöbeği kristal, pas; terk edilmiş maden | Ses: koşmak fark ettirir; ışık yakıtı; derinde zaman yavaşlar | Çavuş Duman | Tosun Dede, Yankı, Madenci Usta | Dev kristal sarkıt | Yıldız'ın son sözü |
+| 2 | **Yankı Mağaraları** + Kristal Galeri | 20+5 | Gerçek karanlık, camgöbeği kristal, pas; terk edilmiş maden | Ses: koşmak fark ettirir; ışık yakıtı; derinde zaman yavaşlar | Çavuş Duman | Tosun Dede, Yankı, Madenci Usta | Dev kristal sarkıt | Saray baskınının toplu mezarı (kanıt) |
 | 3 | **Fener Burnu** + Batık Köy | 18+5 | Arduvaz mavisi, tuz beyazı, fener altını; fırtına | Gelgit: su seviyesi yolları açar/kapar | Boğulmuş Muhtar; Gece kovalaması | Gece, Kayıkçı | Fener kulesi | Seyir defteri sayfaları |
 | 4 | **Bulut Köprüleri** + Rüzgâr Sarayı + Ayaz Tepeleri | 18+5 | Soluk mor, fırtına grisi, soğuk beyaz; çürümüş teleferik | Rüzgâr akımları, kırık köprüler | Rüzgâr Kardeşler; isteğe bağlı Karakoncolos | Uçurtmacı, Bulut Bekçisi | Kayın Tacı | Eksik yıldız |
 | 5 | **Sis Kulesi** | 20+3 | Şarap kırmızısı, kararmış altın, mürekkep siyahı | Makine katları, kütüphane, maskeli balo (sosyal gizlilik) | Zıpzıp'ın Makinesi; Kont Pus; Kontes Peçe | Kontes, Zıpzıp, Fidan | Kule tepesindeki gözlemevi | Işık kavanozları |
-| 6 | **Yıldız Çukuru** + Taşın İçi | 8 | Yıldız beyazı ve boşluk | Son bölüm; toplanan anılar dövüşte kullanılır | Işığın Kalbi (A'ya özel: Yıldız) | Yıldız | Çukurun kendisi | — |
+| 6 | **Yıldız Çukuru** + Taşın İçi | 8 | Yıldız beyazı ve boşluk | Son bölüm; parçaların kimde olduğu bölümü değiştirir | Kırık Kut (birleşen taş); koşullu Hain | grup liderleri | Çukurun kendisi | — |
 | G | **Kök Altı** (oyun sonrası) | 3+ | Kızıl, sönük bir yeraltı güneşi | Meydan okuma | Dip Han (Erlik efsanesinden esinli, özgün) | — | — | Kendi yankın |
 
 Toplam: 110 ana + 26 isteğe bağlı oda.
+
+### 3.1 Gruplar, parçalar ve kaynaklar
+
+| Bölge | Kimin bölgesi | Parça (başlangıçta) | Fener yağı / barut | Grup kapısı örneği |
+|---|---|---|---|---|
+| Pırıltı Köyü | Köy Meclisi (Saray nöbetçileriyle) | — | Mert'in kaçak yağı; Tolga | Meclis'e yardım: köy kuyusu açılır |
+| Fısıltı Ormanı | sahipsiz; Tarikat öncüleri | Tarikat | Bekçi zulası (1) | Tarikat yolu: mum kapısı |
+| Yankı Mağaraları | Saray (Duman'ın garnizonu) | Saray | Saray barut deposu | garnizon kapısı: Saray izni ya da baskın |
+| Fener Burnu | Fener Bekçileri | Bekçiler | fener deposu (en büyük yağ kaynağı) | Bekçi işareti: gizli iskele |
+| Bulut Köprüleri | Yel İyeleri | İyeler | — | iyelerin rüzgâr kapısı (Yel Ana'nın tüyü) |
+| Sis Kulesi | Saray (Kontes) | Kontes toplar | yağ presleri, karaborsa | balo daveti / hizmetkâr kılığı (Eftu'nun kardeşi) |
+
+Kural: grup kapıları her zaman **en az iki yoldan** geçilir (itibar ya da zor yol: gizlilik, baskın, rüşvet). Bir grupla düşman olmak bölgeyi kapatmaz, zorlaştırır.
+Bölgelerin hâli güç dengesine göre değişir (ör. Saray güçlenirse köyde nöbetçi artar, yağ fiyatı yükselir).
 
 ## 4. İlerleme kapıları
 
 ### 4.1 Karakter kapıları ve "lider + bağlamsal yardım" (yönerge Bölüm 8)
 
-Lider oynanır; diğer üç kahraman ekipte yürür (ekranda görünür, haritada değil). Her **ekip kapısı iki yoldan geçilir**:
-liderin kendi yeteneğiyle, ya da işaretli bir **yardım noktasında** ilgili arkadaşın yardımıyla. Böylece hiçbir lider kilitlenmez.
+Lider oynanır; diğer üç kahraman ekipte yürür (ekranda görünür, haritada değil). Her **ekip kapısı üç yoldan geçilir**:
+liderin kendi yeteneğiyle, işaretli bir **yardım noktasında** ilgili arkadaşın yardımıyla, ya da bir **araç yoluyla** (daha yavaş ya da kaynak harcatan).
+Araç yolu, ihanet eden ya da ölen arkadaşın yokluğunda ilerlemeyi garanti eder (V2 "Açık Kut": birden çok arkadaş ayrılabilir).
 
-| Kapı | Liderin kendi yolu | Yardım noktasında arkadaş |
-|---|---|---|
-| Yüksek çıkıntı | Göko: çift zıplama / süzülme | Göko seni yukarı çeker |
-| Uzun boşluk, kapanan kapı | Eftu: atılma (dokunulmaz) | Eftu karşıya koşup ipi bağlar / kapıyı tutar |
-| Çatlak duvar, ağır taş | Mete: yere çakılma, balyoz | Mete duvarı yıkar |
-| Uzak mekanizma, tuzak | Eşref: icat (geçici platform, uzak şalter) | Eşref icadı kurar |
+| Kapı | Liderin kendi yolu | Yardım noktasında arkadaş | Araç yolu |
+|---|---|---|---|
+| Yüksek çıkıntı | Göko: çift zıplama / süzülme | Göko seni yukarı çeker | Çeki Zinciri kanca noktası / Eşref'in ip cıvatası (miras) |
+| Uzun boşluk, kapanan kapı | Eftu: atılma (dokunulmaz) | Eftu karşıya koşup ipi bağlar / kapıyı tutar | Çeki Zinciri ile salınma / kapıyı Kuburluk'la vurulan karşı ağırlık |
+| Çatlak duvar, ağır taş | Mete: yere çakılma, balyoz | Mete duvarı yıkar | Barut Testisi (barut harcar) |
+| Uzak mekanizma, tuzak | Eşref: icat (geçici platform, uzak şalter) | Eşref icadı kurar | Kuburluk ile şaltere atış / Çeki Zinciri |
+
+Araçlar, ilgili kapı türünün ilk görüldüğü perdeden **önce ya da aynı perdede** kazanılır (erişilebilirlik testi bunu denetler).
 
 Kurallar: yardım noktası her zaman aynı simgeyle işaretlenir (kahramanın rengi). Yardım kısa bir animasyondur (1-2 sn), menü yok.
 Liderin kendi yolu daha hızlı ve bazen gizli bir yan yola ulaşır (lider seçimi keşfi biraz değiştirir: tekrar oynanış).
@@ -112,7 +129,7 @@ Her bölge (yönerge Bölüm 6'daki döngü):
 - Her bölgenin bir **olay izi** var: Orman'da yarım bırakılmış şenlik hazırlığı ve oduncu kampı; Mağara'da otuz yıllık maden kazası;
   Fener Burnu'nda Gece'nin günlük rutinleri (her gece aynı saatte yanan lamba); Bulut'ta yarım kalmış teleferik seferi; Kule'de kavanoz koleksiyonu.
 - **Tekrar eden simge:** dört köşeli yıldız ve dört kişi motifi (kapı oymaları, çocuk çizimleri, mezar taşları). Oyuncu ancak sonra
-  bunun otuz yıl önceki dörtlü olduğunu anlar (A'ya özel).
+  bunun Fener Bekçileri'nin işareti olduğunu anlar; Saray bu işareti otuz yıldır kazıtıyor.
 - Fenerle görünen katman: aynı odada fener yakınca eşyaların sahibinin adı ve kısa bir iz görünür.
 - Bilgi farklı sırayla bulunabilir; bazı bulgular öncekileri yeniden yorumlatır (ör. seyir defterindeki "Melisa'nın kızı" kaydı).
 
@@ -128,7 +145,8 @@ Hedef: oyunun yeni kimliğini (sanat, ses, savaş, keşif, karar) tek bölgede s
 | Fener kulübesi | 2 | Bekçi Feneri kazanımı, gizli katman öğretimi, ilk G. mektubu |
 | Kayın Gövdesi | 4 | Dikey tırmanış, fenerle görünen platformlar, işaret yapısı; Fısıltı Ağacı (sır pazarı) |
 | Sisli Koru (isteğe bağlı) | 4 | Meydan okuma odası, Doğan'ın enkazı (Göko kişisel sahnesi), 3 unutulmuş ad |
-| Ninni Ana'nın yuvası | 2 | Ninninin 4 dizesi (bilgi kapısı), boss: öldürmeden çözüm ya da dövüş |
+| Tarikat öncüleri | (Kayın'da) | İlk grup seçimi: orman parçası Tarikat'ta; ver, al ya da pazarlık et. Mete'nin ilk Tarikat sofrası (kırılma tohumu) |
+| Ninni Ana'nın yuvası | 2 | Ninninin 4 dizesi (bilgi kapısı), boss: öldürmeden çözüm, dövüş ya da Tarikat'a teslim |
 | Dönüş | — | Köye kestirme açılır; köyde ilk değişiklik (yanan pencere ya da mezar) |
 
 Ölçüt: 35-50 dakika; en az 1 orta seviye seçim köyde görünür; 3 "sonra dönerim" noktası (zincir, çan, rüzgâr gerektiren).

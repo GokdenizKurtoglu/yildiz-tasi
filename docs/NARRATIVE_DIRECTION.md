@@ -1,289 +1,333 @@
 # Yıldız Taşı: Anlatı Yönü (Phase 1)
 
-Dayanak: yönerge Bölüm 4, 5, 15-18, 20; kullanıcının 2026-12-15 cevapları; fikir havuzu `docs/Yildiz_Tasi_Beyin_Firtinasi_onemli_notlar.md`
+Dayanak: yönerge Bölüm 4, 5, 15-18, 20; kullanıcının 2026-12-15 cevapları (iki tur); fikir havuzu `docs/Yildiz_Tasi_Beyin_Firtinasi_onemli_notlar.md`
 (bundan sonra "fikir havuzu"). Fikir havuzundan alınıp **değiştirilen** her şey "Değişiklik" notuyla işaretli.
 
 ## 0. Karar durumu
 
 **Verilen kararlar (kullanıcı, 2026-12-15):**
-- Ton: karanlık ama **korku değil**; gizem, macera, aksiyon ve ihanet ağırlıklı. Eski şakacı, "ponçik" havadan hiçbir şey kalmaz;
-  **pastel görünüm ve eski espriler hiçbir katmanda kullanılmaz.** Mizah yer yer, kuru ve karakterden gelir.
-- Yaş derecesi 16+ (ölüm ekranda ama stilize, kan yok ya da çok az). Dörtlü **18-19 yaşında** ("vadiden ayrılmadan önceki son yaz").
-- Ölüm paketi **Bedelli**: her oyunda en az bir büyük kayıp. Mert'in ölümü **önlenebilir**. Merve çocuk: asla ölmez, romantik
-  ya da dövüş hedefi olmaz.
-- Lider oyun başında seçilir; diğer üç kahraman hikâyenin merkezinde kalır ve ara ara kısa bölümlerde oynanır.
-  **Ortak omurga + her lider için kişisel katman.** Önce Göko'nun yolu yapılır, diğer üç katman sonra (aşamalı).
-- Tolga Hoca ve Mert yan karakter; rolleri değişebilir, küçülebilir (silinmezler).
-- Türk mitolojisi ve Anadolu halk inançlarından **esinlenme**: evet (kutsal figürler doğrudan boss yapılmaz). Tuhaf sonlar: 5-15.
-
-**Bekleyen karar (bu belgede):** hikâye öncülü (Bölüm 3'te üç seçenek). Bölüm 4-8 önerilen öncül A'ya göre ayrıntılı; başka öncül
-seçilirse yalnızca "A'ya özel" diye işaretli satırlar yeniden yazılır, gerisi geçerli kalır.
+- **Öncül:** ilk taslaktaki A, B, C'den A ve C bırakıldı. **B "Kut Kavgası" temel alınarak tek öncül yazıldı: "Kırık Kut"** (Bölüm 3).
+  Kullanıcının istekleri:
+  - Asıl ihanetler dörtlünün içinden gelir. Kimin kime, neden ihanet ettiği lidere ve oyuncunun kararlarına göre değişir.
+  - Gruplar arası entrika ve güç savaşı var; sonlar seçimle değişir; ölüm, kayıp ve gri kararlar olabilir.
+  - A'dan unutulan geçmiş ve fener fikirleri kalır.
+  - **Onaylandı (2026-12-15), varyant V2 "Açık Kut":** her arkadaş kendi perdesinde ihanet edebilir, aynı oyunda birden çok ihanet olabilir.
+- **Eftu'nun Sarayda rehine tutulan küçük kardeşi** eklendi (kullanıcı onayı). **Phase 1 onaylandı.**
+- **Ton:** karanlık ama korku değil; gizem, macera, aksiyon, ihanet ve ihtiras. Eski "ponçik" havadan hiçbir şey kalmaz; pastel görünüm hiçbir katmanda kullanılmaz.
+  Mizah kuru ve karakterden gelir.
+- 16+; dörtlü 18-19 yaşında. **Küfüre izin var.** "Melisa'nın Bahçesi" adı onaylandı.
+- Ölüm paketi **Bedelli**. Mert'in ölümü önlenebilir. Merve çocuk: asla ölmez, romantik ya da dövüş hedefi olmaz.
+- Lider oyun başında seçilir. Ortak omurga + her lider için kişisel katman. Uygulama aşamalı: önce Göko'nun yolu.
+- Tolga Hoca ve Mert yan karakter; rolleri küçülebilir (silinmezler). Tolga artık ihanetin merkezi değil, sıradan bir tüccar.
+- Türk mitolojisi ve Anadolu halk inançlarından esinlenme: evet. Tuhaf sonlar: 5-15.
+- **Akçe** para birimi. **Fener yağı** hikâyede ve oynanışta önemli bir kaynak, para değil (Bölüm 3.4).
 
 ## 1. Ton ve sınırlar
 
-- **Ton formülü:** karanlık masal + gizem romanı. Kaba oran: %55 gizem ve gerilim, %30 sıcaklık ve dostluk, %15 kuru mizah.
-- **Korku değil:** ani korkutma (jump scare), vücut korkusu, iğrenç görüntü yok. Tekinsizlik sessizlikten, yanlış hatırlanan şeylerden
-  ve güvenilen insanların yalanından gelir. Fikir havuzundaki korku öğeleri sadeleştirildi (Değişiklik: Fesli çıkarıldı; Ninni Ana
-  korkutucu değil, hüzünlü; "Unutulmuşlar" ürpertici değil, yalnız).
-- **Her karanlık sahneden önce küçük bir sıcaklık:** sevilen bir şey kaybolunca acıtır.
-- **Her düşman iyi çıkmaz, her kötü affedilmez, bazı sorunlar çözülmez.** Kont Pus çürümüş bir zorbadır; Kontes Peçe acımasızdır;
-  bazı karakterler yalan söyler ve hiç itiraf etmez.
-- **Kesin sınırlar:** açık cinsel içerik yok (arzu yalnızca yetişkinler arası ima, güç, hırs, sahiplenme olarak); küfür yok, argo serbest
-  (eski kural, teyit bekliyor); işkence, istismar, kendine zarar teması yok; bebek/lohusa korkusuna dayanan figürler (Albastı) yok;
-  milli ya da siyasi semboller düşman yapılmaz.
-- **Eski şakalar:** fikir havuzundaki "karanlık yankı" tekniği **yalnızca karakter özelliği** olarak yaşar (Kont Pus'un isim karıştırması
-  bir belirtidir, Tosun Dede yavaş konuşur). Avokado esprileri, kelime oyunları, sevimli hayvan şakaları kalkar.
-  Değişiklik: avokado para birimi olarak kalkıyor (kullanıcı kararı); "Avokado Bahçesi" adı da değişir, öneri **Melisa'nın Bahçesi**.
+- **Ton formülü:** karanlık masal + siyasi entrika. Kaba oran: %50 gerilim ve entrika, %30 sıcaklık ve dostluk (kırılınca acıtsın diye), %20 kuru mizah ve küfürlü atışma.
+- **Korku değil:** ani korkutma, vücut korkusu, iğrenç görüntü yok. Tekinsizlik yalanlardan, unutulmuş suçlardan ve güvenilen insanlardan gelir.
+- **Her taraf bir şey ister, hiçbiri temiz değildir.** Saray zalim, Tarikat yalan söyler, Bekçiler masum kanı göze alır, köy kalabalığı linç edebilir.
+  Doğru taraf yoktur; daha az yanlış taraflar vardır.
+- **Her karanlık sahneden önce küçük bir sıcaklık:** ihanet, dostluk gerçek olduğu için acıtır.
+- **Küfür:** serbest ve karaktere göre. Mete ve Eftu rahat küfreder, Eşref neredeyse hiç küfretmez, Göko yalnız öfkelenince küfreder. Nefret söylemi ve
+  aşağılayıcı lakaplar yok. Merve'nin olduğu sahnelerde yetişkinler dilini tutar (bu da karakterizasyondur).
+- **Kesin sınırlar:**
+  - Açık cinsel içerik yok. Arzu yalnızca yetişkinler arasında ima edilir; güç, hırs, sahiplenme olarak işlenir.
+  - İşkence, istismar ve kendine zarar teması yok.
+  - Bebek/lohusa korkusuna dayanan figürler yok. Milli ya da siyasi semboller düşman yapılmaz; gerçek dini figürler kullanılmaz.
+- **Eski şakalar:** yalnızca karakter özelliği olarak yaşar (Kont Pus'un isim karıştırması taşın bedelidir, Tosun Dede yavaş konuşur).
+  Avokado esprileri, kelime oyunları ve sevimli hayvan şakaları kalkar.
 
-## 2. Ortak iskelet (üç öncülde de aynı)
+## 2. Ortak iskelet
 
-Bu iskelet dünya ve sistem belgelerinin dayanağıdır; öncül seçimi bunu değiştirmez.
+1. **Yıldız Şenliği gecesi** Kont Pus Yıldız Taşı'nı kalabalığın önünde yükseltir; taş **dört parçaya** bölünür, ışık söner, vadiyi **sis** kaplar.
+2. **Merve** sisin içinde kaybolur. Dörtlü (Göko, Eftu, Mete, Eşref) onu aramaya çıkar ve kendilerini bir güç savaşının ortasında bulur.
+3. **G. imzalı mektuplar** ve pelerinli bir adam (Gece) onları yönlendirmeye çalışır.
+4. Sis, taşın otuz yıldır unutturduğu geçmiştir. Siste kalanlar eski bir anının içinde kaybolur: **sisliler.**
+5. Altı perde, altı bölge (WORLD_DESIGN): Fısıltı Ormanı → Yankı Mağaraları → Fener Burnu → Bulut Köprüleri → Sis Kulesi → Yıldız Çukuru.
 
-1. **Yıldız Şenliği gecesi** Kont Pus Yıldız Taşı'nı kapar; taş **dört parçaya** bölünür, ışık söner, vadiyi **sis** kaplar.
-2. **Merve** sisin içinde ormana kaybolur. Dörtlü (Göko, Eftu, Mete, Eşref) onu ve parçaları aramaya çıkar.
-3. **G. imzalı mektuplar** ve pelerinli bir adam (Gece) onları durdurmaya çalışır; önce düşman sanılır.
-4. Sis insanları eski bir anının içine hapseder: **sisliler** aynı rutini tekrar eder, kimseyi tanımaz (mevcut oyundaki
-   "gözleri bulanıktı, beni tanımadılar" detayıyla uyumlu).
-5. Altı perde, altı bölge (bkz. WORLD_DESIGN): Fısıltı Ormanı → Yankı Mağaraları → Fener Burnu → Bulut Köprüleri → Sis Kulesi → Yıldız Çukuru.
-6. Otuz yıl önce bir şey oldu; vadinin büyükleri (Tolga, Melisa, Duman, Kont Pus) bunu biliyor ve susuyor.
-7. Dörtlünün her birinin bir **sırrı** var ve her biri bir perdede açığa çıkar (öncülden bağımsız, Bölüm 4).
+## 3. Öncül: "Kırık Kut" (onaylı, V2 "Açık Kut")
 
-## 3. Öncül seçenekleri
+### 3.1 Ana fikir
 
-Araştırma özeti: ihanet, okuyucunun ihanet edene gerçekten bağlandığı durumda işler ("duygusal karmaşıklığı olmayan ihanet karton
-kötülük gibi okunur"); ipuçları ancak geriye bakınca görünür olmalı, önceden bağırılmamalı; en etkili güvenilmez anlatıcı başkasına
-değil kendine yalan söyleyendir. Üç öncül de bu üç kurala göre kuruldu. Kaynaklar en sonda.
+Yıldız Taşı vadinin **kutudur**: Türk inancında yönetme hakkı ve talih. Taşın tamamını tutan vadiyi yönetir: ışık ona akar, sis ona boyun eğer
+ve **vadi onun istediğini unutur**. Kont ailesi otuz yıldır taşı tutuyor. Hükmü, insanların neyi hatırladığını seçmeye dayanıyor.
 
-### ★ A. "Işık Unutturur" (önerim)
+Şenlik gecesi taş kırılınca dört parça dört talibin eline geçer. Otuz yılın unutturulmuş suçları sis olup geri döner.
+Dörtlü her parçayı ele geçirmeye, bir gruba vermeye ya da yok etmeye karar verir. Her grup dörtlüden birine, onun en derin arzusunu teklif eder.
 
-- **Ana fikir:** Yıldız Taşı otuz yıldır vadiyi aydınlatıyor çünkü vadinin acısını **yiyor**: ölüler, suçlar, gidenler unutuluyor.
-  Taşın kalbinde otuz yıl önce içine giren bir kız var: **Yıldız**. Vadi onu da unuttu; adı gökteki yıldız sanıldı.
-  Taş kırılınca otuz yılın unutulan her şeyi sis olup geri döner. Parçaları toplamak ışığı geri getirir ama unutmayı da.
-- **Büyük sır:** Taşın içinde biri olmalı ve Yıldız sönüyor. Taş yeni bir kalp seçti: **Göko** (yıldızlara uçmak isteyen çocuk).
-  Gece taşı bu yüzden kırdırdı: yeni kurban seçilmesin diye. **Kötü sanılan adam koruyucuydu.**
-- **Büyük ihanet (herkes için aynı):** **Tolga Hoca.** Dörtlünün en güvendiği büyük; otuz yıl önce Yıldız'ı taşa o hazırladı
-  (vadiyi Uzun Kış'tan kurtarmak için, gönüllü olduğuna kendini inandırarak) ve şimdi Göko'yu hazırlıyor. Şenlik kolyesini Göko'ya
-  Melisa eliyle o verdirdi. Sevgisi gerçek, yalanı da: kendine yalan söyleyen güvenilmez anlatıcı. Defteri ("1001 kayıt") hem itirafı
-  hem bahanesi. İkinci katman: **Kontes Peçe** (yeni karakter) Tolga'nın planını kendi tahtı için kullanır.
-  Değişiklik: fikir havuzunda asıl entrikacı Kontes'ti ve Tolga yalnızca "susan" biriydi. Tolga'nın merkeze alınması ihaneti kişisel yapar
-  (oyuncunun ilk dükkânı, ilk yardımcısı); kullanıcı Tolga'nın rolünün değişebileceğini söyledi.
-- **Sonlar:** Yeniden Işık (Göko taşın kalbi olur, vadi onu unutur, yalnız Merve hatırlar) · Uzun Gece (taş kırılır, vadi her şeyi hatırlar:
-  yas, öfke, suç) · **Fener** (gerçek son: ışık fenere taşınır; unutturmaz, yol gösterir; koşullu) · Yeni Kont (Kıymık yolu: ışığı sen tutarsın).
-- **Oynanışa bağı (en güçlü yanı):** Bekçi Feneri unutulmuş şeyleri görünür kılar: gizli kapılar, unutulmuş adlar, düşmanların gerçek yüzü.
-  Keşif kapısı, merhamet (sisliyi arındırmak) ve tema aynı araçta birleşir (bkz. GDD > 4.2).
-- **İş yükü:** temel ölçü **1,0x**. Gerekenler: fener görünürlük katmanı (oda başına gizli karo/nesne listesi), isim aşınması (diyalogda
-  ad değiştirme), 30 unutulmuş ad koleksiyonu. Anlatı: 6 perde, ~25-30 bin kelime omurga.
-- **Risk:** sır yükü fazla; açılma sırası sıkı planlanmalı (Bölüm 5). "Unutma" teması yanlış yazılırsa soyut kalır; her perdede somut bir
-  kişiye bağlanmalı.
+**Soru:** kut kimin olmalı? Kimse tutmazsa ne olur? Ve arkadaşın sana ihanet ederse, haklı olabilir mi?
 
-### B. "Kut Kavgası"
+### 3.2 Gerçek tarih (oyuncu parça parça öğrenir; A'dan kalan "unutulan geçmiş")
 
-- **Ana fikir:** Taş vadinin **kutu**, yani yönetme hakkı; kim tutarsa sis ona boyun eğer. Dört parça dört talibin eline geçer:
-  Kont'un Sarayı (Kontes Peçe), Işık Tarikatı (Nur Ana), Fener Bekçileri (Gece), Köy Meclisi (Melisa). Dörtlü her parçayı kime vereceğine karar verir.
-- **Büyük sır:** Kont ailesinin hakkı otuz yıl önce taşın Bekçiler'den çalınmasıyla başladı. Göko'nun babası **Doğan**, taşı kaçıran
-  Bekçi ulağıydı; planör kazası bir cinayetti ve emri Çavuş Duman uyguladı.
-- **Büyük ihanet:** **Eşref** 2. perdeden beri Kontes'le anlaşmalı (Saray kütüphanesindeki bilgi karşılığı); 5. perdede bir parçayı ona verir.
-  Göko'nun yolunda ihanet sürprizdir; Eşref'in yolunda anlaşmayı oyuncu yapar ve bozup bozmamaya karar verir.
-- **Sonlar:** parçaların dağılımına göre dört yönetim sonu (Saray, Tarikat, Bekçiler, Meclis) + Kutsuz Vadi (taş yok edilir, kimse yönetmez,
-  kargaşa) + Yeni Kont (Göko tahta oturur).
-- **Oynanışa bağı:** grup itibarı dükkânları, yolları ve yardımcıları değiştirir. Keşif kapıları standart yeteneklerle (fener katmanı yok).
-- **İş yükü:** **~1,2x.** Dört grup × altı bölge dünya durumu, itibar sistemi, dört yönetim sonunun her biri için köy hâli. Anlatı benzer,
-  sistem ve test yükü daha fazla.
-- **Risk:** daha az kişisel ve daha az gizemli; politik entrika küçük bir vadide inandırıcılık ister.
+- **~31 yıl önce, Uzun Kış:** kıtlık ve karanlık. **Fener Bekçileri** vadiyi Fener Burnu'ndaki fenerle ve **fener yağıyla** ayakta tutuyor.
+- **~30 yıl önce:** gökten bir taş düşer. Bekçiler onu fenere götürür: ışık herkese aittir. Kont ailesi Çavuş Duman'ın askerleriyle feneri basar, taşı alır,
+  Bekçileri "hain" ilan eder. Taşın ilk emri: **"Unutun."** Vadi baskını, ölüleri ve Bekçileri unutur; geriye "Kont'un mucizesi" kalır.
+- **~12 yıl önce:** Göko'nun babası **Doğan** (planör pilotu, gizli Bekçi ulağı) gerçeği belgeleyen bir defteri vadinin dışına uçurmaya çalışır.
+  Planörü Duman'ın emriyle düşürülür. Vadi Doğan'ı unutur; Göko babasının "gittiğini" sanır.
+- **Bu yıl:** Gece (son Bekçi) taşı kırmaya karar verir. Bunun için Eftu'ya bir paket taşıtır, Zıpzıp'ın makinesini kullanır. Sisin köylüleri yutacağını bile bile yapar.
+- **Kontes Peçe** şenlik gecesini bekliyordu: taş kırılınca kocasını değil, kendini tahta çıkarmak için.
 
-### C. "Yarım Kalan Dörtlü"
+Değişiklik: fikir havuzundaki "Yıldız adlı kız taşın içinde" ve "taş yeni kalp arıyor" A'ya özgüydü ve çıkarıldı.
+Oyunun adındaki "Yıldız" bilmecesi yerine taşın gerçek adı (Bekçiler'in verdiği ad) bir sır olarak kalır (nice-to-have).
 
-- **Ana fikir:** Otuz yıl önce dört genç (Gece, Tolga, Melisa ve Göko'nun babası Doğan) düşen yıldızı bulmaya gitti; **üçü döndü.**
-  Vadiye Doğan'ın planörüyle düştüğü söylendi. Taş bir aynadır: sis o geceyi tekrar oynatır ve bugünkü dörtlüyü eski dörtlünün rollerine iter.
-- **Büyük sır:** Doğan ölmedi; taşın içinde, o gecede kaldı. Taşın kuralı: biri geride kalmalı.
-- **Büyük ihanet:** **Melisa** o gece kendini kurtarmak için Doğan'ı bıraktı; Tolga örttü, Gece susmayı reddettiği için vadiden dışlandı.
-  Bugün taş, dörtlüden birini aynı ihanete itiyor: hangisini olduğu lidere ve bağlara göre değişir.
-- **Sonlar:** Tekrar (biri geride kalır) · Ayna Kırılır (herkes döner, taş ölür, vadi ışıksız kalır) · Dönüş (gerçek son: Doğan geri alınır,
-  bedelini Gece öder).
-- **Oynanışa bağı:** her bölgede bir **"o gece"** yankı sahnesi: kısa bir geçmiş bölümünde eski dörtlüden biri oynanır (kahraman hareket
-  setleri yeniden kullanılır).
-- **İş yükü:** **~0,85x.** Daha küçük kadro (Kontes ve Tarikat gerekmez), fener katmanı yok; ama 6 geçmiş bölümü ek içerik.
-- **Risk:** ölçek küçük; Kont Pus'un rolü zayıflar (yalnızca o geceyi kullanan fırsatçı); Melisa'nın kötüleşmesi bahçe ve Merve
-  ilişkisini ağırlaştırır.
+### 3.3 Gruplar
 
-### Karşılaştırma
+| Grup | Lider | İstediği | Taşa bakışı | Grinin iki yüzü |
+|---|---|---|---|---|
+| **Kont'un Sarayı** | Kont Pus · **Kontes Peçe** | düzen, taht | kut bizim hakkımız | Kont çürümüş bir zorba; Kontes ondan kurtulmak isteyen ama ondan daha soğuk biri. Saray kendi içinde bölünmüş |
+| **Işık Tarikatı** | Nur Ana | acısız bir vadi | "Unutmak merhamettir": taş tapınakta, herkes huzurla unutsun | sislilerin acısını gerçekten dindirir; bunu onları öldürerek ya da beyinlerini silerek yapar |
+| **Fener Bekçileri** | Gece | kutu yok etmek, ışığı fenere geri vermek | kimse yönetmesin | haklı bir dava; ama taşı kırmak için sisi bilerek salan onlar |
+| **Köy Meclisi** | Melisa (Muhtar ve köylüler) | ekmek, güvenlik, normal hayat | kim doyurursa onun | en masum ama en kolay yönlendirilen; korkunca linç eder |
+| (gizli) **Yel İyeleri** | Rüzgâr Kardeşler, Yel Ana | kut göğe, iyelere geri dönsün | taş insanlara hiç ait olmadı | insan değiller; insanların hayatını önemsemezler |
 
-| | A Işık Unutturur ★ | B Kut Kavgası | C Yarım Kalan Dörtlü |
+Her grubun bir **itibar** değeri var. Dükkânları, yolları, yardımcıları, boss dövüşlerindeki müttefikleri ve sonu etkiler (GDD > 10).
+
+### 3.4 Fener yağı (kullanıcı kararı: önemli kaynak, para değil)
+
+- **Hikâyede:** fener yağı vadinin eski gücüdür. Uzun Kış'ta onu kontrol eden hayatta kaldı. Sis ışıktan çekilir: yağı olan köy siste yaşar,
+  olmayan sisli olur. Saray yağ preslerini ve depoları tutar, Tarikat mumlarını yağla yakar, Bekçiler'in feneri yağsız söner.
+- **Oynanışta:**
+  - **Bekçi Feneri'nin yakıtıdır.** Fener unutulan geçmişi gösterir: gizli kapılar, sislilerin gerçek yüzü, suçların izleri ve kanıtları.
+  - **Bağışla**'nın bedelidir (GDD > 6).
+  - **Köylere ve NPC'lere verilebilir:** yağ verilen ev siste ayakta kalır, bir NPC yaşar, bir köy itibarı kazanılır.
+  - Kendi fenerin için mi saklarsın, köye mi verirsin, kanıt için mi yakarsın? Bu bir seçimdir.
+- **Akçe ile ilişkisi:** yağ akçeyle sınırlı miktarda alınabilir. Fiyatı ve bulunurluğu kimin güçlü olduğuna göre değişir (Saray güçlüyse pahalı ve kıt).
+  Yağ para yerine kullanılmaz.
+
+### 3.5 İhanet sistemi: "Kırılma"
+
+**İlke:** her arkadaşın anlaşılır bir sebebi var. Lider seçilen kahraman için bu sebep oyuncuya sunulan bir **ayartma** olur (oyuncu kendisi ihanet edebilir).
+Diğer üçü için ise bir **ihanet riski** olur.
+
+| Kahraman | Sebep | Kimin teklifi | Ayartma (lider olunca) | İhanet (arkadaş olunca) |
+|---|---|---|---|---|
+| **Göko** | **intikam:** babası Doğan'ı Duman düşürdü, emri Kont verdi | Gece (Bekçiler) | Duman'ı ve Kont'u öldürmek, ne pahasına olursa | Grubun yaptığı ateşkesi ya da ittifakı bozar: korunan Duman'ı veya baloda Kont'u öldürür, Bekçiler'i ayaklandırır |
+| **Eftu** | **aile:** küçük kardeşi Sarayda borç karşılığı hizmetkâr (fiilen rehine); paketi para için taşıdı | Kontes Peçe (Saray) | Kardeşini kurtarmak için bir parçayı satmak | Bir parçayı ya da grubun yolunu Kontes'e satar; baloda grubu tuzağa yürütür |
+| **Mete** | **korku:** Uzun Kış'ı anlatan dedesinin hikâyeleri; köy aç, sis köyü yutuyor | Nur Ana (Tarikat) | Köy doysun diye bir parçayı Tarikat'a vermek | Gece'nin saklandığı yeri ya da mağara kapısını Tarikat'a açar; bir parçayı tapınağa taşır |
+| **Eşref** | **ihtiras:** tanınmak, bilmek. Saray kütüphanesi, "Saray Mucidi" unvanı | Kontes Peçe (Saray) / Zıpzıp | Makineyi Kontes için tamamlamak | Makineyi büyütüp sisi Saray'ın emrine verir; bir parçayı makineye bağlar |
+
+**Kurallar:**
+1. Her lider olmayan arkadaşın gizli bir **kırılma** değeri var (0-100). Değer bar olarak gösterilmez; davranıştan okunur (geceleri kaybolur,
+   küçük yalanlar söyler, telsizde susar).
+   - **Yükseltenler:** grubun teklifleri, liderin bu arkadaşın sebebine ters düşen kararları (ör. Duman'ı bağışlamak Göko'nun kırılmasını yükseltir).
+   - **Düşürenler:** kahramanlar arası bağ (`save.bond`) ve kişisel görevler. Bir arkadaşın sebebini çözmek kırılmasını büyük ölçüde düşürür:
+     Eftu'nun kardeşini kurtarmak, Mete'nin köyüne yağ ve ekmek bulmak, Eşref'e hak ettiği tanınmayı vermek, Göko'ya intikam yerine adalet (kanıt) sunmak.
+2. **İhanet, liderin en çok yaslandığı şeye yönelir:** grubun müttefiki olan gruba, korunan bir NPC'ye ya da doğrudan lidere. Böylece hangi ittifakı kurduğun
+   ihanetin hedefini belirler.
+3. **İhanet pencereleri (V2 "Açık Kut"):** her arkadaşın kendi perdesinde bir ihanet anı var. Kırılması o anda eşiğin üstündeyse ihanet eder.
+   Aynı oyunda birden çok arkadaş ihanet edebilir.
+
+   | Arkadaş | Pencere | Tetik | Tipik ihanet |
+   |---|---|---|---|
+   | Göko | 2. perde (Mağara) | Duman'ın yargısı; grup Duman'ı koruyor ya da Saray'la anlaşmış | Duman'ı öldürür, Saray ateşkesini bozar, Bekçiler'e katılır |
+   | Mete | 3. perde (Fener Burnu) | köyde açlık; Tarikat sofrası; Gece'nin sisi köyü yutmuş | Gece'nin yerini ve bir parçayı Tarikat'a verir |
+   | Eftu | 4. perde (Bulut) | kardeşinin yeri öğrenilir; Kontes'in teklifi | bir parçayı ya da grubun yolunu Kontes'e satar, baloda tuzak kurar |
+   | Eşref | 5. perde (Kule) | makine sırrı açığa çıkar; Saray Mucidi teklifi | makineyi tamamlar, sisi Saray'ın emrine verir |
+   | (herkes) | 6. perde, **son pencere** | kırılması hâlâ eşiğin üstünde ve ihanet etmemiş olan | son parçada taraf değiştirir |
+
+4. **Güvence: 5. perdede sahte ihanet.** 5. perdenin sonuna kadar hiç ihanet olmadıysa Kontes **sahte bir ihanet** kurar (sahte mektup, sahte kanıt).
+   Oyuncu çözmezse masum bir arkadaşı suçlar ve **ihaneti yapan oyuncunun kendisi olur.** Böylece her oyunda güven bir kez sınanır.
+5. **Çift ajan:** oyuncu bir arkadaşı bir gruba bilerek "satılmış" gibi gönderebilir. Arkadaşın kırılması düşükse oyun grubun lehine döner;
+   yüksekse çift ajan gerçekten taraf değiştirebilir.
+6. **Ayrılık ve dönüş:** ihanet eden arkadaş ekipten ayrılır ve grubuna geçer. Sonra:
+   - **Dönebilir:** sebebi sonradan çözülürse (ör. Eftu'nun ihanetinden sonra kardeşi kurtarılırsa) 6. perdede geri gelir; bağ kalıcı olarak düşük kalır.
+   - **Rakip olur:** grubunun yanında tekrar karşına çıkar; bir sonraki perdede mini boss.
+   - **Ölebilir:** dövüşte, grubunun elinde ya da senin kararınla.
+7. **Ayrılan arkadaşın kapıları:** her ekip kapısının ayrıca bir **araç yolu** var (WORLD > 4.1): Barut Testisi çatlak duvarı kırar, Çeki Zinciri yüksek çıkıntıya çeker,
+   zincir ve ip boşluğu geçer, Kuburluk uzak şalteri vurur. Hiçbir ihanet ilerlemeyi kilitlemez.
+8. **Üçü de ihanet ederse:** "Yalnız Lider" yolu. En karanlık yol; Ortak Ateş ancak en az iki arkadaşla barışılırsa mümkün, Yeni Kont olasılığı artar.
+9. Küçük ihanetler (yalan, saklanan bilgi, çalınan harita) her zaman olabilir; kırılmanın işaretleridir.
+10. **Oyuncunun ihaneti:** lidere de teklifler gelir (ayartma); liderin penceresi kendi perdesindedir. Kabul etmek bir arkadaşı ya da grubu satmak demektir.
+    Kalıcı güç verir, bağ ve itibar götürür.
+
+### 3.6 Perdeler ve sırların açılması
+
+| Perde | Bölge | Parça kimde | Oyuncunun sandığı | Ortaya çıkan | Kırılma baskısı |
+|---|---|---|---|---|---|
+| Önsöz | Pırıltı Köyü | — | şenlik | taş kırılır, Merve kaybolur, ilk G. mektubu | — |
+| 1 | Fısıltı Ormanı | Tarikat'ın öncüleri | Kont taşı çaldı | sisliler unutulmuş köylüler; Doğan'ın planör enkazı ve kurşun deliği | Göko (ilk iz), Mete (Tarikat yiyecek dağıtıyor) |
+| 2 | Yankı Mağaraları | Saray (Çavuş Duman) | Duman sıradan bir asker | Duman'ın itirafı: feneri o bastı, Doğan'ı o düşürdü. **Göko'nun büyük seçimi: Duman'ı öldür ya da bağışla** | **Göko'nun ihanet penceresi** |
+| 3 | Fener Burnu | Bekçiler (Gece) | Gece kötü adam | gerçek tarih (3.2); ama Gece sisi bilerek saldı ve Eftu'yu kullandı. **Eftu'nun paketi açığa çıkar** | **Mete'nin ihanet penceresi**; Eftu |
+| 4 | Bulut Köprüleri | Yel İyeleri | kardeşler engel | iyeler kutun asıl sahibi olduğunu söyler; Tarikat ve Saray gökte savaşır; Eftu kardeşinin Kule'de olduğunu öğrenir | **Eftu'nun ihanet penceresi** |
+| 5 | Sis Kulesi | Kontes Peçe toplamaya çalışıyor | son düşman Kont | Kontes'in darbesi, maskeli balo, makine. Eşref'in makine sırrı. Hiç ihanet olmadıysa **sahte ihanet** | **Eşref'in ihanet penceresi**; önceki hainler rakip olarak |
+| 6 | Yıldız Çukuru | parçalar kimdeyse | son parça | taş yeniden birleşmek ister; son seçim: kut kimin olacak | **son pencere**; dönüşler ve hain dövüşleri |
+
+**Kırmızı ringa sırası:** oyuncu sırayla Kont'tan, Gece'den, Tarikat'tan şüphelenir. Asıl yıkım ise dörtlünün içinden gelir.
+İpucu kuralı: her arkadaşın kırılması yükselirken ekranda küçük, geriye bakınca anlaşılan işaretler belirir.
+
+### 3.7 Sonlar
+
+| Son | Koşul (özet) | Ne olur |
+|---|---|---|
+| **Demir Taht** | Saray en çok parçayı tutuyor | Kontes (ya da Kont) yönetir; vadi korkuyla unutmaya devam eder |
+| **Mum Işığı** | Tarikat | Vadi acısını ve iradesini unutur; huzur var ama hafıza yok |
+| **Uzun Gece** | Bekçiler, taş kırılır | Kimse yönetmez; herkes her şeyi hatırlar. Hesaplaşma kanlıdır, özgürlük düzensizdir |
+| **Ortak Ateş** (en zor) | Meclis güçlü + kanıtlar herkese açıklandı (unutulan 30 addan en az 20'si) + en az üç kahraman yaşıyor ve sadık ya da barışmış + fener yağı köylere dağıtıldı | Kut vadinin bütün fenerlerine bölünür. Kimse tek başına yönetmez; vadi hatırlar ama ayakta kalır |
+| **Yeni Kont** | Lider kutu kendisi alır (Kıymık yolu, ayartmalar kabul edildi) | Arkadaşların senden korkar; son dövüş bir arkadaşınla |
+| **Hainin Zaferi** | bir ihanet karşılıksız kaldı ve hainin grubu en çok parçayı tutuyor | Hainin grubu kazanır, hain onun başındadır (ör. Eşref Kontes'in yanında Saray Mucidi). Yukarıdaki sonların karanlık bir biçimi |
+| Lider kapanışları | her sona eklenen 3-5 satır | liderin bakışından |
+
+**Tuhaf sonlar** (kuru, kara mizahlı; hedef 8, en fazla 15):
+- **Evde Kal:** önsözde gitmeyi reddet.
+- **Son Lokma:** Mete ilk parçayı yer.
+- **Peruk:** baloda Kont'un peruğunu çıkar; taşın yaktığı kafası herkesin önünde.
+- **Dedikodu:** Fısıltı Ağacı'na her sırrı sat; bütün vadi her şeyi aynı anda öğrenir ve isyan çıkar.
+- **Defter:** Doğan'ın defterini yak; kanıt yok, kimse hiçbir şeyi hatırlamaz.
+- **Teslim Edilemedi:** Pıtırcık'ın çantasındaki son mektubu aç.
+- **Fazla Hızlı:** Eftu'yla önsözü belli sürenin altında bitir; vadiyi terk eder, hikâye olmaz.
+- **Herkese Bir Parça:** dört parçayı dört gruba ver; dört taht, iç savaş.
+
+### 3.8 Varyant (kullanıcı kararı: V2 "Açık Kut")
+
+İlk taslakta iki varyant vardı: V1 "Kırık Yemin" (tek ortak ihanet sahnesi) ve V2 "Açık Kut". **Kullanıcı V2'yi seçti** (zaman sorun değil).
+V1'in tek ortak sahnesinden yalnızca güvence kaldı: hiç ihanet olmadıysa 5. perdede sahte ihanet (3.5, kural 4).
+
+### 3.9 İş yükü ve dört lider yapısına etkisi (V2)
+
+| | Önceki öneri A | Kırık Kut V1 (seçilmedi) | **Kırık Kut V2 (seçilen)** |
 |---|---|---|---|
-| Gizem | yüksek | orta | yüksek |
-| İhanet | kişisel (Tolga) + dış (Kontes) | arkadaş (Eşref) | aile büyüğü (Melisa) |
-| Mekanik-tema bağı | en güçlü (fener) | itibar | yankı bölümleri |
-| Mevcut hikâyeyle süreklilik | en yüksek (Gece, mektuplar, sisliler) | orta | yüksek |
-| İş yükü | 1,0x | ~1,2x | ~0,85x |
+| Hikâye + sistem (yalnız Göko) | 1,0x | ~1,3x | **~1,45x** (grup itibarı, kırılma, dört pencere, ayrılık/dönüş/rakip yolları, fener yağı) |
+| Kelime (yalnız Göko) | 46-57 bin | 58-70 bin | **65-80 bin** |
+| Kelime (dört lider) | 61-78 bin | 74-92 bin | **84-104 bin** |
+| Oturum (Göko ile tam oyun) | 45-60 | ~52-70 | **~58-78** |
+| Ek oturum (diğer üç lider, 7b) | +10-14 | +9-12 | **+11-14** |
 
-**Neden A:** mevcut oyunun gizem katmanını (G. mektupları, unutulmuş Gece, gözü bulanık sisliler) en az değişiklikle büyütüyor; keşif,
-merhamet ve tema tek araçta birleşiyor (sütun 1, 3, 4); ihanet hem kişisel hem dış. C daha ucuz ama Kont Pus'u ve dünyayı küçültüyor;
-B'nin itibar sistemi yönergenin "dünya tepkisi" isteğini karşılıyor ama gizemi zayıflatıyor. A seçilirse B'nin taht entrikası Sis Kulesi'nde
-(Kontes), C'nin "yarım kalan dörtlü" fikri gizli katmanda (Gece, Tolga, Melisa, Yıldız: otuz yıl önceki dörtlü) yaşar.
+**Dört lider yapısına etkisi:**
+- Göko liderken Eftu, Mete ve Eşref'in ihanet, ayrılık, dönüş ve rakip yolları yazılır (dışarıdan bakış).
+- Sonradan bir lider eklemek şunları getirir: o kahramanın ayartma yolu (içeriden), Göko'nun ihanet yolu (ilk ek liderle bir kez) ve bakış açısı replikleri.
+- Asıl ek maliyet **test:** her lider × hainlerin her alt kümesi (3 arkadaş için 8 durum) × ihanet sonrası akıbet (dönüş, rakip, ölüm) × ittifak.
+  Bu yüzden **ihanet simülasyonu testi** zorunlu (GDD > 14, ROADMAP 4.10).
 
-## 4. Dört kahraman: ortak omurga + kişisel katman
+## 4. Dört kahraman
 
-### 4.1 Yapı
-
-- **Omurga (her lider için aynı):** bölgeler, boss'lar, büyük olaylar, büyük ihanet, ana seçimler ve ana sonlar.
-- **Kişisel katman (lidere özel):** kendi açılış sahnesi; kendi derdi/sırrı; yalnız ona özel 2-3 sahne ya da görev; altı kilit sahnede
-  kendi bakış açısından diyalog; ana sona eklenen kendi kapanışı.
-- **Kesişme kuralı:** her kahramanın sırrı, kendi yolunda en baştan oyuncuya açıktır (oyuncu sırrı taşır, saklamayı ya da itiraf etmeyi
-  seçer); başka liderin yolunda ise bir perdede **açığa çıkan bir ihanettir.** Böylece ikinci oyun aynı olaya öbür taraftan bakar.
-- **Oynanabilir kısa bölümler:** her perdede en fazla bir kez, 2-5 dakika, liderin yanında olmadığı bir anda diğer üç kahramandan biri
-  oynanır (ör. Mete karanlıkta tek başına). Hangi kahramanın oynandığı lidere göre değişir.
-
-### 4.2 Kahramanlar
-
-Biçim: yüzey · sır · arzu / korku · kırılma anı · kişisel katman (özel sahneler) · olası akıbet. Akıbetler Bölüm 6'da.
+Biçim: yüzey · sır · arzu / korku · kırılma anı · kişisel katman. Sebep ve ihanet Bölüm 3.5'te.
 
 **GÖKO: önde olmak isteyen**
-- Yüzey: pilot gözlüklü, kendinden emin, grubu toparlayan; gözlüğünün camı çatlak.
-- Sır: babası Doğan planör pilotuydu, Göko altı yaşındayken ormana düştü; taş yası yuttu, Göko babasının "gittiğini" sanıyor.
-  Şenlikten beri **taşın sesini duyuyor** ve kimseye söylemiyor (A'ya özel: taş onu yeni kalp olarak seçti).
-- Arzu: yükselmek, önemli olmak. Korku: sıradan olmak, unutulmak.
-- Kırılma anı (5. perde): parçaları taşırken arkadaşlarının adlarını karıştırır; Kont Pus gibi.
-- Kişisel katman: açılış: şenlik kulesinde gökyüzüne bakarken taşın sesini ilk duyduğu an · **Doğan'ın Enkazı** (Fısıltı Ormanı; dikey dilime girer)
-  · **Gözlemevi** (Sis Kulesi tepesi: taşın teklifini yalnız dinler) · iç sesi HAVALILIK zamanla taşın sesine karışır.
+- **Yüzey:** pilot gözlüklü, kendinden emin, grubu toparlayan; gözlüğünün camı çatlak (babasından kalma).
+- **Sır:** babasının öldürüldüğünü 1. perdede, enkazdaki kurşun deliğinden anlar ve bunu arkadaşlarından saklar.
+- **Arzu:** yükselmek, önemli olmak. **Korku:** babası gibi silinip gitmek.
+- **Kırılma anı:** Duman'ın itirafı (2. perde).
+- **Kişisel katman:**
+  - Açılış: şenlik kulesinde, babasının planörünün gökyüzünde son görüldüğü yere bakarken.
+  - **Doğan'ın Enkazı** (Orman; dikey dilime girer).
+  - **Duman'ın Yargısı** (Mağara).
+  - **Gözlemevi** (Kule tepesi: Kontes'in teklifi).
 
 **EFTU: durursa düşünen**
-- Yüzey: en hızlı, hep önde, bekleyemiyor; bantlı dizler.
-- Sır: şenlikten bir gün önce pelerinli bir adam için **bir paket taşıdı**, karşılığında para aldı. Paketin içinde taşı çatlatan alet vardı.
-  Bilmeden felakete yardım etti. Koşması suçluluktan kaçmak.
-- Arzu: özgürlük, vadiden gitmek. Korku: terk edilmek, durmak.
-- Kırılma anı (3. perde, Fener Burnu): Gece'nin kulübesinde paketin ambalajı bulunur.
-- Kişisel katman: açılış: paketi teslim ettiği gece · **Gece'nin Kulübesi** (paketin izini sürer, Gece'yle ilk yüz yüze konuşan o olur)
-  · **Rüzgâra Karşı** (Bulut Köprüleri'nde zamana karşı tek başına koşu: arkadaşını kurtarmak için önde koşmak ilk kez doğru şey) · iç ses KRONOMETRE.
+- **Yüzey:** en hızlı, hep önde, bekleyemiyor; bantlı dizler.
+- **Sır:** şenlikten bir gün önce pelerinli bir adam için para karşılığı bir paket taşıdı. Para kardeşinin borcu içindi. Paketin içinde taşı çatlatan alet vardı.
+- **Arzu:** kardeşini kurtarıp vadiden gitmek. **Korku:** durmak, bir daha birini bırakmak.
+- **Kırılma anı:** Gece'nin kulübesinde paketin ambalajı bulunur (3. perde).
+- **Kişisel katman:**
+  - Açılış: paketi teslim ettiği gece.
+  - **Gece'nin Kulübesi** (paketin izini sürer).
+  - **Kulenin Mutfağı** (kardeşini kaçırma görevi; başarı Eftu'nun kırılmasını sıfırlar).
+  - **Rüzgâra Karşı** (Bulut Köprüleri'nde zamana karşı koşu).
 
-**METE: karanlıktan korkan, karanlıkta duyan**
-- Yüzey: en güçlü, paylaşan, grubun vicdanı; anneannesinden kalma atkı. Hep aç (artık şaka değil, bir boşluk).
-- Sır: karanlıkta **ölüleri duyuyor**; korkaklık sandığı şey bu. Tosun Dede'nin soyundan, kam kanı taşıyor.
-- Arzu: doymak (sevgi, güven). Korku: yalnız kalmak.
-- Kırılma anı (2. perde, Yankı Mağaraları): karanlıkta duyduğu sesin Yıldız'ın son sözü olduğunu anlar; arkadaşları ona inanmaz.
-- Kişisel katman: açılış: şenlikte ışık söndüğü an duyduğu fısıltı · **Tosun Dede'nin Eşiği** (zamanın yavaş aktığı mağarada dedesinin
-  son dersi) · **Kara Sofra** (Ayaz Tepeleri: Karakoncolos'a sofra kurup savaşmadan geçmek) · iç ses MİDE.
+**METE: karanlıktan korkan**
+- **Yüzey:** en güçlü, paylaşan, grubun vicdanı; anneannesinden kalma atkı. Hep aç; artık şaka değil, Uzun Kış'tan kalan bir aile korkusu.
+- **Sır:** karanlıkta ölüleri duyuyor (A'dan kalan). Tosun Dede'nin soyundan geliyor. Sisin içindeki unutulmuş ölüler ona Saray'ın suçlarını fısıldıyor, ama o bunu kimseye söyleyemiyor.
+- **Arzu:** kimse aç kalmasın. **Korku:** Uzun Kış'ın geri gelmesi.
+- **Kırılma anı:** köyde ilk açlık ölümü (3-4. perde; fener yağı ve ekmek dağıtımı bunu değiştirebilir).
+- **Kişisel katman:**
+  - Açılış: şenlikte ışık söndüğü an duyduğu fısıltı.
+  - **Tosun Dede'nin Eşiği** (Mağara).
+  - **Tarikat Sofrası** (Nur Ana'nın teklifi).
+  - **Kara Sofra** (Ayaz Tepeleri: Karakoncolos'a sofra kurup savaşmadan geçmek).
 
 **EŞREF: her şeyi bilmek isteyen**
-- Yüzey: mucit, Işık Ölçer'li; yanık izli eldivenler; Zıpzıp'ın rakibi.
-- Sır 1: taşın unutturduğunu aylar önce ölçtü ve Tolga Hoca'ya söyledi; Tolga "sus" dedi, sustu.
-- Sır 2: bilim fuarında kıskançlıkla **Zıpzıp'ın makinesini kurcaladı**; makinenin yağmur yerine sis yapmasının sebebi o.
-- Arzu: bilmek, tanınmak. Korku: yanılmak; hesabın tutmaması.
-- Kırılma anı (5. perde, Sis Kulesi): makine katında kendi el yazısıyla ayar notu bulunur.
-- Kişisel katman: açılış: fuar gecesi makineyi kurcaladığı an · **Işık Ölçer Kayıtları** (her bölgede ölçüm alır, unutmanın haritasını
-  çıkarır; 30 adın bulunmasını hızlandırır) · **Kapatma Anahtarı** (makineyi içeriden kapatma görevi) · iç ses TEORİ.
+- **Yüzey:** mucit, Işık Ölçer'li; yanık izli eldivenler; Zıpzıp'ın rakibi.
+- **Sır:** bilim fuarında kıskançlıkla Zıpzıp'ın makinesini kurcaladı; makinenin sis üretmesinin sebebi o. Gece bunu biliyor ve kullandı.
+- **Arzu:** tanınmak, bilmek. **Korku:** sıradan, önemsiz bir dahi olarak unutulmak.
+- **Kırılma anı:** Kule'nin makine katında kendi el yazısıyla ayar notu bulunur (5. perde).
+- **Kişisel katman:**
+  - Açılış: fuar gecesi.
+  - **Işık Ölçer Kayıtları** (her bölgede ölçüm; kanıt toplamayı hızlandırır).
+  - **Saray Kütüphanesi** (Kontes'in teklifi).
+  - **Kapatma Anahtarı** (makineyi içeriden kapatma).
 
-### 4.3 Kesişme tablosu (kim neyi ne zaman öğrenir)
+### 4.1 Kim neyi ne zaman öğrenir (kesişme)
 
 | Sır ↓ / Lider → | Göko | Eftu | Mete | Eşref |
 |---|---|---|---|---|
-| Göko taşı duyuyor | baştan bilir | 5. perde (isim karışması) | 2. perde (Mete karanlıkta taşın Göko'yu çağırdığını duyar) | 4. perde (Işık Ölçer Göko'da sapma gösterir) |
-| Eftu'nun paketi | 3. perde (ihanet) | baştan bilir | 3. perde | 1. perde (paketin kokusunu ölçer, susar: ikinci bir sır) |
-| Mete ölüleri duyuyor | 2. perde | 2. perde | baştan bilir | 2. perde |
-| Eşref'in makinesi | 5. perde (ihanet) | 5. perde | 4. perde (ölüler "kurcalayan çocuk"tan söz eder) | baştan bilir |
-| Tolga'nın ihaneti (omurga) | 5. perde | 5. perde | 5. perde | 3. perde (Eşref'in yolunda ipucu daha erken: kendi "sus" emri) |
+| Doğan öldürüldü | 1. perde | 2. perde (Duman) | 1. perde (ölüler fısıldar, Mete susar: ikinci sır) | 2. perde |
+| Eftu'nun paketi | 3. perde | baştan | 3. perde | 1. perde (Işık Ölçer'le fark eder, susar) |
+| Mete ölüleri duyuyor | 2. perde | 2. perde | baştan | 2. perde |
+| Eşref'in makinesi | 5. perde | 5. perde | 4. perde | baştan |
+| Bir arkadaşın ihanete hazırlandığı | kendi penceresinde | kendi penceresinde | kendi penceresinde (Mete ölülerden bir perde önce duyar) | Işık Ölçer kayıtlarıyla bir perde önce sezer |
 
 Her lider oyunu bitirdiğinde en az bir sırrı ancak başka liderle tam anlar (sütun 7).
 
-## 5. Sırların açılma sırası (A'ya özel)
+## 5. Karakter akıbetleri (Bedelli paket)
 
-| Perde | Bölge | Oyuncunun sandığı | Ortaya çıkan |
+| Karakter | Varsayılan | Nasıl ölür ya da kaybedilir | Nasıl kurtulur |
 |---|---|---|---|
-| Önsöz | Pırıltı Köyü | Şenlik, sıradan bir gece | Taş kırılır; ilk gerçek karanlık; Merve "biri beni adımla çağırdı" der |
-| 1 | Fısıltı Ormanı | Kont Pus taşı çaldı, Merve kayıp | Sisliler kayıp köylüler; Ninni Ana "Yıldız... kızım" der; Merve olmayan yerlerin haritasını çiziyor |
-| 2 | Yankı Mağaraları | Çavuş Duman parçayı koruyor | Yankı ölülerin son sözlerini tekrar eder: "...fenerini söndürme." Duman otuz yıl önce bir kızı çukura taşıdığını hatırlar |
-| 3 | Fener Burnu | Gece kötü adam | Gece'nin 10.950 gecelik seyir defteri; Yıldız'ın sevdiği kişi; aslında koruyucu |
-| 4 | Bulut Köprüleri | Rüzgâr Kardeşler engel | Yıldız Çukuru görünür; takımyıldızda bir yıldız eksik; taş yeni bir kalp arıyor |
-| 5 | Sis Kulesi | Son düşman Kont Pus | Kontes'in planı; **Tolga'nın ihaneti**; yeni kalp Göko |
-| 6 | Yıldız Çukuru | Son parça | Taşın içinde Yıldız; son seçim |
-
-Kırmızı ringa sırası: oyuncu sırayla Kont Pus'tan, Gece'den, Kontes'ten şüphelenir; asıl ihanet en çok güvenilenden gelir.
-İpucu kuralı: Tolga'nın her perdede bir küçük tutarsızlığı var (ör. 1. perdede "Yıldız" kelimesini her zaman gökyüzü için kullanır,
-bir kez dilini ısırır), yalnızca geriye bakınca görünür.
-
-## 6. Karakter akıbetleri (Bedelli paket)
-
-| Karakter | Varsayılan | Nasıl ölür / kaybedilir | Nasıl kurtulur |
-|---|---|---|---|
-| Lider (seçilen kahraman) | yaşar | Göko lider ve "Yeniden Işık" seçilirse taşın kalbi olur (ölüm değil, kayboluş) | taşın çağrısını reddetmek |
-| Lider olmayan üç kahraman | yaşar | biri, bağ düşükse ve ilgili seçimde yalnız bırakılırsa ölebilir: Eftu (5. perde, tek başına öne koşar), Mete (2. perde, "karanlığı ben tutarım"), Eşref (5. perde, makineyi içeriden kapatır) | sırrını öğrendiğinde affetmek / eşlik etmek / Zıpzıp'ı ikna etmek. Ölenin yeteneği **miras eşyasıyla** lidere geçer; hiçbir keşif kapısı kapanmaz |
-| Mert | çoğu oyuncu için ölür | telsiz taklitçisine kanar (4. perde) | daha önce Melisa'dan öğrenilen parolayı sormak ("Kamyonet nasıl?") |
+| Lider | yaşar | Yeni Kont sonunda kendini kaybeder | ayartmaları reddetmek |
+| Lider olmayan üç kahraman | yaşar | ihanet sonrası rakip olarak dövüşte, grubunun elinde ya da senin kararınla ölebilir; ya da sadakatle ölür (Mete mağarada karanlığı tutar, Eşref makineyi içeriden kapatır, Eftu tek başına öne koşar) | sebebini çözmek, bağ, kişisel görev. Ölenin yeteneği miras eşyasıyla geçer |
+| Mert | çoğu oyuncu için ölür | telsiz taklitçisine kanar (4. perde) | parolayı sormak ("Kamyonet nasıl?") |
 | Tosun Dede | ölür | zaman ona yetişir (2. perde) | yok |
-| Çavuş Duman | seçim | öldürülürse | bağışlanırsa; sonra fırtınada kendini feda eder, bağ yüksekse yaşar |
-| Esinti / Bora | biri ölür | önce yenilen | Yel Ana'nın tüyü bulunursa barışırlar |
-| Kont Pus | seçim | oyuncu ya da Kontes'in zehri | balo entrikası çözülürse tutuklanır |
-| Gece | seçim | oyuncu, ya da Uzun Gece sonunda fedakârlık | gerçek son koşulları |
-| Tolga Hoca | yaşar | ölmez; ama sırrı ifşa edilirse köy dükkânını boykot eder, sürgün edilebilir (silinmez, sonda sesi duyulur) | sırrını saklamak (bedeli: Fener sonu kapanır) |
-| Pıtırcık | seçim | 7 kuzenden 4'ünden azı kurtarılırsa siste kaybolur | kuzenleri kurtarmak |
+| Çavuş Duman | seçim | Göko'nun intikamı (ya da başka lider öldürür) | bağışlanırsa Bekçiler'e tanık olur; kanıt olarak Ortak Ateş için kritik |
+| Kont Pus | seçim | oyuncu, Göko'nun ihaneti ya da Kontes'in zehri | tutuklanıp yargılanır |
+| Kontes Peçe | seçim | dövüş | sürgün, ya da tahta çıkar (Demir Taht) |
+| Gece | seçim | oyuncu, Tarikat ya da hesaplaşma | Ortak Ateş koşulları |
+| Nur Ana | seçim | — | — |
+| Esinti / Bora | biri ölür | önce yenilen | Yel Ana'nın tüyü |
+| Eftu'nun kardeşi (geçici ad: Ece; 14 yaşında, Sarayda borç karşılığı hizmetkâr, fiilen rehine) | **ölmez** (çocuk; Merve kuralı gibi dövüş hedefi olmaz, zarar ekranda gösterilmez) | kurtarılmazsa Kontes onu Eftu'ya karşı koz olarak tutar; Demir Taht sonunda vadiden götürülür (kayıp) | Kulenin Mutfağı görevi (Eftu'nun kırılmasını sıfırlar; ihanetten sonra yapılırsa Eftu dönebilir) |
+| Pıtırcık | seçim | 7 kuzenden 4'ünden azı kurtarılırsa | kuzenleri kurtarmak |
+| Tolga Hoca | yaşar | ölmez; her gruba bilgi satan küçük bir tüccar. Yakalanırsa sürgün edilebilir | — |
 | Merve | **asla ölmez** | — | — |
 
-## 7. Sonlar (A'ya özel)
+## 6. Yazım ölçeği
 
-| Son | Koşul | Kapanış cümlesi |
-|---|---|---|
-| Yeniden Işık | taş birleşir, Göko kalır | "Ve her gece üç arkadaş, en yüksek ağaca tırmanıp yıldızları seyrederdi." (Merve dört kişi çizer.) |
-| Uzun Gece | taş kırılır | "Karanlık ilk gece çok uzundu. İkinci gece biraz kısaldı." |
-| **Fener** (gerçek son) | Gece yaşıyor + 30 addan en az 20'si + liderin üç arkadaşla bağı yüksek + Eşref yaşıyor (mercek) + sislilerin çoğu bağışlandı | "Fener yandı. Bu gece vadide kimse yolunu kaybetmedi." |
-| Yeni Kont | Kıymıkla çok öldürmek + güç seçenekleri | Kontes'in tahtında sen; adları artık hatırlamıyorsun |
-| Lider kapanışları | her ana sona eklenen 3-5 satır, lidere göre | (ör. Eftu: "İlk kez durdum. Düşündüm. Koşmadım.") |
+| Kalem | Tahmin (kelime) |
+|---|---|
+| Omurga (6 perde + önsöz, boss'lar, ana seçimler, grup sahneleri) | 28.000-33.000 |
+| İhanet yolları (V2: üç arkadaşın penceresi, ayrılık, dönüş, rakip, son pencere) | 14.000-18.000 |
+| NPC, görev, grup metinleri | 12.000-15.000 |
+| Tepki havuzu | 7.000-9.000 |
+| Kişisel katman (lider başına, ayartma dahil) | 5.000-7.000 |
+| **Yalnız Göko** | **~65.000-80.000** |
+| **Dört lider** | **~84.000-104.000** |
 
-**Tuhaf sonlar** (kuru, kara mizahlı, her biri bir sırrı ima eder; hedef 8, en fazla 15): Evde Kal (önsözde gitmeyi reddet) · Son Lokma
-(Mete ilk parçayı yer) · Peruk (balonun ortasında Kont'un peruğunu çıkar: yanık izi herkesin önünde) · Dedikodu (Fısıltı Ağacı'na her sırrı ver:
-vadi her şeyi öğrenir, isyan) · Defter (Tolga'nın defterini yak: herkes her şeyi unutur, seni de) · Teslim Edilemedi (Pıtırcık'ın çantasındaki
-son mektubu açmak) · Fazla Hızlı (Eftu'yla önsözü belirli sürenin altında bitir: vadiden gider, hikâye olmaz) · Teori (Eşref'le makineyi
-kapatmayıp büyüt: vadi bulutun içinde kalır).
+## 7. Diyalog kuralları
 
-## 8. Yazım ölçeği ve iş yükü
+- **Ses:**
+  - Göko: kısa, emir kipinde; yalan söylerken uzun konuşur.
+  - Eftu: kesik konuşur, sayı ve süre söyler, rahat küfreder.
+  - Mete: sıcak, "kanka" der; öfkelenince ağır küfreder ve hemen pişman olur.
+  - Eşref: terim kullanır, "teorik olarak" der, küfretmez (bir kez küfrettiğinde iş ciddidir).
+- Satır başına en fazla ~130 harf; sahne başına tek ana bilgi; açıklamayı çevre ve kanıt taşısın.
+- **Alt metin:** grup liderleri istediklerini doğrudan söylemez; her yalancının bir alışkanlığı vardır.
+- **Sessizlik:** ihanet sahnelerinde müzik kesilir, satırlar kısalır.
+- **Hafıza:** her koşullu replik bir bayrağa ya da hafıza kaydına bağlı; yaşanmamış olaya gönderme otomatik testle engellenir. Kayıt alanları GDD > 9.
+- **Mektuplar ve kanıtlar:** her biri bir kişinin sesiyle; eksik ya da yanlış olabilir. Kontes sahte belge üretir.
 
-| Kalem | Tahmin (kelime) | Not |
-|---|---|---|
-| Omurga (6 perde + önsöz, ara sahneler, boss'lar, ana seçimler) | 25.000-30.000 | mevcut oyun ~950 satır (yaklaşık 9-10 bin kelime) |
-| NPC ve görev metinleri | 10.000-12.000 | NPC veritabanında, kullanıcı sonra yeniden yazacak |
-| Tepki havuzu (hafıza replikleri, ekip konuşmaları) | 6.000-8.000 | memory.js genişlemesi |
-| Kişisel katman (lider başına) | 5.000-7.000 | açılış, 2-3 özel sahne, 6 kilit sahne bakışı, kapanış |
-| **Yalnız Göko ile toplam** | ~46.000-57.000 | ilk tamamlanabilir oyun |
-| **Dört liderle toplam** | ~61.000-78.000 | hikâye yazımı ve hikâye testi ~2x; proje bütünü ~1,3-1,4x (kullanıcıya bildirildi) |
-
-Token notu: kelime başına üretim maliyeti küçük; asıl maliyet tutarlılık kontrolü ve her lider yolunun testi. Bu yüzden her perde
-yazıldıktan sonra otomatik "yaşanmamış olaya gönderme" ve "erişilebilir son" testleri çalışır (GDD > 14).
-
-## 9. Diyalog kuralları
-
-- **Ses:** Göko kısa, emir kipinde, kendinden emin (yalan söylerken daha uzun konuşur) · Eftu kesik, sayı ve süre söyler · Mete sıcak,
-  "kanka", yemeği duyguya bağlar · Eşref terim kullanır, "teorik olarak" der, kendini düzeltir.
-- **Satır başına en fazla ~130 harf**, sahne başına tek ana bilgi; açıklamayı çevre ve eşya taşısın.
-- **Alt metin:** karakterler istediklerini doğrudan söylemez; yalan söyleyenin bir alışkanlığı vardır (oyuncu bunu öğrenir).
-- **Sessizlik:** önemli anlarda boş diyalog kutusu ("...") ya da sahnede konuşma olmadan geçen birkaç saniye.
-- **Hafıza:** her diyalog koşulu bir bayrağa ya da hafıza kaydına bağlıdır; yaşanmamış olaya gönderme otomatik testle engellenir
-  (mevcut `memTests` deseni). Önerilen kayıt alanları GDD > 9'da.
-- **Mektuplar ve notlar:** her biri bir kişinin sesiyle; bilgi eksik ya da yanlış olabilir (güvenilmez anlatıcı).
-
-## 10. Korunan, yeniden yorumlanan, yeniden yazılan (yönerge Bölüm 5)
+## 8. Korunan, yeniden yorumlanan, yeniden yazılan (yönerge Bölüm 5)
 
 | Öğe | Durum | Not |
 |---|---|---|
-| Pırıltı Vadisi, Yıldız Taşı, şenlik gecesi, dört parça, sis | Korunur | Ortak iskelet |
-| Göko, Eftu, Mete, Eşref ve temel kişilikleri | Korunur, derinleşir | 18-19 yaş, sırlar, arzular |
-| Gece, G. mektupları, pelerinli Gölge | Yeniden yorumlanır | Kötü sanılan koruyucu (A) |
-| Kont Pus | Yeniden yorumlanır | Çürüyen zorba; peruk = taş yanığı; isim karıştırması = taşın belirtisi; komik baykuş değil |
-| Tolga Hoca | Rolü değişir | Tezgâh kalır; omurganın ihanetini taşır (A) |
-| Mert | Küçülür, anlamlı kalır | Kamyonet = bölgeler arası yolculuk, telsiz; önlenebilir ölüm |
-| Melisa, Merve | Yeniden yorumlanır | Melisa unutmayı seçmiş eski dörtlüden; Merve haritaları çizen, taşın sesini duyan çocuk |
-| Pıtırcık, Zıpzıp, Tosun Dede, Yankı, Duman, Fısıltı Ağacı, Rüzgâr Kardeşler | Yeniden yorumlanır | Fikir havuzu tablo 4.2 temel alınır; görünüşleri sevimli hayvan değil |
-| Avokado esprileri, kelime oyunları, eski telsiz şakaları (`QUIPS`) | **Kaldırılır** | Kullanıcı kararı |
-| Mevcut 24 sahne ve 23 seçim noktası | Yeniden yazılır | Motor korunur, metinler emekliye ayrılır |
-| Yeni karakterler | Eklenir | Kontes Peçe, Nur Ana (Işık Tarikatı), Ninni Ana, Yıldız, Doğan (anı), Kayıkçı, Boğulmuş Muhtar, Kör Ana (nice-to-have) |
+| Pırıltı Vadisi, Yıldız Taşı, şenlik gecesi, dört parça, sis | Korunur | Taş = kut |
+| Göko, Eftu, Mete, Eşref | Korunur, derinleşir | 18-19 yaş, sebepler, ihanet ve ayartma |
+| Gece, G. mektupları | Yeniden yorumlanır | Son Bekçi: haklı ama acımasız |
+| Kont Pus | Yeniden yorumlanır | Çürüyen zorba; isim karıştırması = taşın unutturma gücünün onu da yemesi; peruk = taş yanığı |
+| Kontes Peçe, Nur Ana, Yel Ana, Doğan (anı), Eftu'nun kardeşi Ece (geçici ad) | Yeni | Gruplar ve sebepler için |
+| Ninni Ana (Orman boss'u) | Yeni | Saray baskınında çocuğunu kaybetmiş, bunu unutturulmuş bir anne; sis onu kayıp çocukları toplayan bir yaratığa çevirdi (Merve'yi korur). Tarikat onu "merhametle" öldürmek ister: ilk grup seçimi |
+| Tolga Hoca | Küçülür | Tezgâhı olan, her gruba bilgi satan tüccar |
+| Mert | Küçülür, anlamlı kalır | Kamyonet = yolculuk ve fener yağı kaçakçılığı; telsiz; önlenebilir ölüm |
+| Melisa | Yeniden yorumlanır | Köy Meclisi'nin sesi; Bekçiler'i hatırlayan ama susan kuşaktan |
+| Merve | Korunur | Haritaları çizer; sislilerle konuşabilen tek kişi |
+| Pıtırcık, Zıpzıp, Tosun Dede, Yankı, Duman, Fısıltı Ağacı, Rüzgâr Kardeşler | Yeniden yorumlanır | Gruplara bağlanır (Zıpzıp Saray mühendisi, Fısıltı Ağacı sır pazarı) |
+| Avokado esprileri, eski telsiz şakaları, eski 24 sahne | Kaldırılır / yeniden yazılır | Motor korunur |
 
-## 11. Kullanıcıya açık sorular
+## 9. Açık sorular
 
-1. **Öncül:** A (önerim), B ya da C?
-2. Tolga Hoca'nın omurganın ihanetini taşıması (A) uygun mu, yoksa ihanet Kontes Peçe'de mi kalsın?
-3. "Avokado Bahçesi" → "Melisa'nın Bahçesi" uygun mu?
-4. Küfür yok, argo serbest kuralı devam mı?
+Yok. Öncül, varyant ve yeni karakterler onaylandı (2026-12-15). Yan NPC adları geçicidir; kullanıcı sonra yeniden adlandırabilir.
 
 ## Kaynaklar
 
-- İhanet ve duygusal bağ: [Novlr, "How to Write Thrilling Plot Twists"](https://www.novlr.org/the-reading-room/how-to-write-thrilling-plot-twists)
-- İpucu ekme: [Sudowrite, plot twists](https://sudowrite.com/blog/plot-twists-how-to-surprise-readers-without-cheap-writing/) · [Writer's Digest, ipucu ekme](https://www.writersdigest.com/how-to-plant-clues-without-giving-away-the-ending)
+- İhanet ve duygusal bağ: [Novlr](https://www.novlr.org/the-reading-room/how-to-write-thrilling-plot-twists)
+- İpucu ekme: [Sudowrite](https://sudowrite.com/blog/plot-twists-how-to-surprise-readers-without-cheap-writing/) · [Writer's Digest](https://www.writersdigest.com/how-to-plant-clues-without-giving-away-the-ending)
 - Güvenilmez anlatıcı: [Writer's Digest](https://www.writersdigest.com/how-to-write-an-unreliable-narrator-readers-still-root-for)
 - Oyunlarda ihanet: [Reactor](https://reactormag.com/5-video-games-with-sudden-but-inevitable-betrayals/) · [WhatCulture](https://whatculture.com/amp/gaming/10-video-game-betrayals-that-came-out-of-nowhere)
-- Fikir havuzunun kaynakları (Omelas, halk korkusu, Frieren, iyeler, Karakoncolos vb.): fikir havuzu, "Kaynaklar" bölümü.
+- Kut, iyeler, Karakoncolos vb.: fikir havuzu, "Kaynaklar" bölümü.

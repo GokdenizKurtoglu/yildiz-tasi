@@ -497,12 +497,38 @@ tahminleri kaba; Dan the Man ve Cactus McCoy için geliştirici kaynağı buluna
 **Kalanlar (kullanıcı kararı bekleyen):** öncül (A/B/C), silah seti (1/2/3), para birimi, eski kayıtlar, A'da büyük ihanetin sahibi, bahçe adı, küfür kuralı,
 sanat örneği onayı, isteğe bağlı 1 pixellab portre denemesi, `test/run.mjs`. Liste: `docs/PROGRESS.md`.
 
+**Oturum 12 devamı (aynı gün): kullanıcının ikinci tur kararları.**
+- Öncül A beğenilmedi ("Tolga en güvendiğim kişi değil; en güvendiklerim diğer üç arkadaş"). B temel alınıp **"Kırık Kut"** yazıldı (NARRATIVE > 3):
+  - Yıldız Taşı vadinin kutudur ve tutan, vadiye neyi unutacağını seçtirir.
+  - Dört parça dört grupta: Saray, Tarikat, Bekçiler, Yel İyeleri; Köy Meclisi de taraf.
+  - Dörtlünün her birinin bir sebebi var: Göko intikam, Eftu aile, Mete korku, Eşref ihtiras. Lider için bu bir ayartma, diğerleri için ihanet riski
+    (gizli "kırılma" değeri). 5. perdede ortak "Kırık Yemin" ihaneti; kimse kırılmadıysa Kontes'in sahte ihaneti ya da çift ajan.
+  - 6 ana son. A'dan unutulan geçmiş (kanıt) ve Bekçi Feneri kaldı.
+  - Varyantlar: V1 "Kırık Yemin" (önerildi), V2 "Açık Kut" (~%15-20 daha fazla iş).
+  - İş yükü: Göko'lu tam oyun ~1,3x (52-70 oturum); 7b +9-12.
+- Silah: karma set (Set 1 + Kuburluk, Barut Testisi + Yel/Kor/Gölge efsunları, en basit hâliyle, should-have). Akçe; fener yağı kaynak (para değil).
+  Eski kayıtlar arşivlenir. Küfüre izin var; "Melisa'nın Bahçesi" onaylı. Sanat örneği ve palet onaylı; pixellab portre denemesi yok. `test/run.mjs` onaylı.
+- Güncellenen belgeler: `NARRATIVE_DIRECTION.md` (yeniden yazıldı), `GAME_DESIGN_DOCUMENT.md`, `WORLD_DESIGN.md`, `CORE_GAMEPLAY_PILLARS.md`, `ART_DIRECTION.md`,
+  `ASSET_NEEDS.md`, `ROADMAP.md`, `OYUN_PLANI.md`, `PROGRESS.md`, bu günlük.
+- **Commit yapılmadı** (kullanıcı talimatı: Phase 1 onayına kadar commit/push yok). Önceki commit `11bfd40` ilk taslağı içeriyor.
+
+**Oturum 12 sonu (aynı gün): Phase 1 onayı.** Kullanıcı V2 "Açık Kut"u seçti (her arkadaş kendi perdesinde ihanet edebilir, birden çok ihanet olabilir;
+"zaman sorun değil"), Eftu'nun rehine kardeşini (geçici ad Ece) onayladı ve **Phase 1'i onayladı.** V2 belgelere işlendi:
+- **NARRATIVE > 3.5:** pencereler Göko 2., Mete 3., Eftu 4., Eşref 5. perde + 6. perde son pencere; hiç ihanet olmazsa 5. perdede sahte ihanet;
+  çift ajan; ayrılık/dönüş/rakip/ölüm; "Yalnız Lider" yolu.
+- **GDD > 3 ve > 14:** ayrılan arkadaş ekipten çıkar; ihanet simülasyonu testi (6 ölçüt, `test/ihanet.js`).
+- **WORLD > 4.1:** her ekip kapısına araç yolu.
+- **ROADMAP:** 4.10/4.10b/4.10c maddeleri; tahmin ~58-78 oturum + 7b için 11-14.
+
+Değişen dosyalar (bu bölüm): NARRATIVE_DIRECTION, GAME_DESIGN_DOCUMENT, WORLD_DESIGN, ROADMAP, CORE_GAMEPLAY_PILLARS, OYUN_PLANI, PROGRESS, ART_DIRECTION, ASSET_NEEDS, bu günlük.
+Kullanıcı isteğiyle `yeniden-tasarim` dalına commit ve push; `main`'e dokunulmadı. Oyun koduna dokunulmadı; test çalıştırılmadı (kod değişmedi).
+
 ## Sıradaki adım
 
 **Geçerli (yeniden tasarım):**
-1. Kullanıcı Phase 1 belgelerini inceler ve `docs/PROGRESS.md`'deki açık kararları verir (öncül, silah seti, para birimi, eski kayıtlar, ihanet, sanat örneği).
-2. Öncül A değilse `NARRATIVE_DIRECTION.md` ve `WORLD_DESIGN.md`'deki "A'ya özel" satırlar yeniden yazılır; kararlar belgelere işlenir; Phase 1 onayı.
-3. Onaydan sonra Phase 2: ilk iş başsız test koşucusu `test/run.mjs` (`docs/ROADMAP.md` 2.1), sonra kayıt sürümleme ve oda formatı prototipi.
+1. Phase 2 (kullanıcı başlatınca; Phase 1 onaylı). Oturum başında kapsamı kullanıcıyla netleştir.
+2. İlk iş: başsız test koşucusu `test/run.mjs` (`docs/test_kosucu_taslak.mjs`'den; ROADMAP 2.1), bütün eski testler tek komutla.
+3. Sonra: kayıt sürümleme ve eski kaydın arşivi (2.2), kanca altyapısı (2.3), oda formatı + dikey kamera ile 6-8 odalık gri kutu Orman (2.4-2.9).
 
 **Eski "Sıradaki adım" listesi — GEÇERSİZ, tarihçe olarak duruyor** (her maddenin akıbeti `docs/PROJECT_AUDIT.md` > 6):
 

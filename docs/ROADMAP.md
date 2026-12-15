@@ -1,6 +1,6 @@
 # Yıldız Taşı: Yeniden Tasarım Yol Haritası (Phase 1 önerisi)
 
-Durum: **onay bekliyor.** Onaylanınca `OYUN_PLANI.md`'deki etkin yol haritası bu belgeyi gösterir.
+Durum: **onaylı (Phase 1 onayı, 2026-12-15).** `OYUN_PLANI.md`'deki etkin yol haritası bu belgedir. Öncül: Kırık Kut, V2 "Açık Kut".
 Öncelik: **M** must-have (olmadan oyun yayınlanmaz) · **S** should-have (planlanır, zaman daralırsa ertelenir) · **N** nice-to-have.
 Her madde **test edilebilir bir ölçütle** biter; ölçüt gerçek oyunda (başsız tarayıcı testi + ekran görüntüsü, gerekirse elle) doğrulanmadan madde bitmiş sayılmaz.
 Her aşamanın sonunda kullanıcı onayı. Oturum sayıları kaba tahmindir (bir oturum ≈ bir uzun çalışma oturumu).
@@ -11,11 +11,11 @@ Her aşamanın sonunda kullanıcı onayı. Oturum sayıları kaba tahmindir (bir
 
 | # | Madde | Ö | Ölçüt |
 |---|---|---|---|
-| 2.1 | Başsız test koşucusu `test/run.mjs` (mevcut testler + ekran görüntüsü + FPS) | M | Tek komutla bütün eski testler geçer, rapor dosyası çıkar |
+| 2.1 | Başsız test koşucusu `test/run.mjs` (mevcut testler + ekran görüntüsü + FPS; **kullanıcı onayladı**) | M | Tek komutla bütün eski testler geçer, rapor dosyası çıkar |
 | 2.2 | Kayıt sürümleme: `yildiz-tasi-v3`, `ver`, göç zinciri, eski kayıt arşivi (seçilen seçeneğe göre) | M | Eski kayıt hiç değişmeden yedekte duruyor; eski/yeni/bozuk kayıt testleri geçer |
 | 2.3 | Kanca altyapısı (`Play.hooks`): yeni sistemler sarma yerine kanca kaydı | M | Yeni sistemler sarmasız eklenir; eski akış testleri geçer |
 | 2.4 | Oda formatı (değişken boyut ızgara + bağlantılar), oda geçişi, dikey kamera | M | 6-8 odalık gri kutu Orman parçasında yatay ve dikey geçiş, kamera sınırları doğru |
-| 2.5 | Dünya durumu modülü (`world.rooms`, `world.gates`, `world.state`, `fate`) | M | Kayda yazılır, yeniden açılınca korunur (test) |
+| 2.5 | Dünya durumu modülü (`world.rooms`, `world.gates`, `world.state`, `fate`, `fac`, `rupt`, `shards`) | M | Kayda yazılır, yeniden açılınca korunur (test) |
 | 2.6 | Harita ekranı (Merve'nin haritası: gezilen odalar, kapı simgeleri, konum) | M | Gri kutuda gezilen odalar çiziliyor, gezilmeyenler boş |
 | 2.7 | Ekip takipçileri + bir yardım noktası + bir fener kapısı + bir kestirme | M | Prototipte dört kapı türünden biri iki yoldan da geçiliyor |
 | 2.8 | Erişilebilirlik testi (dünya sürümü): her kritik kapı her durumda çözülebilir | M | Prototip grafiğinde softlock yok |
@@ -29,7 +29,9 @@ Her aşamanın sonunda kullanıcı onayı. Oturum sayıları kaba tahmindir (bir
 | 3.2 | Hareket iyileştirmeleri: kaçış, kenara tutunma, iniş toparlanması, saldırı arabelleği | M | Ölçülen değerler belgede; geçilebilirlik testi |
 | 3.3 | Vuruş hissi: vuruş duraklaması, sarsılma, toparlanma kareleri, şarjlı vuruş | M | Her vuruş türünde ölçülen kare değerleri; ekran kaydıyla kontrol |
 | 3.4 | Silah sistemi: imza silahı + 2 araç yuvası + ekip hamlesi (seçilen sete göre) | M | Eski 6 silah oyundan çıktı; yeni sistemde tuşlar Kontroller ekranında |
-| 3.5 | Pervane Palası (ya da seçilen setteki Göko silahı) + Bekçi Feneri + Çeki Zinciri | M | Denge ölçütü (GDD > 5.1): sıradan düşman ~2 sn |
+| 3.5 | Pervane Palası + Bekçi Feneri (fener yağıyla) + Çeki Zinciri | M | Denge ölçütü (GDD > 5.1): sıradan düşman ~2 sn |
+| 3.5b | Barutlu araçlar: Kuburluk, Barut Testisi | M | Tok his (vuruş duraklaması, ses); sınırlı mermi; her birinin üstün olduğu durum var |
+| 3.5c | Efsunlar (Yel, Kor, Gölge; en basit hâli) | S | Tek yuva, bekleme süresi; zaman daralırsa Phase 7'ye |
 | 3.6 | Düşman davranış çekirdeği (fark etme, uyarı, sarsılma, alarm) + 3 orman düşmanı | M | Her düşmanın uyarı karesi var; davranış testi |
 | 3.7 | Bitir / Bağışla | M | Sayaçlar kayda yazılıyor; köy değişikliği tetikleniyor (test bayrağı) |
 | 3.8 | Diğer üç kahramanın hareket setleri yeni çizimde (kısa bölümler ve ekip hamlesi için) | M | Kısa bölüm prototipinde lider değişip geri dönüyor |
@@ -46,7 +48,12 @@ Her aşamanın sonunda kullanıcı onayı. Oturum sayıları kaba tahmindir (bir
 | 4.5 | Karakter akıbet sistemi + miras eşyası | M | Her ölüm durumunda erişilebilirlik testi geçer |
 | 4.6 | Görev sistemi genişlemesi (çok aşamalı, gizli hedef, ikilem) | M | Örnek ikilem görevi iki sonuçla da bitiyor |
 | 4.7 | Seçim geçmişi, Unutulanlar Defteri, sonlar ekranı | S | Ekranlar kayıttan doğru dolduruluyor |
-| 4.8 | Para birimi ve satıcı altyapısı (stok, ilişkiye göre fiyat) | M | Tolga'nın Tezgâhı yeni altyapıda |
+| 4.8 | Akçe ve satıcı altyapısı (stok, ilişkiye ve grup itibarına göre fiyat), fener yağı ve barut kaynakları | M | Tolga'nın Tezgâhı yeni altyapıda; yağ fiyatı güç dengesiyle değişiyor (test) |
+| 4.9 | **Grup itibarı** (Saray, Tarikat, Bekçiler, Meclis, İyeler) ve grup kapıları | M | Her grup kapısı iki yoldan geçiliyor; itibar dükkân/yol/müttefik etkisi test ediliyor |
+| 4.10 | **Kırılma ve ihanet sistemi (V2)**: gizli değer, dört ihanet penceresi + son pencere, birden çok ihanet, ayrılık/dönüş/rakip, sahte ihanet, çift ajan, ayartmalar | M | Sistem bayraklarla çalışıyor; ayrılan arkadaş ekipten, konuşmalardan ve ekip hamlesinden çıkıyor |
+| 4.10b | **İhanet simülasyonu testi** `test/ihanet.js` (GDD > 14: lider × hain alt kümeleri × zaman × akıbet × ittifak; 6 ölçüt) | M | Bütün durumlar geçer; rapor `test/run.mjs` çıktısında |
+| 4.10c | Ekip kapılarının araç yolu (WORLD > 4.1) | M | Her ekip kapısı arkadaşsız geçilebiliyor (erişilebilirlik testi) |
+| 4.11 | Parça sahipliği ve son belirleme | M | 6 ana sona bayrak simülasyonuyla ulaşılıyor |
 
 ## Phase 5: Bölge üretimi (~3-4 oturum / bölge; Orman ~5)
 
@@ -56,8 +63,8 @@ Her aşamanın sonunda kullanıcı onayı. Oturum sayıları kaba tahmindir (bir
 | 5.2 | Yankı Mağaraları | M | Bölge yoğunluk kuralları (WORLD > 5); erişilebilirlik testi |
 | 5.3 | Fener Burnu | M | aynı |
 | 5.4 | Bulut Köprüleri | M | aynı |
-| 5.5 | Sis Kulesi (maskeli balo S) | M | aynı |
-| 5.6 | Yıldız Çukuru ve son dövüş | M | 4 ana sona ulaşılabilir (bayrak simülasyonu) |
+| 5.5 | Sis Kulesi (maskeli balo, Eşref'in penceresi, sahte ihanet) | M | aynı |
+| 5.6 | Yıldız Çukuru, son pencere, son dövüş, koşullu hain dövüşleri (birden çok) | M | 6 ana sona ulaşılabilir (bayrak simülasyonu + ihanet simülasyonu) |
 | 5.7 | İsteğe bağlı alt bölgeler (Sisli Koru M dilimde; Kristal Galeri, Batık Köy, Ayaz Tepeleri S) | S | |
 
 ## Phase 6: Sanat, ses, sunum (~4-5 oturum)
@@ -81,7 +88,7 @@ Her aşamanın sonunda kullanıcı onayı. Oturum sayıları kaba tahmindir (bir
 | 7.5 | Meydan okuma odaları, gizli silahlar | S | |
 | 7.6 | Yeni Oyun+ | S | |
 | 7.7 | Kök Altı, Dip Han, Senin Yankın | N | |
-| **7b** | **Diğer üç liderin kişisel katmanları** (Eftu, Mete, Eşref: açılış, 2-3 özel sahne, kilit sahne bakışları, kapanışlar) | S | Her lider oyunu baştan sona bitirebiliyor; kesişme tablosu (NARRATIVE > 4.3) oyunda doğrulanıyor. Tahmin: lider başına ~3-4 oturum |
+| **7b** | **Diğer üç liderin kişisel katmanları** (Eftu, Mete, Eşref: açılış, ayartma yolu, 2-3 özel sahne, kilit sahne bakışları, kapanışlar; ilk ek liderle Göko'nun ihanet yolu) | S | Her lider oyunu baştan sona bitirebiliyor; kesişme tablosu (NARRATIVE > 4.1) oyunda doğrulanıyor. Tahmin: lider başına ~3-4 oturum |
 
 ## Phase 8: Entegrasyon ve QA (~3-4 oturum)
 
@@ -100,12 +107,12 @@ Tempo, karşılaşma kalitesi, görsel tutarlılık, ses geri bildirimi, erişil
 
 | Kapsam | Oturum |
 |---|---|
-| Göko ile tamamlanmış oyun (Phase 2-9, 7b hariç) | ~45-60 |
-| + diğer üç liderin katmanı (7b) | +10-14 |
+| Göko ile tamamlanmış oyun (Phase 2-9, 7b hariç; Kırık Kut V2) | ~58-78 |
+| + diğer üç liderin katmanı (7b) | +11-14 |
 
 Tahmin belirsiz; Phase 2 prototipinden sonra güncellenir. En büyük belirsizlikler: oda formatı dönüşümü (R1), kodla sanat üretim hızı (R11), seçim kombinasyonlarının testi.
 
 ## Kesinti sırası (zaman daralırsa)
 
 1. N maddeleri → 2. S maddeleri (7b dahil) → 3. isteğe bağlı alt bölgelerin oda sayısı → 4. ana bölgelerin oda sayısı (yoğunluk korunarak).
-Bölge sayısı, ana sonlar, Bitir/Bağışla ve dikey dilim kalitesi kesilmez.
+Bölge sayısı, ana sonlar, Bitir/Bağışla, ihanet sistemi ve dikey dilim kalitesi kesilmez. Efsunlar ilk kesilecek S maddelerindendir.

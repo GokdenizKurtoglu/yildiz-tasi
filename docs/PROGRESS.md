@@ -8,7 +8,7 @@ Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa 
 | Aşama | Konu | Durum | Onay |
 |---|---|---|---|
 | Phase 0 | Denetim ve yedek | **Bitti** (2026-12-14) | onaylandı (silah değişikliğiyle) |
-| Phase 1 | Yaratıcı yeniden tasarım (GDD, sanat yönü, anlatı, referans analizi, dünya, sütunlar, yol haritası) | **Belgeler hazır** (2026-12-15) | bekliyor (5 karar açık) |
+| Phase 1 | Yaratıcı yeniden tasarım (GDD, sanat yönü, anlatı, referans analizi, dünya, sütunlar, yol haritası) | **Bitti** (2026-12-15) | onaylandı (Kırık Kut, V2) |
 | Phase 2 | Dünya topolojisi ve keşif prototipi | başlamadı | |
 | Phase 3 | Çekirdek oynanış (hareket, savaş, düşman) | başlamadı | |
 | Phase 4 | Anlatı ve dünya sistemleri | başlamadı | |
@@ -46,17 +46,29 @@ Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa 
 - [x] `docs/ROADMAP.md` + `OYUN_PLANI.md` özeti
 - [x] Ücretsiz kota kuralı `CLAUDE.md`'ye ve sanat yönüne eklendi
 
+## Phase 1 kararları (kullanıcı, 2026-12-15, ikinci tur)
+
+- Öncül A beğenilmedi; **B "Kut Kavgası" temelli yeni öncül "Kırık Kut"** yazıldı: ihanetler dörtlünün içinden, lidere ve kararlara göre değişir; gruplar arası
+  güç savaşı; A'dan unutulan geçmiş ve fener kaldı. Tolga Hoca ihanetin merkezi değil, küçük tüccar.
+- Silah: karma set (Miras ve Zanaat + Kuburluk ve Barut Testisi + 3 basit efsun, efsunlar should-have).
+- Para: Akçe; fener yağı hikâyede ve oynanışta önemli kaynak (para değil).
+- Eski kayıtlar: Arşivle. Küfüre izin var. "Melisa'nın Bahçesi" tamam.
+- Sanat örneği ve palet onaylı; pixellab portre denemesi yok, portreler kodla.
+- `test/run.mjs` onaylandı (Phase 2'nin ilk adımı).
+
+## Phase 1 onayı (kullanıcı, 2026-12-15, üçüncü tur)
+
+- Öncül **"Kırık Kut"**, varyant **V2 "Açık Kut"**: her arkadaş kendi perdesinde ihanet edebilir, aynı oyunda birden çok ihanet olabilir (zaman sorun değil).
+- Eftu'nun Sarayda rehine tutulan küçük kardeşi eklendi (geçici ad Ece; çocuk: ölmez, dövüş hedefi olmaz).
+- V2 belgelere işlendi: NARRATIVE (ihanet pencereleri, ayrılık/dönüş/rakip, sahte ihanet güvencesi), GDD (ekipten ayrılma, hain boss'ları, ihanet simülasyonu testi),
+  WORLD (ekip kapılarına araç yolu), ROADMAP (4.10, 4.10b `test/ihanet.js`, 4.10c; tahmin ~58-78 + 11-14 oturum).
+- **Phase 1 onaylandı.** Commit ve push yapıldı (`yeniden-tasarim`; `main`'e dokunulmadı).
+
 ## Kullanıcı onayı bekleyen kararlar
 
-1. **Hikâye öncülü:** A "Işık Unutturur" (önerim) / B "Kut Kavgası" / C "Yarım Kalan Dörtlü" (NARRATIVE > 3)
-2. **Silah seti:** 1 "Miras ve Zanaat" (önerim) / 2 "Barut ve Demir" / 3 "Kıymık Büyüsü" (GDD > 5.3)
-3. **Para birimi:** Akçe (önerim) / Kor / Takas (GDD > 10)
-4. **Eski kayıtlar:** Arşivle (önerim) / Göç et / Sıfırla (GDD > 11)
-5. **A seçilirse büyük ihanet:** Tolga Hoca (önerim) / Kontes Peçe; ayrıca "Melisa'nın Bahçesi" adı, küfür kuralı (NARRATIVE > 11)
-6. Sanat örneği ve palet onayı; isteğe bağlı 1 pixellab portre denemesi (ART > 11)
-7. Başsız test koşucusunun `test/run.mjs` olarak alınması (ROADMAP 2.1)
+Yok. Phase 2'ye geçiş kullanıcı başlatınca.
 
 ## Sıradaki adım
 
-Kullanıcı Phase 1 belgelerini inceleyip yukarıdaki kararları verir. Seçilen öncül A değilse NARRATIVE ve WORLD'deki "A'ya özel" satırlar yeniden yazılır.
-Onaydan sonra Phase 2, ilk iş `test/run.mjs` (ROADMAP 2.1).
+Phase 2 (kullanıcı başlatınca): ilk iş `test/run.mjs` (ROADMAP 2.1, onaylı), sonra kayıt sürümleme (arşivle), kanca altyapısı ve gri kutu Orman prototipi.
+Phase 2 başında kapsam kullanıcıyla netleştirilir (yönerge Bölüm 32: büyük aşama birden çok oturuma bölünür).

@@ -123,17 +123,18 @@ Fısıltı Ağacı ve Fidanı, Rüzgâr Kardeşler (Esinti ve Bora), Kont Pus, G
 
 ## Yeniden tasarım yol haritası (etkin)
 
-**Öneri hazır, kullanıcı onayı bekliyor (Phase 1, 2026-12-15):** `docs/ROADMAP.md`. Onaylanınca etkin yol haritası odur.
+**Etkin yol haritası: `docs/ROADMAP.md`** (Phase 1 onayı, 2026-12-15). Öncül: Kırık Kut, V2 "Açık Kut".
 Ana yönerge: `docs/YILDIZ_TASI_DIRECTIVE.md`, durum: `docs/PROGRESS.md`.
 
 Özet (her madde must/should/nice ve test ölçütüyle ROADMAP'te):
 - **Phase 2:** test koşucusu, kayıt sürümleme, kanca altyapısı, oda formatı ve dikey kamera, dünya durumu, harita, ekip takipçileri ve kapılar,
   erişilebilirlik testi, performans (gri kutu Orman prototipi).
-- **Phase 3:** Göko'nun yeni çizimi, hareket ve vuruş hissi, imza + araç silah sistemi, düşman davranış çekirdeği, Bitir / Bağışla.
-- **Phase 4:** eski metinlerin emekliye ayrılması, tepki havuzu, çok boyutlu ilişki, karakter akıbetleri, görevler, satıcılar.
+- **Phase 3:** Göko'nun yeni çizimi, hareket ve vuruş hissi, imza + araç silah sistemi (barutlu araçlar, basit efsunlar), düşman davranış çekirdeği, Bitir / Bağışla.
+- **Phase 4:** eski metinlerin emekliye ayrılması, tepki havuzu, çok boyutlu ilişki, karakter akıbetleri, görevler, akçe ve satıcılar, fener yağı,
+  **grup itibarı** ve **kırılma/ihanet sistemi** (öncül "Kırık Kut").
 - **Phase 5:** dikey dilim (önsöz + Fısıltı Ormanı, kullanıcı onayı), sonra beş bölge.
 - **Phase 6-9:** sanat/ses yayılımı, ilerleme ve sonlar, **7b: diğer üç liderin katmanı**, QA, cila.
-- İlke: önce Göko ile baştan sona oynanabilir oyun (~45-60 oturum), diğer üç lider sonra (+10-14).
+- İlke: önce Göko ile baştan sona oynanabilir oyun (~58-78 oturum), diğer üç lider sonra (+11-14).
 
 Phase 1 belgeleri: `GAME_DESIGN_DOCUMENT.md`, `NARRATIVE_DIRECTION.md`, `WORLD_DESIGN.md`, `ART_DIRECTION.md` (+ `sanat/`), `REFERENCE_GAME_ANALYSIS.md`,
 `CORE_GAMEPLAY_PILLARS.md`, `ASSET_NEEDS.md` (hepsi `docs/` altında).

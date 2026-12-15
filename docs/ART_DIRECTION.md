@@ -11,7 +11,7 @@ güçlü ışık-gölge, dithering ve atmosfer; **pastel görünüm hiçbir katm
 | `docs/sanat/palet.png` | 32 renk: üstte 16 ortak çekirdek, altta 16 orman rengi |
 | `docs/sanat/ornek_uret.py` | Örneği üreten betik (standart Python, oyun kodundan bağımsız). Yöntemi belgeler: her piksel "rampa + ton" olarak çizilir, ışık sonradan hesaplanır, ton geçişleri 4x4 Bayer dithering ile yapılır |
 
-Örnek **yönü** gösterir, son kaliteyi değil: animasyon, ikincil hareket, daha zengin çevre ayrıntısı ve parçacıklar Phase 5'te (dikey dilim) gelir.
+**Durum: kullanıcı örneği ve paleti onayladı (2026-12-15).** Örnek **yönü** gösterir, son kaliteyi değil: animasyon, ikincil hareket, daha zengin çevre ayrıntısı ve parçacıklar Phase 5'te (dikey dilim) gelir.
 Ücretli araç kullanılmadı.
 
 ## 1. Görsel ilkeler
@@ -107,11 +107,13 @@ Animasyon hızı ~12 kare/sn (5 oyun karesinde bir), vuruş anında vuruş durak
 - **Yazı tipi:** Türkçe harflerin tamamı şart; küçük boyda Z/2 ve C/O ayrımı (Pixelify Sans'taki sorun) kontrol edilir. Phase 6'da 2-3 açık lisanslı (OFL)
   piksel yazı tipi ekran görüntüsüyle karşılaştırılır ve projeye gömülür (dış bağlantı kalkar).
 - Diyalog: konuşmacı adı + 48x48 portre; telsiz konuşmalarında portre cızırtılı; seçenekler kısa ve fiille başlar.
-- Can: sayı yerine küçük kehribar fener simgeleri; fener yakıtı ince bir çubuk.
+- Can: sayı yerine küçük kehribar fener simgeleri; fener yağı ince bir çubuk; barut ve testi sayısı küçük simgelerle.
+- Grup itibarı: varsayılan olarak sayı yok, grup simgesi ve tavır; Ayarlar'da sayı görünümü.
 
 ## 8. Görsel efektler
 
-Kodla parçacık: kıvılcım (kehribar), sis tutamı (sis rampası), toz, kırık taş, kemik beyazı kıymıklar. Vuruşta 1 kare beyaz parlama ve küçük ekran sarsıntısı
+Kodla parçacık: kıvılcım (kehribar), sis tutamı (sis rampası), toz, kırık taş, kemik beyazı kıymıklar, barut dumanı ve namlu alevi, efsunlar
+(Yel: sis rampasında rüzgâr çizgileri; Kor: kehribar ve tehlike rampası; Gölge: gece rampasına dithering'le eriyen silüet). Vuruşta 1 kare beyaz parlama ve küçük ekran sarsıntısı
 (ayarlardan kapatılabilir). Kan yok; hasarda kırmızı kıvılcım. Ekran geçişleri: kararma ya da kısa kaydırma.
 
 ## 9. Okunabilirlik ve erişilebilirlik
@@ -129,7 +131,7 @@ Kodla parçacık: kıvılcım (kehribar), sis tutamı (sis rampası), toz, kır�
   **Şenlik melodisi** müzik kutusunda başlar, taş kırıldıkça akordu bozulur, son dövüşte toparlanır (tekrar eden motif). Ninni motifi Ninni Ana'dan son dövüşe taşınır.
 - **Stratejik sessizlik:** önemli anlarda müzik tamamen kesilir.
 - **Savaş sesi:** silah başına ayrı ses (pala: ince metal ıslığı; balyoz: düşük gümbürtü + taş çatlağı; hançer: kısa çift tıkırtı; arbalet: kurma tıkırtısı + yay sesi;
-  kuburluk: kuru patlama + yankı). Vuruş sesi vuruş duraklamasıyla eş zamanlı. Düşman uyarısının sesi var.
+  kuburluk: kuru, tok patlama + uzun yankı; barut testisi: fitil cızırtısı + gümbürtü). Vuruş sesi vuruş duraklamasıyla eş zamanlı. Düşman uyarısının sesi var.
 - Telsiz cızırtısı (karanlıkta artar), mağarada efektlere yankı, fener düdüğü.
 
 ## 11. Üretim kuralı: kodla çizim ve ücretsiz kota (kullanıcı kuralı, 2026-12-15)
@@ -140,6 +142,4 @@ Kodla parçacık: kıvılcım (kehribar), sis tutamı (sis rampası), toz, kır�
 - Kodla çizimde de çocuksu görünümden kaçınılır (Bölüm 1).
 - Ücretli araçla üretilen her şey yeni palete indirgenir (palet dışı renk kalmaz) ve `ASSET_NEEDS.md`'de kaynağıyla işaretlenir.
 
-**İsteğe bağlı öneri (onay bekliyor, üretilmedi):** pixellab ile **1 adet** deneme: Göko'nun 48x48 diyalog portresi (bu palete göre).
-Amaç: aracın kalitesini bu palette görmek. Maliyet: ~40 hakkın 1'i (aracın kendi ücret bilgisi üretimden önce `search_help` ile kontrol edilir).
-Onay vermezsen portreler de kodla çizilir.
+**Karar (kullanıcı, 2026-12-15):** pixellab portre denemesi yapılmayacak; **portreler kodla çizilir.**
