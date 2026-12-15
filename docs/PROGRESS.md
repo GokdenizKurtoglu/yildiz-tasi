@@ -213,6 +213,12 @@ Durum: **bitti.** **6884 durum, 6884 geçti, 0 kaldı** (~1,3 sn). Sonların da�
 Ortak Ateş 10 (Yeni Kont simülasyonda ayartma olmadığı için yok; 4.11 testinde ayrıca). Testin kendisi de sınandı: konuşma kuralı, çocuk koruması,
 eşik ve sahte ihanet kasıtlı bozulunca simülasyon binlerce hata yakaladı.
 
+### Adım 4.10c: kapıların arkadaşsız yolu
+Plan: omurgada her kapının arkadaşsız ve itibarsız bir yolu (araç ya da zor yol) var; araç yolları kapının perdesinden önce ya da aynı perdede kazanılır;
+karakter kapılarında üç yol (lider, araç, miras). Gerçek Orman haritasında bütün arkadaşlar yokken (biri ölü, ikisi ayrılmış) fenerle ve grup kapısı zor yoldan
+açıkken bütün odalar ve bütün izler erişilir; Barut Testisi kapıdan önce alınabilir ve duvarı gerçekten kırar; Eftu'nun kısa bölümü Eftu yoksa açılmaz.
+Durum: **bitti.** `ihanet` takımı 37/37 (kapı 8 ölçüt); simülasyon da her perdede kapıları denetler.
+
 ## OTOMATİK KARARLAR (Phase 4)
 
 Her karar: ne · neden · alternatif · geri alma.

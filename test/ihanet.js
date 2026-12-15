@@ -179,3 +179,27 @@ window.ihanetSim = function () {
   rapor.sure_ms = Math.round(performance.now() - t0);
   return rapor;
 };
+
+/* 4.10c karakter kapılarının araç yolu: her kapı hiçbir arkadaş olmadan geçilebilir */
+window.kapiTests = function () {
+  return hikayeKorumali((R, { kare, yaziBitir, yeni }) => {
+    // omurga: her kapının arkadaşsız ve itibarsız bir yolu var; araç yolları kapının perdesinden önce ya da aynı perdede kazanılır
+    R.omurga_her_kapi_arkadassiz_yol = OMURGA.kapilar.every(K => K.yollar.some(Y => Y.zor || Y.arac));
+    R.omurga_arac_zamaninda = OMURGA.kapilar.every(K => K.yollar.filter(Y => Y.arac).every(Y => OMURGA.arac[Y.arac] <= K.perde));
+    R.omurga_karakter_kapisi_uc_yol = OMURGA.kapilar.filter(K => K.yollar.some(Y => Y.arkadas)).every(K => K.yollar.some(Y => Y.lider) && K.yollar.some(Y => Y.arac) && K.yollar.some(Y => Y.miras));
+    // Orman (gerçek harita): bütün arkadaşlar yokken, fenerle, grup kapısı zor yoldan açık: bütün odalar ve bütün izler
+    yeni('kenar'); Game.save.fate = { goko: 'ekip', eftu: 'olu', mete: 'ayrildi', esref: 'ayrildi' };
+    Dunya.kur(); const O = Object.values(Dunya.odalar).filter(r => !r.gizli);
+    const S = dunyaErisim({ fener: true, kapilar: { mum_sofrasi_T: true, kamp_V: true } });       // sarmaşık: oduncunun baltası ya da Kor (arkadaşsız)
+    R.orman_arkadassiz_butun_odalar = O.every(r => S.odaDugum[r.id] > 0);
+    R.orman_arkadassiz_butun_izler = O.every(r => r.nesneler.filter(n => '123456789AHZUSFEY'.includes(n.tip) && n.tip.length === 1).every(n => S.ulasir(r, n)));
+    // araç yolu gerçekten: Barut Testisi kapıdan önce alınabilir (Kayın Dibi) ve çatlak duvarı kırar
+    const S0 = dunyaErisim({}), kd = Dunya.odalar.kayin_dibi;
+    R.orman_testi_kapidan_once = kd.nesneler.filter(n => n.tip === 'E').every(n => S0.ulasir(kd, n));
+    yeni('sisli_gecit'); Game.save.fate.mete = 'ayrildi';
+    R.orman_testi_duvari_kirar = Dunya.duvarPatlat((Dunya.aktif.x + 18) * TS + 8, (Dunya.aktif.y + 15) * TS + 8, 30) && Dunya.kapiAcik('sisli_gecit_C') && Anlati.oldu('duvar_kendin');
+    // çağrı noktası: arkadaş yoksa cevap yok ama kapı kalıcı kapanmaz (araç yolu açık); Eftu'nun kısa bölümü Eftu yoksa açılmaz (isteğe bağlı)
+    yeni('kamp'); Game.save.fate.eftu = 'ayrildi'; const B = Dunya.aktif.nesneler.find(n => n.tip === 'B');
+    R.orman_kisa_bolum_arkadassiz_acilmaz = Dunya.istem(B) === null;
+  });
+};
