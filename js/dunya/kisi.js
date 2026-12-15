@@ -64,7 +64,7 @@ const Kisi = {
   /* konuşma satırları: tek seferlik tepki > durum/tavır genel satırı */
   satirlar(id) {
     const V = this.veri(id), K = this.kayit(id), R = Tepki.sec('npc', { kim: id });
-    if (R) { Tepki.isaretle(R); return { satirlar: R.satirlar, sor: R.sor, R }; }
+    if (R) { Tepki.isaretle(R); Anlati.olay('npc:' + R.id); if (R.sonra) Anlati.olay(R.sonra); return { satirlar: R.satirlar, sor: R.sor, R }; }
     const D = V.diyalog || {}, ds = D[K.durum] && !Array.isArray(D[K.durum]) ? D[K.durum] : D;
     const tavir = Iliski.tavir(id), L = (Array.isArray(ds[tavir]) && ds[tavir].length ? ds[tavir] : null) || ds.genel || ds.mesafeli || D.genel || D.mesafeli || [];
     if (!L.length) return { satirlar: [] };

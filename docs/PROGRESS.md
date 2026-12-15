@@ -228,6 +228,14 @@ Test: çocuk/lider/çocuk NPC ölmez; miras; yas; ölen konuşmaz; ölümün son
 ve omurganın bütün kapıları geçilir.
 Durum: **bitti.** `ihanet` takımı 48/48.
 
+### Adım 4.6: görev sistemi
+Plan: `Gorev` (`js/dunya/gorev.js`) + `HIKAYE_VERI.gorev`: aşamalar herhangi bir sırayla tamamlanır, gizli aşama tamamlanınca görünür, son aşama ikilem
+(seçim kalıcı). Orman'da üç görev: **Ninni** (ikilem; Mum Bacı'nın teklifi, gizli hedef: Oduncu Kampı'ndaki Saray baskın defteri), **On İki Ev** (getirme:
+Kova Nine'ye yağ), **Adı Verilen Kadın** (soruşturma: Saadet ve Sisten Dönen).
+Test: veri, başlama, aşama ilerlemesi, gizli hedefin gizli kalıp bulununca görünmesi, ikilemin iki yolu ve her birinin kalıcı izleri (NPC, itibar, güç dengesi,
+köy, defter, telsiz, kayıt), ikilem tek kez, diğer iki görev türü.
+Durum: **bitti.** `kisi` takımı 40/40 (görev 18 ölçüt).
+
 ## OTOMATİK KARARLAR (Phase 4)
 
 Her karar: ne · neden · alternatif · geri alma.
@@ -299,6 +307,14 @@ P4-25. **Teslim olan muhafızda ↑ artık bir seçim açar** (Bırak / Konuştu
 P4-26. **Miras eşyaları ve yas** (hikâyeyi etkiler): ölen arkadaşın eşyası lidere geçer ve o arkadaşın kapı türünü açar (balyozun başı: çatlak duvar; durmuş saat:
    uzun boşluk; Işık Ölçer: uzak şalter ve gizli nesne; Pervane Palası: yüksek çıkıntı). Kalanlar telsizde birer kısa yas satırı söyler ("Mete'nin kanalı hâlâ açık.
    Kapatamadım."; Eftu, Eşref'in sırrını bildiğini ölünce söyler). Ölüm bedeli: Ortak Ateş için en az üç yaşayan kahraman. Geri alma: `HIKAYE_VERI.miras`, `yas_*`.
+P4-27. **Ninni ikilemi** (hikâyeyi belirgin etkiler; Orman'ın ilk grup seçimi): Ninni Ana, otuz yıl önceki Saray baskınında iki yaşındaki oğlu Ayaz'ı kaybetmiş ve
+   unutturulmuş bir anne. **Teslim** (Mum Bacı'nın mumu): Ninni susar ve ölür; Tarikat +20, ormanı tutar (güç +1, Tolga taşınır), köye Tarikat ekmeği gider (Meclis +5),
+   Tarikat sisli avına çıkar ve **Sisten Dönen adam ölür** (iz: Tarikat mumu); Mete "bir ninni vardı, şimdi yok" der; Ninni'nin adı Unutulanlar Defteri'ne hiç
+   giremez. **Hatırlat** (gizli hedef: kampta, bir şişe yağla okunan baskın defteri, Duman imzalı: "Ayaz... Saray mutfağına"): Ninni kadın olarak uyanır, adı
+   *Gülsüm* deftere geçer, Saray baskınının tanığı olur (kanıt), Tarikat −10 ve ormandan çekilir (Mum Bacı kaybolur), Saray −10, Bekçiler +10, köy ekmeksiz
+   kalır (Mete'nin kırılması +6); Eftu telsizde "Saray'ın mutfağı mı dedin?" der: kardeşi Ece'nin de Saray mutfağında olduğu ilk kez yankılanır. Ninni boss'u
+   (dövüş seçeneği) Phase 5'te. Geri alma: `HIKAYE_VERI.ninniKarar`, `gorev.ninni`, `etki['secim:ninni=…']`, `KISI_VERI.*.gecis`.
+P4-28. **Mum Bacı'nın teklifi ilk konuşmada** gelir (oyuncu ikinci kez konuşmayabilir). Geri alma: `tepki.mumbaci_teklif`.
 P4-19. **Güç dengesi = parça sayısı + olaylar** (Ninni Tarikat'a verilirse Tarikat +1). Saray'ın her gücü yağı %35 pahalılaştırır ve Tolga'nın stoğunu azaltır;
    Tarikat Saray'dan güçlüyse kendi presi ucuzlar. Fiyatlar: yağ 14, barut 6, testi 11 akçe (taban); başlangıç 12 akçe. Geri alma: `HIKAYE_AYAR.ekonomi`.
 

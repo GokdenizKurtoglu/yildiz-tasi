@@ -54,7 +54,7 @@ const Anlati = {
     this.etkiUygula(id);
     if (typeof Iliski === 'object') Iliski.olayaGore(id);
     if (typeof Kisi === 'object') Kisi.olayaGore(id);
-    if (typeof Gorev === 'object') Gorev.olayaGore(id);
+    if (typeof Gorev === 'object' && typeof HIKAYE_VERI === 'object' && HIKAYE_VERI.gorev) Gorev.olayaGore(id);
     if (this.dinleyici) this.dinleyici('olay:' + id);
     return true;
   },
@@ -65,6 +65,7 @@ const Anlati = {
     h.secim.push({ id, deger, ozet: ozet || '', s: h.sira + 1, p: h.perde });
     this.olay('secim:' + id, { deger });
     this.olay('secim:' + id + '=' + deger);
+    this.olay('secim_' + id + '_' + deger);          // tetik adı (koşul dilinde '=' ayırıcı olduğu için)
   },
   /* olayın veri tablosundaki etkileri: itibar, kırılma, ilişki, NPC durumu, dünya bayrağı */
   etkiUygula(id) {

@@ -90,6 +90,10 @@ const KISI_VERI = {
       genel: [['ninni', 'Şşş. Uyuyorlar. Bir tanesi eksik. Hep bir tanesi eksik.'], ['ninni', 'Saydım. Yine saydım. Kaç taneydiler?']],
       hatirladi: { genel: [['ninni', 'Ayaz. Oğlumun adı Ayaz\'dı. Otuz yıl bir ninninin içinde saklandım.'], ['ninni', 'Saray onu mutfağa aldı. Saray her şeyi mutfağa alır.']] },
     },
+    eylemler: [
+      { metin: 'Tarikat\'ın mumunu yak.', kosul: ['olay:mumbaci_teklif', 'npc:ninni=normal'], fn: () => Gorev.ninni('teslim') },
+      { metin: '"Ayaz."', kosul: ['kanit:ninni_defter', 'npc:ninni=normal'], fn: () => Gorev.ninni('hatirlat') },
+    ],
   },
   donen: {
     ad: 'Sisten Dönen', figur: 'koylu', konusmaci: 'donen', grup: 'meclis', tur: 'konus',

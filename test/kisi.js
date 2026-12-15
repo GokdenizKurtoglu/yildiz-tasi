@@ -51,3 +51,51 @@ window.kisiTests = function () {
     R.kisi_cizim_hatasiz = ok;
   });
 };
+
+/* 4.6 görev sistemi: çok aşamalı, gizli hedef, ikilem; Ninni ikileminin iki sonucu da kalıcı */
+window.gorevTests = function () {
+  return hikayeKorumali((R, { kare, yaziBitir, telsizBitir, yeni }) => {
+    const sahneBitir = (sec = []) => { for (let i = 0; i < 4000 && (Sahne.aktif || Dunya.yazi || Secenek.aktif); i++) {
+      if (Secenek.aktif) { const s = sec.length ? sec.shift() : Secenek.aktif.L.length - 1; Secenek.sec(typeof s === 'string' ? Secenek.aktif.L.findIndex(x => x.metin.startsWith(s)) : s); } else if (Dunya.yazi) Dunya.sonrakiYazi(); else kare(1); } };
+    const konus = (oda, id, sec) => { if (Dunya.aktif.id !== oda) Dunya.testBaslat(oda); const N = Kisi.odadakiler(oda).find(n => n.id === id);
+      Object.assign(Dunya.p, { x: N.x - 18, y: N.y - 30, vx: 0 }); kare(2); kare(1, { yukari: true }); sahneBitir(sec); };
+    R.gorev_veri = Object.values(HIKAYE_VERI.gorev).every(G => G.ad && G.asamalar.length >= 3 && G.asamalar.some(A => A.id === G.bitis)) && Object.keys(HIKAYE_VERI.gorev).length >= 3;
+    // ikilem yolu A: teslim
+    yeni('dusus');
+    R.gorev_baslamadan_yok = !Gorev.durum('ninni');
+    konus('dusus', 'ninni');
+    const D = Gorev.durum('ninni');
+    R.gorev_baslar = D && D.tamam.buldu && D.asama === 'tarikat';
+    R.gorev_ninni_karar_secenegi_yok = Anlati.h.gorev.ninni && !Anlati.oldu('secim:ninni');
+    konus('sisli_gecit', 'mumbaci');
+    R.gorev_ikinci_asama = Gorev.durum('ninni').tamam.tarikat && Gorev.durum('ninni').asama === 'karar';
+    R.gorev_gizli_hedef_gizli = !Gorev.liste().find(g => g.id === 'ninni').asamalar.some(A => /baskın defteri/.test(A.metin));
+    Game.save.world.state.merhamet.bagisla = 1;
+    konus('dusus', 'ninni', ['Tarikat']);
+    const fa = { ...Game.save.fac };
+    R.ikilem_teslim_kalici = Anlati.kosul('secim:ninni=teslim') && Kisi.durumu('ninni') === 'olu' && Kisi.durumu('donen') === 'olu' && Kisi.yer('tolga').oda === 'mum_sofrasi'
+      && fa.tarikat === 20 && Game.save.world.state.ormanTarikatin === true && Game.save.world.state.koy.ekmek === 1 && Ekonomi.guc('tarikat') === 2;
+    R.ikilem_teslim_gorev_biter = Gorev.durum('ninni').bitti && Gorev.durum('ninni').sonuc === 'teslim' && /Tarikat/.test(Gorev.liste().find(g => g.id === 'ninni').sonucMetin);
+    telsizBitir(); R.ikilem_teslim_telsiz = Anlati.h.said.mete_ninni === 1;
+    R.ikilem_teslim_ad_kaybolur = !Game.save.world.adlar.includes('gulsum') && !Kisi.gorunur('ninni');
+    R.ikilem_tek_kez = Gorev.ninni('hatirlat') === false;
+    // ikilem yolu B: hatırlat (gizli hedef: kamptaki baskın defteri, bir şişe yağla)
+    yeni('kamp'); Game.save.world.esya.fener = true; Anlati.h.yagSise = 1;
+    const Z = Dunya.aktif.nesneler.find(n => n.tip === 'Z'); Object.assign(Dunya.p, { x: Z.x - 5, y: Z.y - 30, vx: 0 }); kare(2, { fener: true }); kare(1, { yukari: true, fener: true }); sahneBitir([0]);
+    konus('dusus', 'ninni');
+    R.gizli_hedef_bulununca_gorunur = Gorev.liste().find(g => g.id === 'ninni').asamalar.some(A => A.gizli && A.tamam && /Ayaz/.test(A.metin));
+    konus('dusus', 'ninni', ['"Ayaz."']);
+    R.ikilem_hatirlat_kalici = Anlati.kosul('secim:ninni=hatirlat') && Kisi.durumu('ninni') === 'hatirladi' && Kisi.figur('ninni') === 'ninni_insan' && Kisi.durumu('mumbaci') === 'kayip'
+      && Game.save.world.adlar.includes('gulsum') && Anlati.h.kanit.baskin_tanigi && Itibar.al('saray') === -10 && Itibar.al('bekciler') === 10 && Game.save.world.state.ninniUyanik;
+    telsizBitir(); R.ikilem_hatirlat_eftu_baglantisi = Anlati.h.said.eftu_mutfak === 1;
+    R.ikilem_hatirlat_tolga_yerinde = Kisi.yer('tolga').oda === 'kenar' && Kisi.durumu('donen') !== 'olu';
+    // iki sonuç farklı kalıcı izler bırakır ve kayıtta durur
+    Dunya.kaydet(); const g = Kayit.yukle();
+    R.ikilem_kayitta = g.hikaye.gorev.ninni.sonuc === 'hatirlat' && g.hikaye.npc.ninni.durum === 'hatirladi' && g.world.adlar.includes('gulsum');
+    // diğer görevler: getirme (Kova) ve soruşturma (Saadet)
+    yeni('kenar'); Anlati.h.yagSise = 3; for (let i = 0; i < 3; i++) konus('kenar', 'kova', ['Bir şişe']);
+    R.gorev_getirme = Gorev.durum('kova').bitti;
+    yeni('kenar'); Game.save.world.adlar.push('saadet'); Game.save.world.state.merhamet.bagisla = 1; konus('kenar', 'donen');
+    R.gorev_sorusturma = Gorev.durum('saadet').bitti;
+  });
+};
