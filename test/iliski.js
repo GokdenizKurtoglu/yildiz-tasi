@@ -1,6 +1,6 @@
 // NPC ilişki sistemi testleri (yayına girmez). Önizleme kaydı test sonunda geri yazılır.
 window.relTests = function () {
-  const KEY = 'yildiz-tasi-v2', keep = localStorage.getItem(KEY), R = {};
+  const KEY = SAVE_KEY, keep = localStorage.getItem(KEY), R = {};
   Sound.muted = true; Game.instant = true; Game.trans = null;
   const level = (id, lead = 0) => { Game.levelId = id; Game.sel = lead; Game.startLevel(); const P = Game.play; P.lv.enemies.forEach(e => { if (!e.boss) e.alive = false; }); return P; };
   // konuş: plan = seçilecek seçeneklerin etiket/metin parçaları sırayla; bitince "Hoşça kal"
@@ -81,7 +81,7 @@ window.relTests = function () {
     R['takil_kahramana_gore'] = T.menus[0].some(m => ILISKI_TAKIL.mete.some(s => m.includes(s)));
   } catch (e) { R.hata = e.message + ' @ ' + e.stack.split('\n').slice(1, 3).join(' | '); }
   Input.clear(); Game.instant = false; Game.trans = null;
-  if (keep === null) localStorage.setItem(KEY, JSON.stringify(freshSave())); else localStorage.setItem(KEY, keep);
+  if (keep === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, keep);   // oyuncu kaydını geri koy
   Game.save = loadSave(); Game.toTitle();
   return R;
 };

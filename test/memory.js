@@ -1,6 +1,6 @@
 // Hafıza sistemi senaryo testleri (yayına girmez). Oyuncunun önizleme kaydı test sonunda geri yazılır.
 window.memTests = function () {
-  const KEY = 'yildiz-tasi-v2', keep = localStorage.getItem(KEY), R = {}, all = (q) => JSON.stringify(q);
+  const KEY = SAVE_KEY, keep = localStorage.getItem(KEY), R = {}, all = (q) => JSON.stringify(q);
   Sound.muted = true; Game.instant = true; Game.trans = null;
   const fresh = (pov = 'goko', step = 5) => { Game.save = freshSave(); Game.save.pov = pov; Game.save.step = step; };
   // bir sahneyi oynat; seçimlerde pick(opts) ile seç; söylenen satırları döndür
@@ -95,7 +95,7 @@ window.memTests = function () {
     R['eski_kayit_uyumu'] = MEM.storyLines('gecmis').length === 0 && !!MEM.get().lv;
   } catch (e) { R.hata = e.message + ' @ ' + e.stack.split('\n').slice(1, 3).join(' | '); }
   Input.clear(); Game.instant = false; Game.trans = null;
-  if (keep === null) localStorage.setItem(KEY, JSON.stringify(freshSave())); else localStorage.setItem(KEY, keep);
+  if (keep === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, keep);   // oyuncu kaydını geri koy
   Game.save = loadSave(); Game.toTitle();
   return R;
 };

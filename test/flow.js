@@ -2,7 +2,7 @@
 // Kayıt korunur: testten önce oyuncunun kaydı kopyalanır, test bitince aynen geri yazılır.
 // strat: 'first' | 'last' | 'random' (seçim noktalarında hangi seçeneğin seçileceği). Seçimler ve satır sorunları R'ye yazılır.
 window.fullFlow = function (ci, strat = 'random') {
-  const KEY = 'yildiz-tasi-v2', keep = localStorage.getItem(KEY), errs = [], log = [];
+  const KEY = SAVE_KEY, keep = localStorage.getItem(KEY), errs = [], log = [];
   const R = window.__flowR = { choices: 0, lines: 0, bad: [], picked: [] };
   Sound.muted = true; Game.instant = true; Game.trans = null;
   Game.save = freshSave(); Game.newGame(); Game.sel = ci;

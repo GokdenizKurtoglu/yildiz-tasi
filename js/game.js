@@ -60,17 +60,11 @@ function drawScenery(theme, t, scroll = 0, gy = 148) {
 }
 
 /* ---------------- Kayıt ---------------- */
-const SAVE_KEY = 'yildiz-tasi-v2';
+// Anahtar, sürüm, göç, onarım ve eski kaydın arşivi js/kayit.js'te (SAVE_KEY = 'yildiz-tasi-v3').
 function freshSave() { return { step: 0, best: {}, muted: false, lastChar: 0, avo: 0, lives: 3, shop: { kalp: 0, torba: 0, kalkan: 0 }, weapons: ['terlik'], wsel: 0 }; }
 const shopCount = (S, it) => it.id === 'hayat' ? S.lives : it.weapon ? (S.weapons.includes(it.id) ? 1 : 0) : (S.shop[it.id] || 0);
-function loadSave() {
-  try {
-    const s = JSON.parse(localStorage.getItem(SAVE_KEY));
-    if (s && typeof s.step === 'number') { const f = freshSave(); return { ...f, ...s, shop: { ...f.shop, ...(s.shop || {}) } }; }
-  } catch (_) { }
-  return freshSave();
-}
-function writeSave(s) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (_) { } }
+function loadSave() { return Kayit.yukle(); }
+function writeSave(s) { Kayit.yaz(s); }
 
 /* ---------------- Oyun ---------------- */
 const Game = {
@@ -80,7 +74,7 @@ const Game = {
   start() { Sound.muted = !!this.save.muted; this.sel = this.save.lastChar || 0; this.toTitle(); },
   toTitle() { this.scene = 'title'; this.menu = 0; this.t = 0; this.replay = false; Music.play('menu'); },
   canContinue() { const s = FLOW[this.save.step]; return this.save.step > 0 && s && !s.end; },
-  newGame() { const keep = { muted: this.save.muted, best: this.save.best }; this.save = { ...freshSave(), ...keep }; writeSave(this.save); this.runStep(); },
+  newGame() { const keep = { muted: this.save.muted, best: this.save.best, eskiKayit: this.save.eskiKayit }; this.save = { ...freshSave(), ...keep }; writeSave(this.save); this.runStep(); },
   runStep() {
     const s = FLOW[this.save.step] || { end: true };
     this.t = 0;
@@ -143,7 +137,11 @@ const Game = {
     if (Input.tap('up')) { this.menu = (this.menu + items.length - 1) % items.length; Sound.sfx('select'); }
     if (Input.tap('down')) { this.menu = (this.menu + 1) % items.length; Sound.sfx('select'); }
     items.forEach((it, i) => { if (inBox(Input.click, 220, 196 + i * 38, 200, 34)) { this.menu = i; Input.hit.add('ok'); } });
-    if (Input.tap('ok')) { Sound.unlock(); Sound.sfx('ok'); items[this.menu].go(); }
+    if (Input.tap('ok')) {
+      Sound.unlock(); Sound.sfx('ok');
+      const E = this.save.eskiKayit; if (E && !E.goruldu) { E.goruldu = true; writeSave(this.save); }
+      items[this.menu].go();
+    }
   },
   u_story() {
     const st = this.story, line = st.D.lines[st.i];
@@ -237,6 +235,11 @@ const Game = {
     ctx.setTransform(k, 0, 0, k, 0, 0); ctx.imageSmoothingEnabled = false;
     const D = this['d_' + this.scene];
     if (D) D.call(this);
+    const E = this.save.eskiKayit;                                  // eski kayıt arşivlendiyse başlıkta bir kez not (js/kayit.js)
+    if (this.scene === 'title' && E && !E.goruldu) {
+      ctx.fillStyle = 'rgba(7,8,12,0.78)'; ctx.fillRect(0, 336, 640, 24);
+      text(ctx, 'Eski yolculuğun arşivlendi; silinmedi. Bu yol baştan başlıyor.', 320, 353, 13, '#c9c2a8', 'center');
+    }
   },
   d_title() {
     const t = this.t;

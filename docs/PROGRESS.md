@@ -81,6 +81,37 @@ Bulunan iki test kurulumu sorunu (oyun hatası değil): taslakta `feasible` hep 
 `npcTests` bitince gerçek oyun döngüsü yarım kalmış sahneyi oynatıp konsola hata düşürüyordu. Koşucu her takımdan önce `instant`'ı açıyor,
 takım bittiği anda aynı değerlendirmede başlığa dönüyor.
 
+### Adım 2: kayıt sürümleme ve eski kaydın arşivi (ROADMAP 2.2)
+
+Plan: yeni modül `js/kayit.js` (`Kayit`): anahtar `yildiz-tasi-v3`, `ver` alanı, sıralı göç zinciri (`Kayit.GOC`), alan onarımı, eski kaydın arşivi,
+bozuk ve gelecek sürümlü kayıtlar için karantina. `game.js`'teki `loadSave`/`writeSave` bu modüle bağlanır. Eski testler gerçek anahtarı
+`SAVE_KEY` üstünden saklayıp geri koyar. Yeni `test/kayit.js` sahte depoyla çalışır, gerçek `localStorage`'a dokunmaz.
+
+Durum: **bitti.** `kayitTests()` 29/29; eski testler tam geçti; konsol hatası 0. Başlıkta arşiv notu ekran görüntüsüyle doğrulandı
+(`test/cikti/01b_baslik_eski_kayit_notu.png`).
+Davranış özeti:
+- `yildiz-tasi-v2` hiç yazılmaz, silinmez. İlk açılışta birebir kopyası `yildiz-tasi-arsiv-v2`'ye yazılır. Eski kayıt sonradan değişirse ikinci
+  kopya zaman damgasıyla alınır, ilki ezilmez.
+- Yeni oyun temiz başlar. Başlıkta bir kez not: "Eski yolculuğun arşivlendi; silinmedi. Bu yol baştan başlıyor." (ilk Enter'da görüldü sayılır).
+- Okunamayan kayıt → `yildiz-tasi-karantina-bozuk-<zaman>`; bu koddan yeni sürüm → `...-gelecek-v<n>-<zaman>`; göç adımı eksik → `...-goc-<zaman>`.
+  Her durumda oyun temiz kayıtla açılır, ham veri kaybolmaz.
+- Göçten önce ham kayıt `yildiz-tasi-v3-yedek-v<eski sürüm>`'e yazılır. Bilinmeyen alanlar korunur; bilinen alanların türü bozuksa varsayılana döner.
+- Yüklemek kaydı yazmaz; oyuncu bir şey yapınca yazılır.
+
+Yapılmayan (bilerek): 3 kayıt yuvası (GDD > 11). Yuva arayüzü dünya kaydıyla (2.5) birlikte anlamlı; `Kayit.KEY` tek yerde, yuvalar
+`yildiz-tasi-v3-<n>` olarak eklenebilir. Gizli mektup (GDD > 11) anlatı işi: Phase 4.
+
+## GECE KARARLARI
+
+Her karar: ne seçildi · neden · alternatif · geri alma (commit).
+
+1. **Test çıktıları proje içinde, git dışında** (`test/cikti/`, `.gitignore`'da). Neden: sabah raporu ve ekran görüntüleri kolay bulunsun; depoyu
+   şişirmesin. Alternatif: işletim sisteminin geçici klasörü (taslaktaki gibi). Geri alma: `YT_OUT` ortam değişkeni ya da commit `27de712`.
+2. **Eski kaydın arşivi: kopyala, dokunma, yeni oyun temiz** (kullanıcının "Arşivle" kararının uygulaması). Ayrıntı: Adım 2. Alternatif: eski
+   kaydı göçle yeni şemaya taşımak (eski ilerleme yeni dünyada anlamsız; reddedildi). Başlık notu kısa ve şakasız (GDD > 11 tonu).
+3. **Bozuk ya da gelecek sürümlü kayıt atılmaz, karantinaya kopyalanır.** Neden: kayıt kaybı en kötü hata; sessiz silme yok. Alternatif: yüklemeyi
+   reddedip oyunu açmamak (oyuncuyu kilitler). 
+
 ## Kullanıcı onayı bekleyen kararlar
 
 Yok. Phase 2'ye geçiş kullanıcı başlatınca.

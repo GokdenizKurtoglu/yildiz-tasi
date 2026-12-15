@@ -162,6 +162,8 @@ for (const k of which) {
 if (which.includes('shots')) {
   const sh = async (name, expr, wait = 700) => { const r = await ev(expr); if (r && r.HATA) { rapor.hatalar.push(`${name}: ${r.HATA.split('\n')[0]}`); return; } await sleep(wait); const f = await canvasShot(name); if (f) rapor.goruntuler.push(f); };
   await sh('01_baslik', `(Game.instant = false, Game.trans = null, Game.toTitle(), 1)`);
+  await sh('01b_baslik_eski_kayit_notu', `(Game.save.eskiKayit = { arsiv: 'test', goruldu: false }, 1)`, 300);
+  await ev(`(delete Game.save.eskiKayit, 1)`);
   await sh('02_kisim_1-1', `(Game.instant = true, Game.trans = null, Game.save.lives = 3, Game.levelId = '1-1', Game.sel = 0, Game.startLevel(), Game.instant = false, 1)`, 1200);
   await sh('03_kisim_2-2', `(Game.instant = true, Game.trans = null, Game.levelId = '2-2', Game.startLevel(), Game.instant = false, 1)`, 1200);
   const odalar = await ev(`window.Dunya && Dunya.testOdalari ? Dunya.testOdalari() : []`);
