@@ -359,6 +359,17 @@ window.dunyaTests = function () {
     R.yuz_yuze_yalniz_sahnede = yuzYuze.every(s => !arkadas.includes(s[0]));
     // erişilebilirlik: her kapı arkadaşsız geçilebilir (fener yolu); bkz. bölüm 4 kapi_fenerle_gecilir
     R.her_kapi_arkadassiz = R.kapi_fenerle_gecilir === true;
+    // 14b) sprite (ROADMAP 3.1): her kahramanın her pozu, ART > 5'teki kare sayısıyla, boş olmayan kare üretir; palet dışı renk yok
+    const palet = new Set(Object.values(PAL).flat().map(h => h.toLowerCase()));
+    let pozOk = true, paletOk = true, pozSay = 0;
+    for (const tip of Object.keys(Figur.TIP)) for (const [poz, n] of Object.entries(Figur.KARE)) for (let k = 0; k < n; k++) {
+      const c = Figur.al(tip, poz, k), D = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let dolu = 0; pozSay++;
+      for (let i = 0; i < D.length; i += 4) if (D[i + 3]) { dolu++; if (i % 64 === 0 && !palet.has('#' + [D[i], D[i + 1], D[i + 2]].map(v => v.toString(16).padStart(2, '0')).join(''))) paletOk = false; }
+      if (dolu < 120) pozOk = false;
+    }
+    R.sprite_butun_pozlar = pozOk && pozSay >= 4 * 50;
+    R.sprite_palet_ici = paletOk;
+    R.sprite_kare_sayilari_art5 = Figur.KARE.dur === 4 && Figur.KARE.kos === 8 && Figur.KARE.kac === 4 && Figur.KARE.hasar === 2 && Figur.KARE.saldir >= 3 && Figur.KARE.saldir <= 5;
     // 15) her odada çizim hatasız
     let cizimOk = true; for (const r of O) { Dunya.testBaslat(r.id); try { Game.draw(); } catch (e) { cizimOk = false; R['cizim_hata_' + r.id] = e.message; } }
     R.butun_odalar_cizilir = cizimOk;

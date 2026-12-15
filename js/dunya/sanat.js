@@ -3,7 +3,7 @@
    - Palet: 16 ortak çekirdek + 16 orman rengi (32). Yeni renk eklenmez.
    - Ton geçişleri 4x4 Bayer dithering ile; düz yüzeylerde dithering yok.
    - Işık: düşük çözünürlüklü (160x90) ışık haritası, dithering'le nicelenir, 2 kat büyütülür. Işık hem aydınlatır hem ısıtır.
-   - Karakterler 18x36 çizim alanında, kafa boyun ~1/4'ü; parça parça kodla çizilir, sonra dış çizgi geçişi.
+   - Karakterler js/dunya/figur.js'te (iskelet tabanlı üretici).
    Statik katmanlar (oda karoları, arka planlar, karakter kareleri) bir kez çizilip önbelleğe alınır. */
 const PAL = {
   gece: ['#07080c', '#0c1118', '#121b24'],
@@ -202,74 +202,7 @@ const Sanat = {
     return (this._arka = A);
   },
 
-  /* ---------------- karakterler: 18x36 çizim alanı, kenar boşluklu 22x40 tuval ---------------- */
-  TIP: {
-    goko: { sac: [PAL.kabuk[1], PAL.kabuk[2]], ceket: [PAL.sis[0], PAL.sis[1], PAL.sis[2]], atki: [PAL.kehribar[0], PAL.kehribar[1], PAL.kehribar[2]], pant: [PAL.gece[1], PAL.gece[2]], bot: [PAL.kabuk[2], PAL.kabuk[3]], gozluk: 'pilot', gen: 0 },
-    eftu: { sac: [PAL.kabuk[2], PAL.kabuk[3]], ceket: [PAL.kabuk[1], PAL.kabuk[2], PAL.kabuk[3]], atki: null, pant: [PAL.gece[1], PAL.gece[2]], bot: [PAL.gece[2], PAL.tas[0]], at: true, gen: -1, boy: 1 },
-    mete: { sac: [PAL.gece[1], PAL.gece[2]], ceket: [PAL.tas[0], PAL.tas[0], PAL.tas[1]], atki: [PAL.yaprak[1], PAL.yaprak[2], PAL.yaprak[3]], pant: [PAL.kabuk[0], PAL.kabuk[1]], bot: [PAL.kabuk[1], PAL.kabuk[2]], gen: 2 },
-    esref: { sac: [PAL.gece[1], PAL.gece[2]], ceket: [PAL.yaprak[2], PAL.yaprak[3], PAL.yaprak[4]], atki: null, pant: [PAL.kabuk[1], PAL.kabuk[2]], bot: [PAL.kabuk[2], PAL.kabuk[3]], gozluk: 'yuvarlak', canta: true, gen: 0 },
-  },
-  _fig: {},
-  figur(tip, poz, kare) {
-    const key = tip + poz + kare;
-    if (this._fig[key]) return this._fig[key];
-    const T = this.TIP[tip], P = this.tampon(22, 40), O = 2, gen = T.gen || 0, boy = T.boy || 0;
-    const s = (x, y, c) => P.set(O + Math.round(x), O + Math.round(y) + boy, c);
-    const r = (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) s(x + i, y + j, c); };
-    const cizgi = (x0, y0, x1, y1, c, k = 1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) r(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), k, 1, c); };
-    // poz parametreleri
-    let nefes = 0, bacak = [0, 0], diz = [0, 0], kol = [0, 0], etek = 0, atkiS = 0, govdeY = 0, kolAcik = false;
-    const faz = kare / (poz === 'kos' ? 8 : 6) * Math.PI * 2;
-    if (poz === 'dur') { nefes = kare % 2; atkiS = kare % 2; }
-    else if (poz === 'kos') { bacak = [Math.sin(faz) * 4, -Math.sin(faz) * 4]; diz = [Math.max(0, Math.cos(faz)) * 3, Math.max(0, -Math.cos(faz)) * 3]; kol = [-Math.sin(faz) * 3, Math.sin(faz) * 3]; etek = 2; atkiS = 2 + (kare % 2); govdeY = (kare % 3 === 0) ? 1 : 0; }
-    else if (poz === 'zipla') { bacak = [2, -2]; diz = [4, 1]; kol = [-2, 2]; etek = 1; atkiS = 1; }
-    else if (poz === 'dus') { bacak = [1 + kare, -2]; diz = [1, 2]; kol = [-3, 3]; etek = -2; atkiS = 3; }
-    else if (poz === 'suz') { bacak = [-1, -3]; diz = [2, 2]; kolAcik = true; etek = 4; atkiS = 4; }
-    else if (poz === 'in') { govdeY = 2; diz = [3, 3]; bacak = [2, -2]; }
-    const y0 = govdeY;
-    // arka kol (koyu)
-    const omuzA = [6 - gen / 2, 12 + y0], omuzO = [11 + gen / 2, 12 + y0];
-    if (kolAcik) cizgi(omuzA[0], omuzA[1], omuzA[0] - 6, omuzA[1] + 2, T.ceket[0], 2);
-    else cizgi(omuzA[0], omuzA[1], omuzA[0] + kol[0], omuzA[1] + 9, T.ceket[0], 2);
-    // bacaklar
-    const kalca = [[7, 23 + y0], [10, 23 + y0]];
-    for (let b = 0; b < 2; b++) {
-      const [hx, hy] = kalca[b], fx = hx + Math.round(bacak[b]), kx = hx + Math.round(bacak[b] * 0.5) + (diz[b] > 1 ? 1 : 0), ky = 29 + y0 - Math.round(diz[b] * 0.6);
-      const fy = 35 - Math.round(diz[b] * 0.8) - (poz === 'zipla' && b === 0 ? 3 : 0);
-      const cp = b === 0 ? T.pant[0] : T.pant[1];
-      cizgi(hx, hy, kx, ky, cp, 3); cizgi(kx, ky, fx, fy - 2, cp, 2);
-      r(fx - 1, fy - 2, 4, 2, T.bot[b === 0 ? 0 : 1]); s(fx + 2, fy - 1, T.bot[0]);
-    }
-    // ceket gövdesi ve eteği
-    r(5 - gen / 2, 11 + y0, 8 + gen, 12, T.ceket[1]);
-    r(5 - gen / 2, 11 + y0, 2, 12, T.ceket[0]);
-    r(11 + gen / 2, 12 + y0, 2, 10, T.ceket[2]);
-    for (let j = 0; j < 5; j++) r(5 - gen / 2 - Math.max(0, Math.round(etek * j / 4)), 23 + y0 + j - (j > 2 && etek < 0 ? 1 : 0), 8 + gen + Math.max(0, Math.round(etek * j / 4)) - (j > 2 ? 1 : 0), 1, j === 4 ? T.ceket[0] : T.ceket[1]);
-    r(6 - gen / 2, 21 + y0, 6 + gen, 1, PAL.gece[1]);                         // kemer
-    if (T.canta) { cizgi(6, 12 + y0, 11, 21 + y0, PAL.kabuk[3]); r(4 - gen / 2, 19 + y0, 3, 4, PAL.kabuk[2]); }
-    // atkı
-    if (T.atki) {
-      r(6 - gen / 2, 10 + y0, 7 + gen, 2, T.atki[1]); r(9, 10 + y0, 3, 1, T.atki[2]);
-      for (let k = 0; k < 3 + atkiS; k++) s(5 - gen / 2 - k, 11 + y0 + Math.round(Math.sin(k * 0.9 + kare) * 0.6 + k * 0.25), k % 2 ? T.atki[0] : T.atki[1]);
-    }
-    // baş: 6 geniş, ~8 yüksek
-    const hy = 2 + y0 + nefes * 0;
-    r(6, hy, 6, 8, PAL.ten[1]); r(9, hy + 2, 3, 5, PAL.ten[2]); r(6, hy + 6, 2, 2, PAL.ten[0]);
-    s(10, hy + 4, PAL.gece[0]);                                                   // göz
-    s(11, hy + 6, PAL.ten[1]); r(8, hy + 7, 3, 1, PAL.ten[0]);                    // çene gölgesi
-    r(5, hy - 1, 7, 3, T.sac[0]); r(5, hy, 2, 6, T.sac[0]); r(7, hy - 1, 4, 1, T.sac[1]);
-    if (T.at) { r(3, hy + 1, 2, 2, T.sac[0]); s(2, hy + 3, T.sac[1]); }
-    if (T.gozluk === 'pilot') { r(5, hy + 2, 7, 1, PAL.tas[0]); r(9, hy + 1, 2, 2, PAL.tas[1]); s(10, hy + 1, PAL.kemik[0]); s(9, hy + 2, PAL.gece[0]); }
-    if (T.gozluk === 'yuvarlak') { r(9, hy + 3, 3, 3, PAL.tas[0]); s(10, hy + 4, PAL.gece[0]); s(11, hy + 3, PAL.kemik[0]); }
-    // ön kol
-    if (kolAcik) { cizgi(omuzO[0], omuzO[1], omuzO[0] + 6, omuzO[1] + 1, T.ceket[2], 2); s(omuzO[0] + 7, omuzO[1] + 1, PAL.ten[1]); }
-    else { const ex = omuzO[0] + kol[1], ey = omuzO[1] + 9; cizgi(omuzO[0], omuzO[1], ex, ey, T.ceket[2], 2); r(ex, ey + 1, 2, 2, PAL.ten[1]); }
-    // dış çizgi: boş ama dolu komşusu olan piksel → gecenin en koyusu
-    const D = P.D, dolu = (x, y) => x >= 0 && y >= 0 && x < 22 && y < 40 && D[(y * 22 + x) * 4 + 3] > 0, cerceve = [];
-    for (let y = 0; y < 40; y++) for (let x = 0; x < 22; x++) if (!dolu(x, y) && (dolu(x - 1, y) || dolu(x + 1, y) || dolu(x, y - 1) || dolu(x, y + 1))) cerceve.push([x, y]);
-    for (const [x, y] of cerceve) P.set(x, y, PAL.gece[0]);
-    return (this._fig[key] = P.bitir());
-  },
+  /* karakterler: js/dunya/figur.js (Figur) */
   /* unutulmuş: yüzsüz, sisten bir silüet */
   _hayalet: null,
   hayalet() {

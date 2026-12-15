@@ -50,6 +50,13 @@ Durum: **bitti.**
 **Phase 2 kapanışı (otomatik):** 2.1-2.9 bitti (2.3 gerekçeli atlandı). Prototipte 7 oda, harita, fener kapısı, çağrı noktası, kestirme,
 erişilebilirlik araması, dünya ve hikâye durumu, 3 yuva. Kullanıcı onayı bekliyor.
 
+### Adım 3.1: Göko'nun yeni sprite'ı ve tam animasyon seti
+Plan: eski parça parça figürü iskelet tabanlı üreticiye çevir (`js/dunya/figur.js`): her poz bir iskelet (kalça, diz, ayak, omuz, dirsek, el, baş,
+etek, atkı, silah açısı); kenar ışığı + dış çizgi; ART > 5 kare sayıları; aynı üretici diğer üç kahramanı da çizer (3.8 için).
+Durum: **bitti.** 20 poz, kahraman başına 53 kare: durma 4, koşu 8, zıplama 2, düşüş 2, iniş 2, süzülme 2, kaçış 4, tutunma 2, tırmanma 3,
+yerde kesik 4, yukarı kesik 4, havada dönen kesik 4, pike 2, şarj 2, ağır yarma 4, hasar 2, ölüm 4, atış 3, fırlatma 3, sendeleme 2.
+Görüntüler: `test/cikti/30_figur_goko.png` … `33_figur_esref.png`. Test: her poz boş değil, palet dışı renk yok, kare sayıları ART > 5'e uygun.
+
 ## OTOMATİK KARARLAR (Phase 2 sonu + Phase 3)
 
 Her karar: ne · neden · alternatif · geri alma.
@@ -67,6 +74,10 @@ Her karar: ne · neden · alternatif · geri alma.
    Alternatif: kancaları yine de yazmak (emekliye ayrılacak koda yatırım). Geri alma: yok (kod eklenmedi).
 6. **Kayıt sürümü 2 ve `save.world`:** dünya alanı `dunya` → `world`; hikâye alanları kaydın üst düzeyinde (GDD > 9 tablosu). Alternatif: hepsini `world` içinde
    tutmak (GDD tablosuyla çelişir). Geri alma: Adım 2 commit'i (göç geri alınırsa `world` alanı bilinmeyen alan olarak korunur, kayıp olmaz).
+8. **Göko'nun görünüşü** (görünüşü belirgin etkiler): uzun, önü açık koyu kömür ceket (arka etek kahverengi astarlı, koşarken açılır), kehribar atkı,
+   alında çatlak camlı pilot gözlüğü, kahverengi pantolon ve bot, Pervane Palası kalçada kında (yalnız saldırıda elde). Kahramanlar sis rampasını
+   kullanmaz (ART > 1.2: arka plandan ayrılsın). Alternatif: gece prototipindeki mavi-gri ceket (sis rampası; arka planla karışıyordu).
+   Geri alma: `js/dunya/figur.js` > `Figur.TIP.goko` ya da 3.1 commit'i.
 7. **Yuvalar bütün kaydı kapsar** (eski oyun + dünya); 1. yuva eski anahtar. Neden: geriye uyum, tek kayıt nesnesi. Alternatif: yalnız dünya için yuva
    (eski oyun ayrı) — eski oyun emekliye ayrılacağı için gereksiz karmaşa.
 

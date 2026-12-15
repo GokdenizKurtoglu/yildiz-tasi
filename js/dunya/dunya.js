@@ -440,10 +440,13 @@ const Dunya = {
     Sanat.isikCiz(g, this.isiklar(kx, ky), o.karanlik);
     if (this.solma > 0) { g.fillStyle = PAL.gece[0]; g.globalAlpha = Math.min(1, this.solma / 10); g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
   },
-  figurCiz(g, tip, poz, kare, x, y, face) {
-    const img = Sanat.figur(tip, poz, kare), sx = Math.round(x + 5 - 11), sy = Math.round(y + 30 - 37);
+  /* kahraman çizimi: x, y gövdenin (10x30) sol üstü. beyaz: vuruş parlaması */
+  figurCiz(g, tip, poz, kare, x, y, face, silah, beyaz) {
+    let img = Figur.al(tip, poz, kare, silah);
+    if (beyaz) img = Figur.beyaz(img, beyaz === true ? PAL.kemik[0] : beyaz);
+    const sx = Math.round(x + 5 - (Figur.OX + 9)), sy = Math.round(y + 29 - (Figur.OY + 34));
     if (face >= 0) g.drawImage(img, sx, sy);
-    else { g.save(); g.translate(sx + 22, sy); g.scale(-1, 1); g.drawImage(img, 0, 0); g.restore(); }
+    else { g.save(); g.translate(sx + Figur.W, sy); g.scale(-1, 1); g.drawImage(img, 0, 0); g.restore(); }
   },
   fenerCiz(g, x, y) {
     x = Math.round(x); y = Math.round(y);

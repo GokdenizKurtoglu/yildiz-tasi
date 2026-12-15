@@ -7,7 +7,7 @@
 //   node test/run.mjs                 varsayılan takım: flow mem npc rel feas kayit dunya fps shots
 //   node test/run.mjs flow mem        yalnız seçilen takımlar
 //   node test/run.mjs hepsi           varsayılan + sim (bilgi amaçlı bot, yavaş)
-//   node test/run.mjs --ifade "<js>"  ayıklama: test betikleri yüklenir, ifadenin sonucu yazılır
+//   node test/run.mjs --ifade "<js>"  ayıklama: test betikleri yüklenir, ifadenin sonucu yazılır (--png <dosya>: PNG veri adresi dönerse dosyaya)
 // Ortam değişkenleri: EDGE (tarayıcı yolu), YT_OUT (çıktı klasörü), YT_PORT (hata ayıklama portu)
 // Çıkış kodu: 0 bütün ölçütler geçti, 1 en az bir ölçüt kaldı ya da konsol hatası var, 2 koşucu hatası.
 import { spawn } from 'node:child_process';
@@ -142,7 +142,8 @@ const files = ['bot', 'feasible', 'flow', 'memory', 'npc', 'iliski', 'kayit', 'd
 for (const f of files) { const r = await ev(readFileSync(`${ROOT}/test/${f}.js`, 'utf8') + ';"ok"'); if (r !== 'ok') rapor.hatalar.push(`test/${f}.js yüklenemedi: ${JSON.stringify(r)}`); }
 await ev(`Sound.muted = true; 1`);
 
-if (IFADE) { const r = await ev(IFADE); console.log(JSON.stringify(r, null, 1).slice(0, 20000)); if (errors.length) console.log('Konsol:', errors); finish(0); await sleep(5000); }
+const pngI = process.argv.indexOf('--png'), PNG = pngI >= 0 ? process.argv[pngI + 1] : null;   // ifade bir PNG veri adresi döndürürse bu dosyaya yaz
+if (IFADE) { const r = await ev(IFADE); if (PNG && typeof r === 'string' && r.startsWith('data:image/png')) { writeFileSync(PNG, Buffer.from(r.split(',')[1], 'base64')); console.log('yazıldı: ' + PNG); } else console.log(JSON.stringify(r, null, 1).slice(0, 20000)); if (errors.length) console.log('Konsol:', errors); finish(0); await sleep(5000); }
 let fail = 0;
 const satir = [];
 for (const k of which) {
@@ -184,6 +185,12 @@ if (which.includes('shots')) {
     await sh('25_kamp_esref', `(Telsiz.sifirla(), Dunya.testBaslat('kayin_dal', { sifirla: true }), Object.assign(Dunya.p, { x: 27 * TS, y: 12 * TS - 30 }), Dunya.kameraAni(), 1)`, 900);
     await ev(`(Sahne.sifirla(), Telsiz.sifirla(), 1)`);
     await sh('26_kayit_yuvasi', `(YuvaEkrani.ac(), 1)`, 600);
+    for (const [i, tip] of ['goko', 'eftu', 'mete', 'esref'].entries()) {
+      const f = await ev(`(() => { const S = Figur.sayfa('${tip}'), c = document.createElement('canvas'); c.width = S.c.width * 3; c.height = S.c.height * 3;
+        const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(S.c, 0, 0, c.width, c.height);
+        g.font = 'bold 22px monospace'; g.fillStyle = '${'#faeab8'}'; S.pozlar.forEach((p, k) => g.fillText(p, 6, k * 138 + 70)); return c.toDataURL('image/png'); })()`);
+      if (typeof f === 'string') { const ad = `3${i}_figur_${tip}.png`; writeFileSync(`${OUT}/${ad}`, Buffer.from(f.split(',')[1], 'base64')); rapor.goruntuler.push(ad); }
+    }
   }
   await ev(`(Game.play = null, Game.toTitle(), 1)`);
 }
