@@ -27,7 +27,7 @@ window.kisiTests = function () {
     Anlati.secim('ninni', 'teslim', 'deneme');
     R.kisi_olum = Kisi.durumu('ninni') === 'olu' && !Kisi.gorunur('ninni') && Kisi.izler('dusus').some(n => n.id === 'ninni');
     R.kisi_olum_baska_npc = Kisi.durumu('donen') === 'olu' && Kisi.izler('kenar').some(n => n.id === 'donen' && /Tarikat mumu/.test(n.metin));
-    R.kisi_tasinma = Kisi.yer('tolga').oda === 'sisli_gecit' && Kisi.odadakiler('sisli_gecit').some(n => n.id === 'tolga') && !Kisi.odadakiler('kenar').some(n => n.id === 'tolga');
+    R.kisi_tasinma = Kisi.yer('tolga').oda === 'mum_sofrasi' && Kisi.odadakiler('mum_sofrasi').some(n => n.id === 'tolga') && !Kisi.odadakiler('kenar').some(n => n.id === 'tolga');
     R.kisi_tasinan_iz_birakmaz = !Kisi.izler('kenar').some(n => n.id === 'tolga');
     R.kisi_tasinan_yeni_satir = /Tezgâh nereye/.test(Kisi.satirlar('tolga').satirlar[0][1]);
     R.kisi_olu_konusmaz = !Tepki.adaylar('npc', { kim: 'ninni' }).length || !Kisi.gorunur('ninni');

@@ -18,7 +18,7 @@ const KISI_VERI = {
     kisilik: 'Sıradan bir tüccar. Her gruba mal ve bilgi satar; kimseye bağlı değil. Fiyatla konuşur, sesini hiç yükseltmez.',
     yer: { oda: 'kenar', tx: 19, ty: 10 }, iliski: { guven: 0, korku: 0, borc: 0 },
     gecis: [
-      { olay: 'secim:ninni=teslim', durum: 'tasindi', yer: { oda: 'sisli_gecit', tx: 2, ty: 16 } },   // Tarikat ormanı tutunca onların yanına taşınır
+      { olay: 'secim:ninni=teslim', durum: 'tasindi', yer: { oda: 'mum_sofrasi', tx: 5, ty: 16 } },   // Tarikat ormanı tutunca onların sofrasına taşınır
     ],
     durumlar: { tasindi: {} },
     diyalog: {
@@ -31,6 +31,18 @@ const KISI_VERI = {
       tasindi: { genel: [['tolga', 'Tezgâh nereye, para oraya. Tarikat ekmek dağıtıyor; ekmeği alanın cebinde para kalıyor.']] },
     },
     eylemler: [{ metin: 'Tezgâha bak.', dukkan: 'tolga' }],
+  },
+  mumcu: {
+    ad: 'Mumcu Hasan', figur: 'mumbaci', konusmaci: 'mumcu', grup: 'tarikat', tur: 'satici', satici: 'mumcu',
+    gorunus: 'Sakallı, iri; cübbesinin kolları sıvalı. Ellerinde balmumu ve yağ lekesi.',
+    kisilik: 'Tarikat\'ın mum ve yağ ustası. Satar ama pazarlık etmez; Tarikat\'ın dostuna ucuz, düşmanına hiç.',
+    yer: { oda: 'mum_sofrasi', tx: 15, ty: 16 }, iliski: { guven: 0, korku: 0, borc: 0 },
+    diyalog: {
+      mesafeli: [['mumcu', 'Mum, yağ, ekmek. Işık parasızdır; mumu değil.'], ['mumcu', 'Sofraya oturmak istersen otur. Kalkmak istersen o da olur. Çoğu kalkmaz.']],
+      dost: [['mumcu', 'Sana yağı yarı fiyatına bile veririm. Ama verdiğimi kimseye söyleme; Nur Ana kıskanç değildir, ben kıskancım.']],
+      dusman: [['mumcu', 'Sana satacak bir şeyim yok. Mumları devirenler kendi ışığını bulsun.']],
+    },
+    eylemler: [{ metin: 'Mallara bak.', dukkan: 'mumcu' }],
   },
   kova: {
     ad: 'Kova Nine', figur: 'kova', konusmaci: 'kova', grup: 'meclis', tur: 'konus',

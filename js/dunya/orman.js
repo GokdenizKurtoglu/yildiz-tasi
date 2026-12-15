@@ -3,16 +3,16 @@
    Oda: dünya ızgarasında konum (x, y karo), boyut (w, h), harita satırları. Odalar arası geçiş, iki odanın sınır karolarının ikisi de
    açık olduğu yerdedir (ayrı kapı listesi yok; dünya koordinatları bağlantıyı belirler). Ayrıntı: js/dunya/dunya.js.
    Karolar: # kaya/toprak · = tek yönlü dal · ^ diken · C çatlak duvar (yardımla yıkılır) · D kestirme kapağı (koldan açılır)
-            G fenerle görünen platform (fener yanarken basılır)
+            G fenerle görünen platform (fener yanarken basılır) · T grup kapısı (itibarla ya da zor yoldan açılır; HIKAYE_VERI.grupKapi)
    Nesneler: B kısa bölüm başlangıcı (telsiz) · X kısa bölüm çıkışı · P başlangıç · S kayıt feneri · F Bekçi Feneri · L kol · M çağrı noktası (Mete, telsizle) · K kampta bekleyen arkadaş · A unutulmuş ad · H kanca noktası
-            E eşya (odanın esya listesinden, sırayla) · Y efsun sunağı (odanın efsun'u) · V kalın sarmaşık (balta ya da Kor efsunu keser)
+            U grup kapısının başı (etkileşim) · Z kanıt yeri (fenerle uzun yakma) · E eşya (odanın esya listesinden, sırayla) · Y efsun sunağı (odanın efsun'u) · V kalın sarmaşık (balta ya da Kor efsunu keser)
    dusman: [tür, karo x, karo y (ayağın bastığı satırın üstü)]
             1-9 incelenebilir iz (metni notlar'da) */
 const ORMAN = {
   ad: 'Fısıltı Ormanı',
   baslangic: 'kenar',
   konusmaci: { goko: ['Göko', '#f0b85a'], eftu: ['Eftu', '#d8a886'], mete: ['Mete', '#c9c2a8'], esref: ['Eşref', '#a9c4bc'], ad: ['Fısıltı', '#6b8582'], not: ['', '#c9c2a8'], koylu: ['Sisten Dönen', '#c9c2a8'], muhafiz: ['Muhafız', '#8c6440'],
-    tolga: ['Tolga Hoca', '#c9a06a'], kova: ['Kova Nine', '#b8a88a'], mumbaci: ['Mum Bacı', '#e8d8a8'], ninni: ['Ninni Ana', '#8fb0aa'], donen: ['Sisten Dönen', '#c9c2a8'] },
+    tolga: ['Tolga Hoca', '#c9a06a'], kova: ['Kova Nine', '#b8a88a'], mumbaci: ['Mum Bacı', '#e8d8a8'], ninni: ['Ninni Ana', '#8fb0aa'], donen: ['Sisten Dönen', '#c9c2a8'], mumcu: ['Mumcu Hasan', '#e8c890'] },
   odalar: {
     kenar: {
       ad: "Orman Kenarı", x: 0, y: 0, w: 44, h: 14, karanlik: 0.42, malzeme: 'toprak', sis: 0.5, giris: [4, 10],
@@ -216,6 +216,38 @@ const ORMAN = {
       },
       ilk: [],
     },
+    /* Mum Sofrası (4.9): Işık Tarikatı'nın ormandaki sofrası; grup kapısının ardında (Sisli Geçit'in doğusu). İsteğe bağlı. */
+    mum_sofrasi: {
+      ad: "Mum Sofrası", kapiArkasi: 'mum_sofrasi_T', x: 142, y: -6, w: 24, h: 20, karanlik: 0.5, malzeme: 'toprak', sis: 0.4, giris: [3, 16],
+      harita: [
+        '########################',
+        '########################',
+        '########################',
+        '#......................#',
+        '#......................#',
+        '#......................#',
+        '#......................#',
+        '#......................#',
+        '#..............====....#',
+        '#......................#',
+        '#........====..........#',
+        '#......................#',
+        '#......................#',
+        'T......................#',
+        'T......................#',
+        'T......................#',
+        'T....1.............Z...#',
+        '########################',
+        '########################',
+        '########################',
+      ],
+      dekor: [["sofra", 9, 16], ["mum", 2, 16], ["mum", 7, 16], ["mum", 14, 16], ["mum", 17, 16], ["mum", 21, 16]],
+      notlar: {
+        1: "Uzun bir sofra. Ekmekler dilimlenmiş, tabaklar sayılmış: on iki. Masanın altında, külle karışık, bir sislinin yırtık başlığı.",
+        Z: "Taze kazılmış, düzlenmiş toprak. Üstüne mum dikilmiş. Fenerin ışığı yetmiyor; toprağın altında bir şey parlıyor.",
+      },
+      ilk: [["goko", "Sofra kurulmuş, kimse oturmuyor. Ekmek kokusu var. Altında başka bir koku."]],
+    },
     /* KISA BÖLÜM (3.8): Eftu'nun gözünden. Haritada yok, başka odaya bağlı değil (gizli). Uzun atılmayla geçilen iki boşluk, iki muhafız. */
     kuzey_yolu: {
       ad: "Kuzey Yolu", x: 200, y: 0, w: 50, h: 14, karanlik: 0.62, malzeme: 'toprak', sis: 0.7, giris: [3, 10], gizli: true,
@@ -258,10 +290,10 @@ const ORMAN = {
         '............GG....##...................#',
         '..................##...................#',
         '.........GG.......##...................#',
-        '..................CC...................#',
-        '...====...........CC...................#',
-        '..................CC...................#',
-        '....Y...1......M..CC.....^^^...A.......#',
+        '..................CC....................',
+        '...====...........CC....................',
+        '..................CC....................',
+        '....Y...1......M..CC.....^^^...A.....U..',
         '########################################',
         '########################################',
         '########################################',
@@ -297,6 +329,11 @@ const ORMAN = {
       yel: [['not', 'Tüyler ve rüzgârda çınlayan kemikler: bir iye sunağı. *Yel Efsunu* (Q): önündekileri savurur. Tek efsun taşıyabilirsin.']],
       kor: [['not', 'Tarikat mumlarından bir sunak. *Kor Efsunu* (Q): çevreni yakar, sarmaşığı tutuşturur. Tarikat hiçbir şeyi karşılıksız vermez.']],
       golge: [['not', 'Dört köşeli yıldız kazınmış bir taş: Bekçi işareti. *Gölge Efsunu* (Q): kısa süre görünmezsin; arkadan vuruş iki kat.']],
+    },
+    sonukSunak: {
+      yel: 'Sunağın tüyleri kopmuş, kemikler susuyor. İyeler buraya bir daha uğramayacak.',
+      kor: 'Mumlar ters çevrilip söndürülmüş. Tarikat düşmanına ateş vermez.',
+      golge: 'Taştaki yıldızın üstü kazınmış. Bekçiler sana işaret bırakmıyor artık.',
     },
     bagislandi: [
       [['koylu', 'Ekmek... Kampa ekmek getirirdim. Adım neydi? Biri adımı istemişti.'], ['not', 'Sisten bir köylü döndü. Köyde bir pencere yandı.']],

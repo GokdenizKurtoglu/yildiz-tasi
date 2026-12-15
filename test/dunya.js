@@ -149,7 +149,9 @@ window.dunyaTests = function () {
 
     // 4) erişilebilirlik (fenersiz, bütün kapılar kapalı)
     const S0 = dunyaErisim({});
-    R.erisim_butun_odalar = O.every(r => S0.odaDugum[r.id] > 0);
+    // grup kapısının ardındaki odalar (4.9: Mum Sofrası) kapı açılınca erişilir; kapı her zaman zor yoldan da açılabilir (test/grup.js)
+    const S3 = dunyaErisim({ kapilar: { sisli_gecit_C: true, mum_sofrasi_T: true } }), kapiArkasi = r => ORMAN.odalar[r.id].kapiArkasi;
+    R.erisim_butun_odalar = O.every(r => kapiArkasi(r) ? S3.odaDugum[r.id] > 0 : S0.odaDugum[r.id] > 0);
     const nes = (tipler, S) => O.flatMap(r => r.nesneler.filter(n => tipler.includes(n.tip)).map(n => [r, n])).every(([r, n]) => S.ulasir(r, n));
     R.erisim_kayit_fenerleri = nes(['S'], S0);
     R.erisim_bekci_feneri = nes(['F'], S0);
@@ -159,7 +161,7 @@ window.dunyaTests = function () {
     // iki yol: yardım (duvar yıkık) ya da fener (platformlar)
     const S1 = dunyaErisim({ kapilar: { sisli_gecit_C: true } }), S2 = dunyaErisim({ fener: true });
     R.kapi_yardimla_gecilir = S1.ulasir(sis, A);
-    R.erisim_butun_izler = nes(['1', '2', '3', '4', '5', '6', '7', '8', '9', 'H'], S1);      // duvar, fenersiz erişilen yardım noktasıyla açılır
+    R.erisim_butun_izler = nes(['1', '2', '3', '4', '5', '6', '7', '8', '9', 'H', 'Z', 'U'], S3);   // duvar yardımla, grup kapısı herhangi bir yoldan açılır
     R.kapi_fenerle_gecilir = S2.ulasir(sis, A);
     // fenerle görünen platformlar fener sönükken gerçekten yok
     R.fener_sonukken_platform_yok = sis.fizik('G') === '.' && (Dunya.fenerYanik = true, sis.fizik('G') === '=') && !(Dunya.fenerYanik = false);

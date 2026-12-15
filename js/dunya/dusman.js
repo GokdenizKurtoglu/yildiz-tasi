@@ -40,6 +40,7 @@ class Dusman {
 
   /* ---------------- algı ---------------- */
   gorur(D) {
+    if (typeof Itibar === 'object' && Itibar.barisci(this)) return false;     // grubu sana yakın: görür ama saldırmaz (4.9)
     const p = D.p; if (p.olu || D.golge > 0 && this.uzaklik(D) > 16) return false;
     const { gx, gy } = this.merkez(), o = Savas.oyuncuMerkez(D), dx = o.gx - gx, dy = o.gy + 15 - gy;
     const menzil = this.T.gorus * (D.fenerYanik ? 1.4 : 1);
@@ -154,6 +155,7 @@ class Dusman {
 
   /* ---------------- vurulma ---------------- */
   vurul(h, o) {
+    this.saldirildi = true;
     if (!this.canli || this.durum === 'olu') return 'yok';
     const D = Dunya;
     if (this.durum === 'gizli') { this.farkEt(D); }

@@ -180,6 +180,14 @@ Test (`npcTests`'in yeni dünya sürümü, `kisi` takımı): veri, yerler geçer
 kayıp, iz incelenir, geçiş bir kez, kayıtta korunur, çizim.
 Durum: **bitti.** `kisi` 22/22.
 
+### Adım 4.9: grup itibarı
+Plan: `Itibar` (`js/dunya/itibar.js`): beş grup, tavır (düşman/soğuk/mesafeli/yakın/müttefik; sayı gösterilmez), gizli Yel İyeleri (öğrenilene kadar görünmez),
+fiyat çarpanı ve dükkân erişimi (4.8 kullanır), nöbetçi davranışı, efsun sunakları, müttefik ve ittifak (ihanet hedefi ve son için). Grup kapısı verisi
+`HIKAYE_VERI.grupKapi`: Orman'da **Mum kapısı** (Sisli Geçit'in doğusu) → yeni isteğe bağlı oda **Mum Sofrası** (Tarikat sofrası, Mumcu Hasan, kanıt yeri).
+Test (`grup`): tavır, gizli grup, fiyat, dükkân, müttefik; kapının dört yolu koşullarıyla ve bedelleriyle; kapıdan geçiş; kapalıyken geçilmez; nöbetçi;
+sunaklar. Erişilebilirlik testi kapı ardındaki odayı kapı açıkken arar (kapı her zaman zor yoldan açılabildiği için softlock yok).
+Durum: **bitti.** `grup` 25/25, `dunya` 91/91.
+
 ## OTOMATİK KARARLAR (Phase 4)
 
 Her karar: ne · neden · alternatif · geri alma.
@@ -217,6 +225,15 @@ P4-11. **Orman'ın NPC'leri** (adlar geçici): *Tolga Hoca* Orman Kenarı'nda te
    bulduysan "karım mıydı?" diye sorar). Geri alma: `js/dunya/kisi_veri.js`, 4.4 commit'i.
 P4-12. **Ölüm ve kayıp NPC'de iz bırakır** (incelenebilir not ve yanan bir mum), taşınan NPC bırakmaz. Ninni Ana Kovuk'un kapağının üstünde durur
    (sisli; kapak açılınca havada kalması kasıtlı tekinsizlik). Geri alma: `KISI_VERI.*.durumlar`.
+P4-13. **Orman'ın grup kapısı: Tarikat'ın Mum kapısı → Mum Sofrası** (yeni, isteğe bağlı oda; Sisli Geçit'in doğusu, Mete'nin duvarının ardında). Dört yol:
+   itibar (Tarikat "yakın"), rüşvet (25 akçe; Tarikat −3), Gölge Efsunu (kimse görmez, bedelsiz), zorla (mumları devir; Tarikat −15, Bekçiler +2).
+   Sofrada on iki tabak ve masanın altında bir sislinin başlığı; toprakta fenerle okunacak bir kanıt (4.8'de "kanıt için yakma"). Neden: Tarikat'ın "merhamet"inin
+   ormandaki yüzü ve Mete'nin ekmek meselesinin yeri. Geri alma: `ORMAN.odalar.mum_sofrasi`, `HIKAYE_VERI.grupKapi`, geçit haritasının son sütunu.
+P4-14. **Nöbetçi davranışı itibarla değişir:** Saray'a "yakın"san (≥15) muhafızlar seni görür ama saldırmaz; vurduğun an biter. Düşman davranış koduna tek
+   satırlık bir itibar sorgusu eklendi (his değerleri değişmedi). Geri alma: `Itibar.barisci`, `dusman.js > gorur`.
+P4-15. **Efsun sunakları grubuna bağlı:** grup düşmansa (≤ −40) sunak söner ("Tarikat düşmanına ateş vermez"); ilk alışta grup +3. Yel sunağı Yel İyeleri'nin
+   varlığını öğretir (gizli grup Defter'de görünür olur). Geri alma: `Itibar.SUNAK`, `ORMAN.metin.sonukSunak`.
+P4-16. **Tolga Hoca, Ninni Ana Tarikat'a teslim edilirse Mum Sofrası'na taşınır** (tezgâh gücün yanına gider). Mumcu Hasan: Tarikat'ın satıcısı (4.8).
 
 ## OTOMATİK ÇALIŞMA (Phase 2 sonu + Phase 3; gözetimsiz, 2026-12-15)
 

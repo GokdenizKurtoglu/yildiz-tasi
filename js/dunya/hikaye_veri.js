@@ -159,6 +159,18 @@ const HIKAYE_VERI = {
     'esref-mete': { guven: 30, korku: 0, borc: 0 },
   },
 
+  /* ---------------- grup kapıları (4.9): itibarla ya da zor yoldan (rüşvet, gizlilik, zorla) ---------------- */
+  grupKapi: {
+    mum_sofrasi_T: { grup: 'tarikat', ad: 'Mum kapısı', oda: 'mum_sofrasi', bas: 'sisli_gecit',
+      metin: [['not', 'Geçidin ucunu boydan boya mumlar kapatıyor. Arkasında bir sofra kurulmuş. Mumların başında genç bir çömez nöbet tutuyor.'],
+        ['not', 'Çömez: "Sofra Işık\'ın dostlarına açık. Dostluk da bir ışıktır; ya vardır ya yoktur."']],
+      yollar: { itibar: 'Tarikat\'ın dostuyum. Aç.', rusvet: 'Mum parası ver', golge: 'Gölge Efsunu\'yla mumların arasından geç', zorla: 'Mumları devir, geç' },
+      itibarSatir: [['not', 'Çömez başını eğip iki mumu kenara çekti. "Işık seninle."']],
+      rusvetSatir: [['not', 'Çömez akçeleri saymadan cebine attı. "Mumlar pahalı. Işık değil; mumlar."']],
+      golgeSatir: [['not', 'Gölgenin içinde mumların alevi bile kıpırdamadı. Çömez seni hiç görmedi.']],
+      zorlaSatir: [['not', 'Mumlar devrildi, sofra örtüsünün ucu tutuştu. Çömez bağırarak geçidin derinine koştu. Tarikat bunu unutmayacak.']] },
+  },
+
   /* ---------------- olay etkileri ----------------
      fac: itibar · rupt: kırılma · iliski: { anahtar: { guven, korku, borc } } · kir: [[anahtar, boyut, tavan, onaranOlay]]
      npc: { id: durum } · kanit · akce · yagSise · dunya: world.state bayrağı · koy: köy sayaçları */
