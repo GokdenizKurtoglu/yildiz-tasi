@@ -18,6 +18,33 @@ Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa 
 | Phase 8 | Entegrasyon ve QA | başlamadı | |
 | Phase 9 | Son cila | başlamadı | |
 
+## GECE RAPORU (2026-12-15 gecesi; sabah okumak için)
+
+**Yapılanlar (üçü de bitti, testler geçti, `yeniden-tasarim`'e push edildi; `main`'e dokunulmadı):**
+1. **Test koşucusu** `node test/run.mjs`: bütün testler tek komutla, geçti/kaldı ölçütleri, konsol hatası yakalama, ekran görüntüleri ve kare süresi;
+   rapor `test/cikti/rapor.md`. Ayıklama için `--ifade "<js>"`.
+2. **Kayıt sürümleme** (`js/kayit.js`): yeni anahtar `yildiz-tasi-v3`, sürüm alanı, göç zinciri, onarım. Eski kayıt (`v2`) hiç değişmiyor,
+   birebir kopyası arşive yazılıyor, yeni oyun temiz başlıyor, başlıkta bir kez kısa not. Bozuk kayıt silinmiyor, karantinaya kopyalanıyor.
+3. **Fısıltı Ormanı kaba prototipi** (7 oda, `js/dunya/`): yatay ve dikey oda geçişi, dikey kamera, Göko'nun yeni ölçekte hareketi (çift zıplama,
+   süzülme), üç arkadaş takipçi, Bekçi Feneri ve yağ, fenerle görünen platformlar, Mete'nin yardım noktası, tek yönlü kestirme, kayıt fenerleri,
+   harita ekranı, bir unutulmuş ad, kodla çizilmiş karanlık orman (32 renk, dithering, ışık haritası). **Nasıl açılır:** `index.html` → ana menüde
+   "Fısıltı Ormanı (prototip)" ya da doğrudan `index.html#orman`. Tuşlar: ← → yürü, Z zıpla (havada tekrar: çift zıplama, basılı: süzül),
+   X basılı: fener, ↑ incele/etkileş, Tab harita, Esc durdur.
+
+**Test edilenler** (son koşu, hepsi geçti): eski akış 4 karakter `end`; hafıza 19/19; NPC 25/25; ilişki 25/25; zor kesitler 8×4; kayıt 29/29;
+dünya 51/51 (veri, sınır tutarlılığı, erişilebilirlik araması, iki yönlü kapı, kestirme tek yön, geçişler, kamera, fener ve yağ, yardım, kayıt,
+harita, takipçiler, bütün odaların çizimi); konsol hatası 0; kare süresi oda başına ~1-1,5 ms (bütçe 16,7). 14 ekran görüntüsü `test/cikti/`'de.
+
+**Kontrol etmeni istediğim kararlar** (ayrıntı ve geri alma yolu aşağıda "GECE KARARLARI"nda): prototip eski sistemden ayrı yazıldı (4);
+yeni hareket değerleri (6); prototipteki yeni hikâye tohumları: "G." imzalı mektup, Saadet, sahte Bekçi işareti (7); müzik yok, yalnız rüzgâr (11).
+
+**Doğrulanmayanlar:** prototip **elle oynanmadı** (his, zorluk, okunabilirlik yalnız testler ve ekran görüntüleriyle bakıldı); dokunmatik denenmedi;
+erişilebilirlik araması tutucu (kafa çarpması, duvara sürtünme gibi incelikleri saymaz).
+
+**Kalanlar:** 2.3 kanca altyapısı (prototip ayrık olduğu için gerekmedi; eski `Play` emekliye ayrılınca karar), 2.5'in grup/akıbet/parça alanları,
+3 kayıt yuvası, takipçilerin havada lideri birebir izlemesi (geçici), Phase 3 (savaş, düşman, yeni sprite'ın tam animasyonu).
+**Önerilen sıradaki adım:** prototipi 10 dakika oyna, his/ton/görünüş için not ver; sonra Phase 2'nin kalanı ya da Phase 3'e geçiş kararı.
+
 ## Phase 0 teslimleri
 
 - [x] Dosya yedeği: `yedek/2026-12-14_yeniden_tasarim_oncesi/`
@@ -101,6 +128,30 @@ Davranış özeti:
 Yapılmayan (bilerek): 3 kayıt yuvası (GDD > 11). Yuva arayüzü dünya kaydıyla (2.5) birlikte anlamlı; `Kayit.KEY` tek yerde, yuvalar
 `yildiz-tasi-v3-<n>` olarak eklenebilir. Gizli mektup (GDD > 11) anlatı işi: Phase 4.
 
+### Adım 3: 6-8 odalık kaba Fısıltı Ormanı prototipi (ROADMAP 2.4-2.8'in kaba hâli)
+
+Plan: eski `Play`/`Level`'e dokunmadan yeni bir çalışma zamanı (`js/dunya/orman.js` veri, `sanat.js` kodla çizim, `dunya.js` motor), sahne `'dunya'`.
+Oda biçimi + geçiş + dikey kamera (2.4), dünya durumu kayıtta (2.5, kaba), harita (2.6), takipçiler + yardım noktası + fener kapısı + kestirme (2.7),
+gerçek hareket kodundan ölçülen yörüngelerle erişilebilirlik araması (2.8, kaba), oda başına kare süresi (2.9). Test: `test/dunya.js`.
+
+Durum: **bitti (kaba).** 7 oda, dünya ızgarasında yerleşik (köy tarafından doğuya ve yukarı):
+
+| Oda | Boyut (karo) | İçerik |
+|---|---|---|
+| Orman Kenarı | 44x14 | başlangıç, kayıt feneri, yırtık şenlik flamaları, devrik araba (yüz yakılmamış mum), diken |
+| Oduncu Kampı | 32x14 | kütükte bırakılmış balta, Saray mühürlü şenlik sandıkları, yüzü kazınmış dört çöp adam çizimi; tavanda kestirme ağzı |
+| Kayın Dibi | 26x14 | gövdeye kazınmış dört köşeli yıldız; gövdenin içine çıkan dallar; doğuda Sisli Geçit |
+| Kayın Gövdesi | 22x36 | dikey şaft (3 ekran), yüksek çıkıntı (çift zıplama), parlayan mantarlar, biri burada uyumuş; kanca halkası (sonra dönülecek) |
+| Fener Kulübesi | 46x14 | Bekçi Feneri, kayıt feneri, "G." imzalı yarım mektup, vadinin manzarası; batıda Kovuk'a düşüş |
+| Kovuk | 20x36 | tek yönlü düşüş şaftı; dipte kol: kapak açılır, Oduncu Kampı'na kısa yol |
+| Sisli Geçit | 40x20 | bilerek örülmüş çatlak duvar: Mete'nin yardım noktası **ya da** fenerle görünen platformlar; arkada unutulmuş ad (Saadet), kanca halkası |
+
+Ölçülen hareket: tek zıplama ≈3,4 karo, çift zıplama ≈5,5 karo (gerçek koddan). Fenersiz en yüksek basamakla duvar oyuğu arasında 8 karo var:
+kapı gerçek kapı (arama ve ölçü birlikte doğruluyor).
+Geliştirirken testlerin yakaladığı ve düzeltilen tasarım hataları: tümsekten atlayan oyuncu dikenlere iniyordu (dikenler kaydırıldı); 3 karoluk basamakta
+zıplama payı sıfırdı (zıplama 5,5 → 5,8); kanca noktası etkileşim yarıçapı dışındaydı; geniş yarıçaplı nesne yakındaki adı gölgeliyordu
+(en yakın nesne seçimi); haritada bir satır değişikliği iki satıra uygulanmıştı (tekil nesne testi eklendi).
+
 ## GECE KARARLARI
 
 Her karar: ne seçildi · neden · alternatif · geri alma (commit).
@@ -110,13 +161,48 @@ Her karar: ne seçildi · neden · alternatif · geri alma (commit).
 2. **Eski kaydın arşivi: kopyala, dokunma, yeni oyun temiz** (kullanıcının "Arşivle" kararının uygulaması). Ayrıntı: Adım 2. Alternatif: eski
    kaydı göçle yeni şemaya taşımak (eski ilerleme yeni dünyada anlamsız; reddedildi). Başlık notu kısa ve şakasız (GDD > 11 tonu).
 3. **Bozuk ya da gelecek sürümlü kayıt atılmaz, karantinaya kopyalanır.** Neden: kayıt kaybı en kötü hata; sessiz silme yok. Alternatif: yüklemeyi
-   reddedip oyunu açmamak (oyuncuyu kilitler). 
+   reddedip oyunu açmamak (oyuncuyu kilitler). Commit `c0d911e`.
+4. **Prototip eski kısım sisteminden ayrı yazıldı** (`js/dunya/`, sahne `'dunya'`; yalnız `moveBody`, `Input`, `Sound` ortak). Neden: `Play` beş katlı
+   sarma zincirleriyle dolu (TECHNICAL_RISKS R4), `Level` 12 satıra kilitli (R1); ayrı yazınca eski testler bozulmadı ve yeni yapı (bölge başına veri
+   dosyası, WORLD > 9) temiz başladı. Alternatif: `Level`'e değişken yükseklik eklemek ve `Play`'i genişletmek (daha az kod, çok daha riskli).
+   Sonuç: eski oyun olduğu gibi duruyor; ileride `Play` emekliye ayrılacak. Geri alma: commit `04bf817`'yi geri al ya da `index.html`'deki üç `js/dunya/` satırını kaldır.
+5. **Oda bağlantısı dünya koordinatlarıyla** (ayrı kapı listesi yok): iki odanın sınır karoları açıksa geçilir; odadan dışarı karo sorgusu komşu odaya
+   düşer (sınırda çarpışma kesintisiz), harita doğrudan oda dikdörtgenlerinden çizilir. Alternatif: her odaya çıkış listesi (daha esnek, tutarsızlık riski).
+   Tutarlılık testle denetleniyor (yan açıklık boşluğa açılamaz, bütün odalar bağlı).
+6. **Yeni ölçek ve yeni hareket kodu** (`Lider`: gövde 10x30, çizim 18x36, ART > 3). Değerler: koşu 1,75 · havada 1,9 · zıplama 5,8 (≈3,4 karo) ·
+   çift zıplama 5,0 (toplam ≈5,5 karo) · süzülme düşüşü 0,75 (en çok 100 kare) · zıplama arabelleği 7, coyote 6. Zıplama 5,5'ten 5,8'e çıkarıldı:
+   ölçüm 3 karoluk basamakta pay bırakmıyordu. Alternatif: eski 20x22 `Player` (çocuksu oran, eski sisteme bağlı). Phase 3'te ince ayar.
+   Geri alma: `js/dunya/dunya.js` > `Lider.HIZ`.
+7. **Prototipteki hikâye tohumları** (kanon değil; beğenmezsen metinler `js/dunya/orman.js`'te tek yerde): Göko'nun babası Doğan'a "G." imzalı
+   bir uyarı ("Feneri yakma, Doğan. Yaktığın an seni de görürler."); Saray mühürlü ama yağmalanmamış şenlik sandıkları; yüzü kazınmış dört çöp adam
+   (dörtlünün biri silinmiş: ihanet imâsı); Sis Kulesi'nde otuz yıldır olmayan Bekçilerin işaret düzenini **taklit eden** bir ışık; adını "birine
+   vermiş" unutulmuş kadın Saadet (adların toplandığı imâsı); Tarikat'ın yanık bıraktığı mum; "birilerinin bilerek ördüğü" duvar. Ton: gizem, kayıp,
+   güvensizlik; şaka yok. Alternatif: nötr yer tutucu metinler. Seçim gerekçesi: senin yönün (gizem, ihanet; daha karanlık ve olgun olanı seç).
+8. **İlk ekip kapısı Sisli Geçit'te çatlak duvar** (WORLD > 4.1 "çatlak duvar"): yardım noktasında Mete yıkar (kısa olay, menü yok) **ya da** fener
+   yanarken görünen platformlardan duvarın yüksek oyuğuna çıkılır (araç yolu yerine fener yolu). Alternatif: yüksek çıkıntı kapısı (Göko kendi
+   yeteneğiyle geçer; prototipte bir şey sınamaz). Kestirme: Kovuk'un dibindeki kol yalnız yukarıdan çekilir, kampa iner; aşağıdan çıkılamaz (testli).
+9. **Fener ve yağ:** X basılı tutulunca yanar; yağ 100 birim, kare başı 0,16 (≈10 sn); kayıt fenerinde dolar. Yanarken fenerle görünen platformlar
+   basılır; fener sönerse üstündeysen düşersin. Yağ azalınca ışık titrer. Alternatif: aç/kapa tuşu (GDD > 4.2 "basılı tutunca"ya aykırı).
+10. **Sanat yöntemi:** her şey kodla (pixellab/elevenlabs kullanılmadı). 32 renkli palet; oda karoları odaya girince bir kez çizilir; ışık 160x90 haritada
+    Bayer dithering'le nicelenip büyütülür (sıcak ışık hem aydınlatır hem ısıtır); arka planda ay, iki katman orman silüeti, Fısıltı Kayını işaret yapısı
+    (her odadan görünür), sis. Karakterler parça parça kodla çizilir, dört arkadaşın kıyafeti farklı (Göko: koyu palto, pilot gözlüğü, kehribar atkı).
+    Ölçüm: kare başına ~1-1,5 ms. Alternatif: elle çizilmiş sprite atlası (zaman), ücretli araç (yasak).
+11. **Müzik yok, yalnız seyrek rüzgâr.** Eski çiptün yeni tonla uyumsuz; Phase 6'da ortam sesi. Alternatif: eski "orman" parçası.
+12. **Prototipin girişi:** ana menüye "Fısıltı Ormanı (prototip)" maddesi ve `index.html#orman`. Eski oyunun "Baştan Başla"sı prototip ilerlemesini
+    silmez. Alternatif: yalnız gizli adres (sabah bulması zor).
+13. **Dünya durumu `Game.save.dunya` altında, `SAVE_VER` 1'de kaldı.** Kayıt modülü bilinmeyen alanı korur; `Dunya.durumOnar` kendi alanını onarır.
+    Alternatif: SAVE_VER 2 ve göç (alan isteğe bağlı olduğu için gereksiz).
+14. **Erişilebilirlik araması** (`dunyaErisim`): liderin gerçek kodundan ölçülen 100+ yörünge (iki yön) her basılabilir karodan yürütülür; engel ya da
+    diken yolu keser. Tutucu: "ulaşılır" dediği gerçekten ulaşılır. Alternatif: soyut zıplama kuralları (gerçek fizikten kopabilir).
+
 
 ## Kullanıcı onayı bekleyen kararlar
 
-Yok. Phase 2'ye geçiş kullanıcı başlatınca.
+- Gece kararları 4-14 (özellikle 4, 6, 7, 11): beğenmediğini söyle, geri alırım.
+- Phase 2'nin kalanı (2.3 kanca altyapısı, 2.5'in grup/akıbet/parça alanları, kayıt yuvaları) mı, Phase 3'e geçiş mi?
 
 ## Sıradaki adım
 
-Phase 2 (kullanıcı başlatınca): ilk iş `test/run.mjs` (ROADMAP 2.1, onaylı), sonra kayıt sürümleme (arşivle), kanca altyapısı ve gri kutu Orman prototipi.
-Phase 2 başında kapsam kullanıcıyla netleştirilir (yönerge Bölüm 32: büyük aşama birden çok oturuma bölünür).
+1. Kullanıcı prototipi oynar (`index.html#orman`) ve gece kararlarına bakar.
+2. Geri bildirime göre: hareket ve görünüş düzeltmeleri; sonra Phase 2'nin kalanı (dünya durumu alanları, kayıt yuvaları, `Play`'in emeklilik planı)
+   ya da Phase 2 onayı ve Phase 3 (yeni sprite'ın tam animasyonu, vuruş hissi, ilk orman düşmanları) `Lider` üstüne.

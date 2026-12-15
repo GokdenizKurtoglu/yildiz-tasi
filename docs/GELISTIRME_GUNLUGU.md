@@ -523,12 +523,42 @@ sanat örneği onayı, isteğe bağlı 1 pixellab portre denemesi, `test/run.mjs
 Değişen dosyalar (bu bölüm): NARRATIVE_DIRECTION, GAME_DESIGN_DOCUMENT, WORLD_DESIGN, ROADMAP, CORE_GAMEPLAY_PILLARS, OYUN_PLANI, PROGRESS, ART_DIRECTION, ASSET_NEEDS, bu günlük.
 Kullanıcı isteğiyle `yeniden-tasarim` dalına commit ve push; `main`'e dokunulmadı. Oyun koduna dokunulmadı; test çalıştırılmadı (kod değişmedi).
 
+### Oturum 13 (2026-12-15 gecesi, gözetimsiz): Phase 2, ilk üç adım
+
+Kullanıcı talimatı: gece gözetimsiz; Phase 2'nin ilk üç adımı sırayla; onay kapısı yok; her adımın planı `PROGRESS.md`'ye, test geçerse commit ve
+`yeniden-tasarim`'e push; kararlar `PROGRESS.md` > "GECE KARARLARI"; pixellab/elevenlabs yok; `main`'e dokunma yok.
+
+**Yapılan:**
+1. `test/run.mjs` (ROADMAP 2.1): takımlar, ölçütler, çıkış kodu, konsol hatası, tuval görüntüleri, kare süresi, `test/cikti/rapor.md`, `--ifade` ayıklama.
+   Taslaktaki iki test kurulumu sorunu düzeltildi (`feasible` hep ✗; test sonrası yarım sahne konsola hata düşürüyordu).
+2. Kayıt sürümleme (2.2): `js/kayit.js`; `yildiz-tasi-v3`, `ver`, göç zinciri, onarım, eski kaydın arşivi, karantina; başlıkta bir kez not.
+   Eski testler `SAVE_KEY` kullanıyor ve kayıt yoksa artık sahte bir `v2` yazmıyor (eski testlerde böyle bir yan etki vardı).
+3. Fısıltı Ormanı kaba prototipi (2.4-2.8 kaba): `js/dunya/` (orman.js veri, sanat.js kodla çizim, dunya.js motor), 7 oda, yeni `Lider`, takipçiler,
+   fener ve yağ, çatlak duvar (iki yol), kestirme, kayıt fenerleri, harita, unutulmuş ad; `test/dunya.js` (51 ölçüt, gerçek yörüngelerle erişilebilirlik araması).
+
+**Değişen dosyalar:** yeni `test/run.mjs`, `js/kayit.js`, `test/kayit.js`, `js/dunya/orman.js`, `js/dunya/sanat.js`, `js/dunya/dunya.js`, `test/dunya.js`;
+düzenlenen `index.html` (4 betik), `js/game.js` (kayıt bağlantısı, başlık notu, yeni oyunda `eskiKayit`/`dunya` korunur), `js/dialog.js` (aynı),
+`test/flow.js`, `test/memory.js`, `test/npc.js`, `test/iliski.js` (kayıt anahtarı), `.gitignore` (`test/cikti/`), `CLAUDE.md` (test komutu), `docs/PROGRESS.md`, bu günlük.
+
+**Sistemler:** test koşucusu; kayıt sürümleme ve arşiv; oda tabanlı dünya (oda biçimi, geçiş, kamera, kapı durumları, dünya durumu, harita); yeni lider hareketi;
+takipçiler; ışık haritası ve kodla sanat; erişilebilirlik araması.
+
+**Testler (son koşu, `node test/run.mjs`, çıkış 0):** flow 4/4 `end`, mem 19/19, npc 25/25, rel 25/25, feas 8×4, kayıt 29/29, dünya 51/51, konsol hatası 0,
+kare süresi oda başına ort. ~1-1,2 ms (p95 ≤ 1,8). Commit'ler: `27de712` (2.1), `c0d911e` (2.2), `1553d05` (koşucu eki), `04bf817` (prototip), belge commit'i.
+
+**Bilinen hatalar / zayıflıklar:** takipçiler liderin yolunu birebir izler (lider süzülürken onlar da havada); oda geçişinde komşu oda kısa süre görünür;
+erişilebilirlik araması tutucu; dünya prototipinde savaş ve düşman yok (Phase 3).
+
+**Doğrulanmayanlar:** prototip elle oynanmadı (his, zorluk, okunabilirlik); dokunmatik denenmedi; ses dengesi dinlenmedi; Chrome/Firefox'ta denenmedi (yalnız başsız Edge).
+
+**Kalanlar:** 2.3 kanca altyapısı (gerek duyulmadı), 2.5'in grup/akıbet/parça alanları, kayıt yuvaları, `Play`'in emeklilik planı, Phase 2 onayı.
+
 ## Sıradaki adım
 
 **Geçerli (yeniden tasarım):**
-1. Phase 2 (kullanıcı başlatınca; Phase 1 onaylı). Oturum başında kapsamı kullanıcıyla netleştir.
-2. İlk iş: başsız test koşucusu `test/run.mjs` (`docs/test_kosucu_taslak.mjs`'den; ROADMAP 2.1), bütün eski testler tek komutla.
-3. Sonra: kayıt sürümleme ve eski kaydın arşivi (2.2), kanca altyapısı (2.3), oda formatı + dikey kamera ile 6-8 odalık gri kutu Orman (2.4-2.9).
+1. Kullanıcı Fısıltı Ormanı prototipini oynar (`index.html#orman`) ve `PROGRESS.md` > "GECE KARARLARI"na bakar; beğenilmeyen kararlar geri alınır.
+2. Sonra: Phase 2'nin kalanı (dünya durumu alanları, kayıt yuvaları, eski `Play`'in emeklilik planı) ya da Phase 2 onayı ve Phase 3 (`Lider` üstüne
+   yeni sprite'ın tam animasyonu, vuruş hissi, ilk orman düşmanları).
 
 **Eski "Sıradaki adım" listesi — GEÇERSİZ, tarihçe olarak duruyor** (her maddenin akıbeti `docs/PROJECT_AUDIT.md` > 6):
 
