@@ -99,3 +99,29 @@ window.gorevTests = function () {
     R.gorev_sorusturma = Gorev.durum('saadet').bitti;
   });
 };
+
+/* 4.7 Defter: seçim geçmişi, Unutulanlar Defteri, sonlar ekranı (kayıttan doğru doluyor) */
+window.defterTests = function () {
+  return hikayeKorumali((R, { kare, yeni }) => {
+    yeni('kenar');
+    const S = id => Defter.satirlar(id).map(x => x[0]).join(' | ');
+    R.defter_bos_hali = /Henüz bir iş yok/.test(S('gorev')) && /Henüz bir karar/.test(S('secim')) && /0 \/ 30/.test(S('ad'));
+    Anlati.secim('eftu_sandik', 'inan', 'Eftu\'ya inandın.'); Anlati.h.perde = 2; Anlati.secim('x', 'y', 'İkinci karar.');
+    R.defter_secim_gecmisi_yeniden_eskiye = /^2\. perde · İkinci karar\. \| 1\. perde · Eftu'ya inandın\./.test(S('secim'));
+    Game.save.world.adlar.push('saadet', 'gulsum');
+    R.defter_unutulanlar = /2 \/ 30/.test(S('ad')) && /Saadet · Sisli Geçit/.test(S('ad')) && /Gülsüm/.test(S('ad'));
+    Anlati.olay('ninni_gordu');
+    R.defter_gorevler = /Ninni/.test(S('gorev')) && /✓ Kovuğun dibinde/.test(S('gorev')) && !/baskın defteri/.test(S('gorev'));
+    Game.save.fac.saray = -60;
+    R.defter_gruplar_tavirla = /Kont'un Sarayı · düşman/.test(S('grup')) && /borazan/.test(S('grup')) && !/-60/.test(S('grup')) && /\?\?\?/.test(S('grup'));
+    Defter.sayiGoster = true; R.defter_grup_sayi_secenegi = /\(-60\)/.test(S('grup')); Defter.sayiGoster = false;
+    Anlati.olay('iyeler_bilinir'); R.defter_gizli_grup_ogrenilince = /Yel İyeleri/.test(S('grup'));
+    Son.kaydet({ id: 'mum_isigi', tur: 'ana' });
+    R.defter_sonlar = /1 \/ 14/.test(S('son')) && /Mum Işığı · Tarikat yönetiyor/.test(S('son')) && (S('son').match(/\?\?\?/g) || []).length === 13;
+    // menüden açılır, sayfalar dolaşılır, çizim hatasız
+    Dunya.durdu = true; Dunya.dsec = Dunya.DURDUR.indexOf('Defter'); Input.hit.add('ok'); Dunya.update(); Input.clear();
+    R.defter_menuden_acilir = Defter.acik;
+    let ok = true; for (let i = 0; i < Defter.SAYFA.length; i++) { Defter.sayfa = i; try { Dunya.drawUI(ctx); } catch (e) { ok = false; R.cizim = e.message; } }
+    R.defter_cizilir = ok; Defter.acik = false;
+  });
+};

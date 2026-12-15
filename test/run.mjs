@@ -64,7 +64,7 @@ const SUITES = {
     check: r => r && !r.istisna && r.durum > 6000 ? { ok: r.kalan === 0, note: `${r.durum} durum, ${r.gecen} geçti, ${r.kalan} kaldı · ölçüt hataları ${JSON.stringify(r.olcut)} · sonlar ${JSON.stringify(r.sonlar)} · ihanet sayısı ${JSON.stringify(r.ihanetSayisi)} · ${r.sure_ms} ms` + (r.ilkHata ? ' · İLK HATA ' + JSON.stringify(r.ilkHata).slice(0, 600) : '') }
       : { ok: false, note: JSON.stringify(r).slice(0, 400) },
   },
-  kisi: { ad: 'NPC veritabanı (Phase 4.4)', file: 'kisi', run: `Object.assign(kisiTests(), gorevTests())`, check: allTrue },
+  kisi: { ad: 'NPC veritabanı (Phase 4.4)', file: 'kisi', run: `Object.assign(kisiTests(), gorevTests(), defterTests())`, check: allTrue },
   anlati: { ad: 'Tepki havuzu, ilişki, telsiz (Phase 4)', file: 'anlati', run: `Object.assign(anlatiTests(), iliskiTests(), sahneTests())`, check: allTrue },
   sim: {
     ad: 'Bot (bilgi amaçlı; bulmaca ve boss çözmez)', info: true,
@@ -198,6 +198,12 @@ if (which.includes('shots')) {
     await sh('27_secim_kamp', `(Dunya.testBaslat('kenar', { sifirla: true }), Anlati.olay('eftu_kuzey_bitti'), Anlati.olay('not_kamp_1'), Dunya.odayaGir(Dunya.aktif), Telsiz.sifirla(),
       Object.assign(Dunya.p, { x: 22 * TS, y: 11 * TS - 30 }), Dunya.kameraAni(), Sahne.aktorler.forEach(a => a.face = 1), Secenek.ac(Tepki.bul('kamp_eftu').sor), 1)`, 700);
     await ev(`(Secenek.sifirla(), Sahne.sifirla(), 1)`);
+    await sh('28_defter_gorevler', `(Dunya.testBaslat('kenar', { sifirla: true }), Anlati.olay('ninni_gordu'), Anlati.olay('mumbaci_teklif'), Anlati.secim('eftu_sandik', 'yuzles', "Eftu'yu el iziyle sıkıştırdın; bir paket taşıdığını itiraf etti."), Game.save.world.adlar.push('saadet'), Defter.ac(), 1)`, 500);
+    await sh('29_defter_secimler', `(Defter.sayfa = 1, 1)`, 300);
+    await sh('29b_defter_sonlar', `(Defter.sayfa = 4, 1)`, 300);
+    await ev(`(Defter.acik = false, 1)`);
+    await sh('44_durdur_menu', `(Dunya.durdu = true, Dunya.dsec = 2, 1)`, 300);
+    await ev(`(Dunya.durdu = false, 1)`);
     // savaş görüntüleri: düşmanlar yerinde (donuk), arayüz dolu
     const kur = `const o = Dunya.testBaslat('kamp', { sifirla: true }); Object.assign(Dunya.d, { yuvalar: ['fener', 'kuburluk'], barut: 5, efsun: 'kor' }); Dunya.d.esya.fener = Dunya.d.esya.kuburluk = true;
       Object.assign(Dunya.p, { x: 15 * TS + 3, y: 11 * TS - 30, face: 1 }); Dunya.kameraAni();`;

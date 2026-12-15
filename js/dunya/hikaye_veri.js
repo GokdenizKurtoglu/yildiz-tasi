@@ -312,7 +312,7 @@ const HIKAYE_VERI = {
       asamalar: [
         { id: 'ad', metin: 'Sisli Geçit\'te fenerin gösterdiği bir kadın: Saadet. "Biri adımı istedi; ben de verdim."', tamam: ['ad:saadet'] },
         { id: 'donen', metin: 'Sisten dönen bir oduncu, adını hatırlamıyor.', tamam: ['olay:donen_gordu'] },
-        { id: 'soru', metin: 'Sisten Dönen, Saadet\'in adını tanıdı: "Karım mıydı?"', tamam: ['olay:npc:donen_saadet'] },
+        { id: 'soru', metin: 'Saadet\'in adını Sisten Dönen\'e söyle.', tamam: ['olay:npc:donen_saadet'] },
       ] },
   },
   /* Ninni ikilemi: iki sonuç da kalıcı (etkiler: etki['secim:ninni=…'] ve NPC geçişleri) */
@@ -330,6 +330,21 @@ const HIKAYE_VERI = {
       ['goko', 'Ayaz yaşıyor olabilir. Saray\'ın mutfağında.'],
       ['ninni', 'O zaman bekleyeceğim. Ama bu sefer uyanık bekleyeceğim.'],
       ['not', '*Gülsüm.* Adını Unutulanlar Defteri\'ne yazdın.']] },
+  },
+
+  /* ---------------- Defter (4.7) ---------------- */
+  adlar: {
+    saadet: { ad: 'Saadet', not: 'Sisli Geçit. Oduncu kampına ekmek getirirdi. Adını birine verdi.' },
+    bekir: { ad: 'Bekir', not: 'Mum Sofrası\'nın toprağı altında, on bir taşın birinde. Tarikat "huzura kavuşturdu".' },
+    gulsum: { ad: 'Gülsüm', not: 'Ninni Ana. Oğlu Ayaz, otuz yıl önce Saray mutfağına alındı.' },
+  },
+  /* grubun tavrı: Defter'de sayı yerine görünen tek cümle */
+  grupTavir: {
+    saray: { dusman: 'Muhafızlar seni görünce borazan çalıyor.', soguk: 'Saray mühürleri sana kapalı.', notr: 'Saray seni henüz saymıyor.', yakin: 'Muhafızlar seni görüp başını çeviriyor.', muttefik: 'Kontes adını biliyor. Bu iyi bir şey değil.' },
+    tarikat: { dusman: 'Mumlar sana söndürülüyor.', soguk: 'Çömezler selam vermiyor.', notr: 'Işık seni bekliyor, diyorlar.', yakin: 'Sofraya çağrılıyorsun.', muttefik: 'Nur Ana senin için dua ediyor. Ürkütücü.' },
+    bekciler: { dusman: 'Taşlardaki yıldızlar senin için kazınmış.', soguk: 'Bekçi işaretleri sana bir şey söylemiyor.', notr: 'Biri seni uzaktan izliyor.', yakin: 'G. imzalı bir not daha bırakılmış.', muttefik: 'Gece seni "ulak" diye anıyor.' },
+    meclis: { dusman: 'Köyde kapılar yüzüne kapanıyor.', soguk: 'Köylüler fısıldaşıyor.', notr: 'Köy seni tanıyor, o kadar.', yakin: 'Pencerelerden biri senin için yanıyor.', muttefik: 'Melisa adını Meclis\'te söyledi.' },
+    iyeler: { dusman: 'Rüzgâr yüzüne vuruyor.', soguk: 'Tüyler sana dönmüyor.', notr: 'Rüzgâr seni fark etti.', yakin: 'Rüzgâr arkandan esiyor.', muttefik: 'Yel Ana bir tüyünü bıraktı.' },
   },
 
   /* ---------------- olay etkileri ----------------

@@ -245,6 +245,12 @@ dağıtmak (tuhaf son), **3000 durumluk rastgele bayrak simülasyonu** (her duru
 Demir Taht 241, Ortak Ateş 23, Yeni Kont 4), sonun kaydı.
 Durum: **bitti.** `ihanet` takımı 66/66.
 
+### Adım 4.7: seçim geçmişi, Unutulanlar Defteri, sonlar ekranı
+Plan: duraklatma menüsünde **Defter** (`js/dunya/defter.js`): Görevler (gizli hedef bulununca), Seçimler (perdeyle, yeniden eskiye), Unutulanlar (x / 30, kısa
+iz), Gruplar (tavır sözcüğü ve tek cümle; gizli grup "???"; S ile sayı), Sonlar (bulunanlar ve ipuçlu boş kutular, 14 son). Satırlar kayıttan hesaplanır.
+Duraklatma menüsü 8 maddeye çıktı (sıkıştırıldı).
+Durum: **bitti.** `kisi` takımı 50/50 (Defter 10 ölçüt). Görüntüler `28_defter_gorevler`, `29_defter_secimler`, `29b_defter_sonlar`, `44_durdur_menu`.
+
 ## OTOMATİK KARARLAR (Phase 4)
 
 Her karar: ne · neden · alternatif · geri alma.

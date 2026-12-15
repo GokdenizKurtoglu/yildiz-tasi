@@ -349,7 +349,7 @@ const Dunya = {
     const oda = this.odalar[k ? k.oda : ORMAN.baslangic], bas = oda.baslangic || oda.giris;
     this.yerlestir(oda, k ? k.x : bas[0] * TS + 3, k ? k.y : (bas[1] + 1) * TS - 30);
     this.yazi = null; this.kuyruk = []; this.harita = false; this.durdu = false; this.parca = []; this.t = 0;
-    Telsiz.sifirla(); Sahne.sifirla(); Secenek.sifirla(); Savas.sifirla(); Efsun.sifirla(); this.gecici.clear(); this.sesler = []; this.varliklar = []; this.olenler = new Set(); this.aracMenu = null;
+    Telsiz.sifirla(); Sahne.sifirla(); Secenek.sifirla(); Savas.sifirla(); Defter.acik = false; Efsun.sifirla(); this.gecici.clear(); this.sesler = []; this.varliklar = []; this.olenler = new Set(); this.aracMenu = null;
     this.komsuKur(oda);
     Game.scene = 'dunya'; Game.play = null; Game.paused = false;
     Music.play('sessiz');
@@ -427,6 +427,7 @@ const Dunya = {
       if (Input.tap('ok', 'jump', 'up', 'attack') || Input.click) { if (y.gos < y.metin.length) y.gos = y.metin.length; else this.sonrakiYazi(); }
       this.parcalar(); return;
     }
+    if (Defter.acik) { Defter.update(); return; }
     if (Secenek.aktif) { Secenek.update(this); this.parcalar(); return; }
     if (this.harita) { if (Input.tap('harita', 'pause', 'back', 'ok')) { this.harita = false; Sound.sfx('select'); } return; }
     if (this.aracMenu) { this.uAracMenu(); return; }
@@ -758,12 +759,14 @@ const Dunya = {
     if (Input.tap('pause', 'back')) { this.durdu = false; return; }
     if (Input.tap('ok')) {
       Sound.sfx('ok'); this.durdu = false;
-      if (this.dsec === 1) this.harita = true;
-      else if (this.dsec === 2) { this.durdu = true; this.tuslar = true; }
-      else if (this.dsec === 3) this.kahramanDene();
-      else if (this.dsec === 4) HikayeMasasi.ac();
-      else if (this.dsec === 5) this.baslat(true);
-      else if (this.dsec === 6) { this.kaydet(); Game.toTitle(); }
+      const sec = S[this.dsec];
+      if (sec === 'Haritayı aç') this.harita = true;
+      else if (sec === 'Defter') Defter.ac();
+      else if (sec === 'Tuşlar') { this.durdu = true; this.tuslar = true; }
+      else if (sec === 'Kahraman dene (prototip)') this.kahramanDene();
+      else if (sec === 'Hikâye masası (prototip)') HikayeMasasi.ac();
+      else if (sec === 'Prototipi baştan başlat') this.baslat(true);
+      else if (sec === 'Ana menüye dön') { this.kaydet(); Game.toTitle(); }
     }
   },
 
@@ -1044,18 +1047,19 @@ const Dunya = {
     else Secenek.draw(c);
     if (this.aracMenu) this.aracMenuCiz(c);
     if (this.harita) this.haritaCiz(c);
+    if (Defter.acik) Defter.draw(c);
     if (this.durdu) {
       c.fillStyle = 'rgba(7,8,12,0.78)'; c.fillRect(0, 0, 640, 360);
-      text(c, 'Durduruldu', 320, 110, 30, PAL.kehribar[3], 'center', 700);
+      text(c, 'Durduruldu', 320, 74, 28, PAL.kehribar[3], 'center', 700);
       if (this.tuslar) { this.tuslarCiz(c); return; }
       this.DURDUR.forEach((l, i) => {
-        const on = i === this.dsec, y = 132 + i * 34;
-        if (on) { c.fillStyle = 'rgba(138,74,28,0.55)'; c.fillRect(190, y, 260, 32); c.fillStyle = PAL.kehribar[2]; c.fillRect(190, y, 2, 32); }
-        text(c, l, 320, y + 22, 18, on ? PAL.kehribar[4] : PAL.kemik[0], 'center', 700);
+        const on = i === this.dsec, y = 96 + i * 30;
+        if (on) { c.fillStyle = 'rgba(138,74,28,0.55)'; c.fillRect(180, y, 280, 28); c.fillStyle = PAL.kehribar[2]; c.fillRect(180, y, 2, 28); }
+        text(c, l, 320, y + 20, 17, on ? PAL.kehribar[4] : PAL.kemik[0], 'center', 700);
       });
     }
   },
-  DURDUR: ['Devam et', 'Haritayı aç', 'Tuşlar', 'Kahraman dene (prototip)', 'Hikâye masası (prototip)', 'Prototipi baştan başlat', 'Ana menüye dön'],
+  DURDUR: ['Devam et', 'Haritayı aç', 'Defter', 'Tuşlar', 'Kahraman dene (prototip)', 'Hikâye masası (prototip)', 'Prototipi baştan başlat', 'Ana menüye dön'],
   /* prototip: hareket setlerini denemek için lideri yerinde değiştir (kısa bölümlerin kahramanları) */
   kahramanDene() {
     const S = ['goko', 'eftu', 'mete', 'esref'], p = this.p, kim = S[(S.indexOf(p.kim) + 1) % 4];
