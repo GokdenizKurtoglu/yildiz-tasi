@@ -118,7 +118,7 @@ window.dunyaTests = function () {
   try {
     Game.save = Kayit.temiz(); Game.instant = true; Game.trans = null;
     Dunya.kur();
-    const O = Object.values(Dunya.odalar);
+    const O = Object.values(Dunya.odalar).filter(r => !r.gizli);       // kısa bölüm odaları (gizli) dünya ızgarasına bağlı değil
     // 1) veri
     R.veri_boyutlar = O.every(r => ORMAN.odalar[r.id].harita.length === r.h && ORMAN.odalar[r.id].harita.every(s => s.length === r.w));
     R.veri_cakisma_yok = O.every((a, i) => O.every((b, j) => j <= i || !(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h)));

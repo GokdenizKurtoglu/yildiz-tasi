@@ -48,6 +48,9 @@ Dörtlü hikâyede bilerek **ayrılır** (Orman'ın açılış sahnesi: "İz ü�
 - Mevcut `Player` sınıfı karaktere göre dallanıyor; dört hareket seti zaten var (EXISTING_SYSTEMS > 2). Lider = bir `Player`.
 - Ekip takipçisi yok (kaldırıldı). Arkadaşlar yalnız ara sahnede ve kampta **aktör** olarak çizilir (`js/dunya/sahne.js`).
 - Kısa oynanabilir bölümler: lider geçici olarak başka kahramanla değiştirilir (`Lider` + kahraman kimliği); bölüm bitince geri döner (ROADMAP 3.8).
+  Uygulandı (prototip): Oduncu Kampı'nın ateşinde Eftu'nun telsizi → "Kuzey Yolu" (Eftu: hançer 2/3/5 kare, uzun dokunulmaz atılma, 2 can);
+  bölümde ölünce bölümün başından; bitince kampa ve Göko'ya dönülür. Kahraman saldırıları: Eftu hançer (hasar 1, duraklama 2), Mete balyoz
+  (hazırlık 12, hasar 4×2, duraklama 6), Eşref arbalet (cıvata, hasar 2).
 - Telsiz: eski `banter.js`'in iskeleti (bekleme süresi, tekrar etmeme, koşullu satır) yeni tonda `Telsiz` olarak yaşar; lakap ve şaka yok.
 - Kahramanlar arası bağ (`save.bond`) korunur; **kırılma** (ihanet riski, NARRATIVE > 3.5) ve son koşullarında kullanılır.
 - Lider seçimi ayrıca hangi arkadaşların ihanet edebileceğini belirler: liderin kendi sebebi oyuncuya **ayartma** olarak sunulur.

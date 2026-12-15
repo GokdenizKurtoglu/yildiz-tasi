@@ -16,7 +16,7 @@ const YAG_MAX = 100, YAG_HIZ = 0.16, ARAC_SIRA = ['fener', 'zincir', 'kuburluk',
 class Oda {
   constructor(id, D) {
     Object.assign(this, { id, ad: D.ad, x: D.x, y: D.y, w: D.w, h: D.h, karanlik: D.karanlik, malzeme: D.malzeme, ic: !!D.ic, sis: D.sis,
-      giris: D.giris, dekor: D.dekor || [], notlar: D.notlar || {}, ilk: D.ilk || [], esyalar: D.esya || [], efsun: D.efsun || null });
+      giris: D.giris, gizli: !!D.gizli, dekor: D.dekor || [], notlar: D.notlar || {}, ilk: D.ilk || [], esyalar: D.esya || [], efsun: D.efsun || null });
     this.grid = D.harita.map(r => r.split(''));
     this.nesneler = [];
     for (let ty = 0; ty < this.h; ty++) for (let tx = 0; tx < this.w; tx++) {
@@ -490,6 +490,10 @@ const Dunya = {
   },
   dirilt(tur) {
     const p = this.p;
+    if (tur === 'can' && this.kisa) {               // kısa bölümde ölüm: bölümün başından
+      const B = ORMAN.kisaBolumler[this.kisa.id], R = this.odalar[B.oda], g = R.giris;
+      this.yerlestir(R, g[0] * TS + 3, (g[1] + 1) * TS - 30); this.dusmanSifirla(); this.solma = 40; return;
+    }
     if (tur === 'can') {                           // son kayıt fenerinde (yoksa başlangıçta) uyan; düşmanlar yerine döner
       const d = this.d, k = d.kayit, oda = this.odalar[k ? k.oda : ORMAN.baslangic], bas = oda.baslangic || oda.giris;
       this.yerlestir(oda, k ? k.x : bas[0] * TS + 3, k ? k.y : (bas[1] + 1) * TS - 30);
@@ -556,7 +560,27 @@ const Dunya = {
     if (cy >= o.h * TS) { if (p.y > o.h * TS + 24) this.olum('tuzak'); return; }
     p.x = clamp(p.x, 0, o.w * TS - p.w); p.y = Math.max(p.y, 0);
   },
-  yaricap(n) { return { H: 150, A: 44, S: 26, M: 22, K: 30, E: 18, Y: 22 }[n.tip] || 20; },
+  yaricap(n) { return { H: 150, A: 44, S: 26, M: 22, K: 30, E: 18, Y: 22, B: 26, X: 26 }[n.tip] || 20; },
+  /* ---------------- kısa bölüm (3.8): lider geçici olarak değişir, bitince Göko'ya dönülür ---------------- */
+  kisaBasla(id) {
+    const B = ORMAN.kisaBolumler[id], p = this.p, o = this.aktif;
+    Sahne.baslat([{ telsiz: B.giris }, { bekle: 20 }, { fn: D => {
+      D.kisa = { id, kim: B.kim, donus: { oda: o.id, x: p.x, y: p.y, can: p.can } };
+      const R = D.odalar[B.oda], g = R.giris; D.yerlestir(R, g[0] * TS + 3, (g[1] + 1) * TS - 30);
+      D.solma = 40; D.komsuKur(R); D.odayaGir(R, true); D.afis = { ad: B.ad, t: 150 }; D.ses('swap');
+    } }]);
+  },
+  kisaBitir() {
+    const K = this.kisa; if (!K) return;
+    const B = ORMAN.kisaBolumler[K.id];
+    this.soyle(B.cikis, () => {
+      this.kisa = null; this.d.state.gorulen[K.id] = true;
+      for (const v of this.varliklar) if (v.oda === B.oda) v.sil = true;
+      const R = this.odalar[K.donus.oda]; this.yerlestir(R, K.donus.x, K.donus.y); this.p.can = Math.max(1, K.donus.can);
+      this.solma = 40; this.odayaGir(R); this.afis.t = 0; this.kaydet();
+      this.telsizSoyle(B.donus);
+    });
+  },
   yakin(n) {        // yakınsa 0..1 arası oransal uzaklık, değilse false
     const p = this.p, dx = n.x - (p.x + p.w / 2), dy = (n.y - 12) - (p.y + p.h / 2), r = this.yaricap(n), ry = Math.max(24, r * 0.8);
     return Math.abs(dx) < r && Math.abs(dy) < ry ? Math.max(Math.abs(dx) / r, Math.abs(dy) / ry) : false;
@@ -570,6 +594,8 @@ const Dunya = {
     if (n.tip === 'A') return this.fenerYanik ? (d.adlar.includes('saadet') ? null : 'dinle') : null;
     if (n.tip === 'F') return null;
     if (n.tip === 'E') { const E = this.esyaTanim(this.aktif, n); return d.state.alinan[E.id] ? null : 'al'; }
+    if (n.tip === 'B') return d.state.gorulen.eftu_kuzey || !this.arkadasVar('eftu') || this.kisa ? null : 'Eftu\'nun telsizi';
+    if (n.tip === 'X') return this.kisa ? 'telsizi aç: dön' : null;
     if (n.tip === 'Y') return d.efsun === this.aktif.efsun ? null : 'sunağa dokun';
     return 'incele';
   },
@@ -606,6 +632,8 @@ const Dunya = {
       else if (E.ad === 'can') { d.canKabi++; this.p.canMax++; this.p.can = this.p.canMax; }
       this.kaydet(); this.soyle(ORMAN.metin.esya[E.ad] || [['not', E.ad]]);
     }
+    else if (n.tip === 'B') this.kisaBasla('eftu_kuzey');
+    else if (n.tip === 'X') this.kisaBitir();
     else if (n.tip === 'Y') { const ad = o.efsun; d.efsun = ad; Efsun.bekleme = 0; this.kaydet(); Sound.sfx('secret'); this.soyle(ORMAN.metin.efsun[ad]); }
     else if (n.tip === 'L') { d.gates[o.id + '_D'] = true; o.tuval = null; this.kaydet(); Sound.sfx('gate'); this.sarsinti = 12; this.soyle(ORMAN.metin.kolAc); }
     else if (n.tip === 'M') { if (this.arkadasVar('mete')) { this.duvarOda = o; Sahne.baslat(ORMAN.sahneler.meteDuvar); } else this.soyle(ORMAN.metin.cevapYok); }
@@ -659,15 +687,18 @@ const Dunya = {
     if (!o.ic && this.t % 400 === 120) Sound.sfx('wind');
   },
   uDurdu() {
-    const S = ['Devam et', 'Haritayı aç', 'Prototipi baştan başlat', 'Ana menüye dön'];
+    if (this.tuslar) { if (Input.tap('pause', 'back', 'ok')) { this.tuslar = false; Sound.sfx('ok'); } return; }
+    const S = Dunya.DURDUR;
     if (Input.tap('up')) { this.dsec = (this.dsec + S.length - 1) % S.length; Sound.sfx('select'); }
     if (Input.tap('down')) { this.dsec = (this.dsec + 1) % S.length; Sound.sfx('select'); }
     if (Input.tap('pause', 'back')) { this.durdu = false; return; }
     if (Input.tap('ok')) {
       Sound.sfx('ok'); this.durdu = false;
       if (this.dsec === 1) this.harita = true;
-      else if (this.dsec === 2) this.baslat(true);
-      else if (this.dsec === 3) { this.kaydet(); Game.toTitle(); }
+      else if (this.dsec === 2) { this.durdu = true; this.tuslar = true; }
+      else if (this.dsec === 3) this.kahramanDene();
+      else if (this.dsec === 4) this.baslat(true);
+      else if (this.dsec === 5) { this.kaydet(); Game.toTitle(); }
     }
   },
 
@@ -850,6 +881,12 @@ const Dunya = {
         const E = this.esyaTanim(R, n); if (d.state.alinan[E.id]) continue;
         const yy = y - 8 + Math.round(Math.sin(t / 25) * 1.5);
         g.fillStyle = PAL.gece[0]; g.fillRect(x - 5, yy - 5, 11, 9); g.fillStyle = PAL.kabuk[2]; g.fillRect(x - 4, yy - 4, 9, 7); g.fillStyle = PAL.kehribar[(t >> 3) % 2 ? 3 : 2]; g.fillRect(x - 1, yy - 2, 3, 3);
+      } else if (n.tip === 'B') {                     // ateş başında bırakılmış telsiz
+        if (d.state.gorulen.eftu_kuzey || this.kisa) continue;
+        g.fillStyle = PAL.gece[0]; g.fillRect(x - 4, y - 7, 8, 7); g.fillStyle = PAL.tas[0]; g.fillRect(x - 3, y - 6, 6, 5); g.fillStyle = (t >> 3) % 2 ? PAL.kehribar[3] : PAL.kehribar[1]; g.fillRect(x + 1, y - 5, 1, 1); g.fillStyle = PAL.tas[1]; g.fillRect(x - 2, y - 11, 1, 4);
+      } else if (n.tip === 'X') {
+        if (!this.kisa) continue;
+        g.fillStyle = PAL.kehribar[(t >> 4) % 2 ? 3 : 2]; g.fillRect(x - 1, y - 14, 3, 3); g.fillStyle = PAL.kabuk[3]; g.fillRect(x, y - 11, 1, 11);
       } else if (n.tip === 'Y') {                     // efsun sunağı: taş, üstünde grubun işareti
         g.fillStyle = PAL.tas[0]; g.fillRect(x - 5, y - 10, 11, 10); g.fillStyle = PAL.tas[1]; g.fillRect(x - 5, y - 10, 11, 1);
         const E = EFSUN[R.efsun]; if (E) { g.fillStyle = d.efsun === R.efsun ? PAL.tas[1] : (t >> 4) % 2 ? E.renk : PAL.kehribar[2]; g.fillRect(x - 1, y - 8, 3, 5); g.fillRect(x - 2, y - 6, 5, 1); }
@@ -914,12 +951,30 @@ const Dunya = {
     if (this.durdu) {
       c.fillStyle = 'rgba(7,8,12,0.78)'; c.fillRect(0, 0, 640, 360);
       text(c, 'Durduruldu', 320, 110, 30, PAL.kehribar[3], 'center', 700);
-      ['Devam et', 'Haritayı aç', 'Prototipi baştan başlat', 'Ana menüye dön'].forEach((l, i) => {
-        const on = i === this.dsec, y = 150 + i * 38;
+      if (this.tuslar) { this.tuslarCiz(c); return; }
+      this.DURDUR.forEach((l, i) => {
+        const on = i === this.dsec, y = 132 + i * 34;
         if (on) { c.fillStyle = 'rgba(138,74,28,0.55)'; c.fillRect(190, y, 260, 32); c.fillStyle = PAL.kehribar[2]; c.fillRect(190, y, 2, 32); }
         text(c, l, 320, y + 22, 18, on ? PAL.kehribar[4] : PAL.kemik[0], 'center', 700);
       });
     }
+  },
+  DURDUR: ['Devam et', 'Haritayı aç', 'Tuşlar', 'Kahraman dene (prototip)', 'Prototipi baştan başlat', 'Ana menüye dön'],
+  /* prototip: hareket setlerini denemek için lideri yerinde değiştir (kısa bölümlerin kahramanları) */
+  kahramanDene() {
+    const S = ['goko', 'eftu', 'mete', 'esref'], p = this.p, kim = S[(S.indexOf(p.kim) + 1) % 4];
+    const yeni = new Lider(p.x, p.y, kim); yeni.safe = p.safe; yeni.face = p.face; this.p = yeni; Savas.sifirla();
+    this.soyle([['not', `Deneme: *${this.AD[kim]}* (${{ goko: 'çift zıplama, süzülme, Pervane Palası', eftu: 'uzun dokunulmaz atılma, hançer, 2 can', mete: 'havada C: yere çakılma, balyoz, 4 can', esref: 'C: geçici platform, arbalet' }[kim]}). Duraklatma menüsünden yeniden değiştirilir.`]]);
+  },
+  TUSLAR: [['← →', 'yürü'], ['Z', 'zıpla · havada tekrar: çift zıplama · basılı: süzül'], ['X', 'vur · ↑+X yukarı · havada ↓+X pike · basılı tut: şarjlı yarma'],
+    ['C / Shift', 'kaç (dokunulmaz atılma) · Mete: havada yere çakılma · Eşref: platform'], ['A', '1. araç (fener: basılı tut)'], ['S', '2. araç'], ['Q', 'efsun'],
+    ['↑', 'etkileşim · tutunurken tırman'], ['↓ + Z', 'tek yönlü daldan in · tutunurken ↓ bırak'], ['Tab', 'harita'], ['Esc', 'durdur']],
+  tuslarCiz(c) {
+    c.fillStyle = 'rgba(7,8,12,0.94)'; c.fillRect(0, 0, 640, 360);
+    text(c, 'Tuşlar · Fısıltı Ormanı', 320, 44, 22, PAL.kehribar[3], 'center', 700);
+    this.TUSLAR.forEach(([k, a], i) => { const y = 78 + i * 22; text(c, k, 190, y, 14, PAL.kehribar[4], 'right', 700); text(c, a, 206, y, 13, PAL.kemik[0], 'left'); });
+    text(c, 'Alternatif: J vur · K zıpla · L kaç · U/I araçlar · O efsun', 320, 332, 12, PAL.sis[4], 'center');
+    text(c, 'Bitir: sersemlemiş sisliye X · Bağışla: fener ışığını üstünde tut · teslim olan muhafız: ↑ bırak', 320, 350, 11, PAL.sis[3], 'center');
   },
   /* can (küçük kehribar fenerler), yağ, araç yuvaları, efsun, kapma silahı, Bitir/Bağışla istemi */
   hudCiz(c) {
@@ -977,7 +1032,7 @@ const Dunya = {
     if (y.gos >= y.metin.length && (this.t >> 4) % 2) text(c, '▼', 586, 340, 12, PAL.kehribar[3], 'right');
   },
   haritaCiz(c) {
-    const R = Object.values(this.odalar), d = this.d;
+    const R = Object.values(this.odalar).filter(r => !r.gizli), d = this.d;
     const x0 = Math.min(...R.map(r => r.x)), y0 = Math.min(...R.map(r => r.y)), x1 = Math.max(...R.map(r => r.x + r.w)), y1 = Math.max(...R.map(r => r.y + r.h));
     const s = Math.min(560 / (x1 - x0), 250 / (y1 - y0)), ox = 320 - (x1 - x0) * s / 2, oy = 70;
     c.fillStyle = 'rgba(7,8,12,0.94)'; c.fillRect(0, 0, 640, 360);
@@ -1062,6 +1117,13 @@ Game.d_dunya = function () { Dunya.draw(); ctx.drawImage(buf, 0, 0, 640, 360); D
     const it = ti.call(this);
     if (!it.some(i => i.dunya)) it.splice(Math.min(1, it.length), 0, { label: 'Fısıltı Ormanı (prototip)', dunya: true, go: () => YuvaEkrani.ac() });
     return it;
+  };
+  // Kontroller ekranı: ← → ile ikinci sayfa (Fısıltı Ormanı tuşları)
+  const uk = Game.u_kontrol, dk = Game.d_kontrol;
+  Game.u_kontrol = function () { if (Input.tap('left', 'right')) { this.kontrolSayfa = this.kontrolSayfa ? 0 : 1; Sound.sfx('select'); return; } uk.call(this); };
+  Game.d_kontrol = function () {
+    if (this.kontrolSayfa) { Dunya.tuslarCiz(ctx); text(ctx, '← → sayfa: eski oyun / Fısıltı Ormanı · Enter geri', 320, 18, 11, PAL.sis[3], 'center'); return; }
+    dk.call(this); text(ctx, '→ Fısıltı Ormanı tuşları', 20, 22, 11, '#a99cd6', 'left');
   };
   const st = Game.start;
   Game.start = function () { st.call(this); if (/orman/.test(location.hash)) { Sound.muted = this.save.muted; Dunya.baslat(); } };

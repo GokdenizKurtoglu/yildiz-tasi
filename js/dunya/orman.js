@@ -4,7 +4,7 @@
    açık olduğu yerdedir (ayrı kapı listesi yok; dünya koordinatları bağlantıyı belirler). Ayrıntı: js/dunya/dunya.js.
    Karolar: # kaya/toprak · = tek yönlü dal · ^ diken · C çatlak duvar (yardımla yıkılır) · D kestirme kapağı (koldan açılır)
             G fenerle görünen platform (fener yanarken basılır)
-   Nesneler: P başlangıç · S kayıt feneri · F Bekçi Feneri · L kol · M çağrı noktası (Mete, telsizle) · K kampta bekleyen arkadaş · A unutulmuş ad · H kanca noktası
+   Nesneler: B kısa bölüm başlangıcı (telsiz) · X kısa bölüm çıkışı · P başlangıç · S kayıt feneri · F Bekçi Feneri · L kol · M çağrı noktası (Mete, telsizle) · K kampta bekleyen arkadaş · A unutulmuş ad · H kanca noktası
             E eşya (odanın esya listesinden, sırayla) · Y efsun sunağı (odanın efsun'u) · V kalın sarmaşık (balta ya da Kor efsunu keser)
    dusman: [tür, karo x, karo y (ayağın bastığı satırın üstü)]
             1-9 incelenebilir iz (metni notlar'da) */
@@ -52,7 +52,7 @@ const ORMAN = {
         '...====.........................',
         '........####....................',
         '........V..#....................',
-        '........VE.#.1............2.E.E.',
+        '........VE.#.1.....B......2.E.E.',
         '################################',
         '################################',
         '################################',
@@ -216,6 +216,32 @@ const ORMAN = {
       },
       ilk: [],
     },
+    /* KISA BÖLÜM (3.8): Eftu'nun gözünden. Haritada yok, başka odaya bağlı değil (gizli). Uzun atılmayla geçilen iki boşluk, iki muhafız. */
+    kuzey_yolu: {
+      ad: "Kuzey Yolu", x: 200, y: 0, w: 50, h: 14, karanlik: 0.62, malzeme: 'toprak', sis: 0.7, giris: [3, 10], gizli: true,
+      harita: [
+        '#.................................................',
+        '#.................................................',
+        '#.................................................',
+        '#.................................................',
+        '#.................................................',
+        '#.................................................',
+        '#.................................................',
+        '#.................................................',
+        '#.................................................',
+        '#.................................................',
+        '#..P.....................1.....................X..',
+        '############.....#############......##############',
+        '############.....#############......##############',
+        '############^^^^^#############^^^^^^##############',
+      ],
+      dekor: [["sandik", 24, 10], ["sandik", 26, 10], ["ates", 8, 10], ["sandik", 44, 10]],
+      notlar: {
+        1: "Saray mühürlü bir sandık. Kilidin üstünde kehribar renkli bir el izi. Paketi teslim ettiğin adamın eldiveni de bu renkteydi.",
+      },
+      dusman: [['muhafiz', 21, 10], ['muhafiz', 41, 10]],
+      ilk: [["eftu", "Altı asker, dört sandık. Saymak kolay. Durmamak zor."]],
+    },
     sisli_gecit: {
       ad: "Sisli Geçit", x: 102, y: -6, w: 40, h: 20, karanlik: 0.74, malzeme: 'toprak', sis: 1.0, giris: [2, 16],
       harita: [
@@ -318,6 +344,13 @@ const ORMAN = {
       { yuru: 'mete', gx: 'sag', hiz: 1.3, sil: true, bekle: false },
       { bekle: 40 },
     ],
+  },
+  /* kısa bölümler (3.8): lider geçici olarak değişir, bölüm bitince Göko'ya dönülür */
+  kisaBolumler: {
+    eftu_kuzey: { kim: 'eftu', oda: 'kuzey_yolu', ad: 'Eftu · Kuzey Yolu',
+      giris: [['eftu', 'Göko, askerlerin peşindeyim. Sandıklarda bir şey var. Bir dakika sende kal.'], ['goko', 'Yalnız gitme.'], ['eftu', 'Bir dakika dedim. Altmış saniye.']],
+      cikis: [['eftu', 'Saray sandığında... benim taşıdığım paketin izi. Aynı el.'], ['eftu', 'Göko\'ya söylemeyeceğim. Henüz.']],
+      donus: [['eftu', 'Kuzey yolu temiz. Dönüyorum.'], ['goko', 'Sandıklarda ne vardı?'], ['eftu', 'Şenlik malları. Bir şey yok.']] },
   },
   /* kamp: kayıt feneri başında bekleyen arkadaş. Oda haritasında 'K'. Konuşma bir kez; bitince arkadaş yoluna gider. */
   kamp: {

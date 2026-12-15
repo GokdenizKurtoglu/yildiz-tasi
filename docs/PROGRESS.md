@@ -73,6 +73,13 @@ fark etme ve uyarı süreleri, sesten şüphe, borazan alarmı, gizlenen pusucu,
 balta düşer/alınır/sarmaşık keser/kırılır, sarmaşık ardındaki can kabı, oyuncu hasarı, ölüm ve fenerde uyanış, diken, üç efsun, düşmanlı odada kare süresi).
 Değerler GDD > 5.1. Görüntüler `test/cikti/40-43_*.png`.
 
+### Adım 3.8: diğer üç kahraman ve kısa bölüm prototipi
+Plan: Eftu (hançer, uzun atılma, 2 can), Mete (balyoz, çift hasar, yere çakılma, 4 can), Eşref (arbalet cıvatası, geçici platform); kısa bölüm altyapısı
+(lider geçici olarak değişir, bölüm bitince Göko'ya dönülür, bölümde ölünce bölümün başı); Oduncu Kampı'nın ateşinde Eftu'nun telsizi →
+"Kuzey Yolu" (gizli oda, haritada yok); duraklatma menüsünde "Kahraman dene"; "Tuşlar" sayfası (duraklatma ve ana menü > Kontroller, ← →).
+Durum: **bitti.** Test: kısa bölüm başlar, Eftu oynanır, çıkışta Göko'ya ve kampa dönülür, dönüş telsizi gelir; Kuzey Yolu Eftu'nun hareketiyle
+hasarsız geçilir (bot); kahraman denemesi döngüsü; Mete balyozu çift hasar; Eşref'in cıvatası.
+
 ## OTOMATİK KARARLAR (Phase 2 sonu + Phase 3)
 
 Her karar: ne · neden · alternatif · geri alma.
@@ -113,6 +120,11 @@ Her karar: ne · neden · alternatif · geri alma.
     Kayın Dibi'nde; can kabı Oduncu Kampı'nda sarmaşıkla kapalı bir köşede (balta ya da Kor efsunu). Efsun sunakları: Yel (Kayın Gövdesi tepesi),
     Kor (Sisli Geçit, Tarikat mumu), Gölge (Kovuk dibi, Bekçi işareti); tek yuva, son dokunulan kalır.
 16. **Ses:** silah başına ayrı Web Audio sesi (gürültü + süzgeç), kuburlukta uzun kuyruk, kalkanda çınlama, telsizde cızırtı. Müzik hâlâ yok.
+17. **İlk kısa bölüm: Eftu · Kuzey Yolu** (hikâyeyi etkiler): Eftu Saray sandığının kilidinde, şenlikten önce paketi teslim ettiği adamın kehribar
+    renkli el izini bulur; kendi kendine "Göko'ya söylemeyeceğim. Henüz." der, telsizde "Şenlik malları. Bir şey yok." diye **yalan söyler.**
+    Neden: V2 "Açık Kut"ta kırılma küçük yalanlarla görünür (NARRATIVE > 3.5); oyuncu yalanı bilir, Göko bilmez. Ayrıca oyuncunun Göko'nun kampındaki
+    sandıktaki el iziyle (Oduncu Kampı notu) bağ kurmasını sağlar. Alternatif: tarafsız bir keşif bölümü. Geri alma: `ORMAN.kisaBolumler`, `kuzey_yolu`.
+18. **Kahraman deneme** duraklatma menüsünde yalnız prototip içindir (oyuncu hareket setlerini denesin diye); son oyunda kısa bölümler dışında yok.
 7. **Yuvalar bütün kaydı kapsar** (eski oyun + dünya); 1. yuva eski anahtar. Neden: geriye uyum, tek kayıt nesnesi. Alternatif: yalnız dünya için yuva
    (eski oyun ayrı) — eski oyun emekliye ayrılacağı için gereksiz karmaşa.
 

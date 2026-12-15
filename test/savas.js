@@ -126,6 +126,39 @@ window.savasTests = function () {
     koy('kamp', 12); e = dusman('oduncu', 'kamp', 17, false); e.face = -1; Dunya.d.efsun = 'golge'; Efsun.bekleme = 0; kare(1, { efsun: true });
     for (let i = 0; i < 60; i++) kare(1);
     R.efsun_golge_gorunmez = e.fark !== 2;
+    // 15b) kısa bölüm (3.8): Oduncu Kampı'nın ateşinde Eftu'nun telsizi → Eftu oynanır → çıkışta Göko'ya dönülür
+    const ok = Dunya.testBaslat('kamp', { sifirla: true }); const Bn = ok.nesneler.find(n => n.tip === 'B');
+    Object.assign(Dunya.p, { x: Bn.x - 5, y: Bn.y - 30 }); kare(2); const bIstem = Dunya.yakinNesne && Dunya.yakinNesne.n === Bn;
+    kare(1, { yukari: true }); for (let i = 0; i < 2000 && (Sahne.aktif || !Telsiz.bos()); i++) kare(1);
+    const eftuOynanir = Dunya.p.kim === 'eftu' && Dunya.aktif.id === 'kuzey_yolu' && Dunya.p.canMax === 2;
+    const Xn = Dunya.aktif.nesneler.find(n => n.tip === 'X'); Object.assign(Dunya.p, { x: Xn.x - 5, y: Xn.y - 30 }); kare(2); kare(1, { yukari: true });
+    for (let i = 0; i < 20 && Dunya.yazi; i++) Dunya.sonrakiYazi(); kare(2);
+    R.kisa_bolum_lider_degisip_doner = bIstem && eftuOynanir && Dunya.p.kim === 'goko' && Dunya.aktif.id === 'kamp' && Dunya.d.state.gorulen.eftu_kuzey === true && !Dunya.kisa;
+    R.kisa_bolum_donus_telsizi = Telsiz.kuyruk.length > 0 || !!Telsiz.aktif;
+    R.kisa_bolum_haritada_yok = Dunya.odalar.kuzey_yolu.gizli && Dunya.komsular(Dunya.odalar.kuzey_yolu).size === 1;
+    // kısa bölüm geçilebilir: Eftu (düşmansız) koşar, boşluk kenarında zıplar, havada atılır
+    const kq = Dunya.testBaslat('kuzey_yolu', { sifirla: true }); Dunya.p = Object.assign(new Lider(4 * TS, 11 * TS - 30, 'eftu'), { safe: Dunya.p.safe });
+    let atildi = false, hasarsiz = true; const can0e = Dunya.p.can;
+    for (let i = 0; i < 1500 && Dunya.p.x < 46 * TS; i++) {
+      const p = Dunya.p, on = Math.floor((p.x + p.w + 4) / TS), ay = Math.floor((p.y + p.h + 2) / TS);
+      const bosluk = kq.tile(on, ay) !== '#' && p.onGround;
+      if (p.onGround) atildi = false;
+      const kac = !p.onGround && !atildi && p.vy > -1.5; if (kac) atildi = true;
+      kare(1, { sag: true, zipla: bosluk, ziplaBasili: true, kac });
+      if (Dunya.p.can < can0e) hasarsiz = false;
+    }
+    R.kisa_bolum_eftu_ile_gecilir = Dunya.p.x >= 46 * TS && hasarsiz;
+    window.__savasOlcu.kisaBolum = { x: Math.round(Dunya.p.x / TS) };
+    // kahraman denemesi (duraklatma menüsü): dört hareket seti sırayla
+    Dunya.p = Object.assign(new Lider(Dunya.p.x, Dunya.p.y, 'goko'), { safe: Dunya.p.safe });
+    const sira = []; for (let i = 0; i < 4; i++) { Dunya.kahramanDene(); Dunya.yazi = null; Dunya.kuyruk = []; sira.push(Dunya.p.kim); }
+    R.kahraman_deneme_dongusu = sira.join() === 'eftu,mete,esref,goko';
+    // diğer kahramanların saldırıları: Eftu hançer hızlı, Mete balyoz çift hasar, Eşref arbalet mermi
+    koy('kamp', 16); e = dusman('oduncu', 'kamp', 18); e.can = 99; Dunya.p = Object.assign(new Lider(Dunya.p.x, Dunya.p.y, 'mete'), { safe: Dunya.p.safe }); kare(2);
+    kare(1, { vur: true }); bekleBitis(60); R.mete_balyoz_cift_hasar = e.can === 99 - 8;
+    Dunya.p = Object.assign(new Lider(Dunya.p.x, Dunya.p.y, 'esref'), { safe: Dunya.p.safe }); e.x = 24 * TS; e.can = 99; kare(2);
+    kare(1, { vur: true }); let mermiVar = false; for (let i = 0; i < 30; i++) { kare(1); if (Dunya.varliklar.some(v => v instanceof Mermi)) mermiVar = true; }
+    R.esref_arbalet_mermi = mermiVar && e.can === 97;
     // 15) düşmanlı odada kare süresi (Sisli Geçit, oduncu + muhafız, fener yanık)
     Dunya.testBaslat('sisli_gecit', { sifirla: true, dusman: true, fener: true }); Dunya.d.yag = 100;
     const olc = []; for (let i = 0; i < 240; i++) { const t0 = performance.now(); Dunya.adim({ ...bos, sag: i % 80 < 40, sol: i % 80 >= 40, fener: i % 30 < 20, vur: i % 25 === 0 }); Game.draw(); olc.push(performance.now() - t0); }
