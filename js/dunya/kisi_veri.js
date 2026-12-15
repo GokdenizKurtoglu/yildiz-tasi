@@ -98,6 +98,7 @@ const KISI_VERI = {
     yer: { oda: 'kenar', tx: 25, ty: 10 }, gorun: ['merhamet:bagisla>=1'], iliski: { guven: 10, korku: 0, borc: 20 },
     gecis: [{ olay: 'secim:ninni=teslim', durum: 'olu' }],                                   // Tarikat ormanı "huzura" kavuşturur
     durumlar: { olu: { iz: 'Ateşin yanında taze kazılmış toprak. Üstünde yakılmış bir Tarikat mumu. Sisten dönen adam burada oturuyordu.' } },
+    eylemler: [{ metin: 'Teşekkürünü kabul et.', kosul: ['iliski:donen.borc>=20', '!olay:donen_hediye'], fn: () => Sahne.baslat([{ soyle: [['donen', 'Cebimde bir şişe yağ vardı. Neden taşıdığımı bilmiyorum. Senin olsun.']] }, { olay: 'donen_hediye' }]) }],
     diyalog: {
       genel: [['donen', 'Ormanın kenarından ötesine gidemiyorum. Köyün yolunu hatırlamıyorum. Adımı da.'],
         ['donen', 'Kütükte balta sallıyordum. Neden? Kış için mi? Kimin kışı için?']],

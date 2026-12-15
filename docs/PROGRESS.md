@@ -188,6 +188,14 @@ Test (`grup`): tavır, gizli grup, fiyat, dükkân, müttefik; kapının dört y
 sunaklar. Erişilebilirlik testi kapı ardındaki odayı kapı açıkken arar (kapı her zaman zor yoldan açılabildiği için softlock yok).
 Durum: **bitti.** `grup` 25/25, `dunya` 91/91.
 
+### Adım 4.8: ekonomi
+Plan: `Ekonomi` (`js/dunya/ekonomi.js`): akçe; satıcı verisi (`HIKAYE_VERI.satici`: stok, taban fiyat); fiyat = taban × grup itibarı × satıcıyla ilişki
+(güven ve borç) × yağda güç dengesi; stok sınırlı, yağ stoğu Saray'ın gücüyle, barut Saray düşmanlığıyla azalır; güç = parça sayısı + olay etkileri.
+Fener yağı şişesi (para değil) üç yerde: fener boşalınca yedek (kendin), Kova Nine (köy: ev başına bir şişe; Mete'ye verilen söz tutulur), kanıt yeri Z
+(fener yanarken bir şişe: tam okunur; bazen bir ad). Tolga'nın Tezgâhı yeni altyapıda; ayrıca **sır satma** (kanıt karşılığı akçe, bilgi yayılır).
+Kaynaklar odalarda: 2 akçe kesesi, 2 yağ şişesi; Sisten Dönen borcunu bir şişeyle öder.
+Durum: **bitti.** `grup` 47/47 (ekonomi 22 ölçüt).
+
 ## OTOMATİK KARARLAR (Phase 4)
 
 Her karar: ne · neden · alternatif · geri alma.
@@ -234,6 +242,14 @@ P4-14. **Nöbetçi davranışı itibarla değişir:** Saray'a "yakın"san (≥15
 P4-15. **Efsun sunakları grubuna bağlı:** grup düşmansa (≤ −40) sunak söner ("Tarikat düşmanına ateş vermez"); ilk alışta grup +3. Yel sunağı Yel İyeleri'nin
    varlığını öğretir (gizli grup Defter'de görünür olur). Geri alma: `Itibar.SUNAK`, `ORMAN.metin.sonukSunak`.
 P4-16. **Tolga Hoca, Ninni Ana Tarikat'a teslim edilirse Mum Sofrası'na taşınır** (tezgâh gücün yanına gider). Mumcu Hasan: Tarikat'ın satıcısı (4.8).
+P4-17. **Fener yağı şişe olarak taşınır** (kayıt feneri feneri doldurmaya devam eder: Phase 3 kararı H korunur). Şişe gerçek bir seçimdir: fenerin boşalınca
+   kendiliğinden yedek olur; Kova Nine'ye verilirse köyde bir ev siste ayakta kalır (üç şişede Kova köye döner, Meclis +4/şişe, Mete'ye söz verdiysen tutulur:
+   kırılması −10); kanıt yerinde yakılırsa iz tam okunur (Mum Sofrası: Tarikat'ın gömdüğü on bir sisli ve bir ad, *Bekir*; Oduncu Kampı: Duman imzalı
+   baskın defteri, *Ayaz*). Alternatif: yağ = fenerin kendi deposu (seçim olmazdı). Geri alma: `Ekonomi`, `HIKAYE_VERI.kanitYeri`, `yagKoye`.
+P4-18. **Sır satmak** (Tolga): kanıtı akçeye çevirirsin, kanıt sende kalır ama bilgi yayılır. En karanlığı: Eftu'nun paketi (20 akçe) → Eftu telsizde
+   "Kaça gittiğimi merak ettim" der, kırılması +20, Göko'ya güveni kalıcı olarak 15'e kilitlenir, Saray +5. Geri alma: `HIKAYE_VERI.sirlar`, `etki.sir_satildi_*`.
+P4-19. **Güç dengesi = parça sayısı + olaylar** (Ninni Tarikat'a verilirse Tarikat +1). Saray'ın her gücü yağı %35 pahalılaştırır ve Tolga'nın stoğunu azaltır;
+   Tarikat Saray'dan güçlüyse kendi presi ucuzlar. Fiyatlar: yağ 14, barut 6, testi 11 akçe (taban); başlangıç 12 akçe. Geri alma: `HIKAYE_AYAR.ekonomi`.
 
 ## OTOMATİK ÇALIŞMA (Phase 2 sonu + Phase 3; gözetimsiz, 2026-12-15)
 

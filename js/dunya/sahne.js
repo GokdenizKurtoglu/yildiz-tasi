@@ -79,7 +79,7 @@ const Telsiz = {
     c.fillStyle = PAL.sis[2]; c.fillRect(x, y, 2, h);
     // cızırtı: adın yanında kısa, titrek çizgiler
     for (let i = 0; i < 14; i++) if (Sanat.hash(i, D.t >> 2, 91) > 0.45) { c.fillStyle = PAL.sis[1 + (i % 3)]; c.fillRect(x + w - 70 + i * 4, y + 9 + ((Sanat.hash(i, D.t, 92) * 6) | 0), 2, 1); }
-    text(c, (K[0] || '') + (a.kim === 'goko' ? '' : ' · telsiz'), x + 12, y + 16, 12, K[1], 'left', 700);
+    text(c, (K[0] || '') + (a.kim === 'goko' || a.kim === 'not' ? '' : ' · telsiz'), x + 12, y + 16, 12, K[1], 'left', 700);
     UI.draw(c, F.lines, x + 12, y + 32, F.size, Math.round(F.size * 1.35), gos);
     c.globalAlpha = 1;
   },

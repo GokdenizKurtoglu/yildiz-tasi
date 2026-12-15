@@ -119,6 +119,10 @@ const HIKAYE_VERI = {
       satirlar: [['mumbaci', 'Arkadaşın Mete sofraya geldi. İki ekmek aldı, birini cebine koydu. Köy için.'], ['mumbaci', 'İyi çocuk. Işık iyi çocukları sever.']] },
     { id: 'ninni_ilk', kanal: 'npc', kim: 'ninni', oncelik: 3, kosul: ['npc:ninni=normal'],
       satirlar: [['ninni', 'Şşş. Uyuyorlar. Hepsi benim. Hepsi benimdi.']] },
+    { id: 'eftu_satildi', kanal: 'telsiz', tetik: 'olay:sir_satildi_paket_itiraf', oncelik: 3,
+      satirlar: [['eftu', 'Tolga\'yla konuşmuşsun.'], ['goko', 'Eftu...'], ['eftu', 'Kaç akçe? Merak ettim sadece. Kaça gittiğimi.']] },
+    { id: 'mete_soz_tutuldu', kanal: 'telsiz', tetik: 'olay:mete_soz_tutuldu',
+      satirlar: [['mete', 'Kova Nine telsize çıktı. Bir ev yanıyormuş.'], ['mete', 'Sözü saydım, Göko.']] },
     { id: 'eftu_ertele', kanal: 'telsiz', gerek: ['secim:eftu_sandik=ertele'], kosul: ['ekip:eftu'],
       satirlar: [['eftu', 'Sonra konuşuruz demiştin.'], ['goko', 'Evet.'], ['eftu', 'Sonra ne zaman, Göko? Saat durdu.']] },
     { id: 'eftu_yuzles_sonra', kanal: 'telsiz', gerek: ['secim:eftu_sandik=yuzles'],
@@ -147,6 +151,8 @@ const HIKAYE_VERI = {
     { re: /baskınını mı kurcaladın/i, gerek: ['secim:ninni=hatirlat'] },
     { re: /Sisten dönen adamı/i, gerek: ['secim:ninni=teslim'] },
     { re: /Mete sofraya geldi/i, gerek: ['secim:mete_soz=al'] },
+    { re: /Tolga'yla konuşmuşsun|Kaça gittiğimi/i, gerek: ['olay:sir_satildi_paket_itiraf'] },
+    { re: /Sözü saydım/i, gerek: ['olay:mete_soz_tutuldu'] },
   ],
 
   /* ---------------- kahramanlar arası bağ: başlangıç (4.3) ---------------- */
@@ -171,6 +177,46 @@ const HIKAYE_VERI = {
       zorlaSatir: [['not', 'Mumlar devrildi, sofra örtüsünün ucu tutuştu. Çömez bağırarak geçidin derinine koştu. Tarikat bunu unutmayacak.']] },
   },
 
+  /* ---------------- ekonomi (4.8) ---------------- */
+  satici: {
+    tolga: { ad: 'Tolga\'nın Tezgâhı', npc: 'tolga', grup: null,
+      stok: [{ esya: 'yagSise', taban: 14, adet: 3 }, { esya: 'barut', taban: 6, adet: 3 }, { esya: 'testi', taban: 11, adet: 1 }],
+      ek: [{ metin: 'Bir sır sat.', kosul: ['kanit>=1'], fn: 'sirSat' }],
+      kapali: [['tolga', 'Bugün kapalıyım. Sana.']] },
+    mumcu: { ad: 'Mumcu Hasan\'ın sofrası', npc: 'mumcu', grup: 'tarikat',
+      stok: [{ esya: 'yagSise', taban: 12, adet: 4 }, { esya: 'ekmek', taban: 2, adet: 6 }],
+      kapali: [['mumcu', 'Sana satacak bir şeyim yok. Mumları devirenler kendi ışığını bulsun.']] },
+  },
+  /* güç dengesi: bu olay yaşandıysa gruba ek güç (parça sayısına eklenir) */
+  gucEtki: {
+    'secim:ninni=teslim': { tarikat: 1 },          // Tarikat ormanı tuttu
+    'secim:ninni=hatirlat': { saray: 0, bekciler: 1 },
+    'kapi_mum_sofrasi_T_zorla': { tarikat: -1 },
+  },
+  /* Kova Nine'ye verilen her şişe (köy siste ayakta kalır) */
+  yagKoye: [
+    [['kova', 'Değirmencinin evi. Sabaha kadar yanar.'], ['not', 'Köyde bir ev siste ayakta kalacak.']],
+    [['kova', 'Ebe Hatice\'nin evi. Onun ışığı yanarsa doğum olur; doğum olursa köy yaşar.']],
+    [['kova', 'Üç. Bu gecelik yeter. Köye dönüyorum; sayıyı Melisa\'ya ben söyleyeceğim.'], ['kova', 'Adını da söyleyeceğim. Söylememi istemezsen şimdi söyle.'], ['goko', 'Söyle.']],
+  ],
+  /* kanıt yerleri (Z): fener yanarken bir şişe yağ yakılınca tam okunur */
+  kanitYeri: {
+    mum_sofrasi: { kanit: 'tarikat_huzur', ad: 'bekir', satirlar: [
+      ['not', 'Yağ cızırdayarak yandı. Toprağın altında on bir başlık, on bir küçük taş. Tarikat sislileri "huzura kavuşturup" buraya gömmüş.'],
+      ['not', 'Taşlara adlar kazınmış, sonra kazınıp silinmiş. Biri hâlâ okunuyor: *Bekir.* Adını Unutulanlar Defteri\'ne yazdın.'],
+      ['goko', 'Merhamet buymuş.']] },
+    kamp: { kanit: 'ninni_defter', satirlar: [
+      ['not', 'Yağ, sandığın dibindeki yağlı kâğıtları okunur kıldı: Saray mühürlü bir kayıt defteri, otuz yıl öncesinden.'],
+      ['not', '"Fener evlerinden alınanlar: ... *Ayaz, iki yaşında, annesi ağlayıcı. Saray mutfağına.*" Altında bir imza: Çavuş Duman.'],
+      ['goko', 'Duman.']] },
+  },
+  /* satılabilir sırlar (Tolga): kanıtın kendisi kalır, ama bilgi yayılır */
+  sirlar: {
+    paket_itiraf: { ad: 'Eftu\'nun paketi', akce: 20, satirlar: [['tolga', 'Arkadaşının paketi, ha. Bunu alacak biri var. Kim olduğunu bilmek istemezsin.']] },
+    ninni_defter: { ad: 'Saray\'ın baskın defteri', akce: 15, satirlar: [['tolga', 'Duman\'ın imzası. Saray bunun dolaştığını duyunca sevinmez. Ben de söylemem. Sattığım kişi söyler.']] },
+    tarikat_huzur: { ad: 'Tarikat\'ın gömdükleri', akce: 15, satirlar: [['tolga', 'Huzur çukuru. Köyde duyulursa Tarikat\'ın ekmeği boğaza dizilir.']] },
+  },
+
   /* ---------------- olay etkileri ----------------
      fac: itibar · rupt: kırılma · iliski: { anahtar: { guven, korku, borc } } · kir: [[anahtar, boyut, tavan, onaranOlay]]
      npc: { id: durum } · kanit · akce · yagSise · dunya: world.state bayrağı · koy: köy sayaçları */
@@ -183,6 +229,15 @@ const HIKAYE_VERI = {
     /* Eftu el izini bulup yalan söyledi: suçluluk kırılmasını büyütür */
     eftu_kuzey_bitti: { rupt: { eftu: 8 } },
     borazan: {},
+    /* ekonomi */
+    mete_soz_tutuldu: { rupt: { mete: -10 }, iliski: { 'bag:goko-mete': { guven: 6, borc: 10 } } },
+    yag_koye: { koy: { yagVerildi: 1 } },
+    kanit_tarikat_huzur: { fac: { tarikat: -5 } },
+    kanit_ninni_defter: { iliski: { 'bag:goko-mete': { guven: 2 } } },
+    sir_satildi_paket_itiraf: { rupt: { eftu: 20 }, kir: [['bag:eftu-goko', 'guven', 15, null]], fac: { saray: 5 } },
+    sir_satildi_ninni_defter: { fac: { saray: -5 } },
+    sir_satildi_tarikat_huzur: { fac: { tarikat: -10, meclis: 5 } },
+    donen_hediye: { yagSise: 1, iliski: { donen: { borc: -20, guven: 5 } } },
     /* kamp seçimleri */
     'secim:eftu_sandik=inan': { iliski: { 'bag:eftu-goko': { guven: 6 } } },
     'secim:eftu_sandik=yuzles': { iliski: { 'bag:eftu-goko': { guven: -4, borc: 5 } }, rupt: { eftu: -12 }, kanit: 'paket_itiraf' },
