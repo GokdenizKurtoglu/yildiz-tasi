@@ -10,8 +10,13 @@ const Gorev = {
   durum(id) { return Anlati.h.gorev[id] || null; },
   /* her olaydan sonra (Anlati.olay çağırır): başlat, aşamaları tamamla */
   olayaGore() {
-    if (this._mesgul) return; this._mesgul = true;
-    try {
+    if (this._mesgul) { this._kirli = true; return; }           // geçiş sırasında doğan olaylar: döngü yeniden döner
+    this._mesgul = true;
+    try { for (let tur = 0; tur < 4; tur++) { this._kirli = false; this.gecis(); if (!this._kirli) break; } }
+    finally { this._mesgul = false; }
+  },
+  gecis() {
+    {
       const h = Anlati.h;
       for (const [id, G] of Object.entries(this.veri())) {
         let D = h.gorev[id];
@@ -26,7 +31,7 @@ const Gorev = {
           Anlati.olay('gorev_' + id + '_bitti');
         }
       }
-    } finally { this._mesgul = false; }
+    }
   },
   /* defter için: görünür aşamalar (gizli olanlar yalnız tamamlanınca) */
   liste() {

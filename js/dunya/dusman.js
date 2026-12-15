@@ -180,6 +180,7 @@ class Dusman {
     return 'vurdu';
   }
   ol(D, nasil) {
+    if (this.durum === 'teslim') this.teslimdi = true;          // teslim olmuşken hangi yoldan öldürülürse öldürülsün: infaz
     this.canli = false; this.durumAyarla('olu');
     D.ses('dusman_olum'); const m = this.merkez();
     D.patla(m.gx, m.gy, 18, this.T.aile === 'sisli' ? [PAL.kemik[0], PAL.tas[1], PAL.gece[2]] : this.tur === 'pusucu' ? [PAL.yaprak[3], PAL.yaprak[4], PAL.kabuk[3]] : [PAL.kabuk[2], PAL.tas[0], PAL.tehlike[1]], 2);

@@ -40,7 +40,7 @@ const Telsiz = {
   },
   cal(R) {
     const sat = this.hazirla(R);
-    if (!sat) return false;                      // arkadaş susuyor: konuşma başlamaz, sonra yeniden denenebilir
+    if (!sat) return false;                      // arkadaş susuyor: konuşma başlamaz (rastgele konuşma sonra yeniden denenir; olay anına bağlı olan kaybolur: bilerek)
     Tepki.isaretle(R); const d = Game.save.world; if (d) (d.state.telsiz || (d.state.telsiz = {}))[R.id] = true;
     this.soyle(sat); return true;
   },

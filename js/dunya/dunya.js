@@ -379,7 +379,8 @@ const Dunya = {
      Kırılması eşikte olan arkadaş kampta yoktur: yatağı boştur ("geceleri kaybolur"); bir kez görülür, konuşma sonraya kalır. */
   kamp(oda) {
     const K = oda.nesneler.find(n => n.tip === 'K'), S = oda.nesneler.find(n => n.tip === 'S'), n = K || (S && { tip: 'K', tx: S.tx + 1, ty: S.ty, x: S.x + 16, y: S.y, kampFener: true });
-    const R = n && Tepki.sec('kamp', { oda: oda.id });
+    const L = n ? Tepki.adaylar('kamp', { oda: oda.id }).filter(x => !Anlati.h.said['bos:' + x.id]).sort((a, b) => (b.oncelik || 0) - (a.oncelik || 0)) : [];
+    const R = L[0];
     if (!R) return null;
     if (Kirilma.bant(R.kim) === 'esik') return Anlati.h.said['bos:' + R.id] ? null : { K: R, n, bos: true };
     return { K: R, n };

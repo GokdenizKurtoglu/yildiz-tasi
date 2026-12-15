@@ -43,6 +43,7 @@ const Kisi = {
     for (const [id, V] of Object.entries(KISI_VERI)) {
       const d = this.durumu(id), D = V.durumlar && V.durumlar[d];
       if (!D || !D.iz) continue;
+      if (V.gorun && !Anlati.kosul(V.gorun)) continue;              // hiç görünmemiş birinin izi olmaz
       const K = Anlati.h.npc[id], y = (K && K.eskiYer) || V.yer;
       if (y && y.oda === oda && !(this.gorunur(id) && this.yer(id).oda === oda)) L.push({ id, tip: 'iz', metin: D.iz, x: y.tx * TS + 8, y: (y.ty + 1) * TS });
     }

@@ -581,11 +581,26 @@ düşmanlar uçurum kenarında durur ama dikenleri tanımaz; muhafızın devriye
 
 **Kalanlar:** his turu; Phase 4. Commit'ler: `320a9b2`, `83c76f6`, `0c4803e`, `f3c853c`, `244f641`, `299adcd` + rapor commit'i.
 
+### Oturum 15 (2026-12-15, gözetimsiz): Phase 4, anlatı ve dünya sistemleri
+
+- **Yapılan:** ROADMAP 4.1-4.11 ve isteğe bağlı dokunmatik bağlama; adım adım plan, test, commit, push (`yeniden-tasarim`; `main`'e dokunulmadı).
+  Ayrıntı ve kararlar: `PROGRESS.md` > "OTOMATİK ÇALIŞMA RAPORU (Phase 4)", "OTOMATİK KARARLAR (Phase 4)" P4-1…P4-30.
+- **Yeni dosyalar:** `js/dunya/` hikaye_ayar, hikaye_veri, anlati, kirilma, kisi, kisi_veri, itibar, ekonomi, omurga, ihanet, son, gorev, defter;
+  `test/` anlati, kisi, grup, ihanet, metin. **Değişen:** dunya.js, sahne.js, dusman.js (itibar sorgusu, borazan olayı), orman.js (Mum Sofrası, eşyalar,
+  kanıt yerleri), figur.js (5 NPC figürü), game.js (eski `newGame` hikâye alanını korur), index.html (betikler, dokunmatik), test/run.mjs, test/dunya.js
+  ve test/savas.js (bilinçli uyarlamalar), docs/PROGRESS.md, docs/ESKI_OYUN_EMEKLILIK.md.
+- **Sistemler:** anlatı hafızası ve koşul dili, tepki havuzu (gönderme güvencesi), ilişki boyutları, seçim arayüzü, telsizde kırılma işaretleri, kamp,
+  NPC veritabanı, grup itibarı ve grup kapısı, ekonomi ve fener yağının üç kullanımı, kırılma/ihanet (pencere, dönüş, rakip, sahte ihanet, çift ajan,
+  ayartma), akıbet ve miras, görevler (Ninni ikilemi), parça sahipliği ve sonlar, Defter, hikâye masası (prototip), yeni başlık, eski oyunun arşivi.
+- **Testler:** `node test/run.mjs` GEÇTİ; yeni takımlar anlati, kisi, grup, ihanet, ihsim (6884 durum), metin, statik.
+- **Bilinen hatalar / doğrulanmayanlar:** prototip elle oynanmadı; dokunmatik gerçek cihazda denenmedi; 2-6. perdeler yalnız bayrak düzeyinde (omurga).
+- **Kalanlar:** Phase 5 (bölge içeriği), Ninni boss dövüşü, Merve, köy; eski `Play`'in koddan kaldırılması (Phase 8, onayla).
+
 ## Sıradaki adım
 
 **Geçerli (yeniden tasarım):**
-1. Kullanıcı prototipi oynar (`index.html#orman`) ve `PROGRESS.md` > "OTOMATİK ÇALIŞMA RAPORU"ndaki önemli kararlara (A-K) bakar; Phase 2 ve 3 onayı.
-2. His turu (değer ayarı, dokunmatik eylemler), sonra Phase 4 (4.1, 4.10, 4.2, 4.9).
+1. Kullanıcı `PROGRESS.md` > "DÖNÜNCE ONAYLANACAKLAR"ı okur; Phase 2, 3 ve 4'ü onaylar ya da düzeltme ister; prototipi oynar (Yolculuk).
+2. His turu (vuruş/kaçış/düşman değerleri, dokunmatik yerleşim), sonra Phase 5.1 (dikey dilim: önsöz + Fısıltı Ormanı).
 
 **Eski "Sıradaki adım" listesi — GEÇERSİZ, tarihçe olarak duruyor** (her maddenin akıbeti `docs/PROJECT_AUDIT.md` > 6):
 

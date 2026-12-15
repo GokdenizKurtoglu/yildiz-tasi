@@ -82,7 +82,7 @@ const Ihanet = {
   sahteCoz(yol) {
     const I = this.I, T = I.sahte; if (!T || T.cozuldu || T.suclandi) return false;
     if (yol === 'kanit' && (Anlati.kosul('kanit>=2') || Dunya.arkadasVar('esref') && this.lider() !== 'esref')) { T.cozuldu = true; Anlati.olay('sahte_cozuldu'); return true; }
-    if (yol === 'sucla' && T.kurban) {
+    if (yol === 'sucla' && T.kurban && Game.save.fate[T.kurban] === 'ekip') {
       T.suclandi = true; Game.save.fate[T.kurban] = 'ayrildi';
       Iliski.kir(Iliski.anahtar(this.lider(), T.kurban), 'guven', -20, null);
       Anlati.olay('sahte_suclama', { kurban: T.kurban }); Anlati.olay('oyuncu_hain');
@@ -102,7 +102,7 @@ const Ihanet = {
   },
   /* liderin ayartması (veri: HIKAYE_VERI.ayartma) */
   ayart(id, kabul) {
-    const A = HIKAYE_VERI.ayartma[id]; if (!A) return false;
+    const A = HIKAYE_VERI.ayartma[id]; if (!A || Anlati.oldu('secim:ayartma_' + id)) return false;
     Anlati.secim('ayartma_' + id, kabul ? 'kabul' : 'ret', kabul ? A.kabulOzet : A.retOzet);
     if (kabul) { Anlati.h.tempt[id] = true; Anlati.etkiUygula('ayartma_' + id + '_kabul'); }
     return true;
@@ -118,6 +118,8 @@ const Akibet = {
     const S = Game.save;
     if (this.COCUK.includes(kim) && durum === 'olu') return false;
     if (kim === Anlati.h.lider && durum !== 'ekip') return false;
+    if (S.fate[kim] === durum) return false;                     // aynı akıbet iki kez işlenmez
+    if (S.fate[kim] === 'olu') return false;                      // ölen dönmez
     S.fate[kim] = durum;
     Anlati.olay(durum + '_' + kim, { neden });
     if (durum === 'olu' && HIKAYE_VERI.miras[kim]) {

@@ -21,7 +21,106 @@ Her satır: karar · geri alma/değiştirme yolu. "Onaylıyorum" ya da "şunu de
 - K · Silah başına Web Audio sesi, müzik yok · `js/dunya/ses.js`
 - Phase 2 ve Phase 3: **bitti, kullanıcı onayı bekliyor.**
 
-**Phase 4:** (çalışma sürdükçe eklenecek)
+- Phase 2 ve Phase 3: **bitti, kullanıcı onayı bekliyor.** (yukarıdaki satır)
+
+**Phase 4 (ayrıntı: aşağıda "OTOMATİK KARARLAR (Phase 4)" P4-1…P4-30):**
+- P4-20 · İhanet sebepleri/hedefleri, eşik 70, hainin son telsiz konuşmaları · `OMURGA.sebep`, `HIKAYE_VERI.ihanetSahne`, `HIKAYE_AYAR.kirilma`
+- P4-21 · Dönen arkadaşın liderle güveni ömür boyu en çok 20 · `donusBagTavani`
+- P4-22 · Perde baskıları ve grubun çekimi (ör. Mete'ye köye 3 şişe yağ verilmezse 3. perdede +18) · `OMURGA.baski/cekim`
+- P4-23 · Sahte ihanetin kurbanı en sadık arkadaş; suçlarsan "oyuncu hain" · `Ihanet.sahteKontrol/sahteCoz`
+- P4-27 · **Ninni ikilemi** (Ninni Ana = Gülsüm, oğlu Ayaz otuz yıl önce Saray mutfağına alındı; teslim → Ninni ve Sisten Dönen ölür, Tarikat ormanı tutar;
+  hatırlat → Saray'ın suçuna tanık, Tarikat çekilir, Eftu "Saray'ın mutfağı" der) · `HIKAYE_VERI.ninniKarar`, `gorev.ninni`
+- P4-9 · Eftu yüzleşmesi: el izini gördüysen Eftu paketi kısmen erken itiraf eder · `tepki.kamp_eftu`
+- P4-10 · Mete'nin kampı: köy açlığı, Tarikat ekmeği; söz / uzak dur / al · `tepki.kamp_mete`
+- P4-24 · Göko'nun Orman ayartması: teslim olan muhafızdan Duman'ın adı, "babamın hesabı" · `ORMAN.metin.muhafizKonusur`
+- P4-5 · Teslim olmuş askeri öldürmek Göko–Mete güvenini kalıcı 45'e kilitler · `etki.muhafiz_infaz`
+- P4-18 · Sır satmak (Eftu'nun paketini Tolga'ya: Eftu duyar, güven kalıcı 15) · `HIKAYE_VERI.sirlar`
+- P4-17 · Fener yağı şişe olarak; üç kullanım (kendin / köy / kanıt) · `Ekonomi`
+- P4-29 · Altı sonun koşulları ve önceliği · `Son`, `Parca`
+- P4-26 · Miras eşyaları ve yas telsizleri · `HIKAYE_VERI.miras`
+- P4-11, P4-13 · Orman'ın 6 NPC'si (adlar geçici) ve yeni isteğe bağlı oda Mum Sofrası (Tarikat'ın grup kapısının ardında) · `kisi_veri.js`, `ORMAN.odalar.mum_sofrasi`
+- P4-14 · Saray'a yakınsan muhafızlar saldırmaz · `Itibar.barisci`
+- P4-8 · Kırılma işaretleri (geç/kesik cevap, susma, boş yatak; bar yok) · `Telsiz.hazirla`, `HIKAYE_AYAR.kirilma.bantlar`
+- P4-30 · Eski oyun silinmedi, "Eski oyun (arşiv)" altına alındı; yeni başlık ve "Yolculuk" · `dunya.js` sonu
+- P4-25 · Teslim olan muhafızda ↑ artık seçim açar (Phase 3 testi uyarlandı)
+- Teknik: P4-1 (tepki havuzu yeni çalışma zamanında), P4-2/3 (gönderme güvencesi, grup), P4-6/7 (başlangıç bağları), P4-12, P4-15, P4-16, P4-19, P4-28
+- **Phase 4: bitti, kullanıcı onayı bekliyor.** His değerleri (hareket, vuruş, düşman, tuşlar) Phase 4'te değişmedi; `HIKAYE_AYAR` yalnız anlatı/ekonomi sayılarını tutar.
+
+## OTOMATİK ÇALIŞMA RAPORU (Phase 4; 2026-12-15)
+
+Gözetimsiz çalışıldı. Phase 4 bitince durdum, Phase 5'e geçilmedi. Her adım ayrı commit, `yeniden-tasarim`'e push edildi; `main`'e dokunulmadı.
+pixellab/elevenlabs kullanılmadı. Phase 3'ün his değerleri değiştirilmedi.
+
+### 1. Yapılanlar
+
+| ROADMAP | Durum | Commit |
+|---|---|---|
+| 4.2 Tepki havuzu (koşul dili, öncelik, tek seferlik, gönderme güvencesi) | bitti | `3f93605` |
+| 4.3 İlişki boyutları (Güven/Korku/Borç, kalıcı bozulma, onarım) | bitti | `f2d5fc0` |
+| Ara sahne, telsiz, kamp (seçim arayüzü, kırılma işaretleri, seçimli kamp konuşmaları) | bitti | `d5a0838` |
+| 4.4 NPC veritabanı (durum değişimi, taşınma, ölüm, iz; 6 NPC) | bitti | `494034f` |
+| 4.9 Grup itibarı (5 grup, Mum kapısı 4 yol, Mum Sofrası) | bitti | `2790ff1` |
+| 4.8 Ekonomi (akçe, satıcılar, güç dengesi, yağın üç kullanımı, Tolga'nın Tezgâhı, sır satma) | bitti | `d0e27e3` |
+| 4.10 Kırılma ve ihanet (pencereler, birden çok ihanet, dönüş/rakip/ölüm, sahte ihanet, çift ajan, ayartma) | bitti | `ecda4ef` |
+| 4.10b İhanet simülasyonu | bitti | `fe63baf` |
+| 4.10c Kapıların arkadaşsız yolu | bitti | `120036d` |
+| 4.5 Akıbet ve miras eşyası | bitti | `b52d62b` |
+| 4.6 Görev sistemi + Ninni ikilemi | bitti | `4d4b398` |
+| 4.11 Parça sahipliği ve sonlar | bitti | `52fee93` |
+| 4.7 Defter (seçim geçmişi, Unutulanlar Defteri, sonlar ekranı) | bitti | `2431512` |
+| 4.1 Eski metinlerin emekliye ayrılması | bitti | `1d4e4d6` |
+| 15 Dokunmatik düğmeler yeni eylemlere (isteğe bağlı) | bitti | `beecb0f` |
+| Kod incelemesi (1 ajan, yalnız okuma): 10 bulgu, hepsi düzeltildi | bitti | son commit |
+
+**Yapılamayan / sınırlar:** prototip **elle oynanmadı**; dokunmatik gerçek cihazda denenmedi; 2-6. perdeler yalnız bayrak düzeyinde (`OMURGA`), yani ihanet
+pencereleri Orman'da gerçek oyunla değil **Hikâye masası**yla görülüyor; Ninni Ana'nın boss dövüşü, Merve ve köy Phase 5'te; eski `Play` kodu silinmedi (arşiv).
+
+İnceleme bulguları (düzeltildi): teslim olmuş muhafız mermiyle/testiyle öldürülünce infaz sayılmıyordu; hiç görünmemiş NPC'nin izi çıkıyordu; boş yatak aynı
+fenerdeki diğer kamp konuşmalarını kilitliyordu; yeni ilişki kilidi eskisini gevşetebiliyordu; ölü arkadaş akıbet çağrısıyla "dirilebiliyordu"; sahte ihanetin
+kurbanı sonradan ölmüş olsa da suçlanabiliyordu; görev döngüsü kendi olaylarını kaçırabiliyordu; ayartma iki kez kabul edilebiliyordu; koşul dili rakam içeren
+olay adlarını okuyamıyordu; `secim:` koşulu ilk kararı döndürüyordu (artık sonuncusunu).
+
+### 2. Testler
+
+`node test/run.mjs` → **GEÇTİ** (konsol hatası 0). Eski oyun: flow 4/4, mem 19/19, npc 25/25, rel 25/25, feas 8×4. Phase 2-3: kayit 36/36, dunya 91/91, savas 44/44.
+Phase 4: **anlati 61/61** (tepki, ilişki, telsiz, kamp; 400 rastgele durumda 4300+ aday replik, gönderme hatası 0) · **kisi 50/50** (NPC, görev, Defter) ·
+**grup 47/47** (itibar, kapı, ekonomi) · **ihanet 66/66** (ihanet, kapılar, akıbet, sonlar; 3000 durumluk son simülasyonunda altı sonun hepsi) ·
+**ihsim: 6884 durum, 6884 geçti, 0 kaldı** (lider × hainler × zaman × akıbet × ittifak + sahte ihanet + çift ajan; ölçüt hataları kapı 0, konuşma 0, pencere 0,
+sahte 0, son 0, çocuk 0; test kendisi de sınandı: kurallar kasıtlı bozulunca binlerce hata yakaladı) · **metin 10/10** · **statik 4/4**.
+Ekran görüntüleri (git dışında) `test/cikti/`: `01_baslik` (yeni başlık), `27_secim_kamp`, `28_defter_gorevler`, `29_defter_secimler`, `29b_defter_sonlar`,
+`44_durdur_menu`, oda görüntüleri `1x_oda_*` (Mum Sofrası dahil). Rapor `test/cikti/rapor.md`.
+
+### 3. ÖNEMLİ KARARLAR
+
+Hikâye/karakter/his: yukarıdaki "DÖNÜNCE ONAYLANACAKLAR > Phase 4" listesi (her biri tek satır + geri alma yeri); gerekçeler aşağıda P4-numarasıyla.
+Teknik (kısa): yeni sistemler yalnız `js/dunya/`'da, eski kayıt alanlarına dokunmadan (`save.hikaye`) · ayarlar `hikaye_ayar.js`'te tek yerde · koşul dili tek
+(`Anlati.kosul`) · omurga verisi (`omurga.js`) bütün oyunu bayrakla sınamak için · bulunan sonlar yuvalardan bağımsız anahtarda (`yildiz-tasi-v3-sonlar`) ·
+eski oyunun `newGame`'i artık hikâye alanını silmiyor · iki Phase 2-3 testi bilinçli uyarlandı (erişilebilirlik: kapı ardındaki oda; teslim: seçim menüsü).
+
+### 4. Oyunda nasıl denenir
+
+`index.html` → **Yolculuk** → kayıt yuvası (boş yuva = yeni yolculuk; eski kaydı denemek istemezsen 2. ya da 3. yuva). Eski oyun: **Eski oyun (arşiv)**.
+Esc → duraklatma menüsü: **Defter** (← → sayfalar) ve **Hikâye masası (prototip)**.
+1. **Tepki ve ilişki:** Oduncu Kampı'nda bir sislinin dengesini kırıp **X ile bitir** → Mete telsizde "biri öldü mü?" der; bir sonrakini **fenerle bağışla** →
+   "uyanmak gibi", Orman Kenarı'nda **Sisten Dönen** belirir. Muhafızı teslim ettir → ↑ → **Konuştur** → **Babamın hesabı** (ayartma + Mete'nin "o sen miydin?").
+2. **Eftu yüzleşmesi:** kamptaki baltayı incele (el izi) → ateşin başındaki telsizle **Kuzey Yolu** → Orman Kenarı'nın feneri: Eftu bekliyor → 2. seçenek.
+3. **Ninni ikilemi:** Fener Kulübesi'nden Kovuk'a düş, dipteki **Ninni Ana**yla konuş; Sisli Geçit'te (Mete'nin duvarından sonra değil, önce: geçidin başında)
+   **Mum Bacı** mumu verir. *Teslim:* Ninni'nin yanında "Tarikat'ın mumunu yak". *Hatırlat:* bir **yağ şişesi** bul (Kayın Gövdesi'ndeki yatağın yanı ya da
+   Fener Kulübesi), Oduncu Kampı'nda sandıkların yanındaki noktada **fener yanarken ↑ → uzun yak** (Saray'ın baskın defteri: Ayaz), sonra Ninni'ye **"Ayaz."**
+   İki sonucu görmek için iki ayrı yuva kullan; Defter > Görevler/Seçimler/Unutulanlar farkı gösterir (Tolga'nın yeri, Sisten Dönen, Mum Bacı, Gülsüm adı, telsiz).
+4. **Ekonomi:** Tolga (Orman Kenarı) → Tezgâha bak; Kova Nine'ye şişe ver (Mete'ye söz verdiysen "Sözü saydım"); kanıt bulunca Tolga'ya **sır sat**.
+5. **Grup kapısı:** Mete'nin duvarından sonra geçidin sonundaki **mum kapısı**: dört yol (Tarikat dostu, 25 akçe, Gölge Efsunu, zorla) → Mum Sofrası.
+6. **İhanet:** Esc → Hikâye masası → "Bir arkadaşın kırılmasını ayarla" → Eftu → **eşik** → "Perdeyi ilerlet" (4. perdeye kadar) → Eftu'nun son telsiz konuşması;
+   sonra telsizi susar, kampı boş, Defter > Seçimler'de görünür. "Derdini çöz" → dönüş; "rakip yap" → kanalı açık bırakıp telsize çıkar; "ölsün" → miras + yas.
+   Hiç ihanet olmadan 5'ten 6'ya geçince **sahte ihanet** kurulur (kanıtla çöz ya da suçla). "Sonu hesapla" o anki sonu söyler.
+   Eşik bandını yalnız ayarlayıp perdeyi ilerletmeden Orman'da gezersen kırılma işaretlerini görürsün (geç cevap, susma, boş yatak, çağrı noktasında sessizlik).
+
+### 5. Önerilen sıradaki adım
+
+1. "DÖNÜNCE ONAYLANACAKLAR"ı oku; Phase 2, 3, 4 onayı ya da düzeltme listesi.
+2. Prototipi 20-30 dakika oyna (yukarıdaki 1-6). His turu (vuruş/kaçış/düşman değerleri, dokunmatik yerleşim) senin notlarınla yarım oturum.
+3. Sonra **Phase 5.1: dikey dilim** (önsöz + Fısıltı Ormanı son kaliteye yakın: köy, Merve, Ninni boss'u, Doğan'ın enkazı, Pıtırcık). Phase 4'ün sistemleri
+   içerik yazmaya hazır: yeni NPC/görev/replik yalnız veri dosyalarına eklenir; testler gönderme ve ihanet kurallarını kendiliğinden denetler.
 
 ## OTOMATİK ÇALIŞMA RAPORU (2026-12-15; Phase 2 sonu + Phase 3)
 
@@ -132,7 +231,7 @@ tepki havuzu, kırılma ve ihanet, grup itibarı; ilk iş 4.1 eski metinlerin em
 | Phase 1 | Yaratıcı yeniden tasarım (GDD, sanat yönü, anlatı, referans analizi, dünya, sütunlar, yol haritası) | **Bitti** (2026-12-15) | onaylandı (Kırık Kut, V2) |
 | Phase 2 | Dünya topolojisi ve keşif prototipi | **Bitti (otomatik)** (2026-12-15; tek kahraman geri bildirimi dahil) | onay bekliyor |
 | Phase 3 | Çekirdek oynanış (hareket, savaş, düşman) | **Bitti (otomatik)** (2026-12-15; 3.1-3.9 + 3.5c) | onay bekliyor |
-| Phase 4 | Anlatı ve dünya sistemleri | **sürüyor (otomatik)** (2026-12-15) | |
+| Phase 4 | Anlatı ve dünya sistemleri | **Bitti (otomatik)** (2026-12-15; 4.1-4.11 + dokunmatik bağlama) | onay bekliyor |
 | Phase 5 | Bölge üretimi (ilk bölge = dikey dilim, onaylı) | başlamadı | |
 | Phase 6 | Sanat, ses, sunum | başlamadı | |
 | Phase 7 | İlerleme ve tekrar oynanabilirlik | başlamadı | |
@@ -646,6 +745,7 @@ Her karar: ne seçildi · neden · alternatif · geri alma (commit).
 
 ## Sıradaki adım
 
+0. (Phase 4 sonrası, geçerli) En üstteki "OTOMATİK ÇALIŞMA RAPORU (Phase 4)" > 5.
 1. Kullanıcı prototipi oynar (`index.html#orman`, bkz. en üstteki "OTOMATİK ÇALIŞMA RAPORU" > 4) ve önemli kararlara (A-K) bakar.
 2. His turu: geri bildirime göre değer ayarı (vuruş, kaçış, düşman sayısı/zorluk), dokunmatik eylemler.
 3. Phase 2 ve 3 onayından sonra Phase 4 (4.1 eski metinlerin emekliye ayrılması, 4.10 kırılma ve ihanet, 4.2 tepki havuzu, 4.9 grup itibarı).

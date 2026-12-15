@@ -95,7 +95,7 @@ const Anlati = {
     const r = this.kosulHam(k);
     return ters ? !r : r;
   },
-  KOSUL_RE: /^([a-zA-Z_]+)(?::([^<>=!]+))?(?:(>=|<=|!=|=|>|<)(.+))?$/,
+  KOSUL_RE: /^([a-zA-Z_][a-zA-Z0-9_]*)(?::([^<>=!]+))?(?:(>=|<=|!=|=|>|<)(.+))?$/,
   deger(tur, ad) {
     const S = Game.save, h = this.h, w = this.w, st = w.state || {};
     switch (tur) {
@@ -118,7 +118,7 @@ const Anlati = {
       case 'merhamet': return (st.merhamet && st.merhamet[ad]) || 0;
       case 'koy': return (st.koy && st.koy[ad]) || 0;
       case 'gorev': { const G = h.gorev[ad]; return G ? G.asama : null; }
-      case 'secim': { const o = h.olay['secim:' + ad]; return o ? o.deger : null; }
+      case 'secim': { const L = h.secim.filter(x => x.id === ad); return L.length ? L[L.length - 1].deger : null; }   // son karar
       case 'npc': return Kisi.durumu(ad);
       case 'lider': return h.lider;
       case 'tempt': return !!h.tempt[ad];
@@ -224,8 +224,10 @@ const Iliski = {
     return R;
   },
   kir(k, b, tavan, onaran) {
-    const R = this.al(k);
-    R.kilit[b] = { t: tavan, o: onaran || null };
+    const R = this.al(k), E = R.kilit[b];
+    // var olan kilit gevşetilmez: daha düşük tavan kalır; kalıcı kilit (o: null) kaldırılabilir olana yenilmez
+    if (E) R.kilit[b] = { t: Math.min(E.t, tavan), o: E.o === null || !onaran ? null : onaran };
+    else R.kilit[b] = { t: tavan, o: onaran || null };
     this.sinirla(R, b);
   },
   kilitli(k, b) { return !!this.al(k).kilit[b]; },
