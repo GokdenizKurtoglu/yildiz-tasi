@@ -32,20 +32,28 @@ Kararların durumu Bölüm 15'te. Öncül: **Kırık Kut, V2 "Açık Kut"** (NAR
 | **Lider + bağlamsal yardım** (kullanıcı seçti) | Menü yok, softlock yok; hikâye liderin gözünden net; dört hareket setinin hepsi oynanabilir ama hepsi her an değil | Yardım noktaları tasarımda işaretlenmeli; liderler arası denge gene gerekli |
 | Yalnız fenerde değişim | Planlama | Geri dönüş artar; yönergenin "sürekli menüye dönme" uyarısına yakın |
 
-**Karar (kullanıcı, 2026-12-15):** lider oyun başında seçilir ve oyun boyu sabittir. Diğer üç kahraman ekipte yürür, işaretli yardım
-noktalarında kendiliğinden yardım eder (WORLD > 4.1), hikâyenin merkezindedir ve perde başına en fazla bir kısa bölümde oynanır.
+**Karar (kullanıcı, 2026-12-15):** lider oyun başında seçilir ve oyun boyu sabittir.
 Uygulama aşamalı: ilk tamamlanabilir oyunda yalnız **Göko** seçilebilir; diğer üç liderin kişisel katmanı sonra (ROADMAP Phase 7b).
+
+**Güncelleme (kullanıcı geri bildirimi, prototipten sonra, 2026-12-15): tek kahraman.** Oyunda **yalnız lider oynanır**; diğer üç kahraman
+yanında yürümez (takipçi yok). Hikâyenin merkezinde kalırlar; onlarla iletişim üç yoldan olur (ayrıntı NARRATIVE > 3.10):
+- **Ara sahne:** kısa, hikâye anında; lider kilitlenir, arkadaş gelir, konuşur, yoluna gider.
+- **Kamp:** kayıt fenerinin başında bir arkadaş bekleyebilir; ↑ ile konuşulur.
+- **Telsiz:** oyunu durdurmayan kısa konuşmalar (olaya bağlı ya da rastgele, her biri bir kez, dünya durumuna bağlı).
+Arkadaşlarla oynanan kısımlar **seyrek, kısa yan bölümlerdir** (perde başına en fazla bir; lider geçici olarak değişir, bölüm bitince döner).
+Dörtlü hikâyede bilerek **ayrılır** (Orman'ın açılış sahnesi: "İz üçe ayrılıyor; telsizler açık"); ayrı yollar, kimin neyi gördüğünü
+(ve sakladığını) belirler: ihanet sistemi bundan beslenir.
 
 **Teknik notlar:**
 - Mevcut `Player` sınıfı karaktere göre dallanıyor; dört hareket seti zaten var (EXISTING_SYSTEMS > 2). Lider = bir `Player`.
-- Ekip: çarpışmasız takipçi varlıklar; liderin son ~1 sn'lik konum geçmişini izler (konum tamponu), ışınlanarak yetişir. Savaşa
-  girmezler (hasar almazlar), yalnız **ekip hamlesi** ve yardım animasyonu yapar.
-- Kısa oynanabilir bölümler: lider geçici olarak başka `Player` ile değiştirilir; bölüm bitince geri döner.
+- Ekip takipçisi yok (kaldırıldı). Arkadaşlar yalnız ara sahnede ve kampta **aktör** olarak çizilir (`js/dunya/sahne.js`).
+- Kısa oynanabilir bölümler: lider geçici olarak başka kahramanla değiştirilir (`Lider` + kahraman kimliği); bölüm bitince geri döner (ROADMAP 3.8).
+- Telsiz: eski `banter.js`'in iskeleti (bekleme süresi, tekrar etmeme, koşullu satır) yeni tonda `Telsiz` olarak yaşar; lakap ve şaka yok.
 - Kahramanlar arası bağ (`save.bond`) korunur; **kırılma** (ihanet riski, NARRATIVE > 3.5) ve son koşullarında kullanılır.
 - Lider seçimi ayrıca hangi arkadaşların ihanet edebileceğini belirler: liderin kendi sebebi oyuncuya **ayartma** olarak sunulur.
 - **İhanet ve ayrılık (V2):** bir arkadaş kendi perdesindeki pencerede ihanet edip ekipten ayrılabilir; aynı oyunda birden çok kişi ayrılabilir.
-  Ayrılan arkadaşın takipçi varlığı kaldırılır, ekip hamlesi sırası kalanlarla döner (hiç arkadaş kalmazsa ekip hamlesi yerine liderin şarjlı vuruşu güçlenir).
-  Ayrılanın yardım noktaları **araç yoluna** düşer (WORLD > 4.1). Dönen arkadaş takipçi olarak geri eklenir.
+  Ayrılan arkadaş telsize cevap vermez, kamplarda beklemez, çağrı noktalarına gelmez; o kapılar **liderin kendi yolu ya da araç yolu**yla geçilir
+  (WORLD > 4.1). Akıbeti `fate` alanında (`ekip` / `ayrildi` / `olu` / `kayip`). Dönen arkadaş yeniden telsizde ve kamplarda görünür.
 
 ## 4. Hareket ve keşif yetenekleri
 
@@ -90,7 +98,7 @@ Mağarada gerçek karanlık: liderin kendi ışık yarıçapı ~24 px'e iner (ş
 | Herkese açık 6 silah, tek tuşla dolaşma | **Değiştir** | Her kahramanın sabit **imza silahı** + **2 araç yuvası** (iki ayrı tuş, dolaşma yok; araçlar fenerde değiştirilir) |
 | Depo / dolum | **Koru**, yalnız araçlarda | İmza silahı sınırsız; araçların bedeli var |
 | Yönlü saldırı, aşağı vuruş | **Koru** | Platform-dövüş birleşimi |
-| Yeni | **Ekip hamlesi** | Tuşla yanındaki bir arkadaş kendi imza silahıyla tek güçlü vuruş yapar (bekleme ~10 sn, sıra döner). Böylece dört imza silahı her oyunda kullanılır |
+| ~~Yeni: Ekip hamlesi~~ | **Kaldırıldı** (tek kahraman kararı) | Arkadaş yanında olmadığı için tuşla çağrılan vuruşun karşılığı yok. Yerine **hikâye anına bağlı nadir yardım**: bir arkadaş sahnedeyken (boss dövüşü, ara sahne sonrası) senaryolu tek yardım (ör. Mete'nin duvarı yıkması, Eşref'in fişeği). Dört imza silahı kısa bölümlerde ve hain boss'larında oynanır/görülür |
 | Yeni | **Şarjlı vuruş** + **kaçış** | Taahhüt ve okuma derinliği |
 
 Yükseltme: her imza silahında **çatallı yükseltme** (iki yön, biri seçilince öteki o oyunda kapanır); araçlarda tek yükseltme.
@@ -258,7 +266,7 @@ Her yükseltme oyunda bir şeyi değiştirmeli (yeni hamle, yeni yol, yeni çöz
 - Okunabilirlik: platform ve düşman her ışıkta seçilebilir; uyarılar renk + biçim + ses (yalnız renge dayanmaz); yazı ölçeği ayarı.
 - Arayüz: mevcut `ui.js` altyapısı korunur (net yazı, sayfalama, Ayarlar); görünüş ART_DIRECTION'a göre. Yeni ekranlar: harita, Unutulanlar Defteri,
   seçim geçmişi, sonlar, araç yuvaları.
-- Kontroller: mevcut iki düzen korunur; yeni eylemler (kaçış, araç 1, araç 2, ekip hamlesi, fener) Phase 3'te eşlenir, Kontroller ekranında görünür.
+- Kontroller: mevcut iki düzen korunur; yeni eylemler (kaçış, araç 1, araç 2, efsun) Phase 3'te eşlenir, Kontroller ekranında görünür. (Ekip hamlesi kaldırıldı.)
 
 ## 14. Doğrulama ve test (yönerge Bölüm 30)
 
@@ -269,7 +277,7 @@ Her yükseltme oyunda bir şeyi değiştirmeli (yeni hamle, yeni yol, yeni çöz
 - **İhanet simülasyonu (V2, zorunlu):** bayrak düzeyinde (oynamadan) bütün durumları dolaşan otomatik test:
   - Kapsam: her lider × hainlerin her alt kümesi (lider olmayan 3 arkadaş için 8 durum) × ihanet zamanı (kendi penceresi ya da 6. perde son pencere)
     × ihanet sonrası akıbet (dönüş, rakip, ölüm) × ana ittifak (5 grup). Ayrıca sahte ihanet ve çift ajan durumları.
-  - Ölçütler: (1) her ekip kapısı ayrılan arkadaş olmadan da araç yoluyla geçilebilir (softlock yok); (2) hiçbir diyalog ya da ekip konuşması ekipte olmayan,
+  - Ölçütler: (1) her kapı hiçbir arkadaş olmadan da (liderin yolu ya da araç yolu) geçilebilir (softlock yok); (2) hiçbir diyalog, telsiz ya da kamp konuşması ekipte olmayan,
     ölmüş ya da ayrılmış bir arkadaşı mevcut gibi anmaz; (3) ihanet penceresi yalnız kırılma eşiğin üstündeyken tetiklenir ve aynı arkadaş iki kez ihanet etmez;
     (4) hiç ihanet yoksa 5. perdede sahte ihanet mutlaka kurulur; (5) her durumda en az bir ana sona ulaşılır, Ortak Ateş ve Hainin Zaferi koşulları doğru hesaplanır;
     (6) çocuk karakterler (Merve, Ece) hiçbir durumda ölmez.

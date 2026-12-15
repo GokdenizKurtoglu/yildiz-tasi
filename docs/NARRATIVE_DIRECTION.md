@@ -141,6 +141,29 @@ Diğer üçü için ise bir **ihanet riski** olur.
 10. **Oyuncunun ihaneti:** lidere de teklifler gelir (ayartma); liderin penceresi kendi perdesindedir. Kabul etmek bir arkadaşı ya da grubu satmak demektir.
     Kalıcı güç verir, bağ ve itibar götürür.
 
+### 3.10 Arkadaşlarla iletişim: tek kahraman (kullanıcı geri bildirimi, 2026-12-15)
+
+Yalnız lider oynanır. Diğer üçü hikâyenin merkezindedir ama yanında yürümez. Dörtlü **bilerek ayrılır** (Orman açılışı: Merve'nin izi üçe ayrılır,
+"telsizler açık"). Ayrı yollar anlatının aracıdır: her arkadaş bir şeyi tek başına görür ve **söylemeyi seçer ya da susar.** Kırılma (3.5) en çok
+burada görünür.
+
+| Kanal | Ne zaman | Kural |
+|---|---|---|
+| **Ara sahne** | hikâye anları, çağrı noktaları, bölge sonları | kısa (3-8 satır); yüz yüze konuşma yalnız burada ve kampta olur |
+| **Kamp** | kayıt fenerinde, bazen | bir arkadaş fenerin başında bekler; ↑ ile konuşulur; bir kez; bitince yoluna gider. Kişisel sırların ilk ipuçları burada |
+| **Telsiz** | olaya bağlı (oda girişi, bulunan eşya, açılan kapı) ya da rastgele (en az ~40 sn arayla) | oyunu durdurmaz; satır başına ~80 harf; her konuşma bir kez; koşulu dünya durumuna bağlı |
+| **Kısa yan bölüm** | perde başına en fazla bir | arkadaşla oynanır (kendi hareket seti); onun gözünden bir şey öğrenilir |
+
+**Telsizin tonu:** eski telsiz şakaları, lakaplar ve avokado kalkar. Kuru, kısa, karakterden gelen mizah kalır (Eftu sayı ve süre söyler,
+Eşref "teorik olarak" der, Mete sıcak ama bir şeyi saklar). Cızırtı karanlıkta artar.
+**Kırılmanın telsizdeki işaretleri:** geç cevap, kesik cevap, yalan konum, susma. Çok kırılan arkadaş telsizde **susar**; ihanet edip ayrılan hiç cevap vermez
+(çağrı noktasında yalnız cızırtı). Lider "Susan olursa gelip bulurum" der: bu söz sonra geri döner.
+**Hafıza kuralı:** telsiz ve kamp konuşmaları da tepki havuzu gibi bayrağa bağlıdır; yaşanmamış olaya gönderme yok; ekipte olmayan arkadaş konuşmaz (testli).
+
+Prototipte (Fısıltı Ormanı): açılış ara sahnesi (ayrılık), Fener Kulübesi'nin kayıt fenerinde **Eşref'le kamp konuşması** (Eftu'nun paketine ilk ima:
+"Eftu telsizde sana bir şey sordu mu? ... Boş ver."), Sisli Geçit'te **Mete'nin çağrı noktası** (duvarı öbür yandan yıkar; "Orada biri adını sayıyor" der,
+ölüleri duyduğu sırrına ilk ima), oda girişlerinde ve olaylarda telsiz, 5 rastgele telsiz konuşması.
+
 ### 3.6 Perdeler ve sırların açılması
 
 | Perde | Bölge | Parça kimde | Oyuncunun sandığı | Ortaya çıkan | Kırılma baskısı |

@@ -50,9 +50,9 @@ window.dunyaErisim = function (durum = {}) {
   Dunya.kur();
   if (!Game.save.dunya) Game.save.dunya = Dunya.yeniDurum();
   const O = Object.values(Dunya.odalar), d = Game.save.dunya;
-  const eskiF = Dunya.fenerYanik, eskiK = { ...d.kapilar };
+  const eskiF = Dunya.fenerYanik, eskiK = { ...d.gates };
   Dunya.fenerYanik = !!durum.fener;
-  d.kapilar = { ...(durum.kapilar || {}) };
+  d.gates = { ...(durum.kapilar || {}) };
   // küresel ızgara önbelleği
   const X0 = Math.min(...O.map(r => r.x)) - 2, Y0 = Math.min(...O.map(r => r.y)) - 4, X1 = Math.max(...O.map(r => r.x + r.w)) + 2, Y1 = Math.max(...O.map(r => r.y + r.h)) + 4;
   const GW = X1 - X0, GH = Y1 - Y0, G = new Array(GW * GH).fill('#'), varMi = new Uint8Array(GW * GH);
@@ -100,7 +100,7 @@ window.dunyaErisim = function (durum = {}) {
       if (r) ekle(r[0], r[1], [gx, gy]);
     }
   }
-  Dunya.fenerYanik = eskiF; d.kapilar = eskiK;
+  Dunya.fenerYanik = eskiF; d.gates = eskiK;
   const dugum = [...gorulen.keys()].map(k => k.split(',').map(Number));
   const odaDugum = {}; for (const [x, y] of dugum) { const r = Dunya.odaBul(x, y - 1) || Dunya.odaBul(x, y); if (r) odaDugum[r.id] = (odaDugum[r.id] || 0) + 1; }
   // nesneye erişim: bir düğümde durunca etkileşim yarıçapına giriyor mu
@@ -124,7 +124,7 @@ window.dunyaTests = function () {
     R.veri_cakisma_yok = O.every((a, i) => O.every((b, j) => j <= i || !(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h)));
     R.oda_sayisi_6_8 = O.length >= 6 && O.length <= 8;
     R.ekrandan_kucuk_oda_yok = O.every(r => r.w * TS >= VW && r.h * TS >= VH);
-    R.tekil_nesneler_tekrarsiz = O.every(r => ['P', 'F', 'L', 'M', 'A', 'H'].every(t => r.nesneler.filter(n => n.tip === t).length <= 1));
+    R.tekil_nesneler_tekrarsiz = O.every(r => ['P', 'F', 'L', 'M', 'A', 'H', 'K'].every(t => r.nesneler.filter(n => n.tip === t).length <= 1));
     // 2) sınır tutarlılığı: yandaki açıklık bir odaya açılmalı; odalar birbirine bağlı
     const yanAcik = [], bag = {};
     for (const r of O) for (let ty = 0; ty < r.h; ty++) for (const [tx, dx] of [[0, -1], [r.w - 1, 1]]) {
@@ -174,7 +174,7 @@ window.dunyaTests = function () {
       Dunya.adim({ sag: true, zipla: engel && p.onGround, ziplaBasili: true });
       gecti = Dunya.aktif.id === 'kamp';
     }
-    R.gecis_yatay = gecti && Dunya.d.gezilen.kamp === true;
+    R.gecis_yatay = gecti && Dunya.d.rooms.kamp === true;
     R.gecis_konum_surekli = gecti && Dunya.p.x >= -Dunya.p.w && Dunya.p.x < 3 * TS;     // merkez sınırı geçince geçilir: yeni odada x ≈ -w/2
 
     // 6) dikey geçiş yukarı: Kayın Gövdesi tepesinden Fener Kulübesi'ne
@@ -236,16 +236,25 @@ window.dunyaTests = function () {
     Object.assign(Dunya.p, { x: F.x - 5, y: F.y - 30, vx: 0 }); kare(2);
     R.bekci_feneri_alinir = Dunya.d.esya.fener === true && !!Dunya.yazi;
 
-    // 10) yardım noktası: Mete duvarı yıkar
+    // 10) çağrı noktası: Mete yanında değil; telsizle çağrılır, duvarı öbür yandan yıkar, kendi yoluna gider
     Dunya.testBaslat('sisli_gecit', { sifirla: true });
     const M = Dunya.aktif.nesneler.find(n => n.tip === 'M');
     Object.assign(Dunya.p, { x: M.x - 5, y: M.y - 30, vx: 0 }); kare(2);
-    R.yardim_istemi = Dunya.yakinNesne && Dunya.yakinNesne.n === M;
+    R.cagri_istemi = Dunya.yakinNesne && Dunya.yakinNesne.n === M && /telsiz/.test(Dunya.yakinNesne.ist);
+    R.cagri_oncesi_mete_yok = !Sahne.aktor('mete');
     kare(1, { yukari: true });
-    for (let i = 0; i < 10 && Dunya.yazi; i++) Dunya.sonrakiYazi();
-    R.yardim_olay_basladi = !!Dunya.olay && Dunya.p.kilit;
-    kare(90);
+    R.cagri_sahnesi_basladi = !!Sahne.aktif && Dunya.p.kilit;
+    let metGoruldu = false; for (let i = 0; i < 3000 && (Sahne.aktif || Dunya.yazi); i++) { if (Sahne.aktor('mete')) metGoruldu = true; if (Dunya.yazi) Dunya.sonrakiYazi(); else kare(1); }
+    R.cagri_mete_ara_sahnede_gorundu = metGoruldu;
     R.yardim_duvar_yikildi = Dunya.kapiAcik('sisli_gecit_C') && Dunya.aktif.tile(18, 14) === '.' && !Dunya.p.kilit;
+    kare(200);
+    R.cagri_sonrasi_mete_gitti = !Sahne.aktor('mete');
+    // Mete ekipte değilse (ayrılmış/ölmüş) çağrıya cevap gelmez; duvar kapalı kalır, fener yolu açık (erişilebilirlik bölüm 4)
+    Dunya.testBaslat('sisli_gecit', { sifirla: true }); Game.save.fate = { mete: 'ayrildi' };
+    Object.assign(Dunya.p, { x: M.x - 5, y: M.y - 30, vx: 0 }); kare(1, { yukari: true }); Dunya.testSahneBitir();
+    R.cagri_mete_yoksa_cevap_yok = !Dunya.kapiAcik('sisli_gecit_C') && !Sahne.aktif;
+    delete Game.save.fate;
+    Dunya.testBaslat('sisli_gecit', { sifirla: true }); Object.assign(Dunya.p, { x: M.x - 5, y: M.y - 30, vx: 0 }); kare(1, { yukari: true }); Dunya.testSahneBitir();
     // duvar yıkıldıktan sonra sağa yürünür
     for (let i = 0; i < 20 && Dunya.yazi; i++) Dunya.sonrakiYazi();
     kare(70, { sag: true });
@@ -269,35 +278,69 @@ window.dunyaTests = function () {
     R.dusus_geri_getirir = Dunya.p.y < 12 * TS;
 
     // 12) dünya kaydı: yaz, yeniden aç, aynı durum; bozuk durum onarılır
-    Game.save.dunya.kapilar.sisli_gecit_C = true; Game.save.dunya.adlar = ['saadet']; Game.save.dunya.gezilen.kamp = true; Dunya.kaydet();
+    Game.save.dunya.gates.sisli_gecit_C = true; Game.save.dunya.adlar = ['saadet']; Game.save.dunya.rooms.kamp = true; Dunya.kaydet();
     const yuk = Kayit.yukle();
-    R.dunya_kaydi_korunur = yuk.dunya && yuk.dunya.kapilar.sisli_gecit_C === true && yuk.dunya.adlar[0] === 'saadet' && yuk.dunya.gezilen.kamp === true;
-    const bozuk = Dunya.durumOnar({ gezilen: [], kapilar: null, adlar: 'x', yag: -5, kayit: { oda: 'yok', x: 1 }, esya: 3 });
-    R.dunya_bozuk_onarilir = Array.isArray(bozuk.d.adlar) && bozuk.d.yag === YAG_MAX && bozuk.d.kayit === null && typeof bozuk.d.gezilen === 'object' && !Array.isArray(bozuk.d.gezilen) && bozuk.notlar.length >= 5;
-    R.dunya_yok_onarilir = Dunya.durumOnar(undefined).d.ver === 1;
+    R.dunya_kaydi_korunur = yuk.dunya && yuk.dunya.gates.sisli_gecit_C === true && yuk.dunya.adlar[0] === 'saadet' && yuk.dunya.rooms.kamp === true;
+    const bozuk = Dunya.durumOnar({ rooms: [], gates: null, adlar: 'x', yag: -5, kayit: { oda: 'yok', x: 1 }, esya: 3 });
+    R.dunya_bozuk_onarilir = Array.isArray(bozuk.d.adlar) && bozuk.d.yag === YAG_MAX && bozuk.d.kayit === null && typeof bozuk.d.rooms === 'object' && !Array.isArray(bozuk.d.rooms) && bozuk.notlar.length >= 5;
+    R.dunya_yok_onarilir = Dunya.durumOnar(undefined).d.ver === 2;
+    // gece prototipinin (sürüm 1) kaydı yeni adlara taşınır
+    const v1 = Dunya.durumOnar({ ver: 1, gezilen: { kamp: true }, kapilar: { sisli_gecit_C: true }, gorulen: { x: 1 }, adlar: [], esya: {}, yag: 50, kayit: null }).d;
+    R.dunya_v1_tasinir = v1.rooms.kamp === true && v1.gates.sisli_gecit_C === true && v1.state.gorulen.x === 1 && !('gezilen' in v1) && v1.ver === 2;
     // kayıttan devam: kayıt fenerinde başlar
     Game.save.dunya.kayit = { oda: 'kayin_dal', x: 400, y: 100 }; Dunya.baslat();
     R.kayittan_devam = Dunya.aktif.id === 'kayin_dal' && Dunya.p.x === 400;
 
     // 13) harita: yalnız gezilen odalar
-    Game.save.dunya.gezilen = { kenar: true, kamp: true };
+    Game.save.dunya.rooms = { kenar: true, kamp: true };
     Dunya.harita = true; let hataYok = true; try { Game.draw(); } catch (e) { hataYok = false; }
     Dunya.harita = false;
     R.harita_cizilir = hataYok;
-    const gez = Object.keys(Game.save.dunya.gezilen);
-    R.harita_gezilmeyen_bos = gez.length === 2 && !Game.save.dunya.gezilen.sisli_gecit;
-    // 14) takipçiler: lideri gecikmeyle izler
-    Dunya.testBaslat('kenar', { sifirla: true });
-    kare(80, { sag: true });
-    const s0 = Dunya.takipKonum(0), s2 = Dunya.takipKonum(2), lx = Dunya.aktif.x * TS + Dunya.p.x;
-    R.takipciler_geriden_gelir = s0 && s2 && s0.gx < lx && s2.gx < s0.gx;
+    const gez = Object.keys(Game.save.dunya.rooms);
+    R.harita_gezilmeyen_bos = gez.length === 2 && !Game.save.dunya.rooms.sisli_gecit;
+    // 14) tek kahraman: arkadaşlar yanında yürümez; açılış ara sahnesi, telsiz, kamp
+    Game.save.dunya = Dunya.yeniDurum(); Dunya.baslat(); kare(1);
+    R.acilis_sahnesi_baslar = !!Sahne.aktif && Dunya.p.kilit && Sahne.aktorler.length === 3;
+    Dunya.testSahneBitir(); kare(260);
+    R.acilis_sonrasi_yalniz_lider = !Sahne.aktif && !Dunya.p.kilit && Sahne.aktorler.length === 0 && Dunya.d.state.gorulen.acilis === true;
+    R.takipci_yok = !('takim' in Dunya) && !('takipKonum' in Dunya);
+    Dunya.baslat(); R.acilis_bir_kez = !Sahne.aktif;
+    // telsiz oyunu durdurmaz: telsiz konuşurken lider yürür
+    Dunya.testBaslat('kenar'); Telsiz.soyle([['eftu', 'Deneme satırı, telsizden.']]); const x0 = Dunya.p.x; kare(30, { sag: true });
+    R.telsiz_oyunu_durdurmaz = !!Telsiz.aktif && Dunya.p.x > x0 + 20 && !Dunya.yazi;
+    // rastgele telsiz: koşul sağlanınca bir kez, tekrar etmez
+    Telsiz.sifirla(); Dunya.d.rooms.kamp = true; Dunya.d.state.telsiz = {};
+    for (let i = 0; i < 400 && !Telsiz.aktif; i++) { Telsiz.t = Telsiz.BOSLUK + 60 * i - 1; Telsiz.sonT = 0; Telsiz.update(Dunya); }
+    R.telsiz_kosullu_calar = Dunya.d.state.telsiz.eftu_saray === true;
+    Telsiz.sifirla(); Object.assign(Dunya.d.rooms, { kayin_dibi: true, kayin_govde: true }); Dunya.d.state.telsiz = {};
+    const caldi = [], asilSoyle = Telsiz.soyle; Telsiz.soyle = function (sat) { caldi.push(sat[0][1]); };
+    for (let i = 0; i < 60; i++) { Telsiz.t = 60 * (i + 2) * 40 - 1; Telsiz.sonT = 0; Telsiz.update(Dunya); Telsiz.aktif = null; Telsiz.kuyruk = []; }
+    Telsiz.soyle = asilSoyle;
+    R.telsiz_tekrar_etmez = caldi.length >= 3 && new Set(caldi).size === caldi.length;
+    R.telsiz_yasanmamisa_gondermez = !Dunya.d.state.telsiz.mete_ad;          // duvar açılmadıkça Mete'nin "ad" konuşması çalmaz
+    // kamp: Fener Kulübesi'nin kayıt fenerinde Eşref bekler, ↑ ile konuşulur, sonra gider
+    Dunya.testBaslat('kayin_dal', { sifirla: true });
+    const Kn = Dunya.aktif.nesneler.find(n => n.tip === 'K');
+    R.kamp_arkadas_bekler = !!Sahne.aktor('esref');
+    Object.assign(Dunya.p, { x: Kn.x - 20, y: Kn.y - 30, vx: 0 }); kare(2);
+    R.kamp_istemi = Dunya.yakinNesne && Dunya.yakinNesne.n === Kn && /Eşref/.test(Dunya.yakinNesne.ist);
+    kare(1, { yukari: true }); kare(1); R.kamp_konusma_basladi = !!Dunya.yazi && Dunya.yazi.kim === 'esref';
+    Dunya.testSahneBitir(); kare(300);
+    R.kamp_sonrasi_gitti = !Sahne.aktor('esref') && Dunya.d.state.gorulen.kamp_esref === true;
+    Dunya.odayaGir(Dunya.aktif); R.kamp_bir_kez = !Sahne.aktor('esref');
+    // yüz yüze konuşma yalnız ara sahnede ve kampta: oda girişleri ve olay metinlerinde arkadaş konuşmaz
+    const arkadas = ['eftu', 'mete', 'esref'];
+    const yuzYuze = [...O.flatMap(r => r.ilk), ...Object.entries(ORMAN.metin).filter(([k]) => !/Telsiz$/.test(k)).flatMap(([, v]) => v)];
+    R.yuz_yuze_yalniz_sahnede = yuzYuze.every(s => !arkadas.includes(s[0]));
+    // erişilebilirlik: her kapı arkadaşsız geçilebilir (fener yolu); bkz. bölüm 4 kapi_fenerle_gecilir
+    R.her_kapi_arkadassiz = R.kapi_fenerle_gecilir === true;
     // 15) her odada çizim hatasız
     let cizimOk = true; for (const r of O) { Dunya.testBaslat(r.id); try { Game.draw(); } catch (e) { cizimOk = false; R['cizim_hata_' + r.id] = e.message; } }
     R.butun_odalar_cizilir = cizimOk;
   } catch (e) {
     R.istisna = e.message + ' @ ' + (e.stack || '').split('\n')[1];
   } finally {
-    Kayit.store = asilStore; Game.save = asilSave; Dunya.fenerYanik = false; Dunya.olay = null;
+    Kayit.store = asilStore; Game.save = asilSave; Dunya.fenerYanik = false; Sahne.sifirla(); Telsiz.sifirla();
   }
   const simdi = JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)]));
   R.gercek_depo_dokunulmadi = simdi === gercekOnce;

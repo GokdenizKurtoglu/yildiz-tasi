@@ -219,7 +219,7 @@ const Sanat = {
     const cizgi = (x0, y0, x1, y1, c, k = 1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) r(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), k, 1, c); };
     // poz parametreleri
     let nefes = 0, bacak = [0, 0], diz = [0, 0], kol = [0, 0], etek = 0, atkiS = 0, govdeY = 0, kolAcik = false;
-    const faz = kare / 6 * Math.PI * 2;
+    const faz = kare / (poz === 'kos' ? 8 : 6) * Math.PI * 2;
     if (poz === 'dur') { nefes = kare % 2; atkiS = kare % 2; }
     else if (poz === 'kos') { bacak = [Math.sin(faz) * 4, -Math.sin(faz) * 4]; diz = [Math.max(0, Math.cos(faz)) * 3, Math.max(0, -Math.cos(faz)) * 3]; kol = [-Math.sin(faz) * 3, Math.sin(faz) * 3]; etek = 2; atkiS = 2 + (kare % 2); govdeY = (kare % 3 === 0) ? 1 : 0; }
     else if (poz === 'zipla') { bacak = [2, -2]; diz = [4, 1]; kol = [-2, 2]; etek = 1; atkiS = 1; }

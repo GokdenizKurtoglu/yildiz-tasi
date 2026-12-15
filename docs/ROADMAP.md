@@ -17,7 +17,7 @@ Her aşamanın sonunda kullanıcı onayı. Oturum sayıları kaba tahmindir (bir
 | 2.4 | Oda formatı (değişken boyut ızgara + bağlantılar), oda geçişi, dikey kamera | M | 6-8 odalık gri kutu Orman parçasında yatay ve dikey geçiş, kamera sınırları doğru |
 | 2.5 | Dünya durumu modülü (`world.rooms`, `world.gates`, `world.state`, `fate`, `fac`, `rupt`, `shards`) | M | Kayda yazılır, yeniden açılınca korunur (test) |
 | 2.6 | Harita ekranı (Merve'nin haritası: gezilen odalar, kapı simgeleri, konum) | M | Gri kutuda gezilen odalar çiziliyor, gezilmeyenler boş |
-| 2.7 | Ekip takipçileri + bir yardım noktası + bir fener kapısı + bir kestirme | M | Prototipte dört kapı türünden biri iki yoldan da geçiliyor |
+| 2.7 | ~~Ekip takipçileri~~ (kaldırıldı: tek kahraman) + bir çağrı noktası (telsiz) + bir fener kapısı + bir kestirme; ara sahne, kamp, telsiz | M | Prototipte bir kapı iki yoldan da geçiliyor; arkadaşsız geçiş testli |
 | 2.8 | Erişilebilirlik testi (dünya sürümü): her kritik kapı her durumda çözülebilir | M | Prototip grafiğinde softlock yok |
 | 2.9 | Büyük oda performansı | M | 3 ekranlık odada 60 FPS (başsız ölçüm), etkin oda + komşu güncellemesi |
 
@@ -28,13 +28,13 @@ Her aşamanın sonunda kullanıcı onayı. Oturum sayıları kaba tahmindir (bir
 | 3.1 | Göko'nun yeni sprite'ı (18x36) ve tam animasyon seti | M | Ekran görüntüsünde bütün pozlar okunur; ART > 5 kare sayıları |
 | 3.2 | Hareket iyileştirmeleri: kaçış, kenara tutunma, iniş toparlanması, saldırı arabelleği | M | Ölçülen değerler belgede; geçilebilirlik testi |
 | 3.3 | Vuruş hissi: vuruş duraklaması, sarsılma, toparlanma kareleri, şarjlı vuruş | M | Her vuruş türünde ölçülen kare değerleri; ekran kaydıyla kontrol |
-| 3.4 | Silah sistemi: imza silahı + 2 araç yuvası + ekip hamlesi (seçilen sete göre) | M | Eski 6 silah oyundan çıktı; yeni sistemde tuşlar Kontroller ekranında |
+| 3.4 | Silah sistemi: imza silahı + 2 araç yuvası (ekip hamlesi kaldırıldı: tek kahraman) | M | Eski 6 silah yeni sistemde yok; yeni sistemde tuşlar Kontroller ekranında |
 | 3.5 | Pervane Palası + Bekçi Feneri (fener yağıyla) + Çeki Zinciri | M | Denge ölçütü (GDD > 5.1): sıradan düşman ~2 sn |
 | 3.5b | Barutlu araçlar: Kuburluk, Barut Testisi | M | Tok his (vuruş duraklaması, ses); sınırlı mermi; her birinin üstün olduğu durum var |
 | 3.5c | Efsunlar (Yel, Kor, Gölge; en basit hâli) | S | Tek yuva, bekleme süresi; zaman daralırsa Phase 7'ye |
 | 3.6 | Düşman davranış çekirdeği (fark etme, uyarı, sarsılma, alarm) + 3 orman düşmanı | M | Her düşmanın uyarı karesi var; davranış testi |
 | 3.7 | Bitir / Bağışla | M | Sayaçlar kayda yazılıyor; köy değişikliği tetikleniyor (test bayrağı) |
-| 3.8 | Diğer üç kahramanın hareket setleri yeni çizimde (kısa bölümler ve ekip hamlesi için) | M | Kısa bölüm prototipinde lider değişip geri dönüyor |
+| 3.8 | Diğer üç kahramanın hareket setleri yeni çizimde (yalnız kısa yan bölümler için) | M | Kısa bölüm prototipinde lider değişip geri dönüyor |
 | 3.9 | Kapma silahları | S | Bir düşman türü baltasını düşürüyor, 6-10 kullanımda kırılıyor |
 
 ## Phase 4: Anlatı ve dünya sistemleri (~4-6 oturum)
@@ -50,9 +50,9 @@ Her aşamanın sonunda kullanıcı onayı. Oturum sayıları kaba tahmindir (bir
 | 4.7 | Seçim geçmişi, Unutulanlar Defteri, sonlar ekranı | S | Ekranlar kayıttan doğru dolduruluyor |
 | 4.8 | Akçe ve satıcı altyapısı (stok, ilişkiye ve grup itibarına göre fiyat), fener yağı ve barut kaynakları | M | Tolga'nın Tezgâhı yeni altyapıda; yağ fiyatı güç dengesiyle değişiyor (test) |
 | 4.9 | **Grup itibarı** (Saray, Tarikat, Bekçiler, Meclis, İyeler) ve grup kapıları | M | Her grup kapısı iki yoldan geçiliyor; itibar dükkân/yol/müttefik etkisi test ediliyor |
-| 4.10 | **Kırılma ve ihanet sistemi (V2)**: gizli değer, dört ihanet penceresi + son pencere, birden çok ihanet, ayrılık/dönüş/rakip, sahte ihanet, çift ajan, ayartmalar | M | Sistem bayraklarla çalışıyor; ayrılan arkadaş ekipten, konuşmalardan ve ekip hamlesinden çıkıyor |
+| 4.10 | **Kırılma ve ihanet sistemi (V2)**: gizli değer, dört ihanet penceresi + son pencere, birden çok ihanet, ayrılık/dönüş/rakip, sahte ihanet, çift ajan, ayartmalar | M | Sistem bayraklarla çalışıyor; ayrılan arkadaş telsizden, kamplardan ve çağrı noktalarından çıkıyor |
 | 4.10b | **İhanet simülasyonu testi** `test/ihanet.js` (GDD > 14: lider × hain alt kümeleri × zaman × akıbet × ittifak; 6 ölçüt) | M | Bütün durumlar geçer; rapor `test/run.mjs` çıktısında |
-| 4.10c | Ekip kapılarının araç yolu (WORLD > 4.1) | M | Her ekip kapısı arkadaşsız geçilebiliyor (erişilebilirlik testi) |
+| 4.10c | Karakter kapılarının araç yolu (WORLD > 4.1) | M | Her kapı arkadaşsız geçilebiliyor (erişilebilirlik testi) |
 | 4.11 | Parça sahipliği ve son belirleme | M | 6 ana sona bayrak simülasyonuyla ulaşılıyor |
 
 ## Phase 5: Bölge üretimi (~3-4 oturum / bölge; Orman ~5)

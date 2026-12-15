@@ -18,6 +18,36 @@ Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa 
 | Phase 8 | Entegrasyon ve QA | başlamadı | |
 | Phase 9 | Son cila | başlamadı | |
 
+## OTOMATİK ÇALIŞMA (Phase 2 sonu + Phase 3; gözetimsiz, 2026-12-15)
+
+Kullanıcı talimatı: adım adım onay yok; her adımın planı burada; test geçerse commit + `yeniden-tasarim`'e push; `main`'e dokunma yok;
+pixellab/elevenlabs yok; Phase 3 bitince dur. Kararlar aşağıda "OTOMATİK KARARLAR"da.
+
+### Adım 0: açılış hatası (yalnız teşhis)
+Durum: **bitti** (ayarlara dokunulmadı). Sonuç raporda.
+
+### Adım 1: tek kahraman (oyuncu geri bildirimi)
+Plan: takipçileri kaldır; arkadaşlarla iletişimi üç kanala bağla (ara sahne, kamp, telsiz: `js/dunya/sahne.js`); açılışta dörtlünün ayrıldığı
+kısa ara sahne; Fener Kulübesi'nin kayıt fenerinde Eşref'le kamp konuşması; Sisli Geçit'teki yardım noktasını telsiz **çağrı noktası**na çevir;
+oda girişlerinde ve olaylarda arkadaş satırlarını telsize ya da Göko'ya taşı; ekip hamlesini kaldır; belgeler (GDD, NARRATIVE, WORLD, ROADMAP).
+Test: açılış sahnesi bir kez ve kontrol geri gelir; telsiz oyunu durdurmaz; koşullu, tek seferlik telsiz; kamp konuşması; çağrı noktası Mete'yle açılır,
+Mete ekipte değilse açılmaz; yüz yüze konuşma yalnız sahnede (metin taraması); takipçi yok.
+Durum: **bitti.** `dunya` 70/70, bütün takımlar geçti.
+
+## OTOMATİK KARARLAR (Phase 2 sonu + Phase 3)
+
+Her karar: ne · neden · alternatif · geri alma.
+
+1. **Mete'nin yardım noktası → telsiz çağrı noktası** (Mete duvarın öbür yanından gelir, içeriden yıkar, yoluna gider). Neden: "üç yol" kuralı
+   (lider / arkadaş / araç) korunuyor, telsiz oynanışa bağlanıyor, kısa bir hikâye anı çıkıyor (Mete'nin ölüleri duyduğu sırrına ilk ima),
+   arkadaş yanında yürümüyor; Mete ekipte değilse yalnız cızırtı (kırılma/ihanet işaretine oturur). Alternatif: duvar önceden yıkılmış olur
+   (an boşa gider) ya da yardım noktası tamamen kalkar (üç yol ikiye düşer). Geri alma: Adım 1 commit'i.
+2. **Ekip hamlesi kaldırıldı**; yerine hikâye anına bağlı nadir yardım (senaryolu). "Ekip kapısı" → "karakter kapısı", "yardım noktası" → "çağrı noktası".
+   Neden: arkadaş yanında değilken tuşla çağrılan vuruşun karşılığı yok. Alternatif: telsizle uzaktan destek (telsizin rolü büyür, oynanışta iş artar).
+3. **Dörtlü hikâyede bilerek ayrılır** (açılış sahnesi): ayrı yollar kimin neyi gördüğünü ve sakladığını belirler; ihanet sistemi bundan beslenir.
+   Eşref kamp konuşmasında Eftu'nun paketine ilk kez ima eder (NARRATIVE > 4.1: Eşref 1. perdede fark edip susar).
+4. **Dünya durumu adları:** `gezilen/kapilar/gorulen` → `rooms/gates/state` (ROADMAP 2.5'in adları). Gece prototipinin kaydı kendiliğinden taşınır (test).
+
 ## GECE RAPORU (2026-12-15 gecesi; sabah okumak için)
 
 **Yapılanlar (üçü de bitti, testler geçti, `yeniden-tasarim`'e push edildi; `main`'e dokunulmadı):**

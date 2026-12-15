@@ -4,7 +4,7 @@
    açık olduğu yerdedir (ayrı kapı listesi yok; dünya koordinatları bağlantıyı belirler). Ayrıntı: js/dunya/dunya.js.
    Karolar: # kaya/toprak · = tek yönlü dal · ^ diken · C çatlak duvar (yardımla yıkılır) · D kestirme kapağı (koldan açılır)
             G fenerle görünen platform (fener yanarken basılır)
-   Nesneler: P başlangıç · S kayıt feneri · F Bekçi Feneri · L kol · M yardım noktası (Mete) · A unutulmuş ad · H kanca noktası
+   Nesneler: P başlangıç · S kayıt feneri · F Bekçi Feneri · L kol · M çağrı noktası (Mete, telsizle) · K kampta bekleyen arkadaş · A unutulmuş ad · H kanca noktası
             1-9 incelenebilir iz (metni notlar'da) */
 const ORMAN = {
   ad: 'Fısıltı Ormanı',
@@ -34,7 +34,7 @@ const ORMAN = {
         1: "Yırtık şenlik flamaları. Yarısı çamura gömülmüş, yarısı hâlâ dalda. Kimse indirmeye yanaşmamış.",
         2: "Devrilmiş bir el arabası. İçinde şenlik için dökülmüş yüz mum var; hiçbiri yakılmamış. Tekerleğin altına biri dört çentik atmış.",
       },
-      ilk: [["esref", "Sis köy yolunu yuttu. Geri dönüş yok, ileri gidiyoruz."], ["mete", "İleri dediğin yer bir orman, Eşref."], ["eftu", "Susun. Bir şey bizi dinliyor."]],
+      ilk: [],                                   // Orman Kenarı'nın girişi açılış ara sahnesidir (ORMAN.sahneler.acilis)
     },
     kamp: {
       ad: "Oduncu Kampı", x: 44, y: 0, w: 32, h: 14, karanlik: 0.55, malzeme: 'toprak', sis: 0.6, giris: [2, 10],
@@ -60,7 +60,7 @@ const ORMAN = {
         2: "Şenlik sandıkları, üstlerinde Saray mührü. Kilitleri kırılmış ama içleri dolu. Kimse yağmalamaya cesaret edememiş.",
         3: "Ağaca çivilenmiş bir çocuk resmi: dört çöp adam, ortalarında bir yıldız. Birinin yüzü kazınmış.",
       },
-      ilk: [["goko", "Oduncular kampı yarım bırakmış. Ateş soğuk ama kül hâlâ kuru."], ["mete", "Kimse bu kadar aceleyle kaçmaz. Bir şey kovalamış onları."]],
+      ilk: [["goko", "Oduncular kampı yarım bırakmış. Ateş soğuk ama kül hâlâ kuru."], ["goko", "Kimse bu kadar aceleyle kaçmaz. Bir şey kovaladı onları."]],
     },
     kayin_dibi: {
       ad: "Kayın Dibi", x: 76, y: 0, w: 26, h: 14, karanlik: 0.6, malzeme: 'toprak', sis: 0.55, giris: [2, 10],
@@ -84,7 +84,8 @@ const ORMAN = {
       notlar: {
         1: "Gövdeye kazınmış dört köşeli bir yıldız, altında dört çentik. Biri üstünü kazımaya başlamış, bitirememiş.",
       },
-      ilk: [["esref", "Fısıltı Kayını. Gövdesi oyuk, içinden yukarı çıkılıyor."], ["eftu", "Doğuda sisli bir geçit var. İkisi de iyi görünmüyor."]],
+      ilk: [],
+      telsiz: [["esref", "Kayının dibindeyim. Gövdesi oyuk, içinden yukarı çıkılıyor. Önden gidiyorum."], ["eftu", "Doğuda sisli bir geçit var. Mete orada olmalı. Ses vermiyor."], ["mete", "Buradayım. Cızırtıdan duymadım."]],
     },
     kayin_govde: {
       ad: "Kayın Gövdesi", x: 78, y: -36, w: 22, h: 36, karanlik: 0.8, malzeme: 'odun', sis: 0.15, ic: true, giris: [10, 34],
@@ -131,7 +132,7 @@ const ORMAN = {
         1: "Gövdenin içi oyulmuş. Biri burada uyumuş: kuru yapraktan bir yatak, sönmüş bir mum, duvarda dört çentik.",
         H: "Duvarda paslı bir kanca halkası. Ulaşmak için zincir gerekir. Buraya sonra dönmeli.",
       },
-      ilk: [["mete", "İçerisi sıcak. Ağaç nefes alıyor gibi."]],
+      ilk: [["goko", "İçerisi sıcak. Ağaç nefes alıyor gibi."]],
     },
     kayin_dal: {
       ad: "Fener Kulübesi", x: 56, y: -50, w: 46, h: 14, karanlik: 0.5, malzeme: 'odun', sis: 0.35, giris: [33, 11],
@@ -147,7 +148,7 @@ const ORMAN = {
         '#............................................#',
         '#...........................====.............#',
         '#............................................#',
-        '#............^^..1...F...S...................#',
+        '#............^^..1...F...S...K...............#',
         '###........#########################....######',
         '###........#########################....######',
       ],
@@ -156,7 +157,7 @@ const ORMAN = {
         1: "Yarım bir mektup: \"Feneri yakma, Doğan. Yaktığın an seni de görürler.\" İmza yalnızca G.",
         2: "Buradan bütün vadi görünüyor. Sis Kulesi'nin tepesinde bir ışık yanıp sönüyor: Bekçilerin işaret düzeni. Ama Bekçiler otuz yıldır yok.",
       },
-      ilk: [["eftu", "Yukarıda biri yaşamış. Kapı içeriden sürgülü değil, dışarıdan çivilenmiş."]],
+      ilk: [["goko", "Yukarıda biri yaşamış. Kapı içeriden sürgülü değil; dışarıdan çivilenmiş."]],
     },
     dusus: {
       ad: "Kovuk", x: 53, y: -36, w: 20, h: 36, karanlik: 0.85, malzeme: 'odun', sis: 0.1, ic: true, giris: [9, 34],
@@ -233,17 +234,80 @@ const ORMAN = {
         1: "Taze bir mum. Tarikat öncüleri buradan geçmiş. Mumu söndürmeden bırakmışlar; biri dönecekmiş gibi.",
         H: "Yukarıda, kayanın içinde paslı bir kanca halkası. Zincirle ulaşılır. Şimdilik değil.",
       },
-      ilk: [["mete", "Duvarın arkasından su sesi geliyor."], ["eftu", "Ya da bir şeyin nefesi."]],
+      ilk: [],
+      telsiz: [["mete", "Göko, o ışık sen misin? Duvarın öbür yanındayım. Su sesi var. Ya da bir şeyin nefesi."], ["goko", "Duvar örülmüş. Geçemiyorum."], ["mete", "İşaretin yanında dur, beni çağır. Buradan yıkarım."]],
     },
   },
-  /* olay metinleri */
+  /* olay metinleri (yalnız Göko ve notlar; arkadaşlar telsizden konuşur) */
   metin: {
-    fener: [['goko', 'Bekçi Feneri. Babamınkinin aynısı. Ama babamınki değil.'], ['esref', 'Camına bir şey kazınmış: "Işık neyi gösterirse, onu sen taşırsın."'], ['eftu', 'Yak şunu. Karanlıkta bir şey bizi sayıyor.'], ['not', '*X basılı tut:* fener yanar. Yağ sınırlı; kayıt fenerlerinde dolar. Fenerin ışığında görünenler başka yerlerde de var.']],
+    fener: [['goko', 'Bekçi Feneri. Babamınkinin aynısı. Ama babamınki değil.'], ['goko', 'Camına bir şey kazınmış: "Işık neyi gösterirse, onu sen taşırsın."'], ['not', '*X basılı tut:* fener yanar. Yağ sınırlı; kayıt fenerlerinde dolar. Fenerin ışığında görünenler başka yerlerde de var.']],
+    fenerTelsiz: [['eftu', 'Göko, ışık mı yaktın? Sisin üstünden görünüyor.'], ['goko', 'Bir fener buldum.'], ['eftu', 'Az yak. Karanlıkta bir şey ışıkları sayıyor.']],
     kolAc: [['not', 'Kol gıcırdayarak indi. Kapak açıldı: oduncu kampına inen kısa yol artık açık.']],
-    duvarOnce: [['mete', 'Çekilin.']],
-    duvarSonra: [['mete', 'Taş çürükmüş. Birileri burayı bilerek kapatmış.']],
-    ad: [['ad', 'Adım Saadet\'ti. Kampa ekmek getirirdim. Sonra biri adımı istedi; ben de verdim.'], ['not', '*Saadet.* Adını Unutulanlar Defteri\'ne yazdın.'], ['esref', 'Bir ad daha. Bunları kim topluyor? Ve neden?']],
+    ad: [['ad', 'Adım Saadet\'ti. Kampa ekmek getirirdim. Sonra biri adımı istedi; ben de verdim.'], ['not', '*Saadet.* Adını Unutulanlar Defteri\'ne yazdın.']],
+    adTelsiz: [['esref', 'Göko, sesin bir an gitti. Kiminle konuşuyordun?'], ['goko', 'Kimseyle.']],
     kayit: [['not', 'Fener yandı. Yolculuk kaydedildi; fener yağı doldu.']],
     yagBitti: [['goko', 'Yağ bitti. Bir kayıt fenerine dönmem lazım.']],
+    cevapYok: [['goko', 'Mete. Mete, duyuyor musun?'], ['not', 'Telsizden yalnız cızırtı geliyor.']],
   },
+  /* ara sahneler: adımlar Sahne.baslat'a gider (js/dunya/sahne.js). gx, gy: dünya pikseli (aktörün gövde sol üstü). */
+  sahneler: {
+    acilis: [
+      { aktor: { kim: 'mete', gx: 34, gy: 146, face: 1 } }, { aktor: { kim: 'eftu', gx: 98, gy: 146, face: -1 } }, { aktor: { kim: 'esref', gx: 126, gy: 146, face: -1 } },
+      { bekle: 40 },
+      { soyle: [
+        ['esref', 'İz burada dağılıyor. Küçük ayak izi kayına gidiyor. Bir çift de geçide. Üçüncüsü... çocuk ayağı değil.'],
+        ['eftu', 'Dördümüz bir yolda yürürsek sabaha kadar ararız. Ayrılıyoruz.'],
+        ['mete', 'Bu sisin içinde mi? Az önce kendi adımı unuttum sandım, Eftu.'],
+        ['eftu', 'Unutmadın. Mete. Bak, hatırlattım.'],
+        ['goko', 'Eşref kayına. Mete geçide. Eftu, kuzeyden dolan. Ben ortadan, kamptan geçerim.'],
+        ['goko', 'Telsizler açık. Susan olursa gelip bulurum.'],
+        ['mete', 'Bulamazsan?'],
+        ['goko', 'Bulurum.'],
+      ] },
+      { yuru: 'eftu', gx: 700, hiz: 2.6, sil: true, bekle: false },
+      { bekle: 30 },
+      { yuru: 'esref', gx: 700, hiz: 1.5, sil: true, bekle: false },
+      { bekle: 24 },
+      { yuru: 'mete', gx: 700, hiz: 1.3, sil: true, bekle: false },
+      { bekle: 50 },
+    ],
+    /* Sisli Geçit, çağrı noktası: Mete duvarın öbür yanındadır; telsizle çağrılır, duvarı içeriden yıkar, kendi yoluna gider. */
+    meteDuvar: [
+      { telsiz: [['goko', 'Mete. Duvarın önündeyim, işaretin yanında.'], ['mete', 'Işığını taşın arasından görüyorum. Geri çekil.']] },
+      { fn: D => D.duvarVur(1) }, { bekle: 26 }, { fn: D => D.duvarVur(2) }, { bekle: 22 }, { fn: D => D.duvarVur(3) }, { bekle: 30 },
+      { fn: D => D.duvarYik() }, { bekle: 26 },
+      { soyle: [
+        ['mete', 'Taş çürükmüş. Biri burayı bilerek örmüş, Göko. İçeriden.'],
+        ['goko', 'Merve?'],
+        ['mete', 'Burada değil. Ama biri buradaydı; külü daha sıcak.'],
+        ['mete', 'Ben geçidin dibine iniyorum. Orada biri adını sayıyor. Durmadan.'],
+        ['goko', 'Kimin adını?'],
+        ['mete', 'Boş ver. Telsiz açık.'],
+      ] },
+      { yuru: 'mete', gx: 'sag', hiz: 1.3, sil: true, bekle: false },
+      { bekle: 40 },
+    ],
+  },
+  /* kamp: kayıt feneri başında bekleyen arkadaş. Oda haritasında 'K'. Konuşma bir kez; bitince arkadaş yoluna gider. */
+  kamp: {
+    kayin_dal: { kim: 'esref', id: 'kamp_esref', satirlar: [
+      ['esref', 'Geldin. Kulübenin kapısı dışarıdan çivilenmiş. Biri içeridekini kilitlemiş, kaçmasın diye.'],
+      ['goko', 'İçeride ne var?'],
+      ['esref', 'Yarım bir mektup. Bir de fener. İkisine de dokunmadım; senin baban için yazılmış gibi.'],
+      ['esref', 'Işık Ölçer burada saçmalıyor. Ya ölçer bozuk ya da bu ormanda bir şey ışığı yiyor.'],
+      ['goko', 'Merve?'],
+      ['esref', 'Kayının tepesinde küçük ayak izleri vardı. Sonra yoktu. Kovuktan aşağı inmiş olabilir.'],
+      ['esref', 'Eftu telsizde sana bir şey sordu mu? Bir paket hakkında... Boş ver. Teorik olarak hiçbir şey.'],
+      ['goko', 'Yalnız kalma.'],
+      ['esref', 'Teorik olarak hepimiz yalnızız şu an, Göko. Ben Kule\'nin ışığını izleyeceğim.'],
+    ] },
+  },
+  /* rastgele telsiz konuşmaları: koşul dünya durumuna bakar; her biri bir kez. Sıra öncelik sırasıdır. */
+  telsiz: [
+    { id: 'eftu_saray', kim: 'eftu', kosul: d => d.rooms.kamp, satirlar: [['eftu', 'Kuzey yolunda Saray askerleri var. Mühürlü sandık taşıyorlar. Şenlik sandığı gibi.'], ['goko', 'Kaç kişi?'], ['eftu', 'Altı. Dördü uyanık.']] },
+    { id: 'esref_sis', kim: 'esref', kosul: d => d.rooms.kayin_dibi, satirlar: [['esref', 'Ölçüme göre sis her saat biraz daha yukarı çıkıyor.'], ['esref', 'Ölçümüme güvenmiyorum. Bu da yeni.']] },
+    { id: 'eftu_saat', kim: 'eftu', kosul: d => d.rooms.kayin_govde || d.rooms.dusus, satirlar: [['eftu', 'Saatim durdu. Kaç saattir yürüyoruz?'], ['goko', 'Bilmiyorum.'], ['eftu', 'Saat durmaz. Bu saat hiç durmadı.']] },
+    { id: 'mete_ad', kim: 'mete', kosul: d => d.gates.sisli_gecit_C, satirlar: [['mete', 'Göko. Burada biri bir ad söylüyor. Durmadan.'], ['goko', 'Seninki mi?'], ['mete', 'Değil. Keşke olsaydı.']] },
+    { id: 'eftu_donus', kim: 'eftu', kosul: d => d.adlar.length > 0, satirlar: [['eftu', 'Göko... Merve\'yi bulunca hemen köye mi dönüyoruz?'], ['goko', 'Neden?'], ['eftu', 'Sordum sadece.']] },
+  ],
 };

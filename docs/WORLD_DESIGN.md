@@ -63,11 +63,15 @@ Bölgelerin hâli güç dengesine göre değişir (ör. Saray güçlenirse köyd
 
 ### 4.1 Karakter kapıları ve "lider + bağlamsal yardım" (yönerge Bölüm 8)
 
-Lider oynanır; diğer üç kahraman ekipte yürür (ekranda görünür, haritada değil). Her **ekip kapısı üç yoldan geçilir**:
-liderin kendi yeteneğiyle, işaretli bir **yardım noktasında** ilgili arkadaşın yardımıyla, ya da bir **araç yoluyla** (daha yavaş ya da kaynak harcatan).
-Araç yolu, ihanet eden ya da ölen arkadaşın yokluğunda ilerlemeyi garanti eder (V2 "Açık Kut": birden çok arkadaş ayrılabilir).
+**Güncelleme (tek kahraman, 2026-12-15):** yalnız lider oynanır; diğer üçü yanında yürümez (GDD > 3). "Yardım noktası" artık **çağrı noktası**dır:
+hikâyenin o arkadaşı yakına koyduğu yerlerde (kendi yolundan geçerken) işaretli bir noktada **telsizle çağrılır**, kısa bir ara sahnede gelir, işini yapar,
+yoluna gider. Çağrı noktası her bölgede seyrek (bölge başına 1-2), her zaman **isteğe bağlı** bir kolaylıktır.
+Her **karakter kapısı üç yoldan geçilir**: liderin kendi yeteneğiyle, çağrı noktasında arkadaşla, ya da bir **araç yoluyla**.
+Arkadaşsız geçiş her zaman mümkündür (erişilebilirlik testi bunu denetler); ihanet eden, ölen ya da uzaktaki arkadaş ilerlemeyi kilitlemez.
+Örnek (prototip, Sisli Geçit): çatlak duvar. Mete geçidin öbür yanından gelir (açılış sahnesinde geçide o gitmişti), telsizle çağrılınca duvarı
+içeriden yıkar. Mete ekipte değilse telsizden yalnız cızırtı gelir. Araç yolu: Barut Testisi; ayrıca fenerle görünen platformlar.
 
-| Kapı | Liderin kendi yolu | Yardım noktasında arkadaş | Araç yolu |
+| Kapı | Liderin kendi yolu | Çağrı noktasında arkadaş | Araç yolu |
 |---|---|---|---|
 | Yüksek çıkıntı | Göko: çift zıplama / süzülme | Göko seni yukarı çeker | Çeki Zinciri kanca noktası / Eşref'in ip cıvatası (miras) |
 | Uzun boşluk, kapanan kapı | Eftu: atılma (dokunulmaz) | Eftu karşıya koşup ipi bağlar / kapıyı tutar | Çeki Zinciri ile salınma / kapıyı Kuburluk'la vurulan karşı ağırlık |
@@ -76,9 +80,9 @@ Araç yolu, ihanet eden ya da ölen arkadaşın yokluğunda ilerlemeyi garanti e
 
 Araçlar, ilgili kapı türünün ilk görüldüğü perdeden **önce ya da aynı perdede** kazanılır (erişilebilirlik testi bunu denetler).
 
-Kurallar: yardım noktası her zaman aynı simgeyle işaretlenir (kahramanın rengi). Yardım kısa bir animasyondur (1-2 sn), menü yok.
+Kurallar: çağrı noktası her zaman aynı simgeyle işaretlenir (kahramanın rengi + telsiz cızırtısı). Yardım kısa bir ara sahnedir (3-6 sn), menü yok.
 Liderin kendi yolu daha hızlı ve bazen gizli bir yan yola ulaşır (lider seçimi keşfi biraz değiştirir: tekrar oynanış).
-Bir kahraman ölürse yeteneği **miras eşyasıyla** lidere geçer; yardım noktası o eşyayla çalışır. Hiçbir kapı kalıcı kapanmaz.
+Bir kahraman ölürse yeteneği **miras eşyasıyla** lidere geçer; çağrı noktası o eşyayla çalışır. Hiçbir kapı kalıcı kapanmaz.
 
 ### 4.2 Araç ve yetenek kapıları (keşif omurgası)
 
