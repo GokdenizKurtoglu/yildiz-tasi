@@ -64,6 +64,15 @@ Durum: **bitti.** Değerler GDD > 4.1 tablosunda (kaçış 16 kare/~59 px/10 kar
 Test: kaçış mesafesi ve dokunulmazlık, bekleme, havada bir kez, tutunma ve tırmanma, bırakma, ağır iniş ve kaçışla iptal, arabellek,
 Mete çakılmayla duvar kırar, Eşref platform kurar ve platform söner, Eftu'nun uzun dokunulmaz atılması.
 
+### Adım 3.3-3.7, 3.5b, 3.9: vuruş hissi, silah sistemi, araçlar, düşmanlar, Bitir/Bağışla, kapma
+Plan: `js/dunya/savas.js` (saldırı tanımları, duraklama, sarsıntı, şarj, araç yuvaları, mermi/zincir/testi, merhamet), `js/dunya/dusman.js` (algı, fark,
+uyarı, denge, alarm; 3 tür), `js/dunya/ses.js` (Web Audio gürültü tabanlı silah sesleri), `js/dunya/efsun.js` (3.5c'nin en basit hâli, aynı adımda);
+Orman odalarına düşman, eşya, sunak ve sarmaşıklı gizli köşe; arayüz (can, yağ, yuvalar, efsun, istemler); `test/savas.js`.
+Durum: **bitti.** `savas` 37/37 (vuruş duraklaması, denge ölçütü, şarj, pike, kalkan, zincir kanca ve kalkan çekme, kuburluk, testiyle duvar kırma,
+fark etme ve uyarı süreleri, sesten şüphe, borazan alarmı, gizlenen pusucu, sendeleme, Bitir, Bağışla, yağ bedeli, kayda yazılma, teslim ve bırakma,
+balta düşer/alınır/sarmaşık keser/kırılır, sarmaşık ardındaki can kabı, oyuncu hasarı, ölüm ve fenerde uyanış, diken, üç efsun, düşmanlı odada kare süresi).
+Değerler GDD > 5.1. Görüntüler `test/cikti/40-43_*.png`.
+
 ## OTOMATİK KARARLAR (Phase 2 sonu + Phase 3)
 
 Her karar: ne · neden · alternatif · geri alma.
@@ -89,6 +98,21 @@ Her karar: ne · neden · alternatif · geri alma.
    Alternatif düzen: J vur, K zıpla, L kaç, U/I araçlar, O efsun. Dünyada A/S yürüme sayılmaz (ok tuşları); eski oyunda WASD aynen çalışır.
    Neden: Z/X/C/A/S tek el, ok tuşları öbür el (platform oyunlarının alışılmış düzeni). Alternatif: eski X=yetenek, C=saldırı düzeni (C ile kaçış daha doğal).
 10. **Kaçış = alçak atılma** (GDD'deki "yuvarlanma" yerine): dönen sprite çizmek yerine öne eğik, alçak bir atılma; ilk 10 kare dokunulmaz. His olarak tok ve kısa.
+11. **Fısıltı Ormanı'nın üç düşmanı** (ton ve görünüş): *Sisli Oduncu* (başlıklı, yüzü olmayan soluk bir köylü; kütükte balta sallamaya devam ediyor;
+    fener yaklaşınca bir anlığına gerçek yüzü görünür; bağışlanabilir), *Yaprak Pusucu* (yaprak yığını sanılan, ince bacaklı bir yaban), *Saray Muhafızı*
+    (miğfer, uzun kalkan, mızrak; görünce borazan çalar; canı azalınca teslim olur, bırakılabilir). Neden: üç aile (sisli/yaban/insan), üç ayrı soru
+    (merhamet / dikkat / kalkan okuma), Saray'ın ormandaki varlığı hikâyeye bağlanır. Alternatif: Aç Tilkiler (sürü) ya da Ağ Örümceği. Geri alma: Orman
+    odalarındaki `dusman` listeleri.
+12. **Bağışla'nın sonucu:** sisli köylüye döner, tek cümle söyler ("Adım neydi? Biri adımı istemişti."), gider; köyde pencere yanar (`world.state.koy.pencere`).
+    Bitir: mezar (`koy.mezar`). Sayaçlar `world.state.merhamet` (GDD'deki `mem.mercy` yerine dünya durumunda; köy değişikliği oradan okunur).
+    Teslim olan muhafız bırakılabilir ("Kont sormayacak. Ben de söylemeyeceğim."), sonra başka yerde karşına çıkabilir (Phase 4).
+13. **Ölüm kuralı:** can biterse son kayıt fenerinde uyanış, düşmanlar yerine döner, sisli kararları kalıcı, ceza yok (para/eşya kaybı yok).
+    Alternatif: öldüğün yerde "yankı" (GDD > 7 "Senin Yankın") ya da ruh/para bırakma. Neden: prototipte açık ve adil; ölüm cezası Phase 7 dengesinde.
+14. **Fener araç yuvasında** (A basılı tut); X artık saldırı. Fener alındığında boş yuvaya girer. Kayıt fenerinde araç menüsü.
+15. **Araçların yerleri:** Çeki Zinciri ve barut Oduncu Kampı'ndaki Saray sandıklarında, Kuburluk Fener Kulübesi'ndeki Bekçi zulasında, Barut Testisi
+    Kayın Dibi'nde; can kabı Oduncu Kampı'nda sarmaşıkla kapalı bir köşede (balta ya da Kor efsunu). Efsun sunakları: Yel (Kayın Gövdesi tepesi),
+    Kor (Sisli Geçit, Tarikat mumu), Gölge (Kovuk dibi, Bekçi işareti); tek yuva, son dokunulan kalır.
+16. **Ses:** silah başına ayrı Web Audio sesi (gürültü + süzgeç), kuburlukta uzun kuyruk, kalkanda çınlama, telsizde cızırtı. Müzik hâlâ yok.
 7. **Yuvalar bütün kaydı kapsar** (eski oyun + dünya); 1. yuva eski anahtar. Neden: geriye uyum, tek kayıt nesnesi. Alternatif: yalnız dünya için yuva
    (eski oyun ayrı) — eski oyun emekliye ayrılacağı için gereksiz karmaşa.
 

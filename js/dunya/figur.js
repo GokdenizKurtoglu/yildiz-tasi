@@ -28,6 +28,16 @@ const Figur = {
       ceket: [PAL.yaprak[2], PAL.yaprak[3], PAL.yaprak[4]], astar: PAL.kabuk[1], etek: 'orta',
       atki: null, pant: [PAL.kabuk[1], PAL.kabuk[2]], bot: [PAL.kabuk[2], PAL.kabuk[3]],
       sac: [PAL.gece[1], PAL.gece[2], PAL.tas[0]], gozluk: 'yuvarlak', canta: true, el: PAL.kabuk[0] },
+    /* düşman ve köylü görünüşleri (aynı iskelet; ART > 1.2: arka planın sis rampası kullanılmaz) */
+    oduncu: { ad: 'Sisli Oduncu', silah: 'balta', gen: 1, boy: 0, sisli: true,
+      ceket: [PAL.tas[0], PAL.tas[1], PAL.kemik[0]], astar: PAL.gece[2], etek: 'uzun', atki: null,
+      pant: [PAL.gece[2], PAL.tas[0]], bot: [PAL.gece[1], PAL.gece[2]], sac: [PAL.tas[0], PAL.tas[1], PAL.kemik[0]], baslik: true, yuz: 'bos', el: PAL.kemik[0] },
+    koylu: { ad: 'Köylü', silah: null, gen: 1, boy: 0,
+      ceket: [PAL.kabuk[1], PAL.kabuk[2], PAL.kabuk[3]], astar: PAL.kabuk[0], etek: 'orta', atki: null,
+      pant: [PAL.gece[1], PAL.gece[2]], bot: [PAL.kabuk[1], PAL.kabuk[2]], sac: [PAL.kabuk[2], PAL.kabuk[3], PAL.kabuk[4]], el: PAL.ten[1] },
+    muhafiz: { ad: 'Saray Muhafızı', silah: 'mizrak', gen: 1, boy: 0,
+      ceket: [PAL.kabuk[0], PAL.kabuk[1], PAL.kabuk[2]], astar: PAL.kehribar[0], etek: 'orta', atki: null, serit: PAL.kehribar[1],
+      pant: [PAL.gece[1], PAL.gece[2]], bot: [PAL.gece[0], PAL.gece[1]], sac: [PAL.gece[1], PAL.gece[2], PAL.tas[0]], migfer: true, kalkan: true, el: PAL.kabuk[0] },
   },
   _c: {},
   _acik: null,
@@ -46,7 +56,9 @@ const Figur = {
     if (this._c[key]) return this._c[key];
     const T0 = this.TIP[tip] || this.TIP.goko, T = silah ? { ...T0, silah } : T0, S = this.iskelet(poz, kare, T);
     if (silah === 'yok') S.silah = null;
-    else if (silah && !S.silah && poz !== 'firlat') S.silah = { a: poz === 'atis' ? 0 : 100, l: 1 };
+    if (silah === 'kalkansiz') { S.kalkanYok = true; S.silah = S.silah || { a: 100, l: 1 }; T.silah = T0.silah; }
+    else if (silah && !S.silah && poz !== 'firlat') S.silah = { a: poz === 'atis' ? 0 : ({ mizrak: -75, balta: 115 }[silah] ?? 100), l: 1 };
+    if (!silah && !S.silah && (T.silah === 'mizrak' || T.silah === 'balta') && poz !== 'olum') S.silah = { a: T.silah === 'mizrak' ? -75 : 115, l: 1 };
     return (this._c[key] = this.ciz(T, S, tip));
   },
   /* test ve belge için: bütün pozların sayfası (her poz bir satır) */
@@ -291,6 +303,18 @@ const Figur = {
     s(bx + 6, byy + 1, sc[0]); s(bx + 5, byy + 1, sc[1]);                                         // perçem
     if (!T.kisaSac) { s(bx + 3, byy, sc[2]); s(bx - 1, byy + 6, sc[1]); s(bx, byy + 6, sc[0]); }
     if (T.at) { r(bx - 3, byy + 1, 2, 2, sc[0]); cizgi(bx - 3, byy + 2, bx - 5 - S.atki * 0.4, byy + 6, sc[1]); }
+    if (T.yuz === 'bos') {                          // sisli: yüz yok; yerinde soluk bir boşluk, iki karanlık göz çukuru
+      r(bx + 1, byy + 1, 6, 7, PAL.kemik[0]); r(bx + 1, byy + 5, 3, 3, PAL.tas[1]);
+      r(bx + 4, byy + 3, 2, 2, PAL.gece[0]); s(bx + 6, byy + 3, PAL.gece[1]); r(bx + 4, byy + 6, 2, 1, PAL.tas[0]);
+    }
+    if (T.baslik) {                                 // yırtık başlık: başı arkadan ve üstten sarar
+      r(bx - 2, byy - 2, 8, 3, T.ceket[0]); r(bx - 2, byy + 1, 3, 8, T.ceket[0]); r(bx + 4, byy - 2, 3, 1, T.ceket[1]);
+      s(bx - 2, byy + 9, T.ceket[1]); s(bx - 1, byy + 10, T.ceket[0]);
+    }
+    if (T.migfer) {                                 // Saray miğferi: tepeli, yanak siperli; burun parçası
+      r(bx - 1, byy - 2, 8, 4, PAL.tas[0]); r(bx, byy - 3, 6, 1, PAL.tas[1]); r(bx - 1, byy + 2, 3, 5, PAL.tas[0]); s(bx + 6, byy + 2, PAL.tas[1]); s(bx + 6, byy + 3, PAL.tas[0]);
+      r(bx + 1, byy - 4, 3, 1, PAL.kehribar[1]); s(bx + 3, byy - 1, PAL.kehribar[2]);
+    }
     if (T.gozluk === 'pilot') {                     // alında pilot gözlüğü, camı çatlak
       r(bx - 1, byy + 1, 8, 1, PAL.tas[0]); r(bx + 3, byy, 3, 2, PAL.tas[1]); s(bx + 4, byy, PAL.kemik[0]); s(bx + 5, byy + 1, PAL.gece[0]);
     }
@@ -300,6 +324,12 @@ const Figur = {
     if (S.silah) this.silahCiz(T.silah, el, S.silah, s, cizgi, r);
     // ön kol
     kolCiz('o', T.ceket[2], T.el);
+    if (T.serit) { cizgi(sx - 4, sy + 1, hx - 3, hy - 1, T.serit); r(hx - 3, hy - 2, govdeG - 1, 1, T.serit); }       // Saray şeridi
+    if (T.kalkan && !S.kalkanYok) {                 // uzun kalkan: önde, Saray mührü (halka)
+      const kx2 = sx + 4 + Math.max(0, S.lean), ky2 = sy + 1 + S.by * 0;
+      r(kx2, ky2, 4, 16, PAL.tas[0]); r(kx2 + 3, ky2, 1, 16, PAL.tas[1]); r(kx2, ky2, 4, 1, PAL.kehribar[1]); r(kx2, ky2 + 15, 4, 1, PAL.kehribar[1]);
+      s(kx2 + 1, ky2 + 6, PAL.kehribar[2]); s(kx2 + 2, ky2 + 7, PAL.kehribar[2]); s(kx2 + 1, ky2 + 8, PAL.kehribar[2]); s(kx2 + 2, ky2 + 6, PAL.kehribar[1]);
+    }
     // kenar ışığı: öne ya da yukarı bakan dolu kenar bir ton açılır
     const D = P.D, dolu = (x, y) => x >= 0 && y >= 0 && x < W && y < H && D[(y * W + x) * 4 + 3] > 0;
     const hex = (x, y) => { const i = (y * W + x) * 4; return '#' + [D[i], D[i + 1], D[i + 2]].map(v => v.toString(16).padStart(2, '0')).join(''); };
@@ -336,6 +366,9 @@ const Figur = {
       cizgi(ux + nx * 4 - ca * 2, uy + ny * 4 - sa * 2, ux, uy, PAL.tas[0]); cizgi(ux - nx * 4 - ca * 2, uy - ny * 4 - sa * 2, ux, uy, PAL.tas[0]);
     } else if (tur === 'kuburluk') {
       cizgi(ex, ey, ex + ca * 7, ey + sa * 7, PAL.tas[0], 2); s(ex + ca * 7, ey + sa * 7, PAL.gece[0]); r(ex - 1, ey, 2, 3, PAL.kabuk[2]);
+    } else if (tur === 'mizrak') {
+      cizgi(ex - ca * 8, ey - sa * 8, ex + ca * 16, ey + sa * 16, PAL.kabuk[3]);
+      for (let i = 16; i <= 20; i++) s(ex + ca * i, ey + sa * i, i > 18 ? PAL.kemik[0] : PAL.tas[1]);
     } else if (tur === 'balta') {
       cizgi(ex - ca * 2, ey - sa * 2, ex + ca * 11, ey + sa * 11, PAL.kabuk[3]);
       const hx = ex + ca * 10, hy = ey + sa * 10, nx = -sa, ny = ca;

@@ -4,7 +4,7 @@
 // (tarayıcı her koşuda geçici, boş bir profille açılır).
 //
 // Kullanım (proje kökünden):
-//   node test/run.mjs                 varsayılan takım: flow mem npc rel feas kayit dunya fps shots
+//   node test/run.mjs                 varsayılan takım: flow mem npc rel feas kayit dunya savas fps shots
 //   node test/run.mjs flow mem        yalnız seçilen takımlar
 //   node test/run.mjs hepsi           varsayılan + sim (bilgi amaçlı bot, yavaş)
 //   node test/run.mjs --ifade "<js>"  ayıklama: test betikleri yüklenir, ifadenin sonucu yazılır (--png <dosya>: PNG veri adresi dönerse dosyaya)
@@ -56,6 +56,7 @@ const SUITES = {
   },
   kayit: { ad: 'Kayıt sürümleme ve göç', file: 'kayit', run: `kayitTests()`, check: allTrue },
   dunya: { ad: 'Oda tabanlı dünya prototipi', file: 'dunya', run: `dunyaTests()`, check: allTrue },
+  savas: { ad: 'Savaş, düşman, merhamet (Phase 3)', file: 'savas', run: `savasTests()`, check: allTrue },
   sim: {
     ad: 'Bot (bilgi amaçlı; bulmaca ve boss çözmez)', info: true,
     run: `(Game.instant = true, Game.trans = null, simAll())`,
@@ -80,7 +81,7 @@ const SUITES = {
     },
   },
 };
-const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'fps', 'shots'];
+const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'fps', 'shots'];
 const ifadeI = process.argv.indexOf('--ifade'), IFADE = ifadeI >= 0 ? process.argv[ifadeI + 1] : null;   // ayıklama: tek ifade değerlendir, sonucu yaz
 let which = IFADE ? ['-'] : process.argv.slice(2);
 if (!which.length) which = DEFAULT;
@@ -138,7 +139,7 @@ rapor.boot = await ev(`({ scene: Game.scene, scripts: document.scripts.length, l
 if (!booted || !rapor.boot || rapor.boot.HATA) { console.error('Oyun açılmadı:', JSON.stringify(rapor.boot), errors); finish(2); await sleep(5000); }
 
 // test betiklerini yükle (varsa)
-const files = ['bot', 'feasible', 'flow', 'memory', 'npc', 'iliski', 'kayit', 'dunya'].filter(f => existsSync(`${ROOT}/test/${f}.js`));
+const files = ['bot', 'feasible', 'flow', 'memory', 'npc', 'iliski', 'kayit', 'dunya', 'savas'].filter(f => existsSync(`${ROOT}/test/${f}.js`));
 for (const f of files) { const r = await ev(readFileSync(`${ROOT}/test/${f}.js`, 'utf8') + ';"ok"'); if (r !== 'ok') rapor.hatalar.push(`test/${f}.js yüklenemedi: ${JSON.stringify(r)}`); }
 await ev(`Sound.muted = true; 1`);
 
@@ -185,6 +186,20 @@ if (which.includes('shots')) {
     await sh('25_kamp_esref', `(Telsiz.sifirla(), Dunya.testBaslat('kayin_dal', { sifirla: true }), Object.assign(Dunya.p, { x: 27 * TS, y: 12 * TS - 30 }), Dunya.kameraAni(), 1)`, 900);
     await ev(`(Sahne.sifirla(), Telsiz.sifirla(), 1)`);
     await sh('26_kayit_yuvasi', `(YuvaEkrani.ac(), 1)`, 600);
+    // savaş görüntüleri: düşmanlar yerinde (donuk), arayüz dolu
+    const kur = `const o = Dunya.testBaslat('kamp', { sifirla: true }); Object.assign(Dunya.d, { yuvalar: ['fener', 'kuburluk'], barut: 5, efsun: 'kor' }); Dunya.d.esya.fener = Dunya.d.esya.kuburluk = true;
+      Object.assign(Dunya.p, { x: 15 * TS + 3, y: 11 * TS - 30, face: 1 }); Dunya.kameraAni();`;
+    await sh('40_savas_dusmanlar', `(() => { ${kur} const a = new Dusman('oduncu', 'kamp', 18, 10, 'g1'), b = new Dusman('muhafiz', 'kamp', 22, 10, 'g2'), c = new Dusman('pusucu', 'kamp', 12, 10, 'g3');
+      a.durumAyarla('uyari'); a.dt = 5; a.face = -1; b.face = -1; b.durumAyarla('tepki'); c.durumAyarla('kovala'); for (const e of [a, b, c]) { e.donuk = true; Dunya.varliklar.push(e); } Dunya.p.poz = 'dur'; Dunya.testDondur = true; return 1; })()`, 500);
+    await ev(`(Dunya.testDondur = false, 1)`);
+    await sh('41_savas_kesik', `(() => { ${kur} const a = new Dusman('oduncu', 'kamp', 17, 10, 'g1'); a.donuk = true; a.face = -1; Dunya.varliklar.push(a);
+      const G = { vur: true }; Dunya.adim(G); for (let i = 0; i < 6; i++) Dunya.adim({}); Savas.donma = 0; Dunya.testDondur = true; return 1; })()`, 300);
+    await ev(`(Dunya.testDondur = false, 1)`);
+    await sh('42_savas_bagisla', `(() => { ${kur} Dunya.d.yag = 80; const a = new Dusman('oduncu', 'kamp', 17, 10, 'g1'); a.donuk = true; a.face = -1; a.durumAyarla('sersem'); Dunya.varliklar.push(a);
+      for (let i = 0; i < 40; i++) Dunya.adim({ fener: true }); Dunya.testDondur = true; return 1; })()`, 300);
+    await ev(`(Dunya.testDondur = false, 1)`);
+    await sh('43_savas_sisli_gecit', `(() => { Dunya.testBaslat('sisli_gecit', { sifirla: true, dusman: true }); Object.assign(Dunya.p, { x: 6 * TS, y: 17 * TS - 30, face: 1 }); Dunya.kameraAni(); return 1; })()`, 900);
+    await ev(`(Dunya.varliklar = [], Savas.sifirla(), 1)`);
     for (const [i, tip] of ['goko', 'eftu', 'mete', 'esref'].entries()) {
       const f = await ev(`(() => { const S = Figur.sayfa('${tip}'), c = document.createElement('canvas'); c.width = S.c.width * 3; c.height = S.c.height * 3;
         const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(S.c, 0, 0, c.width, c.height);

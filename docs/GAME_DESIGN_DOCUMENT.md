@@ -104,6 +104,22 @@ Mağarada gerçek karanlık: liderin kendi ışık yarıçapı ~24 px'e iner (ş
 - Mevcut korunur: yönlü saldırı (↑, çapraz, havada ↓ ile sekme), kritik, sersemletme. Kombo sayacı kalır ama para ödülü kalkar.
 - **Denge ölçütü (Dead Cells'ten uyarlandı):** sıradan düşmanı yakın-riskli silah ~1 sn, orta ~2 sn, uzak-güvenli ~4 sn'de öldürür.
 
+**Uygulanan değerler (Phase 3.3-3.7, `js/dunya/savas.js` > `SALDIRI`, `js/dunya/dusman.js` > `DUSMAN`; test/savas.js ölçer):**
+
+| Saldırı (Pervane Palası) | Hazırlık / etkin / toparlanma (kare) | Hasar | Denge | Duraklama | Not |
+|---|---|---|---|---|---|
+| Yan kesik (X) | 4 / 4 / 10 | 1 | 1 | 3 (orta) | toparlanmada kaçış ve zıplama iptal eder; ardışık basışla zincirlenir |
+| Yukarı kesik (↑+X) | 3 / 5 / 10 | 1 | 1 | 3 | |
+| Havada dönen kesik (havada X) | 2 / 8 / 6 | 1 | 1 | 3 | çevreyi tarar |
+| Pike (havada ↓+X) | 4 / yere ya da hedefe kadar / 6 | 1 | 2 | 3 | değince sekme, çift zıplama ve hava kaçışı yenilenir |
+| Ağır yarma (X'i 34 kare tut, bırak) | 3 / 6 / 18 | 3 | 5 | 6 (ağır) | büyük sarsıntı; düşman hazırlığını böler |
+| Balta (kapma, 8 vuruş) | 9 / 5 / 16 | 3 | 4 | 5 | kalın sarmaşığı keser |
+
+Ölçülen: Sisli Oduncu (can 6) pala ile **90 kare ≈ 1,5 sn** (ölçüt 1-3 sn; orta silah ~2 sn). Düşman uyarıları: oduncu 24, muhafız 20, pusucu 18 kare.
+Oyuncu: can 3 (kandil simgeleri), vurulunca 16 kare geri tepme + 70 kare dokunulmazlık, 5 kare duraklama. Diken/uçurum 1 can ve son güvenli yer.
+Can biterse ölüm: son kayıt fenerinde uyanış, düşmanlar yerine döner (sislilerle ilgili kararlar kalıcı).
+Kayıt feneri: can ve yağ dolar, düşmanlar yerine döner; ikiden fazla araç varsa araç menüsü açılır.
+
 ### 5.2 Silah sistemi: neyi koruyoruz (kullanıcı kararı: İmza + Araç)
 
 | Mevcut parça | Öneri | Neden |

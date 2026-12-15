@@ -5,11 +5,13 @@
    Karolar: # kaya/toprak · = tek yönlü dal · ^ diken · C çatlak duvar (yardımla yıkılır) · D kestirme kapağı (koldan açılır)
             G fenerle görünen platform (fener yanarken basılır)
    Nesneler: P başlangıç · S kayıt feneri · F Bekçi Feneri · L kol · M çağrı noktası (Mete, telsizle) · K kampta bekleyen arkadaş · A unutulmuş ad · H kanca noktası
+            E eşya (odanın esya listesinden, sırayla) · Y efsun sunağı (odanın efsun'u) · V kalın sarmaşık (balta ya da Kor efsunu keser)
+   dusman: [tür, karo x, karo y (ayağın bastığı satırın üstü)]
             1-9 incelenebilir iz (metni notlar'da) */
 const ORMAN = {
   ad: 'Fısıltı Ormanı',
   baslangic: 'kenar',
-  konusmaci: { goko: ['Göko', '#f0b85a'], eftu: ['Eftu', '#d8a886'], mete: ['Mete', '#c9c2a8'], esref: ['Eşref', '#a9c4bc'], ad: ['Fısıltı', '#6b8582'], not: ['', '#c9c2a8'] },
+  konusmaci: { goko: ['Göko', '#f0b85a'], eftu: ['Eftu', '#d8a886'], mete: ['Mete', '#c9c2a8'], esref: ['Eşref', '#a9c4bc'], ad: ['Fısıltı', '#6b8582'], not: ['', '#c9c2a8'], koylu: ['Sisten Dönen', '#c9c2a8'], muhafiz: ['Muhafız', '#8c6440'] },
   odalar: {
     kenar: {
       ad: "Orman Kenarı", x: 0, y: 0, w: 44, h: 14, karanlik: 0.42, malzeme: 'toprak', sis: 0.5, giris: [4, 10],
@@ -30,6 +32,7 @@ const ORMAN = {
         '############################################',
       ],
       dekor: [["flama", 8, 7, 16, 6], ["araba", 29, 8]],
+      dusman: [['pusucu', 35, 10]],
       notlar: {
         1: "Yırtık şenlik flamaları. Yarısı çamura gömülmüş, yarısı hâlâ dalda. Kimse indirmeye yanaşmamış.",
         2: "Devrilmiş bir el arabası. İçinde şenlik için dökülmüş yüz mum var; hiçbiri yakılmamış. Tekerleğin altına biri dört çentik atmış.",
@@ -47,14 +50,16 @@ const ORMAN = {
         '................................',
         '.....3..........................',
         '...====.........................',
-        '................................',
         '........####....................',
-        '........####.1............2.....',
+        '........V..#....................',
+        '........VE.#.1............2.E.E.',
         '################################',
         '################################',
         '################################',
       ],
       dekor: [["kutuk", 13, 10], ["sandik", 25, 10], ["sandik", 27, 10], ["cizim", 5, 5], ["ates", 19, 10]],
+      esya: ['can', 'zincir', 'barut'],
+      dusman: [['oduncu', 14, 10], ['muhafiz', 23, 10]],
       notlar: {
         1: "Balta hâlâ kütükte. Kim bırakıp gittiyse acele etmiş; sapta kurumuş, kehribar renkli bir el izi var.",
         2: "Şenlik sandıkları, üstlerinde Saray mührü. Kilitleri kırılmış ama içleri dolu. Kimse yağmalamaya cesaret edememiş.",
@@ -75,12 +80,14 @@ const ORMAN = {
         '..........................',
         '.....===..................',
         '..........................',
-        '.....................1....',
+        '.....................1.E..',
         '##########################',
         '##########################',
         '##########################',
       ],
       dekor: [["kokler", 4, 10], ["kokler", 16, 10]],
+      esya: ['testi'],
+      dusman: [['pusucu', 10, 10], ['pusucu', 18, 10]],
       notlar: {
         1: "Gövdeye kazınmış dört köşeli bir yıldız, altında dört çentik. Biri üstünü kazımaya başlamış, bitirememiş.",
       },
@@ -92,7 +99,7 @@ const ORMAN = {
       harita: [
         '##############====####',
         '#....................#',
-        '#....................#',
+        '#..........Y.........#',
         '#........=====.......#',
         '#....................#',
         '#....................#',
@@ -128,6 +135,8 @@ const ORMAN = {
         '########======########',
       ],
       dekor: [["mantar", 2, 6], ["mantar", 19, 26], ["mantar", 4, 20], ["yatak", 10, 14]],
+      efsun: 'yel',
+      dusman: [['pusucu', 16, 11]],
       notlar: {
         1: "Gövdenin içi oyulmuş. Biri burada uyumuş: kuru yapraktan bir yatak, sönmüş bir mum, duvarda dört çentik.",
         H: "Duvarda paslı bir kanca halkası. Ulaşmak için zincir gerekir. Buraya sonra dönmeli.",
@@ -148,11 +157,12 @@ const ORMAN = {
         '#............................................#',
         '#...........................====.............#',
         '#............................................#',
-        '#............^^..1...F...S...K...............#',
+        '#............^^..1...F...S...K....E..........#',
         '###........#########################....######',
         '###........#########################....######',
       ],
       dekor: [["kulube", 16, 11], ["flama", 30, 5, 10, 3]],
+      esya: ['kuburluk'],
       notlar: {
         1: "Yarım bir mektup: \"Feneri yakma, Doğan. Yaktığın an seni de görürler.\" İmza yalnızca G.",
         2: "Buradan bütün vadi görünüyor. Sis Kulesi'nin tepesinde bir ışık yanıp sönüyor: Bekçilerin işaret düzeni. Ama Bekçiler otuz yıldır yok.",
@@ -196,10 +206,11 @@ const ORMAN = {
         '######........######',
         '######........######',
         '######........######',
-        '######.....L..######',
+        '######.Y...L..######',
         '######DDDDDDDD######',
       ],
       dekor: [["mantar", 6, 20], ["mantar", 13, 9]],
+      efsun: 'golge',
       notlar: {
         L: "Kapağın kolu. Aşağısı oduncu kampı olmalı.",
       },
@@ -224,12 +235,14 @@ const ORMAN = {
         '..................CC...................#',
         '...====...........CC...................#',
         '..................CC...................#',
-        '........1......M..CC.....^^^...A.......#',
+        '....Y...1......M..CC.....^^^...A.......#',
         '########################################',
         '########################################',
         '########################################',
       ],
       dekor: [["mum", 8, 16], ["kokler", 30, 16]],
+      efsun: 'kor',
+      dusman: [['oduncu', 11, 16], ['muhafiz', 35, 16]],
       notlar: {
         1: "Taze bir mum. Tarikat öncüleri buradan geçmiş. Mumu söndürmeden bırakmışlar; biri dönecekmiş gibi.",
         H: "Yukarıda, kayanın içinde paslı bir kanca halkası. Zincirle ulaşılır. Şimdilik değil.",
@@ -240,7 +253,7 @@ const ORMAN = {
   },
   /* olay metinleri (yalnız Göko ve notlar; arkadaşlar telsizden konuşur) */
   metin: {
-    fener: [['goko', 'Bekçi Feneri. Babamınkinin aynısı. Ama babamınki değil.'], ['goko', 'Camına bir şey kazınmış: "Işık neyi gösterirse, onu sen taşırsın."'], ['not', '*X basılı tut:* fener yanar. Yağ sınırlı; kayıt fenerlerinde dolar. Fenerin ışığında görünenler başka yerlerde de var.']],
+    fener: [['goko', 'Bekçi Feneri. Babamınkinin aynısı. Ama babamınki değil.'], ['goko', 'Camına bir şey kazınmış: "Işık neyi gösterirse, onu sen taşırsın."'], ['not', '*A basılı tut:* fener yanar (araç yuvası). Yağ sınırlı; kayıt fenerlerinde dolar. Işıkta görünenler başka yerlerde de var; sersemlemiş bir sisliyi ışıkta tutarsan onu bağışlarsın.']],
     fenerTelsiz: [['eftu', 'Göko, ışık mı yaktın? Sisin üstünden görünüyor.'], ['goko', 'Bir fener buldum.'], ['eftu', 'Az yak. Karanlıkta bir şey ışıkları sayıyor.']],
     kolAc: [['not', 'Kol gıcırdayarak indi. Kapak açıldı: oduncu kampına inen kısa yol artık açık.']],
     ad: [['ad', 'Adım Saadet\'ti. Kampa ekmek getirirdim. Sonra biri adımı istedi; ben de verdim.'], ['not', '*Saadet.* Adını Unutulanlar Defteri\'ne yazdın.']],
@@ -248,6 +261,24 @@ const ORMAN = {
     kayit: [['not', 'Fener yandı. Yolculuk kaydedildi; fener yağı doldu.']],
     yagBitti: [['goko', 'Yağ bitti. Bir kayıt fenerine dönmem lazım.']],
     cevapYok: [['goko', 'Mete. Mete, duyuyor musun?'], ['not', 'Telsizden yalnız cızırtı geliyor.']],
+    balta: [['not', '*Oduncu baltası.* X ile ağır vurur; sekiz vuruşta kırılır. Kalın sarmaşığı keser.']],
+    esya: {
+      zincir: [['not', '*Çeki Zinciri.* Saray mühürlü sandıktan. Araç tuşuyla fırlat (↑ basılıysa çapraz): kanca halkasına takılır, kalkanı elden alır.']],
+      kuburluk: [['not', '*Kuburluk* ve bir kese barut: Bekçi zulası. Tek atımlık, tok, uzun dolar. Kalkan tanımaz. Her mermi bir bedeldir.']],
+      testi: [['not', '*Barut Testisi* (3). Yay çizer, fitili kısa. Çatlak duvarı kırar; yakınında durma.']],
+      barut: [['not', 'Saray barutu, mührü kırık. Kuburluk için dört mermi.']],
+      can: [['not', 'Sarmaşığın ardında oduncuların sakladığı bir kandil. *Bir can daha.*'], ['goko', 'Biri burada kışı beklemiş. Beklediği gelmemiş.']],
+    },
+    efsun: {
+      yel: [['not', 'Tüyler ve rüzgârda çınlayan kemikler: bir iye sunağı. *Yel Efsunu* (Q): önündekileri savurur. Tek efsun taşıyabilirsin.']],
+      kor: [['not', 'Tarikat mumlarından bir sunak. *Kor Efsunu* (Q): çevreni yakar, sarmaşığı tutuşturur. Tarikat hiçbir şeyi karşılıksız vermez.']],
+      golge: [['not', 'Dört köşeli yıldız kazınmış bir taş: Bekçi işareti. *Gölge Efsunu* (Q): kısa süre görünmezsin; arkadan vuruş iki kat.']],
+    },
+    bagislandi: [
+      [['koylu', 'Ekmek... Kampa ekmek getirirdim. Adım neydi? Biri adımı istemişti.'], ['not', 'Sisten bir köylü döndü. Köyde bir pencere yandı.']],
+      [['koylu', 'Soğuktu. Çok uzun süre soğuktu. Teşekkür etmem lazım ama kime?'], ['not', 'Köyde bir pencere daha yandı.']],
+    ],
+    birakildi: [['muhafiz', 'Kont sormayacak. Ben de söylemeyeceğim.'], ['not', 'Muhafız sise karışıp gitti. Başka bir gün başka bir yerde karşına çıkabilir.']],
   },
   /* ara sahneler: adımlar Sahne.baslat'a gider (js/dunya/sahne.js). gx, gy: dünya pikseli (aktörün gövde sol üstü). */
   sahneler: {
