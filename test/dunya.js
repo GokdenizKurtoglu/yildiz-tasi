@@ -48,8 +48,8 @@ window.dunyaYorungeler = function () {
 
 window.dunyaErisim = function (durum = {}) {
   Dunya.kur();
-  if (!Game.save.dunya) Game.save.dunya = Dunya.yeniDurum();
-  const O = Object.values(Dunya.odalar), d = Game.save.dunya;
+  if (!Game.save.world) Game.save.world = Dunya.yeniDurum();
+  const O = Object.values(Dunya.odalar), d = Game.save.world;
   const eskiF = Dunya.fenerYanik, eskiK = { ...d.gates };
   Dunya.fenerYanik = !!durum.fener;
   d.gates = { ...(durum.kapilar || {}) };
@@ -278,9 +278,9 @@ window.dunyaTests = function () {
     R.dusus_geri_getirir = Dunya.p.y < 12 * TS;
 
     // 12) dünya kaydı: yaz, yeniden aç, aynı durum; bozuk durum onarılır
-    Game.save.dunya.gates.sisli_gecit_C = true; Game.save.dunya.adlar = ['saadet']; Game.save.dunya.rooms.kamp = true; Dunya.kaydet();
+    Game.save.world.gates.sisli_gecit_C = true; Game.save.world.adlar = ['saadet']; Game.save.world.rooms.kamp = true; Dunya.kaydet();
     const yuk = Kayit.yukle();
-    R.dunya_kaydi_korunur = yuk.dunya && yuk.dunya.gates.sisli_gecit_C === true && yuk.dunya.adlar[0] === 'saadet' && yuk.dunya.rooms.kamp === true;
+    R.dunya_kaydi_korunur = yuk.world && yuk.world.gates.sisli_gecit_C === true && yuk.world.adlar[0] === 'saadet' && yuk.world.rooms.kamp === true;
     const bozuk = Dunya.durumOnar({ rooms: [], gates: null, adlar: 'x', yag: -5, kayit: { oda: 'yok', x: 1 }, esya: 3 });
     R.dunya_bozuk_onarilir = Array.isArray(bozuk.d.adlar) && bozuk.d.yag === YAG_MAX && bozuk.d.kayit === null && typeof bozuk.d.rooms === 'object' && !Array.isArray(bozuk.d.rooms) && bozuk.notlar.length >= 5;
     R.dunya_yok_onarilir = Dunya.durumOnar(undefined).d.ver === 2;
@@ -288,18 +288,43 @@ window.dunyaTests = function () {
     const v1 = Dunya.durumOnar({ ver: 1, gezilen: { kamp: true }, kapilar: { sisli_gecit_C: true }, gorulen: { x: 1 }, adlar: [], esya: {}, yag: 50, kayit: null }).d;
     R.dunya_v1_tasinir = v1.rooms.kamp === true && v1.gates.sisli_gecit_C === true && v1.state.gorulen.x === 1 && !('gezilen' in v1) && v1.ver === 2;
     // kayıttan devam: kayıt fenerinde başlar
-    Game.save.dunya.kayit = { oda: 'kayin_dal', x: 400, y: 100 }; Dunya.baslat();
+    Game.save.world.kayit = { oda: 'kayin_dal', x: 400, y: 100 }; Dunya.baslat();
     R.kayittan_devam = Dunya.aktif.id === 'kayin_dal' && Dunya.p.x === 400;
 
+    // 12b) hikâye durumu (ROADMAP 2.5): fate, fac, rupt, shards ve world.state kayda yazılır, yeniden açılınca korunur
+    Dunya.hikayeOnar(Game.save);
+    Object.assign(Game.save, { fate: { ...Game.save.fate, mete: 'ayrildi' } }); Game.save.fac.saray = -40; Game.save.rupt.eftu = 55; Game.save.shards.p1 = 'oyuncu';
+    Game.save.world.state.koy = { pencere: 2 }; Dunya.kaydet();
+    const yh = Kayit.yukle(); Dunya.hikayeOnar(yh);
+    R.hikaye_alanlari_korunur = yh.fate.mete === 'ayrildi' && yh.fate.goko === 'ekip' && yh.fac.saray === -40 && yh.rupt.eftu === 55 && yh.shards.p1 === 'oyuncu' && yh.shards.p2 === 'saray' && yh.world.state.koy.pencere === 2 && !!yh.world.zaman;
+    const bh = { fate: { mete: 'uzayli' }, fac: [], rupt: { eftu: 500, mete: 'x' }, shards: { p1: 'kimse' } }, bn = Dunya.hikayeOnar(bh);
+    R.hikaye_bozuk_onarilir = bh.fate.mete === 'ekip' && bh.fac.tarikat === 0 && bh.rupt.eftu === 100 && bh.rupt.mete === 0 && bh.shards.p1 === 'tarikat' && bn.length >= 4;
+    R.hikaye_yoksa_kurulur = (() => { const x = {}; Dunya.hikayeOnar(x); return Object.keys(x.fate).length === 4 && Object.keys(x.fac).length === 5 && Object.keys(x.shards).length === 4; })();
+    delete Game.save.fate;
+
+    // 12c) büyük oda performansı (ROADMAP 2.9): yalnız etkin oda + komşular güncellenir; 3 ekranlık odada kare süresi bütçede
+    Dunya.testBaslat('kayin_govde', { sifirla: true });
+    const sayac = {}; Dunya.varliklar = [];
+    for (const r of O) for (let i = 0; i < 12; i++) Dunya.varliklar.push({ oda: r.id, x: (r.x + 2 + i) * TS, y: (r.y + 2) * TS,
+      update() { sayac[this.oda] = (sayac[this.oda] || 0) + 1; this.x += Math.sin(Dunya.t / 9); },
+      draw(g, D, kx, ky) { const x = this.x - kx, y = this.y - ky; if (x < -20 || y < -20 || x > VW + 20 || y > VH + 20) return; g.fillStyle = PAL.tehlike[1]; g.fillRect(x, y, 10, 20); } });
+    kare(10);
+    const K = Dunya.komsular(Dunya.aktif);
+    R.komsu_guncellemesi = O.every(r => K.has(r.id) ? sayac[r.id] === 120 : !sayac[r.id]) && K.size >= 2 && K.size < O.length;
+    const olc = []; for (let i = 0; i < 180; i++) { const t0 = performance.now(); Dunya.adim({ sag: i % 60 < 30, sol: i % 60 >= 30, zipla: i % 40 === 0, ziplaBasili: true }); Game.draw(); olc.push(performance.now() - t0); }
+    olc.sort((a, b) => a - b); window.__dunyaOlcu.buyukOda = { ort: +(olc.reduce((a, b) => a + b, 0) / olc.length).toFixed(2), p95: +olc[Math.floor(olc.length * 0.95)].toFixed(2), varlik: Dunya.varliklar.length };
+    R.buyuk_oda_60fps = window.__dunyaOlcu.buyukOda.p95 < 16.7 && Dunya.aktif.h * TS >= VH * 3;
+    Dunya.varliklar = [];
+
     // 13) harita: yalnız gezilen odalar
-    Game.save.dunya.rooms = { kenar: true, kamp: true };
+    Game.save.world.rooms = { kenar: true, kamp: true };
     Dunya.harita = true; let hataYok = true; try { Game.draw(); } catch (e) { hataYok = false; }
     Dunya.harita = false;
     R.harita_cizilir = hataYok;
-    const gez = Object.keys(Game.save.dunya.rooms);
-    R.harita_gezilmeyen_bos = gez.length === 2 && !Game.save.dunya.rooms.sisli_gecit;
+    const gez = Object.keys(Game.save.world.rooms);
+    R.harita_gezilmeyen_bos = gez.length === 2 && !Game.save.world.rooms.sisli_gecit;
     // 14) tek kahraman: arkadaşlar yanında yürümez; açılış ara sahnesi, telsiz, kamp
-    Game.save.dunya = Dunya.yeniDurum(); Dunya.baslat(); kare(1);
+    Game.save.world = Dunya.yeniDurum(); Dunya.baslat(); kare(1);
     R.acilis_sahnesi_baslar = !!Sahne.aktif && Dunya.p.kilit && Sahne.aktorler.length === 3;
     Dunya.testSahneBitir(); kare(260);
     R.acilis_sonrasi_yalniz_lider = !Sahne.aktif && !Dunya.p.kilit && Sahne.aktorler.length === 0 && Dunya.d.state.gorulen.acilis === true;

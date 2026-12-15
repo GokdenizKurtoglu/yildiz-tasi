@@ -7,10 +7,14 @@
    - Okunamayan (bozuk) ya da bu koddan yeni sürümlü kayıt atılmaz: ham metni karantina anahtarına kopyalanır, sonra temiz kayıtla devam edilir.
    - Göçten önce ham kayıt `<anahtar>-yedek-v<eski sürüm>` anahtarına yedeklenir.
    - Bilinmeyen alanlar korunur (başka modüllerin alanları: mem, npc, rel, flags...). Bilinen alanların türü bozuksa varsayılana döner.
+   - 3 kayıt yuvası (GDD > 11): 1. yuva `yildiz-tasi-v3` (eski anahtar, geriye uyumlu), 2-3. yuva `yildiz-tasi-v3-yuva<n>`.
+     Seçili yuva `yildiz-tasi-yuva` anahtarında. Bütün kayıt (eski oyun + dünya) yuvaya aittir.
    Göç eklemek: SAVE_VER'i bir artır, `Kayit.GOC[eski]` = (kayıt) => yeni kayıt yaz, test/kayit.js'e durum ekle. */
-const SAVE_KEY = 'yildiz-tasi-v3', SAVE_VER = 1;
+const SAVE_KEY = 'yildiz-tasi-v3', SAVE_VER = 2;
 const Kayit = {
-  KEY: SAVE_KEY, VER: SAVE_VER,
+  VER: SAVE_VER, YUVA_SAYISI: 3, YUVA_ANAHTAR: 'yildiz-tasi-yuva', yuva: 1,
+  anahtar(n) { return n === 1 ? SAVE_KEY : SAVE_KEY + '-yuva' + n; },
+  get KEY() { return this.anahtar(this.yuva); },
   ESKI: 'yildiz-tasi-v2',
   ARSIV: 'yildiz-tasi-arsiv-v2',
   KARANTINA: 'yildiz-tasi-karantina-',
@@ -23,6 +27,11 @@ const Kayit = {
   /* sürüm n → n+1 dönüşümleri. 0: sürüm alanı olmayan v3 kaydı (geliştirme sırasında yazılmış olabilir). */
   GOC: {
     0: s => s,
+    1: s => {                                    // dünya prototipi: save.dunya → save.world (ROADMAP 2.5); içerik Dunya.durumOnar'da onarılır
+      if (s.dunya && !s.world) s.world = s.dunya;
+      delete s.dunya;
+      return s;
+    },
   },
   zaman() { return new Date().toISOString().replace(/[:.]/g, '-'); },
   karantinaya(neden, ham) {
@@ -108,4 +117,18 @@ const Kayit = {
     return s;
   },
   yaz(s) { s.ver = this.VER; return this.store.set(this.KEY, JSON.stringify(s)); },
+  /* yuvalar */
+  yuvaOku() { const n = parseInt(this.store.get(this.YUVA_ANAHTAR), 10); return n >= 1 && n <= this.YUVA_SAYISI ? n : 1; },
+  yuvaSec(n) { this.yuva = Math.max(1, Math.min(this.YUVA_SAYISI, n | 0)); this.store.set(this.YUVA_ANAHTAR, String(this.yuva)); return this.yukle(); },
+  /* yuva özeti: ham kaydı okur, hiçbir şey yazmaz, göç etmez */
+  ozet(n) {
+    const ham = this.store.get(this.anahtar(n));
+    if (ham === null) return { bos: true };
+    let s; try { s = JSON.parse(ham); } catch (_) { return { bozuk: true }; }
+    if (!s || typeof s !== 'object') return { bozuk: true };
+    const w = s.world || s.dunya || null;
+    return { bos: false, dunya: !!w, oda: w && w.kayit ? w.kayit.oda : null, odaSayisi: w ? Object.keys(w.rooms || w.gezilen || {}).length : 0,
+      adlar: w && Array.isArray(w.adlar) ? w.adlar.length : 0, zaman: w && w.zaman || null, adim: typeof s.step === 'number' ? s.step : 0 };
+  },
 };
+Kayit.yuva = Kayit.yuvaOku();

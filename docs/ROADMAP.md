@@ -13,7 +13,7 @@ Her aşamanın sonunda kullanıcı onayı. Oturum sayıları kaba tahmindir (bir
 |---|---|---|---|
 | 2.1 | Başsız test koşucusu `test/run.mjs` (mevcut testler + ekran görüntüsü + FPS; **kullanıcı onayladı**) | M | Tek komutla bütün eski testler geçer, rapor dosyası çıkar |
 | 2.2 | Kayıt sürümleme: `yildiz-tasi-v3`, `ver`, göç zinciri, eski kayıt arşivi (seçilen seçeneğe göre) | M | Eski kayıt hiç değişmeden yedekte duruyor; eski/yeni/bozuk kayıt testleri geçer |
-| 2.3 | Kanca altyapısı (`Play.hooks`): yeni sistemler sarma yerine kanca kaydı | M | Yeni sistemler sarmasız eklenir; eski akış testleri geçer |
+| 2.3 | ~~Kanca altyapısı (`Play.hooks`)~~ → **eski oyunun emeklilik planı** (`ESKI_OYUN_EMEKLILIK.md`; yeni dünya ayrı çalışma zamanı) | M | Yeni sistemler `Play`'e eklenmiyor; eski akış testleri geçer |
 | 2.4 | Oda formatı (değişken boyut ızgara + bağlantılar), oda geçişi, dikey kamera | M | 6-8 odalık gri kutu Orman parçasında yatay ve dikey geçiş, kamera sınırları doğru |
 | 2.5 | Dünya durumu modülü (`world.rooms`, `world.gates`, `world.state`, `fate`, `fac`, `rupt`, `shards`) | M | Kayda yazılır, yeniden açılınca korunur (test) |
 | 2.6 | Harita ekranı (Merve'nin haritası: gezilen odalar, kapı simgeleri, konum) | M | Gri kutuda gezilen odalar çiziliyor, gezilmeyenler boş |

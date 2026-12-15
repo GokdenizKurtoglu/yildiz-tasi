@@ -178,11 +178,12 @@ if (which.includes('shots')) {
     await ev(`(Input.clear(), 1)`);
     await sh('22_diyalog', `(Dunya.testBaslat('kayin_dal'), Dunya.soyle(ORMAN.metin.fener), 1)`, 1500);
     await ev(`(Dunya.yazi = null, Dunya.kuyruk = [], 1)`);
-    await sh('23_acilis_sahnesi', `(Game.save.dunya = Dunya.yeniDurum(), Dunya.baslat(), Dunya.adim(), 1)`, 1400);
+    await sh('23_acilis_sahnesi', `(Game.save.world = Dunya.yeniDurum(), Dunya.baslat(), Dunya.adim(), 1)`, 1400);
     await ev(`(Dunya.testSahneBitir(), Sahne.sifirla(), 1)`);
     await sh('24_telsiz', `(Dunya.testBaslat('kayin_dibi'), Telsiz.soyle(ORMAN.odalar.kayin_dibi.telsiz), 1)`, 1200);
     await sh('25_kamp_esref', `(Telsiz.sifirla(), Dunya.testBaslat('kayin_dal', { sifirla: true }), Object.assign(Dunya.p, { x: 27 * TS, y: 12 * TS - 30 }), Dunya.kameraAni(), 1)`, 900);
     await ev(`(Sahne.sifirla(), Telsiz.sifirla(), 1)`);
+    await sh('26_kayit_yuvasi', `(YuvaEkrani.ac(), 1)`, 600);
   }
   await ev(`(Game.play = null, Game.toTitle(), 1)`);
 }

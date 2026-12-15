@@ -2,7 +2,8 @@
 // Sahte bir depo kullanır; gerçek localStorage'a dokunmaz (son durum bunu da denetler).
 window.kayitTests = function () {
   const R = {}, gercekOnce = JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)]));
-  const asil = Kayit.store, asilVer = Kayit.VER, asilGoc = Kayit.GOC;
+  const asil = Kayit.store, asilVer = Kayit.VER, asilGoc = Kayit.GOC, asilYuva = Kayit.yuva;
+  Kayit.yuva = 1;
   const depo = (ilk = {}) => {
     const m = new Map(Object.entries(ilk));
     return { m, get: k => m.has(k) ? m.get(k) : null, set: (k, v) => (m.set(k, String(v)), true), keys: () => [...m.keys()] };
@@ -103,10 +104,28 @@ window.kayitTests = function () {
     Game.newGame();
     R.yeni_oyun_notu_korur = !!(Game.save.eskiKayit && Game.save.eskiKayit.arsiv) && D.get('yildiz-tasi-v2') === eskiHam && JSON.parse(D.get(SAVE_KEY)).ver === SAVE_VER;
     Game.save = keepSave;
+
+    // 12) sürüm 1 → 2: dünya prototipinin alanı save.dunya → save.world; eski oyun alanları kalır
+    D = Kayit.store = depo({ [SAVE_KEY]: JSON.stringify({ ver: 1, step: 4, dunya: { ver: 1, gezilen: { kamp: true }, kapilar: {}, adlar: ['saadet'] } }) });
+    o = Kayit.yukle();
+    R.goc_v1_v2_dunya_world = o.ver === 2 && !o.dunya && o.world && o.world.gezilen.kamp === true && o.world.adlar[0] === 'saadet' && o.step === 4 && !!D.get(SAVE_KEY + '-yedek-v1');
+
+    // 13) kayıt yuvaları: üç ayrı anahtar, birbirini ezmez; özet ham kaydı değiştirmez; seçim hatırlanır
+    D = Kayit.store = depo({ [SAVE_KEY]: JSON.stringify({ ver: 2, step: 7, world: { rooms: { kenar: true, kamp: true }, adlar: ['a'], kayit: { oda: 'kamp', x: 1, y: 2 }, zaman: 't1' } }) });
+    o = Kayit.yuvaSec(2); o.step = 2; o.world = { rooms: { kenar: true }, adlar: [] }; Kayit.yaz(o);
+    o = Kayit.yuvaSec(3);
+    R.yuva_bos_temiz = o.step === 0 && !o.world;
+    const y1 = JSON.parse(D.get(SAVE_KEY)), y2 = JSON.parse(D.get(Kayit.anahtar(2)));
+    R.yuvalar_ayri = y1.step === 7 && y2.step === 2 && D.get(Kayit.anahtar(3)) === null && Kayit.anahtar(2) !== SAVE_KEY;
+    const oz1 = Kayit.ozet(1), oz3 = Kayit.ozet(3), onceHam = D.get(SAVE_KEY);
+    R.yuva_ozet = oz1.oda === 'kamp' && oz1.odaSayisi === 2 && oz1.adlar === 1 && oz3.bos === true && D.get(SAVE_KEY) === onceHam;
+    R.yuva_secimi_hatirlanir = D.get(Kayit.YUVA_ANAHTAR) === '3' && Kayit.yuvaOku() === 3;
+    Kayit.yuvaSec(1); R.yuva_1_eski_anahtar = Kayit.KEY === SAVE_KEY && Kayit.yukle().step === 7;
+    D.set(Kayit.YUVA_ANAHTAR, '9'); R.yuva_gecersiz_1e_doner = Kayit.yuvaOku() === 1;
   } catch (e) {
     R.istisna = e.message + ' @ ' + (e.stack || '').split('\n')[1];
   } finally {
-    Kayit.store = asil; Kayit.VER = asilVer; Kayit.GOC = asilGoc;
+    Kayit.store = asil; Kayit.VER = asilVer; Kayit.GOC = asilGoc; Kayit.yuva = asilYuva;
   }
   // gerçek depo hiç değişmedi (ayar anahtarı hariç)
   const simdi = JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)]));

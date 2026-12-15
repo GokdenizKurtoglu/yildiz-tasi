@@ -9,7 +9,7 @@ Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa 
 |---|---|---|---|
 | Phase 0 | Denetim ve yedek | **Bitti** (2026-12-14) | onaylandı (silah değişikliğiyle) |
 | Phase 1 | Yaratıcı yeniden tasarım (GDD, sanat yönü, anlatı, referans analizi, dünya, sütunlar, yol haritası) | **Bitti** (2026-12-15) | onaylandı (Kırık Kut, V2) |
-| Phase 2 | Dünya topolojisi ve keşif prototipi | **sürüyor** (gece oturumu 2026-12-15: 2.1, 2.2, kaba Orman prototipi) | |
+| Phase 2 | Dünya topolojisi ve keşif prototipi | **Bitti (otomatik)** (2026-12-15; tek kahraman geri bildirimi dahil) | onay bekliyor |
 | Phase 3 | Çekirdek oynanış (hareket, savaş, düşman) | başlamadı | |
 | Phase 4 | Anlatı ve dünya sistemleri | başlamadı | |
 | Phase 5 | Bölge üretimi (ilk bölge = dikey dilim, onaylı) | başlamadı | |
@@ -34,6 +34,22 @@ Test: açılış sahnesi bir kez ve kontrol geri gelir; telsiz oyunu durdurmaz; 
 Mete ekipte değilse açılmaz; yüz yüze konuşma yalnız sahnede (metin taraması); takipçi yok.
 Durum: **bitti.** `dunya` 70/70, bütün takımlar geçti.
 
+### Adım 2: Phase 2'nin kalanı
+Plan: 2.3 kanca altyapısı gerekli mi bak, değilse emeklilik planını yaz; 2.5 hikâye alanları (`fate`, `fac`, `rupt`, `shards`) ve `world`
+(`rooms`, `gates`, `state`) kayıtta; kayıt sürümü 2 (göç: `save.dunya` → `save.world`); 3 kayıt yuvası ve seçim ekranı; 2.9 oda kapsamlı
+varlık güncellemesi + 3 ekranlık odada kare süresi ölçümü.
+Durum: **bitti.**
+- 2.3: **atlandı, gerekçeli** → `docs/ESKI_OYUN_EMEKLILIK.md` (yeni dünya ayrı çalışma zamanı; `Play`'e yeni sistem eklenmiyor; 6 adımlı emeklilik planı).
+- 2.5: `Dunya.hikayeOnar` (akıbet: ekip/ayrildi/rakip/olu/kayip; itibar -100..100; kırılma 0..100; parça sahibi grup/oyuncu/yok). Test: yaz → yeniden aç → aynı;
+  bozuk alan onarılır; yoksa kurulur. Kayıt `SAVE_VER` 2; sürüm 1 kaydı (ve gece prototipinin `dunya` alanı) göçle taşınır, öncesi yedeklenir.
+- Kayıt yuvaları: `Kayit.yuvaSec/ozet/yuvaOku`; 1. yuva eski anahtar (`yildiz-tasi-v3`), 2-3. yuva `-yuva2/3`. Ana menü > Fısıltı Ormanı → yuva ekranı.
+  Test: yuvalar birbirini ezmez, özet hiçbir şey yazmaz, seçim hatırlanır, geçersiz seçim 1'e döner.
+- 2.9: `Dunya.varliklar` yalnız etkin oda + komşularında güncellenir (test: 7 odada 84 sahte varlık, yalnız komşular sayıldı). Kayın Gövdesi
+  (22x36 karo, 3,2 ekran) 84 varlıkla 180 kare: p95 ölçümü `test/cikti/rapor.json` > dunya; bütçenin çok altında.
+
+**Phase 2 kapanışı (otomatik):** 2.1-2.9 bitti (2.3 gerekçeli atlandı). Prototipte 7 oda, harita, fener kapısı, çağrı noktası, kestirme,
+erişilebilirlik araması, dünya ve hikâye durumu, 3 yuva. Kullanıcı onayı bekliyor.
+
 ## OTOMATİK KARARLAR (Phase 2 sonu + Phase 3)
 
 Her karar: ne · neden · alternatif · geri alma.
@@ -47,6 +63,12 @@ Her karar: ne · neden · alternatif · geri alma.
 3. **Dörtlü hikâyede bilerek ayrılır** (açılış sahnesi): ayrı yollar kimin neyi gördüğünü ve sakladığını belirler; ihanet sistemi bundan beslenir.
    Eşref kamp konuşmasında Eftu'nun paketine ilk kez ima eder (NARRATIVE > 4.1: Eşref 1. perdede fark edip susar).
 4. **Dünya durumu adları:** `gezilen/kapilar/gorulen` → `rooms/gates/state` (ROADMAP 2.5'in adları). Gece prototipinin kaydı kendiliğinden taşınır (test).
+5. **Kanca altyapısı (2.3) yapılmadı**, yerine eski oyunun emeklilik planı (`docs/ESKI_OYUN_EMEKLILIK.md`). Neden: yeni sistemler `Play`'e eklenmiyor.
+   Alternatif: kancaları yine de yazmak (emekliye ayrılacak koda yatırım). Geri alma: yok (kod eklenmedi).
+6. **Kayıt sürümü 2 ve `save.world`:** dünya alanı `dunya` → `world`; hikâye alanları kaydın üst düzeyinde (GDD > 9 tablosu). Alternatif: hepsini `world` içinde
+   tutmak (GDD tablosuyla çelişir). Geri alma: Adım 2 commit'i (göç geri alınırsa `world` alanı bilinmeyen alan olarak korunur, kayıp olmaz).
+7. **Yuvalar bütün kaydı kapsar** (eski oyun + dünya); 1. yuva eski anahtar. Neden: geriye uyum, tek kayıt nesnesi. Alternatif: yalnız dünya için yuva
+   (eski oyun ayrı) — eski oyun emekliye ayrılacağı için gereksiz karmaşa.
 
 ## GECE RAPORU (2026-12-15 gecesi; sabah okumak için)
 
