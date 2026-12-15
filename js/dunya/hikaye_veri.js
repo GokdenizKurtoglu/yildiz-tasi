@@ -31,6 +31,8 @@ const HIKAYE_VERI = {
       satirlar: [['eftu', 'Kuzeyde bir asker kaçıyor. Silahsız, tek başına. Senin işin mi?'], ['goko', 'Bıraktım.'], ['eftu', 'Kont onu bırakmaz. Bunu bil.']] },
     { id: 'borazan_esref', kanal: 'telsiz', tetik: 'olay:borazan',
       satirlar: [['esref', 'Bir borazan duydum. Saray borazanı. Teorik olarak ormanda Saray yok.'], ['goko', 'Teorik olarak.']] },
+    { id: 'mete_infaz', kanal: 'telsiz', tetik: 'olay:muhafiz_infaz',
+      satirlar: [['mete', 'Biri yalvardı. Adını söyledi. Sonra sustu.'], ['mete', 'Göko... o sen miydin?'], ['goko', 'Asker mızrağını bırakmamıştı, arkamı dönsem saplayacaktı, başka yolu yoktu.'], ['mete', 'Hı.']] },
     /* rastgele telsizler (tetik yok; en az HIKAYE_AYAR.telsiz.bosluk arayla; öncelik sırası) */
     { id: 'eftu_saray', kanal: 'telsiz', gerek: ['oda:kamp'],
       satirlar: [['eftu', 'Kuzey yolunda Saray askerleri var. Mühürlü sandık taşıyorlar. Şenlik sandığı gibi.'], ['goko', 'Kaç kişi?'], ['eftu', 'Altı. Dördü uyanık.']] },
@@ -42,6 +44,10 @@ const HIKAYE_VERI = {
       satirlar: [['mete', 'Göko. Burada biri bir ad söylüyor. Durmadan.'], ['goko', 'Seninki mi?'], ['mete', 'Değil. Keşke olsaydı.']] },
     { id: 'eftu_donus_soru', kanal: 'telsiz', kosul: ['ad>=1'],
       satirlar: [['eftu', 'Göko... Merve\'yi bulunca hemen köye mi dönüyoruz?'], ['goko', 'Neden?'], ['eftu', 'Sordum sadece.']] },
+    { id: 'mete_mesafe', kanal: 'telsiz', gerek: ['olay:muhafiz_infaz'], kosul: ['iliski:bag:goko-mete.korku>=15'],
+      satirlar: [['mete', 'Telsizi açık tutuyorum. Ama konuşmak istemiyorum, Göko. Bir süre.']] },
+    { id: 'mete_yakin', kanal: 'telsiz', gerek: ['olay:ilk_bagisla'], kosul: ['iliski:bag:goko-mete.guven>=60'],
+      satirlar: [['mete', 'Göko. Sana bir şey diyeceğim. Telsizde değil.'], ['goko', 'Ne?'], ['mete', 'Sonra. Yüz yüze.']] },
     /* kamp konuşmaları (kayıt fenerinin başında; kim: bekleyen arkadaş, oda: hangi fener) */
     { id: 'kamp_esref', kanal: 'kamp', kim: 'esref', oda: 'kayin_dal', oncelik: 1,
       satirlar: [
@@ -70,6 +76,8 @@ const HIKAYE_VERI = {
     { re: /borazan/i, gerek: ['olay:borazan'] },
     { re: /Burada biri bir ad söylüyor/i, gerek: ['kapi:sisli_gecit_C'] },
     { re: /Merve'yi bulunca/i, gerek: ['ad>=1'] },
+    { re: /yalvardı|o sen miydin|konuşmak istemiyorum/i, gerek: ['olay:muhafiz_infaz'] },
+    { re: /Telsizde değil/i, gerek: ['olay:ilk_bagisla'] },
   ],
 
   /* ---------------- kahramanlar arası bağ: başlangıç (4.3) ---------------- */
@@ -85,5 +93,14 @@ const HIKAYE_VERI = {
   /* ---------------- olay etkileri ----------------
      fac: itibar · rupt: kırılma · iliski: { anahtar: { guven, korku, borc } } · kir: [[anahtar, boyut, tavan, onaranOlay]]
      npc: { id: durum } · kanit · akce · yagSise · dunya: world.state bayrağı · koy: köy sayaçları */
-  etki: {},
+  etki: {
+    ilk_bagisla: { iliski: { 'bag:goko-mete': { guven: 5 } } },
+    ilk_bitir: { iliski: { 'bag:goko-mete': { korku: 5 } } },
+    ilk_birak: { iliski: { 'bag:eftu-goko': { guven: 4 } }, fac: { saray: 3 } },
+    /* teslim olmuş askeri öldürmek: Mete adını duyar. Göko'yla bağında güven kalıcı olarak 45'e kilitlenir (onaran yok). */
+    muhafiz_infaz: { iliski: { 'bag:goko-mete': { korku: 15, guven: -10 } }, kir: [['bag:goko-mete', 'guven', 45, null]], fac: { saray: -10, bekciler: 3 }, rupt: { mete: 8 } },
+    /* Eftu el izini bulup yalan söyledi: suçluluk kırılmasını büyütür */
+    eftu_kuzey_bitti: { rupt: { eftu: 8 } },
+    borazan: {},
+  },
 };

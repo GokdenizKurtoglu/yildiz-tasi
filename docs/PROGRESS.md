@@ -158,6 +158,12 @@ Test: rastgele durumlarda seçilen her replik gerek listesini sağlar; **gönder
 ekipte olmayan arkadaş konuşmaz; tek seferlik bir kez; öncelik sırası.
 Durum: **bitti.** `anlati` 25/25 (400 rastgele durumda 4333 aday replik, gönderme hatası 0). Orman'ın bütün telsiz ve kamp satırları havuzda.
 
+### Adım 4.3: ilişki boyutları
+Plan: `Iliski` (Güven/Korku/Borç; NPC anahtarı lider–NPC, `bag:a-b` iki kahraman arası; başlangıç bağları veride); kalıcı bozulma (`kir`: tavan,
+onaranOlay yoksa kalıcı); tavır (dost/düşman/korkar/borçlu/mesafeli); bağ etkin kırılmayı bastırır; olay etkileri veriden.
+Test (eski `relTests`'in yeni dünya sürümü): sınır, simetri, kalıcı kilit, anlamlı eylemle onarım, tavır, bağ→kırılma, olayın kalıcı izi, kayıtta korunma.
+Durum: **bitti.** `anlati` takımı 39/39 (ilişki 14 ölçüt dahil).
+
 ## OTOMATİK KARARLAR (Phase 4)
 
 Her karar: ne · neden · alternatif · geri alma.
@@ -172,6 +178,12 @@ P4-3. **Aynı olayın birden çok hâli** (ör. Kayın Dibi telsizi: üçü de e
 P4-4. **Yeni telsiz tepkileri** (Mete'nin sırrına bağlı): ilk sisli öldürülünce Mete "biri bir ad söyledi, sonra sustu" der; ilk bağışlamada "uyanmak gibi".
    Teslim olan muhafız bırakılınca Eftu "Kont onu bırakmaz" der; borazanda Eşref. Neden: arkadaşlar uzakta ama oyuncunun kararını duyuyor; Mete'nin ölüleri
    duyması sır olarak büyüyor. Geri alma: `HIKAYE_VERI.tepki` (`mete_ilk_olum`, `mete_ilk_bagis`, `eftu_asker`, `borazan_esref`).
+P4-5. **Teslim olmuş askeri öldürmek kalıcı iz bırakır:** Mete adını telsizde duyar ("o sen miydin?"), Göko uzun bir yalanla cevap verir; Göko–Mete
+   bağında Güven kalıcı olarak 45'e kilitlenir (onaran olay yok), Korku +15, Mete'nin kırılması +8, Saray itibarı −10. Neden: yönerge "bazı ilişkiler
+   kalıcı bozulur"; teslim olana kıymak oyunun en net "geri alınamaz" kararı. Alternatif: onarılabilir kilit. Geri alma: `HIKAYE_VERI.etki.muhafiz_infaz`.
+P4-6. **Kahramanlar arası başlangıç bağları:** Göko–Mete en yüksek (55), Eftu–Eşref en düşük (10: Eşref paketi fark etti, susuyor), Eftu Göko'ya borçlu
+   (Göko bir kez borcunu ödemiş). Bağ, liderin arkadaşının kırılmasını en çok 15 puan bastırır. Geri alma: `HIKAYE_VERI.bag`, `HIKAYE_AYAR.kirilma`.
+P4-7. **Eftu'nun Kuzey Yolu yalanı kırılmasını +8 artırır** (suçluluk). Geri alma: `HIKAYE_VERI.etki.eftu_kuzey_bitti`.
 
 ## OTOMATİK ÇALIŞMA (Phase 2 sonu + Phase 3; gözetimsiz, 2026-12-15)
 

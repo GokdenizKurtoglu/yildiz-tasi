@@ -535,6 +535,7 @@ const Dunya = {
     if (nasil === 'bagisla') { const S = ORMAN.metin.bagislandi; this.soyle(S[st.merhamet.bagisla % S.length], () => Anlati.olay(ilk)); }
     else if (nasil === 'birak') this.soyle(ORMAN.metin.birakildi, () => Anlati.olay(ilk));
     else if (e.T.aile === 'sisli') Anlati.olay(ilk);
+    else if (e.teslimdi) Anlati.olay('muhafiz_infaz', { id: e.id });          // teslim olmuş bir askeri öldürmek (kalıcı iz bırakır)
     this.kaydet();
   },
   /* testi patlaması ve sarmaşık kesme: çatlak duvar / kalın sarmaşık */

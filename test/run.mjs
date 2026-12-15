@@ -57,7 +57,7 @@ const SUITES = {
   kayit: { ad: 'Kayıt sürümleme ve göç', file: 'kayit', run: `kayitTests()`, check: allTrue },
   dunya: { ad: 'Oda tabanlı dünya prototipi', file: 'dunya', run: `dunyaTests()`, check: allTrue },
   savas: { ad: 'Savaş, düşman, merhamet (Phase 3)', file: 'savas', run: `savasTests()`, check: allTrue },
-  anlati: { ad: 'Tepki havuzu, ilişki, telsiz (Phase 4)', file: 'anlati', run: `anlatiTests()`, check: allTrue },
+  anlati: { ad: 'Tepki havuzu, ilişki, telsiz (Phase 4)', file: 'anlati', run: `Object.assign(anlatiTests(), iliskiTests())`, check: allTrue },
   sim: {
     ad: 'Bot (bilgi amaçlı; bulmaca ve boss çözmez)', info: true,
     run: `(Game.instant = true, Game.trans = null, simAll())`,

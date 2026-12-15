@@ -184,7 +184,7 @@ class Dusman {
     D.dusmanOldu(this, nasil);
   }
   /* Bitir (sisli ya da teslim olmuş muhafız) */
-  bitir(D) { this.ol(D, 'bitir'); }
+  bitir(D) { if (this.durum === 'teslim') this.teslimdi = true; this.ol(D, 'bitir'); }
   /* Bağışla: sisli, köylüye döner; yüzünü ve adını hatırlar, gider. Köyde bir pencere yanar (dünya durumu). */
   bagisla(D) {
     this.canli = false; this.durumAyarla('bagislandi');

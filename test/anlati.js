@@ -134,3 +134,45 @@ window.anlatiTests = function () {
       && bozuk.hikaye.perde === 1 && bozuk.hikaye.bilinmeyen === 'kalsin' && n.length >= 4;
   });
 };
+
+/* 4.3 ilişki boyutları (relTests'in yeni dünya sürümü) */
+window.iliskiTests = function () {
+  return hikayeKorumali((R, { yeni, telsizBitir }) => {
+    yeni('kenar');
+    const A = HIKAYE_AYAR.iliski;
+    R.iliski_bag_simetrik = Iliski.anahtar('goko', 'mete') === Iliski.anahtar('mete', 'goko') && Iliski.bag('mete', 'goko').guven === HIKAYE_VERI.bag['goko-mete'].guven;
+    R.iliski_uc_boyut = ['guven', 'korku', 'borc'].every(b => typeof Iliski.bag('eftu', 'goko')[b] === 'number') && Iliski.bag('eftu', 'goko').borc === 10;
+    Iliski.degis('deneme', { guven: 500, korku: -500 });
+    R.iliski_sinirlanir = Iliski.al('deneme').guven === A.max && Iliski.al('deneme').korku === A.min;
+    // kalıcı bozulma ve onarım
+    Iliski.kir('deneme', 'guven', 20, null); Iliski.degis('deneme', { guven: 50 });
+    R.iliski_kalici_kilit = Iliski.al('deneme').guven === 20 && Iliski.kilitli('deneme', 'guven');
+    Anlati.olay('baska_bir_sey');
+    R.iliski_kalici_kilit_baska_olayla_kalkmaz = Iliski.kilitli('deneme', 'guven');
+    Iliski.kir('onarilir', 'guven', -10, 'ozur_diledi'); Iliski.degis('onarilir', { guven: 40 });
+    const once = Iliski.al('onarilir').guven; Anlati.olay('ozur_diledi'); Iliski.degis('onarilir', { guven: 40 });
+    R.iliski_anlamli_eylemle_onarilir = once === -10 && !Iliski.kilitli('onarilir', 'guven') && Iliski.al('onarilir').guven > 0;
+    // tavır
+    const tv = (d) => { Iliski.al('t').guven = d.g || 0; Iliski.al('t').korku = d.k || 0; Iliski.al('t').borc = d.b || 0; return Iliski.tavir('t'); };
+    R.iliski_tavir = tv({ g: 50 }) === 'dost' && tv({ g: -50 }) === 'dusman' && tv({ k: 50, g: 50 }) === 'korkar' && tv({ b: 40 }) === 'borclu' && tv({}) === 'mesafeli';
+    // bağ kırılmayı bastırır; kilit bastırmayı da sınırlar
+    Game.save.rupt.mete = 50;
+    const e1 = Kirilma.etkin('mete'); Iliski.bag('goko', 'mete').guven = 0; const e2 = Kirilma.etkin('mete');
+    R.bag_kirilmayi_bastirir = e1 < e2 && e2 === 50 && e1 >= 50 - HIKAYE_AYAR.kirilma.bagTavan;
+    // olay: teslim olmuş askeri öldürmek → Mete bağında kalıcı kilit, Saray itibarı düşer, Mete'nin telsizi
+    yeni('kenar');
+    const fac0 = Game.save.fac.saray, r0 = Kirilma.ham('mete');
+    Dunya.dusmanOldu({ T: { aile: 'muhafiz' }, id: 'kamp_1', teslimdi: true }, 'bitir'); telsizBitir();
+    const B = Iliski.bag('goko', 'mete');
+    R.infaz_kalici_iz = Anlati.oldu('muhafiz_infaz') && B.kilit.guven && B.kilit.guven.o === null && B.guven <= 45 && B.korku >= 15;
+    R.infaz_itibar_ve_kirilma = Game.save.fac.saray === fac0 - 10 && Kirilma.ham('mete') === r0 + 8;
+    R.infaz_mete_telsizi = Anlati.h.said.mete_infaz === 1;
+    Iliski.degis(Iliski.anahtar('goko', 'mete'), { guven: 100 });
+    R.infaz_sonrasi_guven_tavanda = Iliski.bag('goko', 'mete').guven === 45;
+    // ilişkiye bağlı telsiz: korku yüksekse mesafe repliği uygun, yakınlık repliği değil
+    R.iliskiye_gore_telsiz = Tepki.adaylar('telsiz').some(x => x.id === 'mete_mesafe') && !Tepki.adaylar('telsiz').some(x => x.id === 'mete_yakin');
+    // kayıtta korunur
+    Dunya.kaydet(); const geri = Kayit.yukle();
+    R.iliski_kayitta = geri.hikaye.iliski['bag:goko-mete'].kilit.guven.t === 45;
+  });
+};
