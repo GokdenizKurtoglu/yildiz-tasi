@@ -8,7 +8,7 @@ Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa 
 | Aşama | Konu | Durum | Onay |
 |---|---|---|---|
 | Phase 0 | Denetim ve yedek | **Bitti** (2026-12-14) | onaylandı (silah değişikliğiyle) |
-| Phase 1 | Yaratıcı yeniden tasarım (GDD, sanat yönü, anlatı, referans analizi, dünya, sütunlar, yol haritası) | başlamadı | |
+| Phase 1 | Yaratıcı yeniden tasarım (GDD, sanat yönü, anlatı, referans analizi, dünya, sütunlar, yol haritası) | **Belgeler hazır** (2026-12-15) | bekliyor (5 karar açık) |
 | Phase 2 | Dünya topolojisi ve keşif prototipi | başlamadı | |
 | Phase 3 | Çekirdek oynanış (hareket, savaş, düşman) | başlamadı | |
 | Phase 4 | Anlatı ve dünya sistemleri | başlamadı | |
@@ -33,11 +33,30 @@ Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa 
 - [x] Kökteki `CLAUDE.md` yeniden tasarım bölümüyle oluşturuldu (kaynak taslak `docs/CLAUDE_MD_TASLAK.md`)
 - [x] Kullanıcı kararı: altı silah korunmuyor; yönerge Bölüm 12, CLAUDE.md, günlük ve denetim belgesi buna göre düzeltildi
 
+## Phase 1 teslimleri
+
+- [x] Soru turları (4 tur) ve kullanıcı kararları → `GELISTIRME_GUNLUGU.md` > Oturum 12
+- [x] `docs/REFERENCE_GAME_ANALYSIS.md` (6 oyun, kaynaklı)
+- [x] `docs/CORE_GAMEPLAY_PILLARS.md` (7 sütun + karar kuralları)
+- [x] `docs/NARRATIVE_DIRECTION.md` (3 öncül, ortak iskelet, dört lider katmanı ve kesişme tablosu, akıbetler, sonlar, iş yükü)
+- [x] `docs/WORLD_DESIGN.md` (üç katlı vadi, 7 bölge + gizli, kapılar, harita, dikey dilim planı)
+- [x] `docs/GAME_DESIGN_DOCUMENT.md` (karakter sistemi, 3 silah seti, savaş, düşman, boss, hafıza, ekonomi, kayıt)
+- [x] `docs/ART_DIRECTION.md` + `docs/sanat/` (32 renkli palet, kodla çizilmiş örnek sahne, üretici betik; ses yönü)
+- [x] `docs/ASSET_NEEDS.md`
+- [x] `docs/ROADMAP.md` + `OYUN_PLANI.md` özeti
+- [x] Ücretsiz kota kuralı `CLAUDE.md`'ye ve sanat yönüne eklendi
+
 ## Kullanıcı onayı bekleyen kararlar
 
-1. Başsız test koşucusunun (`docs/test_kosucu_taslak.mjs`) `test/run.mjs` olarak projeye alınması (Phase 2'nin ilk adımı önerisi).
+1. **Hikâye öncülü:** A "Işık Unutturur" (önerim) / B "Kut Kavgası" / C "Yarım Kalan Dörtlü" (NARRATIVE > 3)
+2. **Silah seti:** 1 "Miras ve Zanaat" (önerim) / 2 "Barut ve Demir" / 3 "Kıymık Büyüsü" (GDD > 5.3)
+3. **Para birimi:** Akçe (önerim) / Kor / Takas (GDD > 10)
+4. **Eski kayıtlar:** Arşivle (önerim) / Göç et / Sıfırla (GDD > 11)
+5. **A seçilirse büyük ihanet:** Tolga Hoca (önerim) / Kontes Peçe; ayrıca "Melisa'nın Bahçesi" adı, küfür kuralı (NARRATIVE > 11)
+6. Sanat örneği ve palet onayı; isteğe bağlı 1 pixellab portre denemesi (ART > 11)
+7. Başsız test koşucusunun `test/run.mjs` olarak alınması (ROADMAP 2.1)
 
 ## Sıradaki adım
 
-Phase 1, kullanıcı başlatınca. İlk iş kullanıcıya kısa soru turları (hikâye öncülü, mevcut karakterlerin rolü ve akıbeti,
-ton sınırları, mevcut oyunda sevilen/sevilmeyenler, **silahların yeni hâli, sayısı ve silah sisteminin korunup korunmayacağı**), sonra belgeler.
+Kullanıcı Phase 1 belgelerini inceleyip yukarıdaki kararları verir. Seçilen öncül A değilse NARRATIVE ve WORLD'deki "A'ya özel" satırlar yeniden yazılır.
+Onaydan sonra Phase 2, ilk iş `test/run.mjs` (ROADMAP 2.1).

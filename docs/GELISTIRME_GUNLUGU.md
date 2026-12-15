@@ -459,12 +459,50 @@ oluşturuldu, `CLAUDE.local.md` `.gitignore`'a eklendi, README'deki belge yollar
 `yeniden-tasarim` dalına commit edildi. Push kullanıcı isteğiyle yapılmadı (gh kurulu, giriş yapılmamış).
 2026-12-15: kullanıcı GitHub'a giriş yaptı; `yeniden-tasarim` dalı ve `pre-redesign` etiketi push edildi. `main` (yayındaki oyun) değişmedi.
 
+### Oturum 12 (2026-12-15): Phase 1, yaratıcı yeniden tasarım belgeleri
+Kullanıcı Phase 0'ı onayladı ve Phase 1'i başlattı. Önce soru turları, sonra belgeler. **Oyun koduna (`js/`, `index.html`) dokunulmadı.**
+
+**Kullanıcı kararları (4 soru turu + yazılı cevaplar):**
+- Öncül: soru turunda "A + karışım" seçildi; yazılı cevapta "araştır, 2-3 öncül sun" denildi. Çelişki soruldu → **2-3 öncül sunulacak, A dahil**; seçim kullanıcıda.
+- Ton: karanlık ama korku değil; gizem, macera, aksiyon, ihanet. Eski "ponçik" havadan hiçbir şey kalmaz; **pastel hiçbir katmanda kullanılmaz**
+  (fikir havuzundaki "eski oyun = yalan katman" fikri bu yüzden bırakıldı). Mizah kuru, karakterden.
+- 16+; dörtlü 18-19 yaş. Ölüm paketi **Bedelli**; Mert'in ölümü önlenebilir; Merve asla ölmez.
+- Karakter sistemi: **lider + bağlamsal yardım**; lider oyun başında seçilir, diğer üçü hikâyenin merkezinde ve ara ara oynanır.
+  Ortak omurga + her lider için kişisel katman; **aşamalı**: önce Göko'nun yolu, diğer üç katman sonra. İş yükü bildirildi (hikâye ~2x, proje ~1,3-1,4x).
+- Silah: **İmza + Araç** sistemi; kullanıcı ayrıca 2-3 silah seti istedi (GDD > 5.3'te). Lanetli Kıymık: evet.
+- Ölçek orta; dikey dilim Fısıltı Ormanı; Türk mitolojisi esini evet; tuhaf sonlar evet (5-15); **avokado para birimi kaldırıldı**.
+- Tolga Hoca ve Mert yan karakter, rolleri değişebilir/küçülebilir.
+- Üretim araçları: yalnız ücretsiz kota (pixellab ~40 üretim, elevenlabs ayda 10.000 kredi), para ödenmeyecek; asıl yöntem kodla çizim ve kodla ses;
+  her üretimden önce ne, kaç adet, kalan haktan ne kadar gideceği sorulur. `CLAUDE.md`'ye işlendi.
+
+**Tamamlanan işler:** kısa web araştırması (referans oyunlar, ihanet/gizem anlatı yapıları, karanlık palet ve dithering); yedi Phase 1 belgesi,
+`ROADMAP.md`, kodla üretilmiş görsel örnek (iki düzeltme turuyla: dithering kafes görünümü bantlamayla azaltıldı, Göko'nun orantısı yetişkinleştirildi,
+sisli düşman sisle aynı rampadaydı ve okunmuyordu, koyu silüete çevrildi).
+
+**Değişen dosyalar:** yeni `docs/REFERENCE_GAME_ANALYSIS.md`, `docs/CORE_GAMEPLAY_PILLARS.md`, `docs/NARRATIVE_DIRECTION.md`, `docs/WORLD_DESIGN.md`,
+`docs/GAME_DESIGN_DOCUMENT.md`, `docs/ART_DIRECTION.md`, `docs/ASSET_NEEDS.md`, `docs/ROADMAP.md`, `docs/sanat/ornek_uret.py`, `docs/sanat/ornek_sahne.png`,
+`docs/sanat/palet.png`; düzenlenen `CLAUDE.md` (kota kuralı), `docs/OYUN_PLANI.md` (etkin yol haritası özeti), `docs/PROGRESS.md`, bu günlük.
+Kullanıcının fikir havuzu `docs/Yildiz_Tasi_Beyin_Firtinasi_onemli_notlar.md` belgelerin kaynağı olarak commit'e eklendi.
+
+**Uygulanan sistemler:** yok (Phase 1, belge aşaması).
+
+**Testler:** oyun kodu değişmediği için oyun testleri çalıştırılmadı. Görsel örnek betiği çalıştı (32 renk doğrulaması, PNG çıktıları gözle kontrol edildi).
+Belgeler arası bölüm atıfları kontrol edilip düzeltildi.
+
+**Bilinen hatalar:** yok (kod değişmedi).
+
+**Doğrulanmayanlar:** görsel örneğin oyun motorunda (Canvas) aynı görünmesi ve ışık hesabının oyunda performansı (Phase 2'de ölçülecek); iş yükü ve oturum
+tahminleri kaba; Dan the Man ve Cactus McCoy için geliştirici kaynağı bulunamadı (incelemelere dayanıldı); pixellab/elevenlabs kullanılmadı.
+
+**Kalanlar (kullanıcı kararı bekleyen):** öncül (A/B/C), silah seti (1/2/3), para birimi, eski kayıtlar, A'da büyük ihanetin sahibi, bahçe adı, küfür kuralı,
+sanat örneği onayı, isteğe bağlı 1 pixellab portre denemesi, `test/run.mjs`. Liste: `docs/PROGRESS.md`.
+
 ## Sıradaki adım
 
 **Geçerli (yeniden tasarım):**
-1. Phase 1 (kullanıcı başlatınca): kısa soru turları (hikâye öncülü, mevcut karakterlerin rolü ve akıbeti, ton sınırları, mevcut oyunda
-   sevilen ve sevilmeyenler, silahların yeni hâli ve sayısı, silah sisteminin korunup korunmayacağı), ardından `docs/` altında GAME_DESIGN_DOCUMENT, ART_DIRECTION (+ küçük görsel örnek), NARRATIVE_DIRECTION,
-   REFERENCE_GAME_ANALYSIS, WORLD_DESIGN, CORE_GAMEPLAY_PILLARS, ASSET_NEEDS ve OYUN_PLANI.md'de yeni yol haritası. Oyun koduna dokunulmaz.
+1. Kullanıcı Phase 1 belgelerini inceler ve `docs/PROGRESS.md`'deki açık kararları verir (öncül, silah seti, para birimi, eski kayıtlar, ihanet, sanat örneği).
+2. Öncül A değilse `NARRATIVE_DIRECTION.md` ve `WORLD_DESIGN.md`'deki "A'ya özel" satırlar yeniden yazılır; kararlar belgelere işlenir; Phase 1 onayı.
+3. Onaydan sonra Phase 2: ilk iş başsız test koşucusu `test/run.mjs` (`docs/ROADMAP.md` 2.1), sonra kayıt sürümleme ve oda formatı prototipi.
 
 **Eski "Sıradaki adım" listesi — GEÇERSİZ, tarihçe olarak duruyor** (her maddenin akıbeti `docs/PROJECT_AUDIT.md` > 6):
 

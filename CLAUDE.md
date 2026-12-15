@@ -11,4 +11,4 @@
 - Yedek: büyük değişiklikten önce `yedek/<tarih>_<aşama>/`; doğrulanmış her adımdan sonra açık mesajlı commit; kayıt biçimine dokunmadan önce kayıt yedeği.
 - Çalıştırma: `index.html`'i tarayıcıda aç (derleme yok).
 - Test: `test/*.js` tarayıcıda oyun sayfasına yüklenir. Önce `Game.instant = true; Game.trans = null;`. Fonksiyonlar: `fullFlow(0-3, 'random'|'first'|'last')`, `memTests()`, `npcTests()`, `relTests()`, `feasible(kısım, baş, son)`, `simAll()`. Bu makinede Chrome yok; başsız Edge + CDP koşucusu kullanılır (bkz. `docs/PROJECT_AUDIT.md` > 2).
-- Ücretli araçlar (`pixellab`, `elevenlabs`): üretmeden önce ne ve kaç adet olduğunu söyle, onay bekle.
+- Üretim araçları (`pixellab`, `elevenlabs`): yalnız ücretsiz hak var (pixellab ~40 üretim toplam, elevenlabs ayda 10.000 kredi); para ödenmeyecek. Asıl yöntem kodla piksel çizim ve kodla ses (Web Audio); araçlar yalnız kilit parçalar için. Her üretimden önce ne, kaç adet ve kalan haktan ne kadar gideceğini söyle, onay bekle. Kodla çizimde çocuksu görünümden kaçın: sınırlı karanlık palet, güçlü ışık-gölge, dithering, atmosfer.
