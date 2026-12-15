@@ -7,6 +7,7 @@
 //   node test/run.mjs                 varsayılan takım: flow mem npc rel feas kayit dunya fps shots
 //   node test/run.mjs flow mem        yalnız seçilen takımlar
 //   node test/run.mjs hepsi           varsayılan + sim (bilgi amaçlı bot, yavaş)
+//   node test/run.mjs --ifade "<js>"  ayıklama: test betikleri yüklenir, ifadenin sonucu yazılır
 // Ortam değişkenleri: EDGE (tarayıcı yolu), YT_OUT (çıktı klasörü), YT_PORT (hata ayıklama portu)
 // Çıkış kodu: 0 bütün ölçütler geçti, 1 en az bir ölçüt kaldı ya da konsol hatası var, 2 koşucu hatası.
 import { spawn } from 'node:child_process';
@@ -69,7 +70,7 @@ const SUITES = {
       Game.instant = true; Game.trans = null;
       for (const id of ['1-1', '2-2', '4-3']) { Game.save.lives = 3; Game.levelId = id; Game.sel = 0; Game.startLevel();
         Input.down.set('right', 1); out['kisim_' + id] = ms(240, () => { Game.update(); Game.draw(); }); Input.clear(); }
-      if (window.Dunya && Dunya.testBaslat) { for (const oda of Dunya.testOdalari()) { Dunya.testBaslat(oda); Input.down.set('right', 1);
+      if (typeof Dunya === 'object' && Dunya.testBaslat) { for (const oda of Dunya.testOdalari()) { Dunya.testBaslat(oda); Input.down.set('right', 1);
         out['oda_' + oda] = ms(240, () => { Game.update(); Game.draw(); }); Input.clear(); } }
       Game.toTitle(); return out; })()`,
     check: r => {
@@ -80,7 +81,8 @@ const SUITES = {
   },
 };
 const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'fps', 'shots'];
-let which = process.argv.slice(2);
+const ifadeI = process.argv.indexOf('--ifade'), IFADE = ifadeI >= 0 ? process.argv[ifadeI + 1] : null;   // ayıklama: tek ifade değerlendir, sonucu yaz
+let which = IFADE ? ['-'] : process.argv.slice(2);
 if (!which.length) which = DEFAULT;
 else if (which.includes('hepsi')) which = [...DEFAULT, 'sim'];
 
@@ -126,7 +128,7 @@ const canvasShot = async name => {      // yalnız oyun tuvali, 640x360 (ekran �
 await cmd('Runtime.enable'); await cmd('Log.enable'); await cmd('Page.enable');
 await cmd('Page.navigate', { url: 'file:///' + ROOT + '/index.html' + (process.env.YT_HASH || '') });
 let booted = false;
-for (let i = 0; i < 60 && !booted; i++) { await sleep(250); booted = await ev(`typeof Game === 'object' && Game.scene === 'title' && Game.t > 2`) === true; }
+for (let i = 0; i < 60 && !booted; i++) { await sleep(250); booted = await ev(`typeof Game === 'object' && Game.t > 2`) === true; }
 
 const rapor = { tarih: new Date().toISOString(), takimlar: which, boot: null, sonuc: {}, sureler: {}, goruntuler: [], hatalar: [], loglar: [] };
 const t0 = Date.now();
@@ -140,6 +142,7 @@ const files = ['bot', 'feasible', 'flow', 'memory', 'npc', 'iliski', 'kayit', 'd
 for (const f of files) { const r = await ev(readFileSync(`${ROOT}/test/${f}.js`, 'utf8') + ';"ok"'); if (r !== 'ok') rapor.hatalar.push(`test/${f}.js yüklenemedi: ${JSON.stringify(r)}`); }
 await ev(`Sound.muted = true; 1`);
 
+if (IFADE) { const r = await ev(IFADE); console.log(JSON.stringify(r, null, 1).slice(0, 20000)); if (errors.length) console.log('Konsol:', errors); finish(0); await sleep(5000); }
 let fail = 0;
 const satir = [];
 for (const k of which) {
@@ -166,9 +169,16 @@ if (which.includes('shots')) {
   await ev(`(delete Game.save.eskiKayit, 1)`);
   await sh('02_kisim_1-1', `(Game.instant = true, Game.trans = null, Game.save.lives = 3, Game.levelId = '1-1', Game.sel = 0, Game.startLevel(), Game.instant = false, 1)`, 1200);
   await sh('03_kisim_2-2', `(Game.instant = true, Game.trans = null, Game.levelId = '2-2', Game.startLevel(), Game.instant = false, 1)`, 1200);
-  const odalar = await ev(`window.Dunya && Dunya.testOdalari ? Dunya.testOdalari() : []`);
+  const odalar = await ev(`typeof Dunya === 'object' ? Dunya.testOdalari() : []`);
   if (Array.isArray(odalar)) for (const [i, oda] of odalar.entries()) await sh(`1${i}_oda_${oda}`, `(Game.instant = true, Game.trans = null, Dunya.testBaslat(${JSON.stringify(oda)}), 1)`, 900);
   if (Array.isArray(odalar) && odalar.length) await sh('20_harita', `(Dunya.testHarita ? Dunya.testHarita() : 0, 1)`, 500);
+  if (Array.isArray(odalar) && odalar.length) {
+    await ev(`(Dunya.harita = false, 1)`);
+    await sh('21_fener_sisli_gecit', `(Dunya.testBaslat('sisli_gecit', { fener: true }), Object.assign(Dunya.p, { x: 8 * TS, y: 14 * TS - 30 }), Dunya.p.face = 1, Dunya.kameraAni(), Input.down.set('skill', 1), 1)`, 900);
+    await ev(`(Input.clear(), 1)`);
+    await sh('22_diyalog', `(Dunya.testBaslat('kayin_dal'), Dunya.soyle(ORMAN.metin.fener), 1)`, 1500);
+    await ev(`(Dunya.yazi = null, Dunya.kuyruk = [], 1)`);
+  }
   await ev(`(Game.play = null, Game.toTitle(), 1)`);
 }
 
