@@ -553,12 +553,39 @@ erişilebilirlik araması tutucu; dünya prototipinde savaş ve düşman yok (Ph
 
 **Kalanlar:** 2.3 kanca altyapısı (gerek duyulmadı), 2.5'in grup/akıbet/parça alanları, kayıt yuvaları, `Play`'in emeklilik planı, Phase 2 onayı.
 
+### Oturum 14 (2026-12-15, gözetimsiz): tek kahraman, Phase 2 sonu, Phase 3
+
+Kullanıcı talimatı: gözetimsiz; adım planı PROGRESS'e; test geçerse commit + push; kararlar "OTOMATİK KARARLAR"a; Phase 3 bitince dur; pixellab/elevenlabs yok.
+Önce (aynı oturumun başında) açılış hatası teşhis edildi ve tek kahraman planı sunuldu.
+
+**Yapılan:** Adım 0 teşhis (vibe-wise eklentisinin `python3` hook'u; Store kısayolu). Adım 1 tek kahraman (takipçiler kalktı; ara sahne, kamp, telsiz;
+Mete'nin telsiz çağrı noktası; ekip hamlesi kalktı). Phase 2 kalanı (2.5 hikâye durumu, kayıt sürümü 2, 3 yuva, 2.9; 2.3 yerine emeklilik planı).
+Phase 3: 3.1 sprite üreticisi, 3.2 hareket, 3.3-3.7 + 3.5b + 3.5c + 3.9 savaş/düşman/merhamet/efsun/kapma, 3.8 diğer kahramanlar ve kısa bölüm.
+Ayrıntı ve kararlar: `PROGRESS.md` > "OTOMATİK ÇALIŞMA RAPORU" ve "OTOMATİK KARARLAR".
+
+**Değişen dosyalar:** yeni `js/dunya/sahne.js`, `figur.js`, `savas.js`, `dusman.js`, `efsun.js`, `ses.js`, `test/savas.js`, `docs/ESKI_OYUN_EMEKLILIK.md`;
+düzenlenen `js/dunya/dunya.js`, `orman.js`, `sanat.js` (eski figür çıktı), `js/kayit.js` (sürüm 2, yuvalar), `js/engine.js` (KEYMAP'e yeni eylem adları),
+`js/game.js`, `js/dialog.js` (yeni oyunda korunan alanlar), `index.html`, `test/dunya.js`, `test/kayit.js`, `test/run.mjs` (savas takımı, yeni görüntüler, `--png`),
+`docs/GAME_DESIGN_DOCUMENT.md`, `NARRATIVE_DIRECTION.md`, `WORLD_DESIGN.md`, `ROADMAP.md`, `PROGRESS.md`, bu günlük.
+
+**Sistemler:** telsiz, ara sahne, kamp; hikâye durumu (fate/fac/rupt/shards); kayıt yuvaları; oda kapsamlı varlıklar; iskelet tabanlı sprite üreticisi;
+lider durum makinesi (kaçış, tutunma, tırmanma, hasar, ölüm); savaş (duraklama, sarsıntı, şarj, pike); araç yuvaları (fener, zincir, kuburluk, testi);
+düşman çekirdeği ve 3 tür; Bitir/Bağışla/teslim; kapma; efsunlar; kısa bölüm; Web Audio silah sesleri; yeni arayüz.
+
+**Testler:** `node test/run.mjs` geçti: eski takımlar aynen; kayit 36/36, dunya 91/91, savas 44/44; konsol hatası 0; kare süresi p95 ≤ 1,7 ms.
+
+**Bilinen hatalar / zayıflıklar:** vuruş parlamasında beyaz silüet ışık haritasıyla kareli görünebilir; kesik yayı ince; dokunmatik yeni eylemler yok;
+düşmanlar uçurum kenarında durur ama dikenleri tanımaz; muhafızın devriyesi basit; eski oyunun Kontroller ekranı pastel (eski tasarım).
+
+**Doğrulanmayanlar:** elle oynanış (his, zorluk), ses dengesi, dokunmatik, Chrome/Firefox (yalnız başsız Edge).
+
+**Kalanlar:** his turu; Phase 4. Commit'ler: `320a9b2`, `83c76f6`, `0c4803e`, `f3c853c`, `244f641`, `299adcd` + rapor commit'i.
+
 ## Sıradaki adım
 
 **Geçerli (yeniden tasarım):**
-1. Kullanıcı Fısıltı Ormanı prototipini oynar (`index.html#orman`) ve `PROGRESS.md` > "GECE KARARLARI"na bakar; beğenilmeyen kararlar geri alınır.
-2. Sonra: Phase 2'nin kalanı (dünya durumu alanları, kayıt yuvaları, eski `Play`'in emeklilik planı) ya da Phase 2 onayı ve Phase 3 (`Lider` üstüne
-   yeni sprite'ın tam animasyonu, vuruş hissi, ilk orman düşmanları).
+1. Kullanıcı prototipi oynar (`index.html#orman`) ve `PROGRESS.md` > "OTOMATİK ÇALIŞMA RAPORU"ndaki önemli kararlara (A-K) bakar; Phase 2 ve 3 onayı.
+2. His turu (değer ayarı, dokunmatik eylemler), sonra Phase 4 (4.1, 4.10, 4.2, 4.9).
 
 **Eski "Sıradaki adım" listesi — GEÇERSİZ, tarihçe olarak duruyor** (her maddenin akıbeti `docs/PROJECT_AUDIT.md` > 6):
 

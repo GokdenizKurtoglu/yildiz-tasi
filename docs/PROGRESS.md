@@ -3,6 +3,107 @@
 Ana yönerge: `docs/YILDIZ_TASI_DIRECTIVE.md`. Her aşamanın sonunda kullanıcı onayı beklenir; onay gelmeden sonraki aşamaya geçilmez.
 Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa durum panosudur.
 
+## OTOMATİK ÇALIŞMA RAPORU (2026-12-15; Phase 2 sonu + Phase 3)
+
+Gözetimsiz çalışıldı. Phase 3 bitince durdum, Phase 4'e geçilmedi. Bütün işler `yeniden-tasarim`'e commit'lendi ve push edildi; `main`'e dokunulmadı.
+pixellab/elevenlabs kullanılmadı (bütün görseller kodla piksel çizim, bütün sesler Web Audio).
+
+### 1. Yapılanlar ve yapılamayanlar
+
+| Adım | Durum | Commit |
+|---|---|---|
+| 0 Açılış hatası | teşhis edildi (bölüm 5); ayarlara dokunulmadı | — |
+| 1 Tek kahraman | **bitti**: takipçiler kalktı; ara sahne, kamp konuşması, telsiz; Mete'nin telsiz çağrı noktası; ekip hamlesi kalktı; GDD, NARRATIVE, WORLD, ROADMAP | `320a9b2` |
+| 2.3 Kanca altyapısı | **gerekçeyle atlandı** → `docs/ESKI_OYUN_EMEKLILIK.md` (yeni dünya ayrı çalışma zamanı) | `83c76f6` |
+| 2.5 Dünya ve hikâye durumu | **bitti**: `world.rooms/gates/state`, `fate`, `fac`, `rupt`, `shards`; kayıt sürümü 2 ve göç | `83c76f6` |
+| Kayıt yuvaları | **bitti**: 3 yuva, seçim ekranı | `83c76f6` |
+| 2.9 Büyük oda performansı | **bitti**: etkin oda + komşu güncellemesi; 3 ekranlık odada p95 ~1,3 ms | `83c76f6` |
+| Phase 2 | **bitti (otomatik)** | |
+| 3.1 Göko'nun sprite'ı | **bitti**: iskelet tabanlı üretici, 20 poz / 53 kare; diğer üç kahraman ve insan düşmanlar aynı üreticiyle | `0c4803e` |
+| 3.2 Hareket | **bitti**: kaçış, kenara tutunma + tırmanma, iniş toparlanması, saldırı arabelleği; değerler GDD > 4.1 | `f3c853c` |
+| 3.3 Vuruş hissi | **bitti**: duraklama 2/3/5-6, sarsıntı, düşman parlaması ve itilmesi, toparlanma kareleri, şarjlı ağır yarma | `244f641` |
+| 3.4 + 3.5 Silah sistemi | **bitti**: Pervane Palası (yan, yukarı, havada dönen, pike, şarj) + 2 araç yuvası (A, S): Bekçi Feneri, Çeki Zinciri. Eski 6 şakacı silah yeni dünyada yok (eski oyunda, eski testler için duruyor) | `244f641` |
+| 3.5b Barutlu araçlar | **bitti**: Kuburluk (tek atım, 75 kare dolum, sınırlı mermi, kalkan tanımaz), Barut Testisi (alan, çatlak duvarı kırar) | `244f641` |
+| 3.5c Efsunlar | **bitti (en basit hâli)**: Yel, Kor, Gölge; tek yuva (Q), bekleme | `244f641` |
+| 3.6 Düşman çekirdeği + 3 düşman | **bitti**: görüş/ses algısı, ?/!, en az 18 kare uyarı, denge/sendeleme, alarm; Sisli Oduncu, Yaprak Pusucu, Saray Muhafızı | `244f641` |
+| 3.7 Bitir / Bağışla | **bitti**: yağ bedeli, sayaçlar ve köy bayrakları kayıtta; muhafız teslim olur, bırakılabilir | `244f641` |
+| 3.9 Kapma silahları | **bitti**: oduncunun baltası (dengesi ilk kırılınca düşer, 8 vuruş, sarmaşık keser) | `244f641` |
+| 3.8 Diğer üç kahraman + kısa bölüm | **bitti**: Eftu, Mete, Eşref hareket ve saldırıları; kısa bölüm "Eftu · Kuzey Yolu" (lider değişip geri döner) | `299adcd` |
+
+**Yapılamayan / eksik kalan:**
+- Prototip **elle oynanmadı**: his, zorluk ve okunabilirlik yalnız testler, bot simülasyonu ve ekran görüntüleriyle kontrol edildi.
+- **Dokunmatik** düğmeler yeni eylemlere (vur, kaç, araçlar, efsun) bağlanmadı; yalnız klavye.
+- Ses dengesi dinlenmedi (başsız tarayıcıda ses yok). Müzik yok.
+- 3.3-3.7, 3.5b, 3.5c ve 3.9 tek commit'te (birbirine bağlı tek bir vuruş altyapısı). Tek tek geri almak için veri düzeyinde yollar aşağıda.
+- Teslim olup bırakılan muhafızın sonra başka yerde karşına çıkması, köyün kendisi (pencereler, mezarlar), Kıymık ve Yankı Çanı: Phase 4-5.
+
+### 2. Testler ve ekran görüntüleri
+
+`node test/run.mjs` → **GEÇTİ** (çıkış 0, konsol hatası 0). Eski oyun: flow 4/4 `end`, mem 19/19, npc 25/25, rel 25/25, feas 8×4.
+Yeni: kayit **36/36**, dunya **91/91**, savas **44/44**. Kare süresi: her odada p95 ≤ 1,7 ms (bütçe 16,7); düşmanlı Sisli Geçit p95 ~1,6 ms.
+Ölçülenler: Sisli Oduncu pala ile 90 kare (~1,5 sn); düşman uyarıları 24/20/18 kare; kaçış 16 kare ~59 px.
+Ekran görüntüleri (git dışında) `test/cikti/`: `23_acilis_sahnesi`, `24_telsiz`, `25_kamp_esref`, `26_kayit_yuvasi`, `30-33_figur_*` (dört kahramanın
+bütün pozları), `40_savas_dusmanlar`, `41_savas_kesik`, `42_savas_bagisla`, `43_savas_sisli_gecit`, oda görüntüleri `1x_oda_*`, harita `20_harita`.
+
+### 3. ÖNEMLİ KARARLAR (his, ton, hikâye, görünüş)
+
+| # | Karar | Gerekçe (bir cümle) | Geri alma |
+|---|---|---|---|
+| A | Dörtlü açılışta **bilerek ayrılır** ("İz üçe ayrılıyor; telsizler açık") | Tek kahramanı hikâyeye bağlar; ayrı yollar kimin neyi sakladığını belirler | `ORMAN.sahneler.acilis` |
+| B | Mete'nin noktası **telsiz çağrı noktası**: duvarı öbür yandan yıkar, "Orada biri adını sayıyor" der | Üç yol kuralı korunur, Mete'nin sırrına ilk ima; ekipte değilse yalnız cızırtı | `ORMAN.sahneler.meteDuvar` |
+| C | Eşref kampta Eftu'nun paketine ima eder; Eftu kısa bölümde el izini bulur ve Göko'ya **yalan söyler** | V2 "Açık Kut": kırılma küçük yalanlarla görünür; oyuncu bilir, Göko bilmez | `ORMAN.kamp`, `ORMAN.kisaBolumler` |
+| D | **Ekip hamlesi kaldırıldı** | Arkadaş yanında değilken tuşla çağrılan vuruşun karşılığı yok | GDD > 5.2 |
+| E | Göko'nun görünüşü: önü açık koyu kömür ceket, kehribar atkı, çatlak pilot gözlüğü, kında pala; sis rampası yok | Arka plandan ayrılsın, olgun orantı | `Figur.TIP.goko` |
+| F | Üç düşman: başlıklı, **yüzsüz soluk Sisli Oduncu** (fenerde bir anlık gerçek yüz), yaprak yığını sanılan Pusucu, kalkanlı/borazanlı Saray Muhafızı | Üç aile, üç soru: merhamet, dikkat, kalkan okuma; Saray'ın ormandaki varlığı | odaların `dusman` listeleri |
+| G | Bağışlanan sisli tek cümle söyler ("Adım neydi? Biri adımı istemişti.") ve gider; köyde pencere yanar | Unutulan adlar temasına bağlar; dünya gösterir, çubuk yok | `ORMAN.metin.bagislandi` |
+| H | Ölünce son kayıt fenerinde uyanış, ceza yok; kayıt feneri canı ve yağı doldurur, düşmanları geri getirir | Prototipte adil ve açık; ölüm cezası Phase 7 dengesinde | `Dunya.dirilt` |
+| I | Vuruş hissi: orta duraklama 3, ağır 6 kare; düşman uyarısında silah ucunda kırmızı parıltı + sprite kırmızı yanıp söner | Tok ve okunur; kırmızı yalnız tehlikede (ART) | `SALDIRI`, `DUSMAN` |
+| J | Tuşlar: Z zıpla, X vur (basılı: şarj), C/Shift kaç, A/S araçlar, Q efsun, Tab harita; fener A'da basılı | Tek el Z-X-C-A-S, öbür el oklar | `KEYMAP`, `Dunya.girdiOku` |
+| K | Ses: silah başına Web Audio sesi (kuburlukta uzun kuyruk, kalkanda çınlama); müzik hâlâ yok | Tokluk sesle de gelsin; müzik Phase 6 | `js/dunya/ses.js` |
+
+**Kod incelemesi (bir inceleme ajanı, yalnız okuma):** 7 gerçek hata bulundu ve düzeltildi: X/Shift feneri de yakıyordu (eski `skill` eylemi);
+araç menüsünde S aşağı da sayılıyordu; baştan başlatınca kısa bölüm bayrağı kalıyordu; zincir hasar/ölümden sonra çekmeye devam ediyordu;
+Bitir tutunma/kaçış/sahne durumunu bozabiliyordu; dikende ölünce şarj kalıyordu; vuruş duraklamasında basılan saldırı/zıplama kayboluyordu.
+
+**Teknik kararlar (kısa):** yeni dünya ayrı çalışma zamanı, 2.3 yerine emeklilik planı · kayıt sürümü 2 (`save.dunya` → `save.world`, öncesi yedeklenir) ·
+yuvalar bütün kaydı kapsar, 1. yuva eski anahtar · varlıklar yalnız etkin oda + komşularda güncellenir · ses olaylarına sıra numarası (düşman algısı) ·
+test başlatıcısı varsayılan düşmansız (`testBaslat(id, { dusman: true })`) · kısa bölüm odaları `gizli` (haritada yok, bağlantısız) ·
+ayrıntı ve alternatifler aşağıda "OTOMATİK KARARLAR" 1-18.
+
+### 4. Nasıl denenir
+
+`index.html`'i tarayıcıda aç → ana menü **"Fısıltı Ormanı (prototip)"** → kayıt yuvası seç (boş yuva = yeni yolculuk). Doğrudan: `index.html#orman`.
+Tuşlar: ← → yürü · **Z** zıpla (havada tekrar çift, basılı süzül) · **X** vur (↑+X yukarı, havada ↓+X pike, basılı tut + bırak: ağır yarma) ·
+**C/Shift** kaç · **A / S** araçlar (fener: basılı tut) · **Q** efsun · **↑** etkileşim / tutunurken tırman · **Tab** harita · **Esc** durdur
+(menüde "Tuşlar" ve "Kahraman dene"). Ana menü > Kontroller'de ← → ile Fısıltı Ormanı sayfası.
+Denenecekler, sırayla:
+1. Açılış ara sahnesi (dörtlü ayrılır). Orman Kenarı'nın sağında bir yaprak yığını: yaklaş.
+2. Oduncu Kampı: kütükte balta sallayan Sisli Oduncu ve sandıkları bekleyen Saray Muhafızı (önden kalkan tutar; arkadan, zincirle ya da kuburlukla).
+   Oduncunun dengesini kır → **X Bitir** ya da **fener ışığında tut: Bağışla**. Düşen baltayı al (↑), soldaki sarmaşığı kes → can kabı.
+   Sandıklardan Çeki Zinciri ve barut. Ateşin başındaki telsiz → **Eftu · Kuzey Yolu** kısa bölümü (C ile uzun atılma).
+3. Kayın Dibi: iki pusucu, Barut Testisi. Kayın Gövdesi: kenara tutunma, tepede Yel sunağı, kanca halkası (zincirle).
+4. Fener Kulübesi: Eşref'le kamp konuşması, Bekçi Feneri, Kuburluk. Kovuk dibi: Gölge sunağı, kestirme kolu.
+5. Sisli Geçit: çatlak duvar üç yoldan: telsizle Mete, testi, ya da fenerle görünen platformlar. Kor sunağı, ikinci oduncu, muhafız, Saadet'in adı (fenerle).
+Bakılacaklar: vuruşun tokluğu (duraklama, sarsıntı, ses), uyarıların okunurluğu, kaçış ve tutunmanın hissi, düşman sayısı ve zorluk, Göko'nun görünüşü.
+
+### 5. Açılış hatası ("SessionStart:startup hook failed — Python bulunamadı")
+
+- **Kaynak:** kullanıcı ayarları değil; claude.ai hesabından eşitlenen **vibe-wise** eklentisi (0.1.44):
+  `C:\Users\elved\.claude\plugins\synced\...\hooks\hooks.json` her açılışta `python3 ".../hooks/session_start.py"` çalıştırıyor.
+- **Sebep:** `python` → `C:\Python314\python.exe` (3.14.2) ve `py` çalışıyor; ama `python3` adlı dosya yok, bu yüzden Windows'un Microsoft Store kısayolu
+  (`...\WindowsApps\python3.exe`) devreye giriyor ve "Python bulunamadı" yazıyor. Betik gerçek Python ile sorunsuz çalışıyor (çıkış 0).
+- **Senin yapacağın en basit düzeltme:** Git Bash'te `cp /c/Python314/python.exe /c/Python314/python3.exe` (hiçbir şey silinmez; `C:\Python314` PATH'te
+  WindowsApps'ten önce). Alternatif: eklentiyi kullanmıyorsan `/plugin` menüsünden kapat. (Eklentinin `hooks.json`'unu düzenlemek eşitlemede geri dönebilir.)
+
+### 6. Senden beklenen kararlar ve önerilen sıradaki adım
+
+1. **Prototipi 15-20 dakika oyna** ve his notu ver: vuruş tok mu, kaçış/tutunma rahat mı, düşmanlar fazla mı az mı, Göko ve düşmanlar nasıl görünüyor.
+2. Yukarıdaki önemli kararlar A-K: beğenmediğini söyle (özellikle C: Eftu'nun yalanı ve Eşref'in iması, F: düşmanlar, H: ölüm kuralı).
+3. Phase 2 ve Phase 3 onayı.
+4. Açılış hatası için düzeltmeyi uygula (bölüm 5).
+**Önerim:** önce his turu (geri bildirime göre değer ayarı ve dokunmatik eylemler, yarım oturum), sonra Phase 4 (anlatı ve dünya sistemleri:
+tepki havuzu, kırılma ve ihanet, grup itibarı; ilk iş 4.1 eski metinlerin emekliye ayrılması ve 4.10 kırılma).
+
 ## Aşamalar
 
 | Aşama | Konu | Durum | Onay |
@@ -10,7 +111,7 @@ Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa 
 | Phase 0 | Denetim ve yedek | **Bitti** (2026-12-14) | onaylandı (silah değişikliğiyle) |
 | Phase 1 | Yaratıcı yeniden tasarım (GDD, sanat yönü, anlatı, referans analizi, dünya, sütunlar, yol haritası) | **Bitti** (2026-12-15) | onaylandı (Kırık Kut, V2) |
 | Phase 2 | Dünya topolojisi ve keşif prototipi | **Bitti (otomatik)** (2026-12-15; tek kahraman geri bildirimi dahil) | onay bekliyor |
-| Phase 3 | Çekirdek oynanış (hareket, savaş, düşman) | başlamadı | |
+| Phase 3 | Çekirdek oynanış (hareket, savaş, düşman) | **Bitti (otomatik)** (2026-12-15; 3.1-3.9 + 3.5c) | onay bekliyor |
 | Phase 4 | Anlatı ve dünya sistemleri | başlamadı | |
 | Phase 5 | Bölge üretimi (ilk bölge = dikey dilim, onaylı) | başlamadı | |
 | Phase 6 | Sanat, ses, sunum | başlamadı | |
@@ -313,6 +414,6 @@ Her karar: ne seçildi · neden · alternatif · geri alma (commit).
 
 ## Sıradaki adım
 
-1. Kullanıcı prototipi oynar (`index.html#orman`) ve gece kararlarına bakar.
-2. Geri bildirime göre: hareket ve görünüş düzeltmeleri; sonra Phase 2'nin kalanı (dünya durumu alanları, kayıt yuvaları, `Play`'in emeklilik planı)
-   ya da Phase 2 onayı ve Phase 3 (yeni sprite'ın tam animasyonu, vuruş hissi, ilk orman düşmanları) `Lider` üstüne.
+1. Kullanıcı prototipi oynar (`index.html#orman`, bkz. en üstteki "OTOMATİK ÇALIŞMA RAPORU" > 4) ve önemli kararlara (A-K) bakar.
+2. His turu: geri bildirime göre değer ayarı (vuruş, kaçış, düşman sayısı/zorluk), dokunmatik eylemler.
+3. Phase 2 ve 3 onayından sonra Phase 4 (4.1 eski metinlerin emekliye ayrılması, 4.10 kırılma ve ihanet, 4.2 tepki havuzu, 4.9 grup itibarı).

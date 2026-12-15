@@ -221,6 +221,7 @@ const Savas = {
       if (this.bagislaT % 12 === 1) D.ses('bagisla');
       if (this.bagislaT >= 90) { this.bagislaT = 0; hedef.bagisla(D); }
     } else this.bagislaT = Math.max(0, this.bagislaT - 2);
+    if (p.durum !== 'normal' || p.kilit) return;                              // Bitir yalnız serbestken (tutunma, kaçış, hasar, sahne bozulmasın)
     if (G.vur && !this.s && hedef.yakin(D, 46) && hedef.durum === 'sersem' || G.vur && !this.s && hedef.durum === 'teslim' && hedef.yakin(D, 46)) { p.saldirTampon = 0; this.baslat(D, 'agir'); this.s.bitir = hedef; hedef.bitir(D); }
   },
   sersemHedef(D) { let en = null, eu = 1e9; for (const h of this.hedefler(D)) if (h.durum === 'sersem' || h.durum === 'teslim') { const u = h.uzaklik(D); if (u < 70 && u < eu) { en = h; eu = u; } } return en; },
@@ -294,6 +295,7 @@ class Zincir {
       for (const h of Savas.hedefler(D)) { const k = h.kutu(D); if (this.gx >= k.x0 && this.gx <= k.x1 && this.gy >= k.y0 && this.gy <= k.y1) {
         const r = h.vurul(1, { denge: 2, yon: this.face, itme: -2.4, tur: 'zincir', kalkanCek: true, arka: false }); Savas.vurusSonucu(D, r === 'blok' ? 'vurdu' : r, { durak: 3, sars: 2 }, this.gx, this.gy, this.face); this.durum = 'don'; break; } }
     } else if (this.durum === 'cek') {
+      if (p.zincirCek !== this || p.olu) { this.sil = true; return; }          // hasar ya da ölüm çekişi keser
       // lideri kancaya doğru çek; varınca kancanın altında asılı bırak (zıplayarak bırakılır)
       const dx = this.gx - px, dy = (this.gy + 6) - py, u = Math.hypot(dx, dy);
       if (u < 8 || this.t > 90) { this.sil = true; p.zincirCek = null; p.vx = Math.sign(dx) * 1.5; p.vy = -3.2; p.canDouble = true; p.havaKac = true; return; }

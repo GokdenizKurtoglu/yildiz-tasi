@@ -230,7 +230,7 @@ const Dunya = {
     return { sag: Input.held('right'), sol: say('left', 'KeyA'), asagi: say('down', 'KeyS'), yukari: Input.tap('up'), yukariBasili: Input.held('up'),
       zipla: Input.tap('jump'), ziplaBasili: Input.held('jump'), vur: Input.tap('vur'), vurBasili: Input.held('vur'), kac: Input.tap('kac'),
       arac1: Input.tap('arac1'), arac1Basili: Input.held('arac1'), arac2: Input.tap('arac2'), arac2Basili: Input.held('arac2'), efsun: Input.tap('efsun'),
-      fener: Input.held('skill') };
+      fener: false };                              // fener yalnız araç yuvasından (A/S); 'fener' alanını yalnız testler verir
   },
   /* gürültü: kaçış, ağır iniş, vuruş, silah sesi. Düşmanlar yarıçap içindeyse şüphelenir (js/dunya/dusman.js). */
   gurultu(kaynak, r) {
@@ -336,7 +336,7 @@ const Dunya = {
 
   /* ---------------- başlat ---------------- */
   baslat(sifirla, dusmansiz) {
-    this.kur(); this.testDusmansiz = !!dusmansiz;
+    this.kur(); this.testDusmansiz = !!dusmansiz; this.kisa = null;
     if (sifirla || !Game.save.world) Game.save.world = this.yeniDurum();
     Game.save.world = this.durumOnar(Game.save.world).d;
     if (sifirla) for (const k of ['fate', 'fac', 'rupt', 'shards']) delete Game.save[k];
@@ -430,7 +430,11 @@ const Dunya = {
   adim(girdi) {
     const p = this.p, d = this.d, G = girdi || this.girdiOku();
     // vuruş duraklaması: dünya donar, yalnız sarsıntı ve parçacıklar
-    if (Savas.donma > 0) { Savas.donma--; if (this.sarsinti > 0) this.sarsinti--; this.parcalar(); return; }
+    if (Savas.donma > 0) {                          // basılan saldırı ve zıplama kaybolmasın: arabelleğe yaz
+      Savas.donma--; if (this.sarsinti > 0) this.sarsinti--; this.parcalar();
+      if (G.vur) p.saldirTampon = p.H.saldirTampon; if (G.zipla) p.jbuf = 7;
+      return;
+    }
     if (this.gecici.size) for (const [k, v] of this.gecici) { if (v <= 1) { this.gecici.delete(k); } else this.gecici.set(k, v - 1); }
     Telsiz.update(this);
     if (Sahne.aktif || Sahne.aktorler.length) Sahne.update(this);
@@ -479,7 +483,7 @@ const Dunya = {
     if (p.olu) return;
     if (tur === 'tuzak') { p.can -= 1; if (p.can <= 0) tur = 'can'; }
     p.olumTur = tur; p.olu = tur === 'can' ? 110 : 36; p.vx = 0; p.vy = tur === 'can' ? -1.5 : 0; p.durum = 'olum'; p.zincirCek = null;
-    this.sarsinti = 10; this.ses(tur === 'can' ? 'olum_oyuncu' : 'oyuncu_hasar'); Savas.s = null;
+    this.sarsinti = 10; this.ses(tur === 'can' ? 'olum_oyuncu' : 'oyuncu_hasar'); Savas.s = null; Savas.sarj = 0; Savas.aracAnim = null;
     this.patla(o.x * TS + p.x + 5, o.y * TS + p.y + 15, 14, [PAL.tehlike[2], PAL.tehlike[1], PAL.kemik[0]], 1.8);
   },
   olumAdim() {
@@ -517,7 +521,7 @@ const Dunya = {
     });
   },
   komsuKur(oda) { if (!this.d || this.testDusmansiz) return; for (const id of this.komsular(oda)) this.dusmanKur(this.odalar[id]); },
-  dusmanSifirla() { this.varliklar = this.varliklar.filter(v => !(v instanceof Dusman) && !(v instanceof Mermi)); this.olenler.clear(); this.komsuKur(this.aktif); },
+  dusmanSifirla() { this.varliklar = this.varliklar.filter(v => !(v instanceof Dusman) && !(v instanceof Mermi) && !(v instanceof Zincir) && !(v instanceof Testi)); this.olenler.clear(); this.komsuKur(this.aktif); },
   /* ölüm, bağışlama ve bırakma sayılır (GDD > 6: sayaçlar; köy dünya durumunda değişir: pencere ya da mezar) */
   dusmanOldu(e, nasil) {
     const st = this.d.state;
@@ -653,7 +657,7 @@ const Dunya = {
   uAracMenu() {
     const d = this.d, L = ARAC_SIRA.filter(a => d.esya[a]), M = this.aracMenu;
     if (Input.tap('up')) { M.sec = (M.sec + L.length - 1) % L.length; Sound.sfx('select'); }
-    if (Input.tap('down')) { M.sec = (M.sec + 1) % L.length; Sound.sfx('select'); }
+    if (Input.tap('down') && !Input.codes.has('KeyS')) { M.sec = (M.sec + 1) % L.length; Sound.sfx('select'); }      // S yuva tuşu, aşağı sayılmaz
     const koy = i => { const a = L[M.sec], Y = d.yuvalar, j = Y.indexOf(a); if (j >= 0) Y[j] = Y[i]; Y[i] = a; Sound.sfx('swap'); this.kaydet(); };
     if (Input.tap('arac1')) koy(0);
     if (Input.tap('arac2')) koy(1);
