@@ -3,12 +3,15 @@
 const TS = 16, VW = 320, VH = 180, GRAV = 0.3, MAXFALL = 6.5;
 
 /* ---------------- Girdi ---------------- */
+/* Yeni dünyanın eylemleri (vur, kac, arac1, arac2, efsun, harita) eski tuşlara ek olarak basılır; eski oyun bu adları okumaz.
+   Dünyada A ve S araç tuşudur (yürüme/aşağı sayılmaz; js/dunya/dunya.js > girdiOku). */
 const KEYMAP = {
-  ArrowLeft: ['left'], KeyA: ['left'], ArrowRight: ['right'], KeyD: ['right'],
-  ArrowUp: ['up'], KeyW: ['up'], ArrowDown: ['down'], KeyS: ['down'],
+  ArrowLeft: ['left'], KeyA: ['left', 'arac1'], ArrowRight: ['right'], KeyD: ['right'],
+  ArrowUp: ['up'], KeyW: ['up'], ArrowDown: ['down'], KeyS: ['down', 'arac2'],
   Space: ['jump', 'ok'], KeyZ: ['jump', 'ok'], KeyK: ['jump'], Enter: ['ok'], NumpadEnter: ['ok'],
-  KeyX: ['skill'], KeyJ: ['skill'], ShiftLeft: ['skill'], ShiftRight: ['skill'],
-  KeyC: ['attack'], KeyL: ['attack'], KeyQ: ['swap'], Tab: ['swap'], KeyV: ['swap'],
+  KeyX: ['skill', 'vur'], KeyJ: ['skill', 'vur'], ShiftLeft: ['skill', 'kac'], ShiftRight: ['skill', 'kac'],
+  KeyC: ['attack', 'kac'], KeyL: ['attack', 'kac'], KeyQ: ['swap', 'efsun'], Tab: ['swap', 'harita'], KeyV: ['swap'],
+  KeyU: ['arac1'], KeyI: ['arac2'], KeyO: ['efsun'],
   KeyP: ['pause'], Escape: ['pause', 'back'], Backspace: ['back'], KeyM: ['mute'],
 };
 const Input = {

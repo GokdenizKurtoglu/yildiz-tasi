@@ -370,6 +370,49 @@ window.dunyaTests = function () {
     R.sprite_butun_pozlar = pozOk && pozSay >= 4 * 50;
     R.sprite_palet_ici = paletOk;
     R.sprite_kare_sayilari_art5 = Figur.KARE.dur === 4 && Figur.KARE.kos === 8 && Figur.KARE.kac === 4 && Figur.KARE.hasar === 2 && Figur.KARE.saldir >= 3 && Figur.KARE.saldir <= 5;
+    // 14c) hareket (ROADMAP 3.2): kaçış, kenara tutunma + tırmanma, iniş toparlanması, saldırı arabelleği; ölçüler belgeye
+    const zemin = (id, tx) => { const o = Dunya.odalar[id]; let ty = 0; while (o.tile(tx, ty) !== '#') ty++; return ty; };
+    Dunya.testBaslat('kamp', { sifirla: true }); let ty0 = zemin('kamp', 20);
+    Object.assign(Dunya.p, { x: 18 * TS, y: ty0 * TS - 30, vx: 0, vy: 0, face: 1 }); kare(10);
+    const kx0 = Dunya.p.x; kare(1, { kac: true }); const dokunulmazBas = Dunya.p.dokunulmaz;
+    kare(Lider.HIZ.kacSure + 2); const kacMesafe = Dunya.p.x - kx0;
+    kare(1, { kac: true }); const bekleme = Dunya.p.durum !== 'kac';
+    R.kacis_mesafe_ve_dokunulmazlik = kacMesafe > 40 && kacMesafe < 90 && dokunulmazBas && !Dunya.p.dokunulmaz;
+    R.kacis_bekleme = bekleme;
+    // havada yalnız bir kaçış
+    kare(30); Dunya.p.vy = -5; kare(4); kare(1, { kac: true }); const hk1 = Dunya.p.durum === 'kac';
+    R.kacis_havada_bir_kez = hk1 && Dunya.p.havaKac === false;
+    // kenara tutunma: Fener Kulübesi'nin Kovuk'a açılan zemin deliğinde (x 3-10) düşerken sağa basılı; köşe (11, 12)
+    Dunya.testBaslat('kayin_dal', { sifirla: true });
+    Object.assign(Dunya.p, { x: 11 * TS - 10 - 0.5, y: 12 * TS + 8 - 6, vx: 0, vy: 1, face: 1, onGround: false });
+    let tutundu = false; for (let i = 0; i < 20 && !tutundu; i++) { kare(1, { sag: true }); tutundu = Dunya.p.durum === 'tutun'; }
+    R.kenara_tutunur = tutundu && Math.abs(Dunya.p.y - (12 * TS + 8)) < 0.01;
+    kare(1, { yukariBasili: true }); kare(Lider.HIZ.tirmanSure + 4);
+    R.tutunup_tirmanir = Dunya.p.durum === 'normal' && Math.abs(Dunya.p.y + 30 - 12 * TS) < 1.5 && Dunya.p.x >= 11 * TS;
+    // tutunup aşağı bırakma
+    Object.assign(Dunya.p, { x: 11 * TS - 10 - 0.5, y: 12 * TS + 8 - 6, vx: 0, vy: 1, face: 1, onGround: false, durum: 'normal' });
+    for (let i = 0; i < 20 && Dunya.p.durum !== 'tutun'; i++) kare(1, { sag: true });
+    kare(1, { asagi: true }); kare(3, { sag: true });
+    R.tutunmadan_birakir = Dunya.p.durum === 'normal' && Dunya.p.tutunKilit > 0;
+    // iniş toparlanması: Kayın Gövdesi'nde yüksekten düşüş
+    Dunya.testBaslat('kayin_govde', { sifirla: true });
+    Object.assign(Dunya.p, { x: 20 * TS, y: 2 * TS, vx: 0, vy: 0, onGround: false });
+    let indi = false; for (let i = 0; i < 300 && !indi; i++) { kare(1); indi = Dunya.p.onGround; }
+    const agir = Dunya.p.agirInis && Dunya.p.landT > 0; const vx0 = Dunya.p.x; kare(3, { sag: true }); const yavasMesafe = Dunya.p.x - vx0;
+    R.agir_inis_toparlanma = agir && yavasMesafe < Lider.HIZ.yer * 3 * 0.6;
+    kare(1, { kac: true }); R.inis_kacisla_iptal = Dunya.p.durum === 'kac' && Dunya.p.landT === 0;
+    // saldırı arabelleği
+    kare(1, { vur: true }); R.saldiri_arabellegi = Dunya.p.saldirTampon === Lider.HIZ.saldirTampon - 0 || Dunya.p.saldirTampon >= Lider.HIZ.saldirTampon - 1;
+    window.__dunyaOlcu.hareket = { kacisMesafePx: +kacMesafe.toFixed(1), kacisKare: Lider.HIZ.kacSure, dokunulmazKare: Lider.HIZ.kacDokunulmaz, kacisBekleme: Lider.HIZ.kacBekleme,
+      tutunTolerans: Lider.HIZ.tutunTolerans, tirmanKare: Lider.HIZ.tirmanSure, agirInisKare: Lider.HIZ.inisAgir, agirInisEsik: Lider.HIZ.inisYuksek, saldiriTampon: Lider.HIZ.saldirTampon };
+    // diğer kahramanlar (3.8): Mete çakılma duvar kırar, Eşref platform kurar, Eftu uzun dokunulmaz atılma
+    Dunya.testBaslat('sisli_gecit', { sifirla: true }); Dunya.p = Object.assign(new Lider(17 * TS - 12, 10 * TS, 'mete'), { safe: Dunya.p.safe });
+    kare(2); kare(1, { kac: true }); for (let i = 0; i < 80 && Dunya.p.durum === 'cakil'; i++) kare(1);
+    R.mete_cakilma_duvar_kirar = Dunya.kapiAcik('sisli_gecit_C');
+    Dunya.testBaslat('kamp', { sifirla: true }); Dunya.p = new Lider(18 * TS, zemin('kamp', 18) * TS - 30, 'esref'); kare(3);
+    kare(1, { kac: true }); R.esref_icat_platform = Dunya.gecici.size === 3; kare(250); R.esref_platform_soner = Dunya.gecici.size === 0;
+    Dunya.p = new Lider(18 * TS, zemin('kamp', 18) * TS - 30, 'eftu'); kare(3); kare(1, { kac: true }); kare(18);
+    R.eftu_uzun_dokunulmaz_atilma = Dunya.p.durum === 'kac' && Dunya.p.dokunulmaz && Dunya.p.canMax === 2;
     // 15) her odada çizim hatasız
     let cizimOk = true; for (const r of O) { Dunya.testBaslat(r.id); try { Game.draw(); } catch (e) { cizimOk = false; R['cizim_hata_' + r.id] = e.message; } }
     R.butun_odalar_cizilir = cizimOk;

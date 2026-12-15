@@ -64,6 +64,20 @@ Eklenecek: **kaçış** (herkeste kısa yuvarlanma, 8-10 kare dokunulmazlık; Ef
 (otomatik, 4 px tolerans), duvarda kayma (yalnız belirli yüzeylerde, keşif kapısı olarak), iniş toparlanması, girdi arabelleği saldırılar için de.
 Kural: başarısız atlayışta oyuncu sebebi görebilmeli (kesin karo çarpışması, görünür hitbox kenarları).
 
+**Ölçülen değerler (Phase 3.2, `Lider.HIZ`, 60 kare/sn; test/dunya.js ölçer):**
+
+| Değer | Göko | Not |
+|---|---|---|
+| Koşu / havada en yüksek hız | 1,75 / 1,9 px/kare | |
+| Tek zıplama / çift zıplama yüksekliği | 3,37 / 5,83 karo | gerçek koddan ölçüldü |
+| Zıplama arabelleği / coyote | 7 / 6 kare | |
+| Süzülme | düşüş en çok 0,75 px/kare, 100 kare | |
+| **Kaçış** (C ya da Shift) | 16 kare, ~59 px, ilk 10 kare dokunulmaz, ilk 10 kare yerçekimsiz, sonra 24 kare bekleme; havada bir kez | saldırının toparlanmasını iptal eder |
+| **Kenara tutunma** | düşerken duvara doğru basılıysa köşe yakalanır, 4 px (+ düşüş hızı) tolerans; ↑/Z 18 karede tırmanır, ↓ bırakır (14 kare yeniden tutunmaz), ters yön + Z duvardan sıçrar | |
+| **İniş toparlanması** | 44 kareden uzun düşüşte 10 kare, hız ×0,3; kısa düşüşte 4 kare, yavaşlama yok; kaçışla iptal | süzülerek inişte yok |
+| **Saldırı arabelleği** | 8 kare | kilitliyken basılan saldırı saklanır |
+| Diğer kahramanlar (kısa bölümler) | Eftu: koşu 2,25, atılma 22 kare tamamı dokunulmaz, bekleme 10, can 2 · Mete: koşu 1,45, havada C = yere çakılma (çatlak duvar kırar), can 4 · Eşref: C = 3 karoluk geçici platform (4 sn, bekleme 5 sn) | |
+
 | Kahraman | X yeteneği (korunur) | Zıplama | Can | Fark |
 |---|---|---|---|---|
 | Göko | çift zıplama + süzülme | yüksek | 3 | havada en iyi kontrol |

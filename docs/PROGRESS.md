@@ -57,6 +57,13 @@ Durum: **bitti.** 20 poz, kahraman başına 53 kare: durma 4, koşu 8, zıplama 
 yerde kesik 4, yukarı kesik 4, havada dönen kesik 4, pike 2, şarj 2, ağır yarma 4, hasar 2, ölüm 4, atış 3, fırlatma 3, sendeleme 2.
 Görüntüler: `test/cikti/30_figur_goko.png` … `33_figur_esref.png`. Test: her poz boş değil, palet dışı renk yok, kare sayıları ART > 5'e uygun.
 
+### Adım 3.2: hareket iyileştirmeleri
+Plan: kaçış, kenara tutunma + tırmanma, iniş toparlanması, saldırı arabelleği; diğer kahramanların C yetenekleri (3.8'in hareket kısmı);
+yeni eylem tuşları (eski oyunu bozmadan KEYMAP'e ek ad); ölçüler belgeye.
+Durum: **bitti.** Değerler GDD > 4.1 tablosunda (kaçış 16 kare/~59 px/10 kare dokunulmaz; tutunma 4 px tolerans; ağır iniş 10 kare ×0,3).
+Test: kaçış mesafesi ve dokunulmazlık, bekleme, havada bir kez, tutunma ve tırmanma, bırakma, ağır iniş ve kaçışla iptal, arabellek,
+Mete çakılmayla duvar kırar, Eşref platform kurar ve platform söner, Eftu'nun uzun dokunulmaz atılması.
+
 ## OTOMATİK KARARLAR (Phase 2 sonu + Phase 3)
 
 Her karar: ne · neden · alternatif · geri alma.
@@ -78,6 +85,10 @@ Her karar: ne · neden · alternatif · geri alma.
    alında çatlak camlı pilot gözlüğü, kahverengi pantolon ve bot, Pervane Palası kalçada kında (yalnız saldırıda elde). Kahramanlar sis rampasını
    kullanmaz (ART > 1.2: arka plandan ayrılsın). Alternatif: gece prototipindeki mavi-gri ceket (sis rampası; arka planla karışıyordu).
    Geri alma: `js/dunya/figur.js` > `Figur.TIP.goko` ya da 3.1 commit'i.
+9. **Tuşlar (dünya):** ← → yürü · Z zıpla · X vur (basılı: şarj) · C/Shift kaç · A araç 1 · S araç 2 · Q efsun · ↑ etkileşim · Tab harita · Esc durdur.
+   Alternatif düzen: J vur, K zıpla, L kaç, U/I araçlar, O efsun. Dünyada A/S yürüme sayılmaz (ok tuşları); eski oyunda WASD aynen çalışır.
+   Neden: Z/X/C/A/S tek el, ok tuşları öbür el (platform oyunlarının alışılmış düzeni). Alternatif: eski X=yetenek, C=saldırı düzeni (C ile kaçış daha doğal).
+10. **Kaçış = alçak atılma** (GDD'deki "yuvarlanma" yerine): dönen sprite çizmek yerine öne eğik, alçak bir atılma; ilk 10 kare dokunulmaz. His olarak tok ve kısa.
 7. **Yuvalar bütün kaydı kapsar** (eski oyun + dünya); 1. yuva eski anahtar. Neden: geriye uyum, tek kayıt nesnesi. Alternatif: yalnız dünya için yuva
    (eski oyun ayrı) — eski oyun emekliye ayrılacağı için gereksiz karmaşa.
 

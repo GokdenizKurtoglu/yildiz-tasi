@@ -43,38 +43,99 @@ class Oda {
     if (c === 'G') return Dunya.fenerYanik ? '=' : '.';
     return c === '#' || c === '=' || c === '^' ? c : '.';
   }
-  tile(tx, ty) { const c = this.ham(tx, ty); return c !== null ? this.fizik(c) : Dunya.globalKaro(this.x + tx, this.y + ty, this); }
+  tile(tx, ty) {
+    if (Dunya.gecici.size && Dunya.gecici.has((this.x + tx) + ',' + (this.y + ty))) return '=';
+    const c = this.ham(tx, ty); return c !== null ? this.fizik(c) : Dunya.globalKaro(this.x + tx, this.y + ty, this);
+  }
   solid(tx, ty) { return this.tile(tx, ty) === '#'; }
   icerir(gx, gy) { return gx >= this.x && gy >= this.y && gx < this.x + this.w && gy < this.y + this.h; }
 }
 
-/* Lider: yeni ölçek (gövde ~10x30, çizim 18x36). Eski Player'dan bağımsız; his değerleri ona yakın, Göko'nun çift zıplaması ve süzülmesi. */
+/* Lider: yeni ölçek (gövde 10x30, çizim 18x36; js/dunya/figur.js). Eski Player'dan bağımsız.
+   Hareket (ROADMAP 3.2; ölçülen değerler docs/GAME_DESIGN_DOCUMENT.md > 4.1):
+   - zıplama arabelleği 7 kare, coyote 6 kare, değişken yükseklik; Göko'da çift zıplama ve süzülme.
+   - kaçış (C/Shift): kısa alçak atılma, baştaki kareler dokunulmaz; havada bir kez; saldırının toparlanmasını iptal eder.
+   - kenara tutunma: düşerken duvara doğru basılıysa köşeyi yakalar (4 px tolerans); ↑/Z tırman, ↓ bırak, ters yön + Z duvardan sıçra.
+   - iniş toparlanması: yüksekten düşünce kısa yavaşlama (kaçışla iptal).
+   - saldırı arabelleği: kilitliyken basılan saldırı 8 kare saklanır (js/dunya/savas.js tüketir).
+   Kahramanlar (3.8): her biri kendi değerleri ve C yeteneğiyle. Eftu: uzun dokunulmaz atılma. Mete: havada yere çakılma (taş kırar).
+   Eşref: geçici platform (icat). Göko: çift zıplama + süzülme. */
 class Lider {
-  constructor(x, y) {
-    Object.assign(this, { w: 10, h: 30, x, y, vx: 0, vy: 0, face: 1, onGround: false, onPlat: false, coyote: 0, jbuf: 0, canDouble: true,
-      glideT: 0, gliding: false, airT: 0, landT: 0, drop: 0, anim: 0, poz: 'dur', kare: 0, adim: 0, olu: 0, safe: null, kilit: false });
+  constructor(x, y, kim = 'goko') {
+    Object.assign(this, { kim, w: 10, h: 30, x, y, vx: 0, vy: 0, face: 1, onGround: false, onPlat: false, coyote: 0, jbuf: 0, canDouble: true,
+      glideT: 0, gliding: false, airT: 0, landT: 0, agirInis: false, drop: 0, anim: 0, poz: 'dur', kare: 0, adim: 0, olu: 0, safe: null, kilit: false,
+      durum: 'normal', kacT: 0, kacBekle: 0, havaKac: true, tutunKose: null, tirmanT: 0, tutunKilit: 0, saldirTampon: 0, icatBekle: 0 });
+    const K = Lider.KAHRAMAN[kim] || Lider.KAHRAMAN.goko;
+    this.H = { ...Lider.HIZ, ...K };
+    this.canMax = this.H.can; this.can = this.canMax;
   }
-  static HIZ = { yer: 1.75, hava: 1.9, ziplama: 5.8, cift: 5.0, ivme: 0.3, havaIvme: 0.22, fren: 0.35, havaFren: 0.1, suzus: 0.75, suzusSure: 100 };
+  static HIZ = { yer: 1.75, hava: 1.9, ziplama: 5.8, cift: 5.0, ivme: 0.3, havaIvme: 0.22, fren: 0.35, havaFren: 0.1, suzus: 0.75, suzusSure: 100,
+    kacHiz: 4.4, kacSure: 16, kacDokunulmaz: 10, kacBekleme: 24, kacYercekimsiz: 10, inisYuksek: 44, inisAgir: 10, inisHafif: 4, inisCarpan: 0.3,
+    tutunTolerans: 4, tirmanSure: 18, saldirTampon: 8, can: 3 };
+  static KAHRAMAN = {
+    goko: { ciftZipla: true, suzulme: true, yetenek: 'kac' },
+    eftu: { ciftZipla: false, suzulme: false, yetenek: 'kac', yer: 2.25, hava: 2.3, ziplama: 5.5, kacHiz: 5.4, kacSure: 22, kacDokunulmaz: 22, kacBekleme: 10, can: 2 },
+    mete: { ciftZipla: false, suzulme: false, yetenek: 'cakil', yer: 1.45, hava: 1.55, ziplama: 5.1, kacHiz: 3.4, kacSure: 12, kacDokunulmaz: 6, can: 4 },
+    esref: { ciftZipla: false, suzulme: false, yetenek: 'icat', yer: 1.7, hava: 1.8, ziplama: 5.5, can: 3 },
+  };
+  get dokunulmaz() { return this.durum === 'kac' && this.kacT > this.H.kacSure - this.H.kacDokunulmaz; }
   update(D, girdi) {
-    const H = Lider.HIZ, oda = D.aktif;
+    const H = this.H, oda = D.aktif;
     this.anim++;
     if (this.drop > 0) this.drop--;
-    const g = girdi || { sag: Input.held('right'), sol: Input.held('left'), asagi: Input.held('down'), zipla: Input.tap('jump'), ziplaBasili: Input.held('jump') };
-    if (this.kilit) { g.sag = g.sol = g.zipla = g.ziplaBasili = false; }
+    if (this.kacBekle > 0) this.kacBekle--;
+    if (this.tutunKilit > 0) this.tutunKilit--;
+    if (this.icatBekle > 0) this.icatBekle--;
+    if (this.saldirTampon > 0) this.saldirTampon--;
+    const g = girdi || D.girdiOku();
+    if (this.kilit) { g.sag = g.sol = g.zipla = g.ziplaBasili = g.kac = g.asagi = false; }
+    if (g.vur) this.saldirTampon = H.saldirTampon;
     if (g.zipla) this.jbuf = 7; else if (this.jbuf > 0) this.jbuf--;
     const dir = (g.sag ? 1 : 0) - (g.sol ? 1 : 0);
-    if (dir) this.face = dir;
-    const top = this.onGround ? H.yer : H.hava, hedef = dir * top, acc = this.onGround ? H.ivme : H.havaIvme, dec = this.onGround ? H.fren : H.havaFren;
+    // tutunma ve tırmanma kendi hareketini yapar
+    if (this.durum === 'tutun') return this.uTutun(D, g, dir);
+    if (this.durum === 'tirman') return this.uTirman(D);
+    if (this.durum === 'cakil') return this.uCakil(D);
+    // kaçış / yetenek
+    if (g.kac && !this.kilit && D.kacabilir && !D.kacabilir(this)) g.kac = false;
+    if (g.kac && this.durum !== 'kac') {
+      if (H.yetenek === 'cakil' && !this.onGround) { this.durum = 'cakil'; this.vx = 0; this.vy = 7.5; D.ses && D.ses('dash'); return this.uCakil(D); }
+      if (H.yetenek === 'icat') { if (this.icatBekle <= 0 && D.icat) { D.icat(this); this.icatBekle = 300; } }
+      else if (this.kacBekle <= 0 && (this.onGround || this.havaKac)) {
+        this.durum = 'kac'; this.kacT = H.kacSure; if (dir) this.face = dir;
+        if (!this.onGround) this.havaKac = false;
+        this.vx = this.face * H.kacHiz; this.vy = Math.min(this.vy, 0) * 0.2; this.landT = 0;
+        D.ses && D.ses('kac'); D.toz && D.toz(this, 5); D.gurultu && D.gurultu(this, 40);
+      }
+    }
+    if (this.durum === 'kac') {
+      this.kacT--;
+      const k = this.kacT / H.kacSure;                       // 1 → 0
+      this.vx = this.face * (H.hava + (H.kacHiz - H.hava) * Math.min(1, k * 1.4));
+      if (H.kacSure - this.kacT <= H.kacYercekimsiz && !this.onGround) this.vy = Math.min(this.vy, 0.2);
+      else this.vy = Math.min(MAXFALL, this.vy + GRAV);
+      moveBody(this, oda, false);
+      if (this.onGround) { this.coyote = 6; this.canDouble = true; this.havaKac = true; this.glideT = 0; }
+      if (this.kacT <= 0) { this.durum = 'normal'; this.kacBekle = H.kacBekleme; }
+      else if (this.jbuf && this.onGround) { this.durum = 'normal'; this.kacBekle = H.kacBekleme; }      // kaçıştan zıplamaya
+      this.poz = 'kac'; this.kare = Math.min(3, Math.floor((H.kacSure - this.kacT) / (H.kacSure / 4)));
+      if (this.durum === 'kac') return;
+    }
+    const yavas = this.landT > 0 && this.agirInis ? H.inisCarpan : 1;
+    const kilitli = this.durum === 'saldir' && this.onGround;  // yerde saldırırken yürüyüş durur (savas.js küçük bir adım verir)
+    if (dir && !kilitli && this.durum !== 'saldir') this.face = dir;
+    const top = (this.onGround ? H.yer : H.hava) * yavas, hedef = kilitli ? 0 : dir * top, acc = this.onGround ? H.ivme : H.havaIvme, dec = this.onGround ? H.fren : H.havaFren;
     if (this.vx < hedef) this.vx = Math.min(hedef, this.vx + (dir > 0 ? acc : dec));
     else if (this.vx > hedef) this.vx = Math.max(hedef, this.vx - (dir < 0 ? acc : dec));
-    if (this.jbuf && g.asagi && this.onGround && this.onPlat) { this.drop = 12; this.jbuf = 0; }
-    else if (this.jbuf && this.coyote > 0) { this.vy = -H.ziplama; this.jbuf = 0; this.coyote = 0; D.ses('jump'); D.toz(this, 4); }
-    else if (this.jbuf && this.canDouble && !this.onGround && this.coyote <= 0) { this.vy = -H.cift; this.canDouble = false; this.jbuf = 0; D.ses('jump2'); D.toz(this, 6, PAL.sis[4]); }
+    const ziplayabilir = this.durum === 'normal' || this.durum === 'saldir' && !this.onGround;
+    if (ziplayabilir && this.jbuf && g.asagi && this.onGround && this.onPlat) { this.drop = 12; this.jbuf = 0; }
+    else if (ziplayabilir && this.jbuf && this.coyote > 0) { this.vy = -H.ziplama; this.jbuf = 0; this.coyote = 0; this.landT = 0; D.ses && D.ses('jump'); D.toz && D.toz(this, 4); }
+    else if (ziplayabilir && this.jbuf && H.ciftZipla && this.canDouble && !this.onGround && this.coyote <= 0) { this.vy = -H.cift; this.canDouble = false; this.jbuf = 0; D.ses && D.ses('jump2'); D.toz && D.toz(this, 6, PAL.sis[4]); }
     const apex = g.ziplaBasili && Math.abs(this.vy) < 0.9;
     this.vy += (apex ? GRAV * 0.55 : GRAV) + (!g.ziplaBasili && this.vy < 0 ? 0.38 : 0);
     if (this.vy > MAXFALL) this.vy = MAXFALL;
     this.gliding = false;
-    if (!this.onGround && this.vy > 0.6 && g.ziplaBasili && !this.canDouble && this.glideT < H.suzusSure) {
+    if (H.suzulme && !this.onGround && this.vy > 0.6 && g.ziplaBasili && !this.canDouble && this.glideT < H.suzusSure && this.durum === 'normal') {
       this.vy = Math.min(this.vy, H.suzus); this.glideT++; this.gliding = true;
     }
     const wasGround = this.onGround;
@@ -82,15 +143,61 @@ class Lider {
     const once = this.airT;
     moveBody(this, oda, this.drop > 0);
     if (this.onGround) {
-      this.coyote = 6; this.canDouble = true; this.glideT = 0;
-      if (!wasGround && once > 14) { this.landT = once > 40 ? 7 : 4; D.toz(this, 5); D.ses('stomp', 0.5); }
+      this.coyote = 6; this.canDouble = true; this.glideT = 0; this.havaKac = true;
+      if (!wasGround && once > 18) {
+        this.agirInis = once > H.inisYuksek && !this.gliding;
+        this.landT = this.agirInis ? H.inisAgir : H.inisHafif; D.toz && D.toz(this, this.agirInis ? 8 : 4); D.ses && D.ses('stomp', 0.5);
+        if (this.agirInis) D.gurultu && D.gurultu(this, 70);
+      }
       this.guvenli(oda);
     } else if (this.coyote > 0) this.coyote--;
+    // kenara tutunma
+    if (!this.onGround && this.vy >= 0 && dir && dir === this.face && !this.tutunKilit && this.durum === 'normal' && !this.kilit) this.tutunDene(oda);
+    if (this.durum !== 'normal') return;
     // poz
-    if (!this.onGround) { this.poz = this.gliding ? 'suz' : this.vy < 0 ? 'zipla' : 'dus'; this.kare = this.poz === 'dus' ? (this.anim >> 3) % 2 : 0; }
-    else if (this.landT > 0) { this.landT--; this.poz = 'in'; this.kare = 0; }
+    if (!this.onGround) { this.poz = this.gliding ? 'suz' : this.vy < -1.2 ? 'zipla' : this.vy < 0.8 ? 'zipla' : 'dus'; this.kare = this.poz === 'zipla' ? (this.vy < -1.2 ? 0 : 1) : this.poz === 'suz' ? (this.anim >> 3) % 2 : (this.anim >> 3) % 2; }
+    else if (this.landT > 0) { this.landT--; this.poz = 'in'; this.kare = this.landT > (this.agirInis ? 5 : 2) ? 0 : 1; }
     else if (Math.abs(this.vx) > 0.3) { this.poz = 'kos'; this.adim += Math.abs(this.vx) * 0.12; this.kare = Math.floor(this.adim) % 8; }
-    else { this.poz = 'dur'; this.kare = (this.anim >> 5) % 2; }
+    else { this.poz = 'dur'; this.kare = (this.anim >> 4) % 4; }
+  }
+  /* köşe yakalama: önündeki sütunda, gövdenin üst bölgesinde katı karo ve üstü boş */
+  tutunDene(oda) {
+    const H = this.H, tx = this.face > 0 ? Math.floor((this.x + this.w + 1) / TS) : Math.floor((this.x - 1) / TS);
+    for (const ty of [Math.floor((this.y - 2) / TS), Math.floor((this.y + 6) / TS)]) {
+      if (oda.tile(tx, ty) !== '#' || oda.tile(tx, ty - 1) === '#' || oda.tile(tx, ty - 2) === '#') continue;
+      const kose = ty * TS, hedefY = kose + 8;                   // eller köşede (figur: eller gövde üstünün 8 px yukarısında)
+      if (Math.abs(this.y - hedefY) > H.tutunTolerans + this.vy) continue;
+      const ustX = Math.floor((this.x + this.w / 2) / TS);
+      if (oda.tile(ustX, Math.floor((kose - 1) / TS)) === '#') continue;
+      this.durum = 'tutun'; this.tutunKose = { tx, ty }; this.vx = 0; this.vy = 0; this.y = hedefY;
+      this.x = this.face > 0 ? tx * TS - this.w : (tx + 1) * TS;
+      this.canDouble = true; this.havaKac = true; this.glideT = 0; this.poz = 'tutun'; this.kare = 0;
+      return true;
+    }
+    return false;
+  }
+  uTutun(D, g, dir) {
+    this.poz = 'tutun'; this.kare = (this.anim >> 5) % 2;
+    if (this.kilit) return;
+    if (g.asagi) { this.durum = 'normal'; this.tutunKilit = 14; this.vy = 0.5; return; }
+    if (this.jbuf && dir === -this.face) { this.durum = 'normal'; this.tutunKilit = 12; this.jbuf = 0; this.vy = -this.H.ziplama * 0.85; this.vx = -this.face * this.H.hava; this.face = -this.face; D.ses && D.ses('jump'); return; }
+    if (this.jbuf || g.yukariBasili) {
+      const k = this.tutunKose, ustY = k.ty * TS - this.h, ustX = this.face > 0 ? k.tx * TS + 1 : (k.tx + 1) * TS - this.w - 1;
+      this.durum = 'tirman'; this.tirmanT = 0; this.jbuf = 0; this.tirman0 = { x: this.x, y: this.y, x1: ustX, y1: ustY };
+      D.ses && D.ses('bump');
+    }
+  }
+  uTirman(D) {
+    const H = this.H, T = this.tirman0; this.tirmanT++;
+    const k = Math.min(1, this.tirmanT / H.tirmanSure), ky = Math.min(1, k * 1.6), kx = Math.max(0, (k - 0.45) / 0.55);
+    this.x = T.x + (T.x1 - T.x) * kx; this.y = T.y + (T.y1 - T.y) * ky;
+    this.poz = 'tirman'; this.kare = Math.min(2, Math.floor(k * 3));
+    if (k >= 1) { this.durum = 'normal'; this.vy = 0; this.vx = 0; this.onGround = true; this.landT = 0; }
+  }
+  uCakil(D) {                                               // Mete: yere çakılma
+    this.vy = 7.5; this.vx = 0; moveBody(this, D.aktif, false);
+    this.poz = 'pike'; this.kare = (this.anim >> 2) % 2;
+    if (this.onGround) { this.durum = 'normal'; this.landT = 8; this.agirInis = true; D.cakilma && D.cakilma(this); }
   }
   guvenli(oda) {
     const ty = Math.floor((this.y + this.h + 1) / TS), x0 = Math.floor(this.x / TS), x1 = Math.floor((this.x + this.w - 0.01) / TS);
@@ -103,6 +210,39 @@ const Dunya = {
   odalar: {}, aktif: null, p: null, cam: { x: 0, y: 0 }, t: 0, fenerYanik: false,
   yazi: null, kuyruk: [], harita: false, durdu: false, dsec: 0, solma: 0, afis: null, parca: [], sarsinti: 0,
   AD: { goko: 'Göko', eftu: 'Eftu', mete: 'Mete', esref: 'Eşref' },
+  gecici: new Map(),       // Eşref'in geçici platformları: "gx,gy" → kalan kare
+  sesler: [],              // gürültü olayları (düşmanlar duyar): { gx, gy, r, t }
+
+  /* klavye/dokunmatik → eylemler. Dünyada A ve S araç tuşudur: yürüme/aşağı sayılmaz. */
+  girdiOku() {
+    const say = (a, kod) => (Input.down.get(a) || 0) - (Input.codes.has(kod) ? 1 : 0) > 0;
+    return { sag: Input.held('right'), sol: say('left', 'KeyA'), asagi: say('down', 'KeyS'), yukari: Input.tap('up'), yukariBasili: Input.held('up'),
+      zipla: Input.tap('jump'), ziplaBasili: Input.held('jump'), vur: Input.tap('vur'), vurBasili: Input.held('vur'), kac: Input.tap('kac'),
+      arac1: Input.tap('arac1'), arac1Basili: Input.held('arac1'), arac2: Input.tap('arac2'), arac2Basili: Input.held('arac2'), efsun: Input.tap('efsun'),
+      fener: Input.held('skill') };
+  },
+  /* gürültü: kaçış, ağır iniş, vuruş, silah sesi. Düşmanlar yarıçap içindeyse şüphelenir (js/dunya/dusman.js). */
+  gurultu(kaynak, r) {
+    const o = this.aktif, gx = kaynak.gx != null ? kaynak.gx : o.x * TS + kaynak.x + (kaynak.w || 0) / 2, gy = kaynak.gy != null ? kaynak.gy : o.y * TS + kaynak.y + (kaynak.h || 0) / 2;
+    this.sesler.push({ gx, gy, r, t: this.t });
+    if (this.sesler.length > 20) this.sesler.shift();
+  },
+  /* Eşref: geçici platform. Havada ayağının altına, yerde önüne ve iki karo yukarıya; 4 sn. */
+  icat(p) {
+    const o = this.aktif, cx = Math.floor((p.x + p.w / 2) / TS), ayak = Math.floor((p.y + p.h + 1) / TS);
+    const ty = p.onGround ? ayak - 3 : ayak, x0 = p.onGround ? cx + p.face * 2 - 1 : cx - 1;
+    let kondu = 0;
+    for (let i = 0; i < 3; i++) if (o.tile(x0 + i, ty) === '.') { this.gecici.set((o.x + x0 + i) + ',' + (o.y + ty), 240); kondu++; }
+    if (kondu) { Sound.sfx('click'); Sound.sfx('box'); this.patla((o.x + x0 + 1) * TS + 8, (o.y + ty) * TS + 2, 8, [PAL.kehribar[2], PAL.tas[1]], 1); }
+  },
+  /* Mete: yere çakılma. Yakındaki çatlak duvarları kırar (araç yolu ve kısa bölüm için). */
+  cakilma(p) {
+    const o = this.aktif, cx = p.x + p.w / 2, cy = p.y + p.h;
+    this.sarsinti = 14; Sound.sfx('pound'); this.toz(p, 12); this.gurultu(p, 120);
+    for (let ty = 0; ty < o.h; ty++) for (let tx = 0; tx < o.w; tx++) if (o.grid[ty][tx] === 'C' && !this.kapiAcik(o.id + '_C') && Math.abs(tx * TS + 8 - cx) < 40 && Math.abs(ty * TS + 8 - cy) < 40) {
+      this.duvarOda = o; this.duvarYik('lider'); return;
+    }
+  },
 
   kur() {
     if (Object.keys(this.odalar).length) return;
@@ -188,7 +328,7 @@ const Dunya = {
     const oda = this.odalar[k ? k.oda : ORMAN.baslangic], bas = oda.baslangic || oda.giris;
     this.yerlestir(oda, k ? k.x : bas[0] * TS + 3, k ? k.y : (bas[1] + 1) * TS - 30);
     this.yazi = null; this.kuyruk = []; this.harita = false; this.durdu = false; this.parca = []; this.t = 0;
-    Telsiz.sifirla(); Sahne.sifirla();
+    Telsiz.sifirla(); Sahne.sifirla(); this.gecici.clear(); this.sesler = [];
     Game.scene = 'dunya'; Game.play = null; Game.paused = false;
     Music.play('sessiz');
     this.ipucuT = 600;
@@ -222,7 +362,7 @@ const Dunya = {
   },
 
   /* ---------------- yardımcılar ---------------- */
-  ses(n, k = 1) { if (k >= 1 || Math.random() < k) Sound.sfx(n); },
+  ses(n, k = 1) { if (k >= 1 || Math.random() < k) Sound.sfx({ kac: 'dash' }[n] || n); },
   toz(p, n, col = PAL.sis[3]) {
     const o = this.aktif;
     for (let i = 0; i < n; i++) this.parca.push({ x: o.x * TS + p.x + p.w / 2 + (Math.random() - 0.5) * 8, y: o.y * TS + p.y + p.h, vx: (Math.random() - 0.5) * 1.2, vy: -Math.random() * 0.8, life: 18 + Math.random() * 14 | 0, c: col });
@@ -265,9 +405,10 @@ const Dunya = {
   },
   /* tek oyun karesi (testler girdisiz ya da yapay girdiyle çağırır) */
   adim(girdi) {
-    const p = this.p, d = this.d;
+    const p = this.p, d = this.d, G = girdi || this.girdiOku();
+    if (this.gecici.size) for (const [k, v] of this.gecici) { if (v <= 1) { this.gecici.delete(k); } else this.gecici.set(k, v - 1); }
     // fener
-    const ister = d.esya.fener && (girdi ? girdi.fener : Input.held('skill'));
+    const ister = d.esya.fener && G.fener;
     const once = this.fenerYanik;
     this.fenerYanik = !!(ister && d.yag > 0);
     if (this.fenerYanik) { d.yag = Math.max(0, d.yag - YAG_HIZ); if (!once) Sound.sfx('lantern'); if (d.yag === 0 && !this.yagUyari) { this.yagUyari = true; this.soyle(ORMAN.metin.yagBitti); } }
@@ -275,10 +416,10 @@ const Dunya = {
     if (Sahne.aktif || Sahne.aktorler.length) Sahne.update(this);
     this.varlikGuncelle();
     if (p.olu > 0) { if (--p.olu === 0) this.dirilt(); this.parcalar(); return; }
-    p.update(this, girdi);
+    p.update(this, G);
     this.tehlike();
     this.gecis();
-    this.etkilesim(girdi);
+    this.etkilesim(G);
     this.kameraHedef();
     const k = p.vy > 4 ? 0.3 : 0.13;
     this.cam.x += (this.hx - this.cam.x) * 0.12; this.cam.y += (this.hy - this.cam.y) * k;
@@ -332,8 +473,8 @@ const Dunya = {
     if (n.tip === 'F') return null;
     return 'incele';
   },
-  etkilesim(girdi) {
-    const o = this.aktif, d = this.d, yukari = girdi ? girdi.yukari : Input.tap('up');
+  etkilesim(G) {
+    const o = this.aktif, d = this.d, yukari = G.yukari;
     this.yakinNesne = null;
     if (Sahne.aktif || this.p.olu) return;
     let en = null, enU = Infinity;
@@ -429,7 +570,7 @@ const Dunya = {
     this.varlikCiz(g, kx, ky);
     const p = this.p;
     if (!(p.olu && (p.olu >> 2) % 2)) {
-      this.figurCiz(g, 'goko', p.poz, p.kare, o.x * TS + p.x - kx, o.y * TS + p.y - ky, p.face);
+      this.figurCiz(g, p.kim, p.poz, p.kare, o.x * TS + p.x - kx, o.y * TS + p.y - ky, p.face);
       if (this.d.esya.fener) this.fenerCiz(g, o.x * TS + p.x - kx + p.w / 2 + p.face * 7, o.y * TS + p.y - ky + 16);
     }
     // parçacıklar
@@ -528,6 +669,13 @@ const Dunya = {
         const titre = (t + tx * 5) % 30 < 2;
         for (let i = 0; i < TS; i++) for (let k = 0; k < 4; k++) if ((BAYER4[k][(x + i) & 3] / 16) < (k === 0 ? 0.9 : 0.45)) { g.fillStyle = k === 0 ? (titre ? PAL.kemik[0] : PAL.sis[4]) : PAL.sis[3]; g.fillRect(x + i, y + k, 1, 1); }
       }
+    }
+    // Eşref'in geçici platformları: tahta + pirinç perçin; sönerken titrer
+    for (const [k, v] of this.gecici) {
+      const [gx, gy] = k.split(',').map(Number); if (!R.icerir(gx, gy) || (v < 50 && (t >> 2) % 2)) continue;
+      const x = rx + (gx - R.x) * TS, y = ry + (gy - R.y) * TS;
+      g.fillStyle = PAL.kabuk[3]; g.fillRect(x, y, TS, 4); g.fillStyle = PAL.kabuk[4]; g.fillRect(x, y, TS, 1); g.fillStyle = PAL.gece[0]; g.fillRect(x, y + 4, TS, 1);
+      g.fillStyle = PAL.kehribar[2]; g.fillRect(x + 3, y + 2, 1, 1); g.fillRect(x + 12, y + 2, 1, 1);
     }
     // nesneler
     for (const n of R.nesneler) {
