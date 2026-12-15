@@ -236,6 +236,15 @@ Test: veri, başlama, aşama ilerlemesi, gizli hedefin gizli kalıp bulununca g�
 köy, defter, telsiz, kayıt), ikilem tek kez, diğer iki görev türü.
 Durum: **bitti.** `kisi` takımı 40/40 (görev 18 ölçüt).
 
+### Adım 4.11: parça sahipliği ve son belirleme
+Plan: `Parca` (ver, al: pazarlık/çalma, yok et; itibar ve seçim geçmişi) ve `Son` (`js/dunya/son.js`): altı ana son öncelik sırasıyla (Yeni Kont > Ortak Ateş >
+Hainin Zaferi > en çok parçayı tutan: Demir Taht / Mum Işığı / Uzun Gece; eşitlikte ve İyeler/Meclis/oyuncu çoğunluğunda Uzun Gece), 8 tuhaf son bayrakla
+ve ana sondan önce; bulunan sonlar yuvalardan bağımsız ayrı anahtarda (sonlar ekranı için).
+Test: elle kurulmuş altı durum, öncelik, Ortak Ateş'in altı koşulunun her biri gerekli, eşitlik, sekiz tuhaf son, parça işlemleri, dört parçayı dört gruba
+dağıtmak (tuhaf son), **3000 durumluk rastgele bayrak simülasyonu** (her durum tek bir ana son; altısı da çıkıyor: Uzun Gece 1525, Hainin Zaferi 963, Mum Işığı 244,
+Demir Taht 241, Ortak Ateş 23, Yeni Kont 4), sonun kaydı.
+Durum: **bitti.** `ihanet` takımı 66/66.
+
 ## OTOMATİK KARARLAR (Phase 4)
 
 Her karar: ne · neden · alternatif · geri alma.
@@ -315,6 +324,10 @@ P4-27. **Ninni ikilemi** (hikâyeyi belirgin etkiler; Orman'ın ilk grup seçimi
    kalır (Mete'nin kırılması +6); Eftu telsizde "Saray'ın mutfağı mı dedin?" der: kardeşi Ece'nin de Saray mutfağında olduğu ilk kez yankılanır. Ninni boss'u
    (dövüş seçeneği) Phase 5'te. Geri alma: `HIKAYE_VERI.ninniKarar`, `gorev.ninni`, `etki['secim:ninni=…']`, `KISI_VERI.*.gecis`.
 P4-28. **Mum Bacı'nın teklifi ilk konuşmada** gelir (oyuncu ikinci kez konuşmayabilir). Geri alma: `tepki.mumbaci_teklif`.
+P4-29. **Sonların koşulları ve önceliği** (sonu belirgin etkiler): Yeni Kont = en az 3 ayartma kabul + oyuncuda en az 3 parça. Ortak Ateş = Meclis ≥40, ≥4 kanıt,
+   ≥20 ad, lider dahil ≥3 yaşayan ve ekipte kahraman, köye ≥3 şişe yağ, parçaların ≥3'ü oyuncuda ya da Meclis'te. Hainin Zaferi = karşılıksız (dönmemiş,
+   ölmemiş) bir hainin grubu en çok parçayı tutuyor. Sonra çoğunluk: Saray → Demir Taht, Tarikat → Mum Işığı, Bekçiler ya da çoğunluk yok/İyeler/Meclis →
+   Uzun Gece (kimse tek başına yönetemez). Parça vermek grubu +20, rakipleri −5; çalmak −30; yok etmek Bekçiler +15, Saray −10. Geri alma: `Son`, `Parca`.
 P4-19. **Güç dengesi = parça sayısı + olaylar** (Ninni Tarikat'a verilirse Tarikat +1). Saray'ın her gücü yağı %35 pahalılaştırır ve Tolga'nın stoğunu azaltır;
    Tarikat Saray'dan güçlüyse kendi presi ucuzlar. Fiyatlar: yağ 14, barut 6, testi 11 akçe (taban); başlangıç 12 akçe. Geri alma: `HIKAYE_AYAR.ekonomi`.
 

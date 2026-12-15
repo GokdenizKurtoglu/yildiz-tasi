@@ -242,3 +242,62 @@ window.akibetTests = function () {
     R.her_olum_durumunda_kapilar_gecilir = kapi;
   });
 };
+
+/* 4.11 parça sahipliği ve son belirleme: altı ana sona ve sekiz tuhaf sona bayrak simülasyonuyla ulaşılıyor */
+window.sonTests = function () {
+  return hikayeKorumali((R, { yeni }) => {
+    const kur = (f) => { yeni('kenar'); for (const k of ['eftu', 'mete', 'esref']) Game.save.rupt[k] = 0; f(); return Son.hesapla(); };
+    const P = (a, b, c, d) => Object.assign(Game.save.shards, { p1: a, p2: b, p3: c, p4: d });
+    const ortak = () => { Game.save.fac.meclis = 50; Anlati.h.kanit = { a: 1, b: 1, c: 1, d: 1 }; Game.save.world.adlar = Array.from({ length: 20 }, (_, i) => 'a' + i); Game.save.world.state.koy.yag = 3; };
+    // elle kurulmuş altı durum
+    const sonuc = {
+      yeni_kont: kur(() => { Anlati.h.tempt = { a: true, b: true, c: true }; P('oyuncu', 'oyuncu', 'oyuncu', 'saray'); }).id,
+      ortak_ates: kur(() => { ortak(); P('oyuncu', 'oyuncu', 'meclis', 'saray'); }).id,
+      hainin_zaferi: kur(() => { Game.save.rupt.eftu = 100; Iliski.bag('goko', 'eftu').guven = 0; Ihanet.pencere('eftu', 4); P('saray', 'saray', 'saray', 'iyeler'); }).id,
+      demir_taht: kur(() => P('saray', 'saray', 'tarikat', 'iyeler')).id,
+      mum_isigi: kur(() => P('tarikat', 'tarikat', 'saray', 'iyeler')).id,
+      uzun_gece: kur(() => P('bekciler', 'bekciler', 'saray', null)).id,
+    };
+    for (const [k, v] of Object.entries(sonuc)) R['son_' + k] = v === k;
+    // öncelik: Yeni Kont > Ortak Ateş > Hainin Zaferi
+    R.son_oncelik = kur(() => { ortak(); Anlati.h.tempt = { a: 1, b: 1, c: 1 }; P('oyuncu', 'oyuncu', 'oyuncu', 'meclis'); }).id === 'yeni_kont'
+      && kur(() => { ortak(); P('oyuncu', 'oyuncu', 'meclis', 'tarikat'); Game.save.rupt.mete = 100; Iliski.bag('goko', 'mete').guven = 0; Ihanet.pencere('mete', 3); Game.save.fate.mete = 'ayrildi'; }).id === 'hainin_zaferi';
+    // Ortak Ateş'in her koşulu gerekli
+    const eksik = [() => { Game.save.fac.meclis = 30; }, () => { Anlati.h.kanit = { a: 1 }; }, () => { Game.save.world.adlar = ['x']; }, () => { Game.save.world.state.koy.yag = 2; },
+      () => { Akibet.ol('mete'); Akibet.ol('eftu'); }, () => { P('oyuncu', 'saray', 'saray', 'meclis'); }];
+    R.son_ortak_ates_her_kosul_gerekli = eksik.every(f => kur(() => { ortak(); P('oyuncu', 'oyuncu', 'meclis', 'saray'); f(); }).id !== 'ortak_ates');
+    // eşitlik: kimse tek başına yönetemez
+    R.son_esitlik_uzun_gece = kur(() => P('saray', 'saray', 'tarikat', 'tarikat')).id === 'uzun_gece';
+    // tuhaf sonlar: her biri kendi bayrağıyla, ana sondan önce
+    R.son_tuhaf_sekiz = Object.keys(HIKAYE_VERI.tuhafSonlar).length === 8 && Object.entries(HIKAYE_VERI.tuhafSonlar).every(([id, T]) => kur(() => { Anlati.olay(T.kosul[0].replace('olay:', '')); P('saray', 'saray', 'saray', 'saray'); }).id === id);
+    // parça sahipliği: ver, al, yok et; dört parçayı dört gruba dağıtmak tuhaf sona götürür
+    kur(() => P('oyuncu', 'oyuncu', 'oyuncu', 'oyuncu'));
+    R.parca_ver = Parca.ver('p1', 'tarikat') && Game.save.shards.p1 === 'tarikat' && Itibar.al('tarikat') === 20 && Itibar.al('saray') === -5 && Anlati.h.secim.some(x => x.id === 'parca_p1');
+    R.parca_verilmeyeni_veremezsin = !Parca.ver('p1', 'saray');
+    R.parca_al = Parca.al('p1', 'calma') && Game.save.shards.p1 === 'oyuncu' && Itibar.al('tarikat') === -10;
+    R.parca_yok_et = Parca.yokEt('p4') && Game.save.shards.p4 === null && Itibar.al('bekciler') === 10;
+    kur(() => P('oyuncu', 'oyuncu', 'oyuncu', 'oyuncu')); Parca.ver('p1', 'saray'); Parca.ver('p2', 'tarikat'); Parca.ver('p3', 'bekciler'); Parca.ver('p4', 'iyeler');
+    R.parca_dort_taht = Son.hesapla().id === 'herkese_bir_parca';
+    // rastgele bayrak simülasyonu: 3000 rastgele durumda her durum tek bir son verir ve altı ana sonun hepsi çıkar
+    let x = 7; const r = () => (x = (x * 9301 + 49297) % 233280) / 233280;
+    const gorulen = {}; let hata = 0;
+    const sahip = ['saray', 'tarikat', 'bekciler', 'meclis', 'iyeler', 'oyuncu', null];
+    for (let i = 0; i < 3000; i++) {
+      const s = kur(() => {
+        P(...[0, 1, 2, 3].map(() => sahip[Math.floor(r() * sahip.length)]));
+        if (r() < 0.25) Anlati.h.tempt = { a: 1, b: 1, c: 1 };
+        if (r() < 0.3) ortak();
+        for (const k of ['eftu', 'mete', 'esref']) { const u = r(); if (u < 0.15) Akibet.ol(k); else if (u < 0.35) { Game.save.rupt[k] = 100; Iliski.bag('goko', k).guven = 0; Ihanet.pencere(k, 6); } }
+        for (const g of ['saray', 'tarikat', 'bekciler', 'meclis', 'iyeler']) if (r() < 0.3) Game.save.fac[g] = Math.floor(r() * 120) - 60;
+      });
+      if (s.tur !== 'ana' || !Son.ANA.includes(s.id)) hata++;
+      gorulen[s.id] = (gorulen[s.id] || 0) + 1;
+    }
+    R.son_bayrak_simulasyonu_her_durum_bir_son = hata === 0;
+    R.son_bayrak_simulasyonu_alti_son = Son.ANA.every(id => gorulen[id] > 0);
+    window.__sonDagilim = gorulen;
+    // sonlar ekranı için kayıt: bulunan sonlar yuvalar arası ayrı anahtarda
+    kur(() => P('saray', 'saray', 'saray', 'iyeler')); Son.kaydet(Son.hesapla());
+    R.son_kaydedilir = Son.bulunan().includes('demir_taht') && Anlati.h.son.id === 'demir_taht';
+  });
+};

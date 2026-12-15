@@ -52,3 +52,40 @@ const Son = {
     return L;
   },
 };
+
+/* ---------------- parça sahipliği (4.11) ----------------
+   Dört parça (p1..p4); sahibi bir grup, 'oyuncu' ya da null (yok edildi). Oyuncu bir parçayı bir gruba verebilir, gruptan alabilir (çalma/pazarlık),
+   ya da yok edebilir (Bekçiler'in istediği). Her el değiştirme itibar ve seçim geçmişine yazılır. */
+const Parca = {
+  KIMLER: ['p1', 'p2', 'p3', 'p4'],
+  sahibi(p) { return Game.save.shards[p]; },
+  ver(p, grup) {
+    const S = Game.save, once = S.shards[p];
+    if (once !== 'oyuncu' || !HIKAYE_AYAR.itibar.gruplar.includes(grup)) return false;
+    S.shards[p] = grup; Itibar.degis(grup, 20);
+    for (const g of HIKAYE_AYAR.itibar.gruplar) if (g !== grup && g !== 'meclis') Itibar.degis(g, -5);
+    Anlati.secim('parca_' + p, grup, `Bir parçayı ${Itibar.AD[grup]}'na verdin.`);
+    this.dortTahtDenetle();
+    return true;
+  },
+  al(p, nasil = 'pazarlik') {
+    const S = Game.save, once = S.shards[p];
+    if (!once || once === 'oyuncu') return false;
+    S.shards[p] = 'oyuncu'; Itibar.degis(once, nasil === 'calma' ? -30 : -10);
+    Anlati.secim('parca_' + p, 'oyuncu', `${Itibar.AD[once] || once} elindeki parçayı ${nasil === 'calma' ? 'çaldın' : 'pazarlıkla aldın'}.`);
+    return true;
+  },
+  yokEt(p) {
+    const S = Game.save;
+    if (S.shards[p] !== 'oyuncu') return false;
+    S.shards[p] = null; Itibar.degis('bekciler', 15); Itibar.degis('saray', -10);
+    Anlati.secim('parca_' + p, 'yok', 'Bir parçayı fenerde yaktın. Kut biraz daha kırıldı.');
+    return true;
+  },
+  /* tuhaf son: oyuncu dört parçayı dört ayrı gruba kendi eliyle dağıttıysa */
+  dortTahtDenetle() {
+    const son = p => { const L = Anlati.h.secim.filter(x => x.id === 'parca_' + p); return L.length ? L[L.length - 1].deger : null; };   // son el değiştirme
+    const verilen = this.KIMLER.map(son).filter(Boolean);
+    if (verilen.length === 4 && new Set(verilen).size === 4 && !verilen.includes('oyuncu') && !verilen.includes('yok')) Anlati.olay('tuhaf_dort_taht');
+  },
+};
