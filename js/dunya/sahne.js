@@ -50,6 +50,7 @@ const Telsiz = {
   hazirla(R) {
     const lider = Anlati.h.lider, arkadaslar = Tepki.konusanlar(R).filter(k => Tepki.KAHRAMAN.includes(k) && k !== lider);
     let sat = R.satirlar;
+    if (R.rakip) return sat;
     for (const k of arkadaslar) {
       const b = Kirilma.bant(k);
       if (R.alt && R.alt[b]) { sat = R.alt[b]; continue; }
@@ -94,6 +95,8 @@ const Sahne = {
     if (Dunya.p) { Dunya.p.kilit = true; Dunya.p.vx = 0; }
   },
   aktor(kim) { return this.aktorler.find(a => a.kim === kim); },
+  /* ara sahnede konuşabilir mi: lider, NPC ve not her zaman; arkadaş yalnız ekipteyse (ihanet, ölüm, kayıp: çıkar) */
+  mevcut(kim) { return !['goko', 'eftu', 'mete', 'esref'].includes(kim) || kim === Anlati.h.lider || Dunya.arkadasVar(kim); },
   update(D) {
     // aktörlerin yürüyüşü (sahne bitse de yürüyüp kaybolabilirler)
     for (const a of this.aktorler) {
@@ -113,9 +116,10 @@ const Sahne = {
     S.yuruyen = null;
     while (S.i < S.adimlar.length) {
       const A = S.adimlar[S.i++];
+      if (A.aktor && !Sahne.mevcut(A.aktor.kim)) continue;
       if (A.aktor) { const a = A.aktor; this.aktorler.push({ kim: a.kim, gx: a.gx, gy: a.gy, face: a.face || 1, poz: 'dur', kare: 0, a: 1, hiz: 1.4 }); continue; }
-      if (A.soyle) { D.soyle(A.soyle); return; }                         // satırlar bitince Dunya.update sahneye döner
-      if (A.telsiz) { Telsiz.soyle(A.telsiz); S.telsizBekle = true; return; }
+      if (A.soyle) { const L = A.soyle.filter(x => !Array.isArray(x) || Sahne.mevcut(x[0])); if (L.length) { D.soyle(L); return; } continue; }                         // satırlar bitince Dunya.update sahneye döner
+      if (A.telsiz) { const L = A.telsiz.filter(x => !Array.isArray(x) || Sahne.mevcut(x[0]) || x[0] === 'not'); Telsiz.soyle(L); S.telsizBekle = true; return; }
       if (A.yuru) { const a = this.aktor(A.yuru); if (a) { a.hedef = A.gx === 'sag' ? a.gx + 420 : A.gx === 'sol' ? a.gx - 420 : A.gx; a.hiz = A.hiz || 1.4; if (A.sil) a.sil = true; if (A.bekle !== false) { S.yuruyen = A.yuru; return; } } continue; }
       if (A.bak) { const a = this.aktor(A.bak); if (a) a.face = A.face; continue; }
       if (A.sil) { const a = this.aktor(A.sil); if (a) a.sil = true; continue; }

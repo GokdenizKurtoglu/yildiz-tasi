@@ -85,7 +85,7 @@ window.anlatiTests = function () {
           secilen++;
           const metin = x.satirlar.map(s => s[1]).join(' ');
           for (const A of V.anahtar) if (A.re.test(metin) && !A.gerek.some(g => Anlati.kosul(g))) hata++;
-          for (const s of x.satirlar) if (['eftu', 'mete', 'esref'].includes(s[0]) && Game.save.fate[s[0]] !== 'ekip') ekipHata++;
+          for (const s of x.satirlar) if (['eftu', 'mete', 'esref'].includes(s[0]) && Game.save.fate[s[0]] !== 'ekip' && !(x.rakip && Game.save.fate[s[0]] === 'rakip')) ekipHata++;
         }
       }
     }

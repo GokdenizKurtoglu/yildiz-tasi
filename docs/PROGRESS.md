@@ -196,6 +196,16 @@ Fener yağı şişesi (para değil) üç yerde: fener boşalınca yedek (kendin)
 Kaynaklar odalarda: 2 akçe kesesi, 2 yağ şişesi; Sisten Dönen borcunu bir şişeyle öder.
 Durum: **bitti.** `grup` 47/47 (ekonomi 22 ölçüt).
 
+### Adım 4.10: kırılma ve ihanet sistemi (V2)
+Plan: oyunun bayrak düzeyindeki omurgası `OMURGA` (`js/dunya/omurga.js`: 6 perde, pencereler, sebepler ve dertler, grubun çekimi, perde baskıları,
+araçların perdesi, 13 soyut kapı); `Ihanet` (`js/dunya/ihanet.js`): pencere (kendi perdesi + 6. perde), eşik, hedef (ittifak ya da lider), hain parçayı
+grubuna taşır, birden çok ihanet, iki kez yok, dönüş (dert çözülünce; güven kalıcı olarak 20), rakip, sahte ihanet (5. perde sonu), çift ajan, ayartma;
+`Akibet` (çocuklar ölmez, miras); `Kapi` (soyut kapı geçilebilirliği); `Son` (4.11 için çekirdek). Ayrılan arkadaş telsizden, kamptan, çağrı noktasından ve
+ara sahneden çıkar; rakip telsize "kanalı açık bıraktın" diye çıkar. Orman'da örnek ayartma: teslim olan muhafızı konuşturup Duman'ın adını öğrenmek ve
+"babamın hesabı". Oyunda deneme: duraklatma > **Hikâye masası (prototip)**.
+Test (`ihanet` birim): 29/29.
+Durum: **bitti.**
+
 ## OTOMATİK KARARLAR (Phase 4)
 
 Her karar: ne · neden · alternatif · geri alma.
@@ -248,6 +258,22 @@ P4-17. **Fener yağı şişe olarak taşınır** (kayıt feneri feneri doldurmay
    baskın defteri, *Ayaz*). Alternatif: yağ = fenerin kendi deposu (seçim olmazdı). Geri alma: `Ekonomi`, `HIKAYE_VERI.kanitYeri`, `yagKoye`.
 P4-18. **Sır satmak** (Tolga): kanıtı akçeye çevirirsin, kanıt sende kalır ama bilgi yayılır. En karanlığı: Eftu'nun paketi (20 akçe) → Eftu telsizde
    "Kaça gittiğimi merak ettim" der, kırılması +20, Göko'ya güveni kalıcı olarak 15'e kilitlenir, Saray +5. Geri alma: `HIKAYE_VERI.sirlar`, `etki.sir_satildi_*`.
+P4-20. **İhanet anları ve sebepleri** (hikâyeyi belirgin etkiler): eşik 70 (etkin kırılma + grubun çekimi). Hain: Eftu → Saray (kardeşi Ece), Mete → Tarikat
+   (köy, açlık), Eşref → Saray (Saray Mucidi unvanı), Göko (lider değilken) → Bekçiler (intikam). Hedef: oyuncunun en yakın olduğu grup (ittifak; −20 itibar)
+   ya da doğrudan lider. Hain bir parçayı grubuna taşır (önce oyuncunun, sonra ittifakın). Ayrılırken telsizde kısa bir son konuşma (sessizlik payıyla):
+   Eftu "Sen olsan ne yapardın? Cevap verme.", Mete "Affetme. Ben de etmiyorum.", Eşref "Teorik olarak hiçbir şey değişmedi. Pratikte her şey."
+   Geri alma: `HIKAYE_VERI.ihanetSahne`, `OMURGA.sebep`, `HIKAYE_AYAR.kirilma.ihanetEsigi`.
+P4-21. **Dönüşün bedeli kalıcı:** dönen arkadaşın liderle güveni ömür boyu en çok 20 (NARRATIVE "bağ kalıcı olarak düşük kalır"). Diğer arkadaşlarının hain'e
+   güveni −30. Geri alma: `HIKAYE_AYAR.kirilma.donusBagTavani`.
+P4-22. **Perde baskıları** (omurga): Göko 2. perdede +20 (Duman'ın itirafı); Mete 3. perdede +18 **yalnız köye 3 şişeden az yağ verildiyse**; Eftu 3. perdede +10,
+   4. perdede +18; Eşref 5. perdede +22. Dert çözümü −45. Grubun çekimi: Mete için "Tarikat ekmeğini al" +12, Ninni'yi Tarikat'a vermek +6, köy sözünü tutmak −8;
+   Eftu için paketini satmak +10, yüzleşmek −6. Geri alma: `OMURGA.baski`, `OMURGA.cekim`.
+P4-23. **Sahte ihanetin kurbanı** kırılması en düşük (en sadık) arkadaştır (en çok acıtan). Çözüm: en az iki kanıt ya da ekipte Eşref (Işık Ölçer). Suçlarsan masum
+   sürülür, liderle güveni −20'ye kilitlenir ve "oyuncu hain" bayrağı kalır. Geri alma: `Ihanet.sahteKontrol/sahteCoz`.
+P4-24. **Göko'nun Orman'daki ayartması:** teslim olan muhafız "Konuştur" seçeneğiyle Duman'ın planörü düşürdüğünü (içkili bir övünme olarak) söyler. "Babamın hesabı"
+   seçilirse ayartma kabul (Bekçiler +6, Saray −10, Mete'yle bağda korku +8, Yeni Kont sayacı) ve infaz sonuçları da gelir. Göko Duman'ın adını 2. perdeden
+   önce, söylenti olarak öğrenir (NARRATIVE > 4.1 ile uyumlu: kesin itiraf yine 2. perdede). Geri alma: `ORMAN.metin.muhafizKonusur`, `HIKAYE_VERI.ayartma`.
+P4-25. **Teslim olan muhafızda ↑ artık bir seçim açar** (Bırak / Konuştur). Phase 3 testi `teslim_ve_birak` buna göre güncellendi (ilk seçenek bırakır).
 P4-19. **Güç dengesi = parça sayısı + olaylar** (Ninni Tarikat'a verilirse Tarikat +1). Saray'ın her gücü yağı %35 pahalılaştırır ve Tolga'nın stoğunu azaltır;
    Tarikat Saray'dan güçlüyse kendi presi ucuzlar. Fiyatlar: yağ 14, barut 6, testi 11 akçe (taban); başlangıç 12 akçe. Geri alma: `HIKAYE_AYAR.ekonomi`.
 

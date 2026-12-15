@@ -347,6 +347,12 @@ const ORMAN = {
       mete: "Mete'nin atkısı fenerin direğine bağlı. Kendisi yok. Ateşin külünde iki kişilik ayak izi; biri onun değil.",
       esref: "Eşref'in yatağı boş. Işık Ölçer de yok. Defterinden bir sayfa koparılmış; geri kalanı bıraktığı gibi.",
     },
+    muhafizKonusur: [
+      ['muhafiz', 'Ne bilmek istiyorsun? Sor. Söyleyeyim, sonra gideyim.'],
+      ['goko', 'On iki yıl önce bir planör düştü. Kim düşürdü?'],
+      ['muhafiz', 'Planör... Çavuş Duman anlatırdı, içince. "Gökte bir kuş vurdum, kuşun içinde adam vardı." Güler, sonra susardı.'],
+      ['muhafiz', 'Duman şimdi mağaraları tutuyor. Kont\'un emri olmadan nefes almaz. Bunu da bil.'],
+    ],
     birakildi: [['muhafiz', 'Kont sormayacak. Ben de söylemeyeceğim.'], ['not', 'Muhafız sise karışıp gitti. Başka bir gün başka bir yerde karşına çıkabilir.']],
   },
   /* ara sahneler: adımlar Sahne.baslat'a gider (js/dunya/sahne.js). gx, gy: dünya pikseli (aktörün gövde sol üstü). */

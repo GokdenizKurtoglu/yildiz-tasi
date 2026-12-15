@@ -163,7 +163,8 @@ const Tepki = {
   /* konuşanlar mevcut mu: lider olmayan kahramanlar ekipte olmalı */
   mevcut(R) {
     const lider = Anlati.h.lider;
-    for (const k of this.konusanlar(R)) if (this.KAHRAMAN.includes(k) && k !== lider && !Dunya.arkadasVar(k)) return false;
+    const var_ = k => Dunya.arkadasVar(k) || (R.rakip && Game.save.fate && Game.save.fate[k] === 'rakip');   // rakip yalnız rakip repliğinde konuşur
+    for (const k of this.konusanlar(R)) if (this.KAHRAMAN.includes(k) && k !== lider && !var_(k)) return false;
     if (R.kim && this.KAHRAMAN.includes(R.kim) && R.kim !== lider && !Dunya.arkadasVar(R.kim)) return false;
     return true;
   },

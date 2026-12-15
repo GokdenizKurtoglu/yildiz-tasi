@@ -33,6 +33,13 @@ const HIKAYE_VERI = {
       satirlar: [['esref', 'Bir borazan duydum. Saray borazanı. Teorik olarak ormanda Saray yok.'], ['goko', 'Teorik olarak.']] },
     { id: 'mete_infaz', kanal: 'telsiz', tetik: 'olay:muhafiz_infaz',
       satirlar: [['mete', 'Biri yalvardı. Adını söyledi. Sonra sustu.'], ['mete', 'Göko... o sen miydin?'], ['goko', 'Asker mızrağını bırakmamıştı, arkamı dönsem saplayacaktı, başka yolu yoktu.'], ['mete', 'Hı.']] },
+    /* rakip: ihanet edip ayrılan arkadaş bazen telsize çıkar (kanalı açık bırakmıştır) */
+    { id: 'eftu_rakip', kanal: 'telsiz', rakip: true, kosul: ['fate:eftu=rakip'],
+      satirlar: [['eftu', 'Telsizini kapatmadın.'], ['eftu', 'Kontes\'in askerleri senin kampını sayıyor. Ben saydırdım.'], ['goko', 'Eftu.'], ['eftu', 'Kapat şunu.']] },
+    { id: 'mete_rakip', kanal: 'telsiz', rakip: true, kosul: ['fate:mete=rakip'],
+      satirlar: [['mete', 'Sofrada yerin hazır, Göko. Hâlâ.'], ['mete', 'Gelmezsen gelip bulurum. Senin lafındı.']] },
+    { id: 'esref_rakip', kanal: 'telsiz', rakip: true, kosul: ['fate:esref=rakip'],
+      satirlar: [['esref', 'Telsiz frekansını ben değiştirmiştim, hatırlıyor musun? Hâlâ dinleyebiliyorum.']] },
     /* rastgele telsizler (tetik yok; en az HIKAYE_AYAR.telsiz.bosluk arayla; öncelik sırası) */
     { id: 'eftu_saray', kanal: 'telsiz', gerek: ['oda:kamp'],
       satirlar: [['eftu', 'Kuzey yolunda Saray askerleri var. Mühürlü sandık taşıyorlar. Şenlik sandığı gibi.'], ['goko', 'Kaç kişi?'], ['eftu', 'Altı. Dördü uyanık.']] },
@@ -153,6 +160,7 @@ const HIKAYE_VERI = {
     { re: /Mete sofraya geldi/i, gerek: ['secim:mete_soz=al'] },
     { re: /Tolga'yla konuşmuşsun|Kaça gittiğimi/i, gerek: ['olay:sir_satildi_paket_itiraf'] },
     { re: /Sözü saydım/i, gerek: ['olay:mete_soz_tutuldu'] },
+    { re: /Telsizini kapatmadın|Sofrada yerin hazır|frekansını ben değiştirmiştim/i, gerek: ['fate:eftu=rakip', 'fate:mete=rakip', 'fate:esref=rakip'] },
   ],
 
   /* ---------------- kahramanlar arası bağ: başlangıç (4.3) ---------------- */
@@ -217,6 +225,51 @@ const HIKAYE_VERI = {
     tarikat_huzur: { ad: 'Tarikat\'ın gömdükleri', akce: 15, satirlar: [['tolga', 'Huzur çukuru. Köyde duyulursa Tarikat\'ın ekmeği boğaza dizilir.']] },
   },
 
+  /* ---------------- ihanet (4.10) ---------------- */
+  /* ihanet anı: telsizde son konuşma (kısa satırlar, sessizlik). Sonra arkadaş telsizden, kamplardan, çağrı noktalarından çıkar. */
+  ihanetSahne: {
+    eftu: [['eftu', 'Göko. Telsizi kapatıyorum.'], { bekle: 60 }, ['eftu', 'Kardeşim Saray\'ın mutfağında. On dört yaşında.'], ['eftu', 'Sen olsan ne yapardın? Cevap verme.'], ['not', 'Telsiz sustu. Eftu\'nun kanalı boş.']],
+    mete: [['mete', 'Tarikat\'ın sofrası kalabalık, Göko. Köy doyacak.'], { bekle: 60 }, ['mete', 'Gece\'nin yerini söyledim. Bir de parçanın.'], ['mete', 'Affetme. Ben de etmiyorum.'], ['not', 'Mete\'nin telsizi kapandı. Sonra kendi kendine bir kez daha açıldı; kimse konuşmadı.']],
+    esref: [['esref', 'Kontes bana bir unvan verdi. Saray Mucidi.'], { bekle: 60 }, ['esref', 'Teorik olarak hiçbir şey değişmedi. Pratikte her şey.'], ['esref', 'Hesaplarım doğruydu, Göko. Herkes gördü sonunda.'], ['not', 'Eşref\'in kanalında yalnız bir ölçer sesi kaldı. Sonra o da gitti.']],
+    goko: [['goko', 'Duman\'ı buldum. Ateşkes bitti.'], { bekle: 60 }, ['goko', 'Bunu benden bekliyordun. Hepiniz bekliyordunuz.'], ['not', 'Göko\'nun telsizi sustu.']],
+  },
+  donusSahne: {
+    eftu: [['eftu', 'Ece çıktı. Sen çıkardın.'], ['eftu', 'Telsizi açıyorum. Bana güvenme. Ama açıyorum.']],
+    mete: [['mete', 'Köyün fırını yanıyor. Tarikat\'ın değil, bizim.'], ['mete', 'Geri dönebilir miyim, kanka? Sorma. Geliyorum.']],
+    esref: [['esref', 'Defterime adımı değil, ölçümleri yazdım bu sefer.'], ['esref', 'Teorik olarak geri dönmem saçma. Dönüyorum.']],
+    goko: [['goko', 'Kanıt yetti. Duman konuştu, ben susmadım.'], ['goko', 'Geliyorum.']],
+  },
+  /* miras eşyası (4.5): ölen kahramanın yeteneği lidere geçer; o kahramanın kapı türünü açar */
+  miras: {
+    mete: { ad: 'Değirmen Balyozu\'nun başı', kapi: 'catlak', metin: 'Mete\'nin balyozunun demir başı. Sapı kırılmış; sen de onunla vuruyorsun artık. Çatlak duvarı yıkar.' },
+    eftu: { ad: 'Eftu\'nun durmuş saati', kapi: 'bosluk', metin: 'Eftu\'nun saati. Durmuş. Kurunca bir an zaman seninle koşuyor: uzun boşluk geçilir.' },
+    esref: { ad: 'Işık Ölçer', kapi: 'uzak', metin: 'Eşref\'in ölçeri. İğnesi hâlâ titriyor. Uzak şalterin yerini ve gizli nesneleri gösterir.' },
+    goko: { ad: 'Pervane Palası', kapi: 'yuksek', metin: 'Göko\'nun palası. Babasının pervanesinden. Yüksek çıkıntıya kanca gibi takılır.' },
+  },
+  /* liderin ayartmaları (lider Göko: intikam). Kabul: kalıcı güç, bağ ve itibar bedeli. */
+  ayartma: {
+    goko_intikam: { kabulOzet: 'Teslim olmuş askeri, Duman\'ın adını söyledikten sonra öldürdün: babanın hesabı.', retOzet: 'Duman\'ın adını öğrendin ve askeri bıraktın.' },
+  },
+  /* ---------------- sonlar (4.11, 4.7) ---------------- */
+  sonlar: {
+    yeni_kont: { ad: 'Yeni Kont', ozet: 'Kutu sen aldın. Arkadaşların senden korkuyor; son dövüş bir arkadaşınla.', ipucu: 'Teklifleri reddetme. Parçaları kendine sakla.' },
+    ortak_ates: { ad: 'Ortak Ateş', ozet: 'Kut vadinin bütün fenerlerine bölündü. Kimse tek başına yönetmiyor; vadi hatırlıyor ama ayakta.', ipucu: 'Köy, kanıt, adlar, yağ ve yanında kalanlar.' },
+    hainin_zaferi: { ad: 'Hainin Zaferi', ozet: 'Bir ihanet karşılıksız kaldı. Hainin grubu kazandı; hain onun başında.', ipucu: 'Gideni geri getirmezsen o seni geri getirmez.' },
+    demir_taht: { ad: 'Demir Taht', ozet: 'Saray yönetiyor. Vadi korkuyla unutmaya devam ediyor.', ipucu: 'Parçalar kimin elinde?' },
+    mum_isigi: { ad: 'Mum Işığı', ozet: 'Tarikat yönetiyor. Vadi acısını ve iradesini unuttu; huzur var, hafıza yok.', ipucu: 'Merhamet bir mumdur.' },
+    uzun_gece: { ad: 'Uzun Gece', ozet: 'Kimse yönetmiyor. Herkes her şeyi hatırlıyor. Hesaplaşma kanlı, özgürlük düzensiz.', ipucu: 'Taş kırılırsa ne olur?' },
+  },
+  tuhafSonlar: {
+    evde_kal: { ad: 'Evde Kal', kosul: ['olay:tuhaf_evde_kal'], ozet: 'Gitmedin. Sabah sis kapını çaldı; sen de açmadın.', ipucu: 'Önsözde kapıdan çıkma.' },
+    son_lokma: { ad: 'Son Lokma', kosul: ['olay:tuhaf_son_lokma'], ozet: 'Mete ilk parçayı yedi. Dişi kırıldı, kut karnında. Vadi bir hafta tok uyudu.', ipucu: 'Mete aç.' },
+    peruk: { ad: 'Peruk', kosul: ['olay:tuhaf_peruk'], ozet: 'Baloda Kont\'un peruğu düştü. Altındaki yanığı herkes gördü. Kimse gülmedi; kimse unutmadı.', ipucu: 'Baloda Kont\'un başına bak.' },
+    dedikodu: { ad: 'Dedikodu', kosul: ['olay:tuhaf_dedikodu'], ozet: 'Bütün sırlar aynı gece söylendi. Vadi isyan etti; kimin haklı olduğunu kimse hatırlamadı.', ipucu: 'Fısıltı Ağacı her sırrı alır.' },
+    defter: { ad: 'Defter', kosul: ['olay:tuhaf_defter_yak'], ozet: 'Doğan\'ın defterini yaktın. Kanıt yok. Ertesi sabah kimse hiçbir şeyi hatırlamadı; sen de.', ipucu: 'Bir defter fazla ağır gelirse.' },
+    teslim_edilemedi: { ad: 'Teslim Edilemedi', kosul: ['olay:tuhaf_mektup'], ozet: 'Pıtırcık\'ın çantasındaki son mektubu açtın. Senin içindi. Okumamalıydın.', ipucu: 'Başkasının mektubu.' },
+    fazla_hizli: { ad: 'Fazla Hızlı', kosul: ['olay:tuhaf_fazla_hizli'], ozet: 'Eftu vadiden çıktı. Hikâye olmadı; olmayan hikâyeyi kimse yazmadı.', ipucu: 'Eftu\'yla hiç durma.' },
+    herkese_bir_parca: { ad: 'Herkese Bir Parça', kosul: ['olay:tuhaf_dort_taht'], ozet: 'Dört parça, dört grup, dört taht. İç savaş sabah başladı.', ipucu: 'Herkes bir parça istiyor.' },
+  },
+
   /* ---------------- olay etkileri ----------------
      fac: itibar · rupt: kırılma · iliski: { anahtar: { guven, korku, borc } } · kir: [[anahtar, boyut, tavan, onaranOlay]]
      npc: { id: durum } · kanit · akce · yagSise · dunya: world.state bayrağı · koy: köy sayaçları */
@@ -238,6 +291,12 @@ const HIKAYE_VERI = {
     sir_satildi_ninni_defter: { fac: { saray: -5 } },
     sir_satildi_tarikat_huzur: { fac: { tarikat: -10, meclis: 5 } },
     donen_hediye: { yagSise: 1, iliski: { donen: { borc: -20, guven: 5 } } },
+    /* ayartma ve dertler */
+    ayartma_goko_intikam_kabul: { fac: { bekciler: 6, saray: -10 }, iliski: { 'bag:goko-mete': { guven: -6, korku: 8 }, 'bag:eftu-goko': { korku: 5 } } },
+    ece_kurtarildi: { fac: { saray: -25 }, iliski: { 'bag:eftu-goko': { guven: 15, borc: 30 } } },
+    koy_doydu: { fac: { meclis: 15 } },
+    esref_tanindi: { iliski: { 'bag:esref-goko': { guven: 10 } } },
+    goko_adalet: {},
     /* kamp seçimleri */
     'secim:eftu_sandik=inan': { iliski: { 'bag:eftu-goko': { guven: 6 } } },
     'secim:eftu_sandik=yuzles': { iliski: { 'bag:eftu-goko': { guven: -4, borc: 5 } }, rupt: { eftu: -12 }, kanit: 'paket_itiraf' },

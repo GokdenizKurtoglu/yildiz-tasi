@@ -94,9 +94,10 @@ window.savasTests = function () {
     R.bagisla_calisir = e.durum === 'bagislandi' && st2.merhamet.bagisla === 1 && st2.koy.pencere === 1 && st2.dusman[e.id] === 'bagisla';
     R.bagisla_yag_harcar = yag0 - Dunya.d.yag > 100 * YAG_HIZ + 8;
     const yk = Kayit.yukle(); R.merhamet_kayda_yazilir = yk.world.state.merhamet.bagisla === 1 && yk.world.state.koy.pencere === 1;
-    // teslim olan muhafız: ↑ ile bırak
+    // teslim olan muhafız: ↑ ile seçim, "Bırak, gitsin." 
     koy('kamp', 16); e = dusman('muhafiz', 'kamp', 18); e.face = 1; e.can = 3; e.denge = 1;
-    kare(1, { vur: true }); bekleBitis(); kare(2); const teslim = e.durum === 'teslim'; kare(1, { yukari: true }); kare(5);
+    kare(1, { vur: true }); bekleBitis(); kare(2); const teslim = e.durum === 'teslim'; kare(1, { yukari: true }); kare(1);
+    if (Secenek.aktif) Secenek.sec(0); kare(5);   // Phase 4: ↑ seçim açar (Bırak / Konuştur); ilk seçenek bırakır
     R.teslim_ve_birak = teslim && e.durum === 'kac' && Dunya.d.state.merhamet.birak === 1;
     // 12) kapma (3.9): balta alınır, ağır vurur, sarmaşığı keser, 8 vuruşta kırılır
     koy('kamp', 6); Dunya.varliklar.push(new YerEsya('balta', 'kamp', 6 * TS, 10 * TS)); kare(30); kare(1, { yukari: true }); Dunya.sonrakiYazi(); Dunya.yazi = null;

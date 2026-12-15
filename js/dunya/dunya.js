@@ -643,7 +643,16 @@ const Dunya = {
     this.yakinNesne = en;
     if (!yukari) return;
     if (en.v) { this.p.kapma = { tur: en.v.tur, kalan: 8 }; en.v.sil = true; this.ses('kanca'); this.soyle(ORMAN.metin.balta); return; }
-    if (en.teslim) { en.teslim.birak(this); return; }
+    if (en.teslim) {                                // teslim olan muhafız: bırak ya da konuştur (lider Göko'nun ayartması: intikam)
+      const M = en.teslim;
+      Sahne.baslat([{ sor: { secenekler: [
+        { metin: 'Bırak, gitsin.', fn: D => M.birak(D) },
+        { metin: 'Konuştur.', kosul: ['lider=goko', '!olay:muhafiz_konustu'], olay: 'muhafiz_konustu', satirlar: ORMAN.metin.muhafizKonusur,
+          adimlar: [{ sor: { secenekler: [
+            { metin: 'Bırak, gitsin.', fn: D => { Ihanet.ayart('goko_intikam', false); M.birak(D); } },
+            { metin: 'Babamın hesabı.', fn: D => { Ihanet.ayart('goko_intikam', true); M.bitir(D); } }] } }] }] } }]);
+      return;
+    }
     const n = en.n;
     if (n.tip === 'S') {
       d.kayit = { oda: o.id, x: n.x - 5, y: n.y - 30 }; d.yag = YAG_MAX; this.yagUyari = false; this.p.can = this.p.canMax; this.dusmanSifirla(); this.kaydet(); Sound.sfx('lantern');
@@ -749,8 +758,9 @@ const Dunya = {
       if (this.dsec === 1) this.harita = true;
       else if (this.dsec === 2) { this.durdu = true; this.tuslar = true; }
       else if (this.dsec === 3) this.kahramanDene();
-      else if (this.dsec === 4) this.baslat(true);
-      else if (this.dsec === 5) { this.kaydet(); Game.toTitle(); }
+      else if (this.dsec === 4) HikayeMasasi.ac();
+      else if (this.dsec === 5) this.baslat(true);
+      else if (this.dsec === 6) { this.kaydet(); Game.toTitle(); }
     }
   },
 
@@ -1042,7 +1052,7 @@ const Dunya = {
       });
     }
   },
-  DURDUR: ['Devam et', 'Haritayı aç', 'Tuşlar', 'Kahraman dene (prototip)', 'Prototipi baştan başlat', 'Ana menüye dön'],
+  DURDUR: ['Devam et', 'Haritayı aç', 'Tuşlar', 'Kahraman dene (prototip)', 'Hikâye masası (prototip)', 'Prototipi baştan başlat', 'Ana menüye dön'],
   /* prototip: hareket setlerini denemek için lideri yerinde değiştir (kısa bölümlerin kahramanları) */
   kahramanDene() {
     const S = ['goko', 'eftu', 'mete', 'esref'], p = this.p, kim = S[(S.indexOf(p.kim) + 1) % 4];
