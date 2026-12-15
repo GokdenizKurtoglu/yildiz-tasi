@@ -308,6 +308,7 @@ const Dunya = {
     for (const k of H.kahraman) { const v = sayi(s.rupt[k], 0, 100, 0); if (v !== s.rupt[k] && k in s.rupt) notlar.push('rupt.' + k); s.rupt[k] = v; }
     const sahip = [...H.grup, 'oyuncu', null];
     for (const [k, v0] of Object.entries(H.parca)) if (!(k in s.shards) || !sahip.includes(s.shards[k])) { if (k in s.shards) notlar.push('shards.' + k); s.shards[k] = v0; }
+    notlar.push(...Anlati.onar(s));
     return notlar;
   },
   get d() { return Game.save.world; },
@@ -339,8 +340,9 @@ const Dunya = {
     this.kur(); this.testDusmansiz = !!dusmansiz; this.kisa = null;
     if (sifirla || !Game.save.world) Game.save.world = this.yeniDurum();
     Game.save.world = this.durumOnar(Game.save.world).d;
-    if (sifirla) for (const k of ['fate', 'fac', 'rupt', 'shards']) delete Game.save[k];
+    if (sifirla) for (const k of ['fate', 'fac', 'rupt', 'shards', 'hikaye']) delete Game.save[k];
     this.hikayeOnar(Game.save);
+    Anlati.dinleyici = t => Telsiz.tetikle(t);
     for (const R of Object.values(this.odalar)) R.tuval = null;     // kapı durumları değişmiş olabilir
     const d = this.d, k = d.kayit;
     const oda = this.odalar[k ? k.oda : ORMAN.baslangic], bas = oda.baslangic || oda.giris;
@@ -366,15 +368,15 @@ const Dunya = {
     const d = this.d, yeni = !d.rooms[oda.id];
     d.rooms[oda.id] = true;
     this.afis = { ad: oda.ad, t: yeni || ilk ? 150 : 0 };
-    if (yeni) { if (oda.ilk.length) this.soyle(oda.ilk); if (oda.telsiz) this.telsizSoyle(oda.telsiz); this.kaydet(); }
+    if (yeni) { if (oda.ilk.length) this.soyle(oda.ilk); Telsiz.tetikle('oda:' + oda.id); this.kaydet(); }
     this.kampAktoru(oda);
     this.komsuKur(oda);
     this.solma = ilk ? 24 : 10;
   },
   /* kayıt feneri başında bekleyen arkadaş (oda haritasında 'K') */
   kamp(oda) {
-    const K = ORMAN.kamp[oda.id], n = oda.nesneler.find(n => n.tip === 'K');
-    return K && n && !this.d.state.gorulen[K.id] && this.arkadasVar(K.kim) ? { K, n } : null;
+    const n = oda.nesneler.find(n => n.tip === 'K'), R = n && Tepki.sec('kamp', { oda: oda.id });
+    return R ? { K: R, n } : null;
   },
   kampAktoru(oda) {
     const k = this.kamp(oda);
@@ -529,8 +531,10 @@ const Dunya = {
     if (e.T.aile === 'sisli') { st.dusman[e.id] = nasil; if (nasil === 'bagisla') st.koy.pencere++; else st.koy.mezar++; }
     else if (nasil === 'birak') st.dusman[e.id] = 'birak';
     else this.olenler.add(e.id);
-    if (nasil === 'bagisla') { const S = ORMAN.metin.bagislandi; this.soyle(S[st.merhamet.bagisla % S.length]); }
-    if (nasil === 'birak') this.soyle(ORMAN.metin.birakildi);
+    const ilk = { bitir: 'ilk_bitir', bagisla: 'ilk_bagisla', birak: 'ilk_birak' }[nasil];
+    if (nasil === 'bagisla') { const S = ORMAN.metin.bagislandi; this.soyle(S[st.merhamet.bagisla % S.length], () => Anlati.olay(ilk)); }
+    else if (nasil === 'birak') this.soyle(ORMAN.metin.birakildi, () => Anlati.olay(ilk));
+    else if (e.T.aile === 'sisli') Anlati.olay(ilk);
     this.kaydet();
   },
   /* testi patlaması ve sarmaşık kesme: çatlak duvar / kalın sarmaşık */
@@ -581,8 +585,8 @@ const Dunya = {
       this.kisa = null; this.d.state.gorulen[K.id] = true;
       for (const v of this.varliklar) if (v.oda === B.oda) v.sil = true;
       const R = this.odalar[K.donus.oda]; this.yerlestir(R, K.donus.x, K.donus.y); this.p.can = Math.max(1, K.donus.can);
-      this.solma = 40; this.odayaGir(R); this.afis.t = 0; this.kaydet();
-      this.telsizSoyle(B.donus);
+      this.solma = 40; this.odayaGir(R); this.afis.t = 0;
+      Anlati.olay(K.id + '_bitti'); this.kaydet();
     });
   },
   yakin(n) {        // yakınsa 0..1 arası oransal uzaklık, değilse false
@@ -611,7 +615,7 @@ const Dunya = {
     for (const n of o.nesneler) {
       const u = this.yakin(n);
       if (u === false) continue;
-      if (n.tip === 'F' && !d.esya.fener) { d.esya.fener = true; this.yuvayaKoy('fener'); d.yag = YAG_MAX; this.kaydet(); Sound.sfx('secret'); this.patla(o.x * TS + n.x, o.y * TS + n.y - 8, 16, [PAL.kehribar[3], PAL.kehribar[4]], 1.2); this.soyle(ORMAN.metin.fener, () => this.telsizSoyle(ORMAN.metin.fenerTelsiz)); return; }
+      if (n.tip === 'F' && !d.esya.fener) { d.esya.fener = true; this.yuvayaKoy('fener'); d.yag = YAG_MAX; this.kaydet(); Sound.sfx('secret'); this.patla(o.x * TS + n.x, o.y * TS + n.y - 8, 16, [PAL.kehribar[3], PAL.kehribar[4]], 1.2); this.soyle(ORMAN.metin.fener, () => Anlati.olay('fener')); return; }
       const ist = this.istem(n);
       if (ist && u < enU) { en = { n, ist }; enU = u; }      // en yakın etkileşim (yarıçapa göre oransal)
     }
@@ -642,11 +646,11 @@ const Dunya = {
     else if (n.tip === 'L') { d.gates[o.id + '_D'] = true; o.tuval = null; this.kaydet(); Sound.sfx('gate'); this.sarsinti = 12; this.soyle(ORMAN.metin.kolAc); }
     else if (n.tip === 'M') { if (this.arkadasVar('mete')) { this.duvarOda = o; Sahne.baslat(ORMAN.sahneler.meteDuvar); } else this.soyle(ORMAN.metin.cevapYok); }
     else if (n.tip === 'K') {
-      const k = this.kamp(o); d.state.gorulen[k.K.id] = true; this.kaydet();
+      const k = this.kamp(o); Tepki.isaretle(k.K); d.state.gorulen[k.K.id] = true; this.kaydet();
       const a = Sahne.aktor(k.K.kim); if (a) a.face = this.p.x + o.x * TS < a.gx ? -1 : 1;
       Sahne.baslat([{ soyle: k.K.satirlar }, { yuru: k.K.kim, gx: 'sag', hiz: 1.2, sil: true, bekle: false }, { bekle: 20 }]);
     }
-    else if (n.tip === 'A') { d.adlar.push('saadet'); this.kaydet(); Sound.sfx('secret'); this.soyle(ORMAN.metin.ad, () => this.telsizSoyle(ORMAN.metin.adTelsiz)); }
+    else if (n.tip === 'A') { d.adlar.push('saadet'); this.kaydet(); Sound.sfx('secret'); this.soyle(ORMAN.metin.ad, () => { Anlati.olay('ad_saadet'); this.kaydet(); }); }
     else { const m = o.notlar[n.tip]; if (m) this.soyle([['not', m]]); }
   },
   /* oda eşyası ('E'): sırayla odanın esya listesinden */
@@ -672,7 +676,7 @@ const Dunya = {
   },
   duvarYik(yikan = 'mete') {
     const o = this.duvarOda || this.aktif, d = this.d, L = this.duvarKaroları(o);
-    d.gates[o.id + '_C'] = true; o.tuval = null; this.kaydet();
+    d.gates[o.id + '_C'] = true; o.tuval = null; Anlati.olay(yikan === 'mete' ? 'mete_duvar' : 'duvar_kendin', { yikan }); this.kaydet();
     Sound.sfx('break'); Sound.sfx('pound'); this.sarsinti = 18;
     for (const [tx, ty] of L) this.patla((o.x + tx) * TS + 8, (o.y + ty) * TS + 8, 5, [PAL.tas[0], PAL.tas[1], PAL.gece[1]], 2.4);
     if (yikan === 'mete' && L.length) {
@@ -1067,7 +1071,7 @@ const Dunya = {
   testOdalari() { this.kur(); return Object.keys(this.odalar); },
   testBaslat(id, opt = {}) {
     this.kur();
-    if (!Game.save.world || opt.sifirla) Game.save.world = this.yeniDurum();
+    if (!Game.save.world || opt.sifirla) { Game.save.world = this.yeniDurum(); delete Game.save.hikaye; }
     this.baslat(false, !opt.dusman);
     const o = this.odalar[id], g = o.giris;
     this.yerlestir(o, g[0] * TS + 3, (g[1] + 1) * TS - 30);

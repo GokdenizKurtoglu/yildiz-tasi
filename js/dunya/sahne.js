@@ -9,7 +9,7 @@
    Yüz yüze konuşma yalnız ara sahnede ve kampta olur; testi: test/dunya.js > "yuz_yuze_yalniz_sahnede". */
 
 const Telsiz = {
-  BOSLUK: 2400,            // rastgele konuşmalar arası en az ~40 sn
+  get BOSLUK() { return HIKAYE_AYAR.telsiz.bosluk; },   // rastgele konuşmalar arası en az ~40 sn
   kuyruk: [], aktif: null, sonT: -1e9, t: 0,
   sifirla() { this.kuyruk = []; this.aktif = null; this.sonT = -1e9; this.t = 0; },
   /* satırlar: [[kim, metin], ...]. Olay konuşmaları beklemeden kuyruğa girer. */
@@ -28,17 +28,14 @@ const Telsiz = {
       if (this.aktif.kim !== 'goko') D.ses('telsiz');
       return;
     }
-    // rastgele (koşullu, tek seferlik) konuşma
+    // rastgele (koşullu, tek seferlik) konuşma: tepki havuzundan (js/dunya/anlati.js)
     if (this.t - this.sonT < this.BOSLUK || this.t % 60) return;
-    const d = D.d, duyulan = d.state.telsiz || (d.state.telsiz = {});
-    for (const k of ORMAN.telsiz) {
-      if (duyulan[k.id] || !D.arkadasVar(k.kim)) continue;
-      if (k.kosul && !k.kosul(d)) continue;
-      duyulan[k.id] = true; D.kaydet();
-      this.soyle(k.satirlar);
-      return;
-    }
+    const R = Tepki.sec('telsiz');
+    if (R) { this.cal(R); D.kaydet(); }
   },
+  /* bir olay anında (oda girişi, olay kaydı) havuzdan uygun telsiz konuşmasını çal */
+  tetikle(t) { const R = Tepki.sec('telsiz', { tetik: t }); if (R) { this.cal(R); if (typeof Dunya === 'object' && Game.save.world) Dunya.kaydet(); return true; } return false; },
+  cal(R) { Tepki.isaretle(R); const d = Game.save.world; if (d) (d.state.telsiz || (d.state.telsiz = {}))[R.id] = true; this.soyle(R.satirlar); },
   /* arayüz: sol üstte, fener çubuğunun altında */
   draw(c, D) {
     const a = this.aktif;

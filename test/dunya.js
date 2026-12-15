@@ -334,10 +334,10 @@ window.dunyaTests = function () {
     Dunya.testBaslat('kenar'); Telsiz.soyle([['eftu', 'Deneme satırı, telsizden.']]); const x0 = Dunya.p.x; kare(30, { sag: true });
     R.telsiz_oyunu_durdurmaz = !!Telsiz.aktif && Dunya.p.x > x0 + 20 && !Dunya.yazi;
     // rastgele telsiz: koşul sağlanınca bir kez, tekrar etmez
-    Telsiz.sifirla(); Dunya.d.rooms.kamp = true; Dunya.d.state.telsiz = {};
+    Telsiz.sifirla(); Dunya.d.rooms.kamp = true; Dunya.d.state.telsiz = {}; Anlati.h.said = {};
     for (let i = 0; i < 400 && !Telsiz.aktif; i++) { Telsiz.t = Telsiz.BOSLUK + 60 * i - 1; Telsiz.sonT = 0; Telsiz.update(Dunya); }
     R.telsiz_kosullu_calar = Dunya.d.state.telsiz.eftu_saray === true;
-    Telsiz.sifirla(); Object.assign(Dunya.d.rooms, { kayin_dibi: true, kayin_govde: true }); Dunya.d.state.telsiz = {};
+    Telsiz.sifirla(); Object.assign(Dunya.d.rooms, { kayin_dibi: true, kayin_govde: true }); Dunya.d.state.telsiz = {}; Anlati.h.said = {};
     const caldi = [], asilSoyle = Telsiz.soyle; Telsiz.soyle = function (sat) { caldi.push(sat[0][1]); };
     for (let i = 0; i < 60; i++) { Telsiz.t = 60 * (i + 2) * 40 - 1; Telsiz.sonT = 0; Telsiz.update(Dunya); Telsiz.aktif = null; Telsiz.kuyruk = []; }
     Telsiz.soyle = asilSoyle;

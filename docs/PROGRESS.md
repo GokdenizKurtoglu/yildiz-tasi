@@ -3,6 +3,26 @@
 Ana yönerge: `docs/YILDIZ_TASI_DIRECTIVE.md`. Her aşamanın sonunda kullanıcı onayı beklenir; onay gelmeden sonraki aşamaya geçilmez.
 Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa durum panosudur.
 
+## DÖNÜNCE ONAYLANACAKLAR
+
+Her satır: karar · geri alma/değiştirme yolu. "Onaylıyorum" ya da "şunu değiştir" demen yeterli. (Phase 4 bitince güncellenecek.)
+
+**Phase 2 ve 3 (önceki otomatik çalışma; ayrıntı aşağıda "ÖNEMLİ KARARLAR" A-K):**
+- A · Dörtlü açılışta bilerek ayrılır · `ORMAN.sahneler.acilis`
+- B · Mete'nin noktası telsiz çağrı noktası ("Orada biri adını sayıyor") · `ORMAN.sahneler.meteDuvar`
+- C · Eşref kampta Eftu'nun paketine ima eder; Eftu Kuzey Yolu'nda Göko'ya yalan söyler · `ORMAN.kamp`, `ORMAN.kisaBolumler`
+- D · Ekip hamlesi kaldırıldı · GDD > 5.2
+- E · Göko'nun görünüşü (kömür ceket, kehribar atkı, çatlak gözlük, kında pala) · `Figur.TIP.goko`
+- F · Üç orman düşmanı (yüzsüz Sisli Oduncu, Yaprak Pusucu, Saray Muhafızı) · odaların `dusman` listeleri
+- G · Bağışlanan sislinin tek cümlesi, köyde pencere yanar · `ORMAN.metin.bagislandi`
+- H · Ölünce son kayıt fenerinde uyanış, ceza yok · `Dunya.dirilt`
+- I · Vuruş hissi (duraklama 3/6, kırmızı uyarı parıltısı) · `SALDIRI`, `DUSMAN`
+- J · Tuş düzeni Z/X/C/A/S/Q · `KEYMAP`, `Dunya.girdiOku`
+- K · Silah başına Web Audio sesi, müzik yok · `js/dunya/ses.js`
+- Phase 2 ve Phase 3: **bitti, kullanıcı onayı bekliyor.**
+
+**Phase 4:** (çalışma sürdükçe eklenecek)
+
 ## OTOMATİK ÇALIŞMA RAPORU (2026-12-15; Phase 2 sonu + Phase 3)
 
 Gözetimsiz çalışıldı. Phase 3 bitince durdum, Phase 4'e geçilmedi. Bütün işler `yeniden-tasarim`'e commit'lendi ve push edildi; `main`'e dokunulmadı.
@@ -112,12 +132,46 @@ tepki havuzu, kırılma ve ihanet, grup itibarı; ilk iş 4.1 eski metinlerin em
 | Phase 1 | Yaratıcı yeniden tasarım (GDD, sanat yönü, anlatı, referans analizi, dünya, sütunlar, yol haritası) | **Bitti** (2026-12-15) | onaylandı (Kırık Kut, V2) |
 | Phase 2 | Dünya topolojisi ve keşif prototipi | **Bitti (otomatik)** (2026-12-15; tek kahraman geri bildirimi dahil) | onay bekliyor |
 | Phase 3 | Çekirdek oynanış (hareket, savaş, düşman) | **Bitti (otomatik)** (2026-12-15; 3.1-3.9 + 3.5c) | onay bekliyor |
-| Phase 4 | Anlatı ve dünya sistemleri | başlamadı | |
+| Phase 4 | Anlatı ve dünya sistemleri | **sürüyor (otomatik)** (2026-12-15) | |
 | Phase 5 | Bölge üretimi (ilk bölge = dikey dilim, onaylı) | başlamadı | |
 | Phase 6 | Sanat, ses, sunum | başlamadı | |
 | Phase 7 | İlerleme ve tekrar oynanabilirlik | başlamadı | |
 | Phase 8 | Entegrasyon ve QA | başlamadı | |
 | Phase 9 | Son cila | başlamadı | |
+
+## OTOMATİK ÇALIŞMA (Phase 4; gözetimsiz, 2026-12-15'ten itibaren)
+
+Kullanıcı talimatı: Phase 2 ve 3 onayı beklenirken Phase 4; adım başına plan burada, test geçerse commit + `yeniden-tasarim`'e push;
+`main`'e dokunma yok; pixellab/elevenlabs yok; Phase 4 bitince dur. Kararlar aşağıda "OTOMATİK KARARLAR (Phase 4)".
+
+**Mimari (bütün adımlar için):** yeni sistemler yeni dünya çalışma zamanında (`js/dunya/`), eski `Play`'e ve eski kayıt alanlarına
+(`flags`, `mem`, `rel`, `npc`, `bond`) dokunmadan. Hikâye durumu kayıtta `save.hikaye` (+ Phase 2'nin `fate`, `fac`, `rupt`, `shards`).
+- `js/dunya/hikaye_ayar.js`: Phase 4'ün bütün ayar değerleri (eşikler, fiyatlar, itibar etkileri) tek yerde. Phase 3'ün his değerleri
+  kendi tablolarında kalır (`Lider.HIZ`, `SALDIRI`, `ARAC`, `DUSMAN`, `EFSUN`, `KEYMAP`); Phase 4 kodu bunlara bağlanmaz (statik test).
+- `js/dunya/anlati.js`: olay hafızası, koşul dili (`'oda:kamp'`, `'olay:x'`, `'rupt:eftu>=60'`...), seçim geçmişi, tepki havuzu, ilişkiler.
+- İçerik (`js/dunya/hikaye_veri.js`): repliklerin, NPC'lerin, görevlerin, satıcıların ve olay etkilerinin verisi; kod değil veri.
+
+### Adım 4.2: tepki havuzu
+Plan: `Anlati` (olay kaydı, koşul dili) + `Tepki` (koşullu replik, öncelik, tek seferlik/tekrar sayısı, tetik). Her replik `gerek` listesiyle
+yaşanmış olaylara bağlı; seçici gerek listesi tutmayanı asla seçmez. Orman'ın telsiz/oda/kamp satırları havuza taşınır.
+Test: rastgele durumlarda seçilen her replik gerek listesini sağlar; **gönderme taraması** (metinde bir olayın anahtar sözcüğü geçiyorsa o olay gerekte);
+ekipte olmayan arkadaş konuşmaz; tek seferlik bir kez; öncelik sırası.
+Durum: **bitti.** `anlati` 25/25 (400 rastgele durumda 4333 aday replik, gönderme hatası 0). Orman'ın bütün telsiz ve kamp satırları havuzda.
+
+## OTOMATİK KARARLAR (Phase 4)
+
+Her karar: ne · neden · alternatif · geri alma.
+
+P4-1. **Tepki havuzu yeni çalışma zamanında, `memory.js`'in üstünde değil** (`js/dunya/anlati.js`). Neden: `memory.js` eski kısım sistemine (`save.mem`,
+   `LEVELS`, `step`) bağlı; yeni dünya ayrı çalışma zamanı (Phase 2 kararı 4). Desen aynen taşındı (öncelik, söylenme sayacı, "yalnız yaşanmış olan").
+   Alternatif: `memory.js`'i genişletmek (emekliye ayrılacak koda yatırım). Geri alma: 4.2 commit'i.
+P4-2. **Gönderme güvencesi iki katlı:** her replik `gerek` listesiyle yaşanmış olaya bağlı (seçici tutmayanı seçmez) **ve** `HIKAYE_VERI.anahtar` tablosu
+   metinde bir olayın sözcüğü geçen her repliğin o olayı gerek listesinde taşıdığını denetler (yazım hatası testte yakalanır). Alternatif: yalnız elle koşul.
+P4-3. **Aynı olayın birden çok hâli** (ör. Kayın Dibi telsizi: üçü de ekipteyse üç kişilik, biri yoksa iki kişilik) `grup` alanıyla; biri çalınca öbürleri susar.
+   Mete yoksa Sisli Geçit'te Göko kendi kendine konuşur. Geri alma: `HIKAYE_VERI.tepki`.
+P4-4. **Yeni telsiz tepkileri** (Mete'nin sırrına bağlı): ilk sisli öldürülünce Mete "biri bir ad söyledi, sonra sustu" der; ilk bağışlamada "uyanmak gibi".
+   Teslim olan muhafız bırakılınca Eftu "Kont onu bırakmaz" der; borazanda Eşref. Neden: arkadaşlar uzakta ama oyuncunun kararını duyuyor; Mete'nin ölüleri
+   duyması sır olarak büyüyor. Geri alma: `HIKAYE_VERI.tepki` (`mete_ilk_olum`, `mete_ilk_bagis`, `eftu_asker`, `borazan_esref`).
 
 ## OTOMATİK ÇALIŞMA (Phase 2 sonu + Phase 3; gözetimsiz, 2026-12-15)
 

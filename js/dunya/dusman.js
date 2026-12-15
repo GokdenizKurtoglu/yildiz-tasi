@@ -98,7 +98,7 @@ class Dusman {
         else if (this.dt > 240) { this.fark = 0; this.durumAyarla('devriye'); }
         break;
       }
-      case 'borazan': { if (this.dt === 6) { D.ses('borazan'); D.gurultu({ gx, gy: this.merkez().gy }, T.alarmR); this.alarmla(D, T.alarmR); } if (this.dt > 40) this.durumAyarla('kovala'); break; }
+      case 'borazan': { if (this.dt === 6) { D.ses('borazan'); if (typeof Anlati === 'object') Anlati.olay('borazan'); D.gurultu({ gx, gy: this.merkez().gy }, T.alarmR); this.alarmla(D, T.alarmR); } if (this.dt > 40) this.durumAyarla('kovala'); break; }
       case 'tepki': { this.face = Math.sign(dx) || this.face; if (this.dt > 24) this.durumAyarla('kovala'); break; }
       case 'kovala': {
         if (this.gorur(D)) this.gormeT = 0; else if (++this.gormeT > 180) { this.fark = 0; this.durumAyarla(T.gizli ? 'gizli' : 'devriye'); break; }

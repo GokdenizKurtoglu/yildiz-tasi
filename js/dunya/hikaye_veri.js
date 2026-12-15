@@ -1,0 +1,89 @@
+'use strict';
+/* Yıldız Taşı: Phase 4 hikâye verisi (Fısıltı Ormanı örnek içeriği). Kod değil veri: metinler ve koşullar burada değişir.
+   Koşul dili: js/dunya/anlati.js başındaki tablo. Ton: NARRATIVE > 1 ve 7 (kuru mizah, karakterden; şaka yok; küfür karaktere göre).
+   Telsiz satırı ~80 harf, sahne satırı ~130 harf. */
+const HIKAYE_VERI = {
+  /* ---------------- tepki havuzu (4.2) ---------------- */
+  tepki: [
+    /* oda girişi telsizleri (tetik: oda) */
+    { id: 'kayin_dibi_uc', kanal: 'telsiz', tetik: 'oda:kayin_dibi', grup: 'kayin_dibi', oncelik: 2,
+      satirlar: [['esref', 'Kayının dibindeyim. Gövdesi oyuk, içinden yukarı çıkılıyor. Önden gidiyorum.'], ['eftu', 'Doğuda sisli bir geçit var. Mete orada olmalı. Ses vermiyor.'], ['mete', 'Buradayım. Cızırtıdan duymadım.']] },
+    { id: 'kayin_dibi_iki', kanal: 'telsiz', tetik: 'oda:kayin_dibi', grup: 'kayin_dibi', oncelik: 1,
+      satirlar: [['esref', 'Kayının dibindeyim. Gövdesi oyuk, içinden yukarı çıkılıyor. Önden gidiyorum.'], ['goko', 'Diğerleri?'], ['esref', 'Telsiz sessiz. Teorik olarak menzil dışındalar.']] },
+    { id: 'gecit_mete', kanal: 'telsiz', tetik: 'oda:sisli_gecit', grup: 'gecit', oncelik: 2,
+      satirlar: [['mete', 'Göko, o ışık sen misin? Duvarın öbür yanındayım. Su sesi var. Ya da bir şeyin nefesi.'], ['goko', 'Duvar örülmüş. Geçemiyorum.'], ['mete', 'İşaretin yanında dur, beni çağır. Buradan yıkarım.']],
+      alt: { kirik: [['mete', '...Göko? Duvarın öbür yanındayım.'], ['goko', 'Duvar örülmüş.'], ['mete', 'Biliyorum. Çağırırsan gelirim. Belki.']] } },
+    { id: 'gecit_yalniz', kanal: 'telsiz', tetik: 'oda:sisli_gecit', grup: 'gecit', oncelik: 1, kosul: ['!ekip:mete'],
+      satirlar: [['goko', 'Duvar örülmüş. Mete burada olmalıydı. Bu sefer kendim açacağım.']] },
+    /* olay telsizleri (tetik: olay) */
+    { id: 'fener_eftu', kanal: 'telsiz', tetik: 'olay:fener',
+      satirlar: [['eftu', 'Göko, ışık mı yaktın? Sisin üstünden görünüyor.'], ['goko', 'Bir fener buldum.'], ['eftu', 'Az yak. Karanlıkta bir şey ışıkları sayıyor.']] },
+    { id: 'saadet_esref', kanal: 'telsiz', tetik: 'olay:ad_saadet',
+      satirlar: [['esref', 'Göko, sesin bir an gitti. Kiminle konuşuyordun?'], ['goko', 'Kimseyle.']] },
+    { id: 'kuzey_donus', kanal: 'telsiz', tetik: 'olay:eftu_kuzey_bitti',
+      satirlar: [['eftu', 'Kuzey yolu temiz. Dönüyorum.'], ['goko', 'Sandıklarda ne vardı?'], ['eftu', 'Şenlik malları. Bir şey yok.']],
+      alt: { kirik: [['eftu', 'Kuzey yolu temiz.'], ['goko', 'Sandıklarda ne vardı?'], ['eftu', 'Hiçbir şey.']] } },
+    { id: 'mete_ilk_olum', kanal: 'telsiz', tetik: 'olay:ilk_bitir',
+      satirlar: [['mete', 'Göko. Az önce biri bir ad söyledi, sonra sustu.'], ['mete', 'Senin tarafta biri öldü mü?'], ['goko', 'Sisli biriydi.'], ['mete', 'Hı. Sisliydi.']] },
+    { id: 'mete_ilk_bagis', kanal: 'telsiz', tetik: 'olay:ilk_bagisla',
+      satirlar: [['mete', 'Fısıltılardan biri sustu. Ölmek gibi değil ama.'], ['mete', 'Uyanmak gibi. Ne yaptın?'], ['goko', 'Fenerle baktım. Hepsi bu.']] },
+    { id: 'eftu_asker', kanal: 'telsiz', tetik: 'olay:ilk_birak',
+      satirlar: [['eftu', 'Kuzeyde bir asker kaçıyor. Silahsız, tek başına. Senin işin mi?'], ['goko', 'Bıraktım.'], ['eftu', 'Kont onu bırakmaz. Bunu bil.']] },
+    { id: 'borazan_esref', kanal: 'telsiz', tetik: 'olay:borazan',
+      satirlar: [['esref', 'Bir borazan duydum. Saray borazanı. Teorik olarak ormanda Saray yok.'], ['goko', 'Teorik olarak.']] },
+    /* rastgele telsizler (tetik yok; en az HIKAYE_AYAR.telsiz.bosluk arayla; öncelik sırası) */
+    { id: 'eftu_saray', kanal: 'telsiz', gerek: ['oda:kamp'],
+      satirlar: [['eftu', 'Kuzey yolunda Saray askerleri var. Mühürlü sandık taşıyorlar. Şenlik sandığı gibi.'], ['goko', 'Kaç kişi?'], ['eftu', 'Altı. Dördü uyanık.']] },
+    { id: 'esref_sis', kanal: 'telsiz', gerek: ['oda:kayin_dibi'],
+      satirlar: [['esref', 'Ölçüme göre sis her saat biraz daha yukarı çıkıyor.'], ['esref', 'Ölçümüme güvenmiyorum. Bu da yeni.']] },
+    { id: 'eftu_saat', kanal: 'telsiz', kosul: [a => a.kosul('oda:kayin_govde') || a.kosul('oda:dusus')],
+      satirlar: [['eftu', 'Saatim durdu. Kaç saattir yürüyoruz?'], ['goko', 'Bilmiyorum.'], ['eftu', 'Saat durmaz. Bu saat hiç durmadı.']] },
+    { id: 'mete_ad', kanal: 'telsiz', gerek: ['kapi:sisli_gecit_C'],
+      satirlar: [['mete', 'Göko. Burada biri bir ad söylüyor. Durmadan.'], ['goko', 'Seninki mi?'], ['mete', 'Değil. Keşke olsaydı.']] },
+    { id: 'eftu_donus_soru', kanal: 'telsiz', kosul: ['ad>=1'],
+      satirlar: [['eftu', 'Göko... Merve\'yi bulunca hemen köye mi dönüyoruz?'], ['goko', 'Neden?'], ['eftu', 'Sordum sadece.']] },
+    /* kamp konuşmaları (kayıt fenerinin başında; kim: bekleyen arkadaş, oda: hangi fener) */
+    { id: 'kamp_esref', kanal: 'kamp', kim: 'esref', oda: 'kayin_dal', oncelik: 1,
+      satirlar: [
+        ['esref', 'Geldin. Kulübenin kapısı dışarıdan çivilenmiş. Biri içeridekini kilitlemiş, kaçmasın diye.'],
+        ['goko', 'İçeride ne var?'],
+        ['esref', 'Yarım bir mektup. Bir de fener. İkisine de dokunmadım; senin baban için yazılmış gibi.'],
+        ['esref', 'Işık Ölçer burada saçmalıyor. Ya ölçer bozuk ya da bu ormanda bir şey ışığı yiyor.'],
+        ['goko', 'Merve?'],
+        ['esref', 'Kayının tepesinde küçük ayak izleri vardı. Sonra yoktu. Kovuktan aşağı inmiş olabilir.'],
+        ['esref', 'Eftu telsizde sana bir şey sordu mu? Bir paket hakkında... Boş ver. Teorik olarak hiçbir şey.'],
+        ['goko', 'Yalnız kalma.'],
+        ['esref', 'Teorik olarak hepimiz yalnızız şu an, Göko. Ben Kule\'nin ışığını izleyeceğim.'],
+      ] },
+  ],
+
+  /* ---------------- gönderme anahtarları (4.2 testi) ----------------
+     Bir replikte bu sözcükler geçiyorsa replik o olayın yaşanmış olmasını GEREKTİRMELİ (gerek/kosul/tetik listesinde olmalı).
+     Böylece yaşanmamış olaya gönderme yazım hatası olarak yakalanır. Yeni olaylı içerik eklenince buraya da anahtar eklenir. */
+  anahtar: [
+    { re: /Saadet/, gerek: ['ad:saadet', 'olay:ad_saadet'] },
+    { re: /ışık mı yaktın|fener buldum/i, gerek: ['esya:fener', 'olay:fener'] },
+    { re: /Kuzey yolu temiz|Sandıklarda ne vardı/i, gerek: ['olay:eftu_kuzey_bitti', 'gorulen:eftu_kuzey'] },
+    { re: /biri öldü mü|sisliydi/i, gerek: ['olay:ilk_bitir', 'merhamet:bitir>=1'] },
+    { re: /Uyanmak gibi|Fenerle baktım/i, gerek: ['olay:ilk_bagisla', 'merhamet:bagisla>=1'] },
+    { re: /Bıraktım|asker kaçıyor/i, gerek: ['olay:ilk_birak', 'merhamet:birak>=1'] },
+    { re: /borazan/i, gerek: ['olay:borazan'] },
+    { re: /Burada biri bir ad söylüyor/i, gerek: ['kapi:sisli_gecit_C'] },
+    { re: /Merve'yi bulunca/i, gerek: ['ad>=1'] },
+  ],
+
+  /* ---------------- kahramanlar arası bağ: başlangıç (4.3) ---------------- */
+  bag: {
+    'eftu-goko': { guven: 40, korku: 0, borc: 10 },     // Göko, Eftu'nun borcunu bir kez ödemiş
+    'goko-mete': { guven: 55, korku: 0, borc: 0 },
+    'esref-goko': { guven: 35, korku: 0, borc: 0 },
+    'eftu-mete': { guven: 35, korku: 0, borc: 0 },
+    'eftu-esref': { guven: 10, korku: 0, borc: 0 },     // Eşref, Eftu'nun paketini fark etti ve susuyor
+    'esref-mete': { guven: 30, korku: 0, borc: 0 },
+  },
+
+  /* ---------------- olay etkileri ----------------
+     fac: itibar · rupt: kırılma · iliski: { anahtar: { guven, korku, borc } } · kir: [[anahtar, boyut, tavan, onaranOlay]]
+     npc: { id: durum } · kanit · akce · yagSise · dunya: world.state bayrağı · koy: köy sayaçları */
+  etki: {},
+};
