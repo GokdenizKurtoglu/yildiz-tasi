@@ -283,6 +283,7 @@ const ORMAN = {
     kayit: [['not', 'Fener yandı. Yolculuk kaydedildi; fener yağı doldu.']],
     yagBitti: [['goko', 'Yağ bitti. Bir kayıt fenerine dönmem lazım.']],
     cevapYok: [['goko', 'Mete. Mete, duyuyor musun?'], ['not', 'Telsizden yalnız cızırtı geliyor.']],
+    meteSusuyor: [['goko', 'Mete. Duvarın önündeyim.'], ['not', 'Mete\'nin telsizi açık. Cızırtının altında nefes sesi var. Cevap vermiyor.'], ['goko', 'Mete?']],
     balta: [['not', '*Oduncu baltası.* X ile ağır vurur; sekiz vuruşta kırılır. Kalın sarmaşığı keser.']],
     esya: {
       zincir: [['not', '*Çeki Zinciri.* Saray mühürlü sandıktan. Araç tuşuyla fırlat (↑ basılıysa çapraz): kanca halkasına takılır, kalkanı elden alır.']],
@@ -300,6 +301,11 @@ const ORMAN = {
       [['koylu', 'Ekmek... Kampa ekmek getirirdim. Adım neydi? Biri adımı istemişti.'], ['not', 'Sisten bir köylü döndü. Köyde bir pencere yandı.']],
       [['koylu', 'Soğuktu. Çok uzun süre soğuktu. Teşekkür etmem lazım ama kime?'], ['not', 'Köyde bir pencere daha yandı.']],
     ],
+    bosYatak: {
+      eftu: "Eftu'nun yatağı boş. Battaniye katlanmış, bantları yok. Fenerin yanında yarım bir mektup kâğıdı: hiçbir şey yazılmamış.",
+      mete: "Mete'nin atkısı fenerin direğine bağlı. Kendisi yok. Ateşin külünde iki kişilik ayak izi; biri onun değil.",
+      esref: "Eşref'in yatağı boş. Işık Ölçer de yok. Defterinden bir sayfa koparılmış; geri kalanı bıraktığı gibi.",
+    },
     birakildi: [['muhafiz', 'Kont sormayacak. Ben de söylemeyeceğim.'], ['not', 'Muhafız sise karışıp gitti. Başka bir gün başka bir yerde karşına çıkabilir.']],
   },
   /* ara sahneler: adımlar Sahne.baslat'a gider (js/dunya/sahne.js). gx, gy: dünya pikseli (aktörün gövde sol üstü). */

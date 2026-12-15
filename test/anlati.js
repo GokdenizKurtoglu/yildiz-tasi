@@ -176,3 +176,83 @@ window.iliskiTests = function () {
     R.iliski_kayitta = geri.hikaye.iliski['bag:goko-mete'].kilit.guven.t === 45;
   });
 };
+
+/* ara sahne, seçim, telsizde kırılma işaretleri, kamp */
+window.sahneTests = function () {
+  return hikayeKorumali((R, { kare, yaziBitir, telsizBitir, yeni }) => {
+    const sahneBitir = (secimler = []) => { for (let i = 0; i < 4000 && (Sahne.aktif || Dunya.yazi || Secenek.aktif || Sahne.aktorler.some(a => a.sil)); i++) {
+      if (Secenek.aktif) Secenek.sec(secimler.length ? secimler.shift() : 0); else if (Dunya.yazi) Dunya.sonrakiYazi(); else kare(1); } };
+    // seçim arayüzü: koşulu tutmayan seçenek görünmez; seçim kayda ve geçmişe yazılır; etkisi uygulanır
+    yeni('kenar');
+    let bitti = null;
+    Secenek.ac({ secenekler: [{ metin: 'a', secim: ['t', 'a', 'A seçildi'] }, { metin: 'b', kosul: ['oda:dusus'] }, { metin: 'c', olay: 'c_olayi' }] }, ek => { bitti = ek; });
+    R.secim_kosullu_secenek = Secenek.aktif && Secenek.aktif.L.length === 2;
+    Secenek.sec(1);
+    R.secim_olay_ve_bitince = Anlati.oldu('c_olayi') && Array.isArray(bitti) && !Secenek.aktif;
+    // ara sahnede seçim: seçilen dalın satırları sahneye eklenir
+    Sahne.baslat([{ sor: { secenekler: [{ metin: 'x', satirlar: [['goko', 'X dalı.']] }, { metin: 'y', satirlar: [['goko', 'Y dalı.']] }] } }, { olay: 'sahne_sonu' }]);
+    Sahne.update(Dunya); Secenek.sec(1); Sahne.update(Dunya);
+    R.sahne_secim_dali = Dunya.yazi && Dunya.yazi.metin === 'Y dalı.';
+    sahneBitir(); R.sahne_olay_adimi = Anlati.oldu('sahne_sonu');
+    Sahne.baslat([{ eger: { kosul: 'olay:sahne_sonu', evet: [{ olay: 'evet_dali' }], hayir: [{ olay: 'hayir_dali' }] } }]); sahneBitir();
+    R.sahne_kosul_dali = Anlati.oldu('evet_dali') && !Anlati.oldu('hayir_dali');
+
+    // telsizde kırılma: catlak değişmez · kirik geç cevap ya da kesik/yalan satırlar · esik susar
+    yeni('kenar'); Game.save.world.state.gorulen = {}; Anlati.h.olay.fener = { s: 1 }; Game.save.world.esya.fener = true;
+    const fe = Tepki.bul('fener_eftu');
+    Game.save.rupt.eftu = 40; const s1 = Telsiz.hazirla(fe);
+    Game.save.rupt.eftu = 75; Iliski.bag('eftu', 'goko').guven = 0; const s2 = Telsiz.hazirla(fe);
+    Game.save.rupt.eftu = 95; const s3 = Telsiz.hazirla(fe);
+    R.telsiz_catlak_degismez = s1 === fe.satirlar;
+    R.telsiz_kirik_gec_cevap = s2.some(x => x.bekle) && s2.filter(x => !x.bekle).length === fe.satirlar.length;
+    R.telsiz_esik_susar = s3 === null && Anlati.oldu('sustu_eftu');
+    const kd = Tepki.bul('kuzey_donus');
+    Game.save.rupt.eftu = 75; R.telsiz_kirik_kesik_cevap = Telsiz.hazirla(kd) === kd.alt.kirik;
+    // lider başlattıysa ve arkadaş eşikteyse: cevap yerine cızırtı
+    Game.save.rupt.mete = 95; Iliski.bag('goko', 'mete').guven = 0;
+    const lb = Telsiz.hazirla({ id: 'x', kanal: 'telsiz', satirlar: [['goko', 'Mete?'], ['mete', 'Buradayım.']] });
+    R.telsiz_esik_cizirti = lb && lb.length === 2 && lb[1][0] === 'not' && !lb.some(x => x[0] === 'mete');
+    // susan arkadaşın konuşması işaretlenmez (sonra yeniden denenebilir), başka uygun konuşma çalar
+    Telsiz.sifirla(); Anlati.h.said = {}; Game.save.world.rooms.kamp = true; Game.save.rupt.eftu = 95; Game.save.rupt.mete = 0;
+    for (let i = 0; i < 400 && !Telsiz.aktif; i++) { Telsiz.t = Telsiz.BOSLUK + 60 * i - 1; Telsiz.sonT = 0; Telsiz.update(Dunya); }
+    R.susan_konusma_isaretlenmez = !Anlati.h.said.eftu_saray;
+    // Mete eşikte: çağrı noktasında telsiz açık, cevap yok; duvar kapalı kalır
+    yeni('sisli_gecit'); Game.save.rupt.mete = 95; Iliski.bag('goko', 'mete').guven = 0;
+    const M = Dunya.aktif.nesneler.find(n => n.tip === 'M');
+    Object.assign(Dunya.p, { x: M.x - 5, y: M.y - 30, vx: 0 }); kare(1, { yukari: true }); yaziBitir();
+    R.cagri_esik_cevapsiz = !Dunya.kapiAcik('sisli_gecit_C') && !Sahne.aktif && Anlati.oldu('sustu_mete');
+
+    // kamp: Eftu Kuzey Yolu'ndan sonra Orman Kenarı'nın fenerinde; el izini gördüysen yüzleşme seçeneği
+    yeni('kenar'); Anlati.olay('eftu_kuzey_bitti'); Dunya.odayaGir(Dunya.aktif); telsizBitir();
+    const k = Dunya.kamp(Dunya.aktif);
+    R.kamp_fener_yaninda = !!k && k.K.id === 'kamp_eftu' && k.n.kampFener && !!Sahne.aktor('eftu');
+    Object.assign(Dunya.p, { x: k.n.x - 5, y: k.n.y - 30, vx: 0 }); kare(2);
+    R.kamp_istemi = Dunya.yakinNesne && /Eftu ile konuş/.test(Dunya.yakinNesne.ist);
+    kare(1, { yukari: true });
+    let secenekSayisi = 0;
+    for (let i = 0; i < 3000 && (Sahne.aktif || Dunya.yazi); i++) { if (Secenek.aktif) { secenekSayisi = Secenek.aktif.L.length; break; } if (Dunya.yazi) Dunya.sonrakiYazi(); else kare(1); }
+    R.kamp_el_izi_gorulmeden_iki_secenek = secenekSayisi === 2;
+    Secenek.sifirla(); Sahne.sifirla();
+    yeni('kenar'); Anlati.olay('eftu_kuzey_bitti'); Anlati.olay('not_kamp_1'); Dunya.odayaGir(Dunya.aktif); telsizBitir();
+    const r0 = Kirilma.ham('eftu'), g0 = Iliski.bag('eftu', 'goko').guven;
+    Object.assign(Dunya.p, { x: Dunya.kamp(Dunya.aktif).n.x - 5, y: Dunya.kamp(Dunya.aktif).n.y - 30, vx: 0 }); kare(2); kare(1, { yukari: true });
+    sahneBitir([1]);
+    R.kamp_yuzlesme_kalici_sonuc = Anlati.kosul('secim:eftu_sandik=yuzles') && Kirilma.ham('eftu') === Math.max(0, r0 - 12) && Iliski.bag('eftu', 'goko').guven === g0 - 4
+      && Anlati.h.kanit.paket_itiraf === true && Anlati.h.secim.some(x => x.id === 'eftu_sandik' && /itiraf/.test(x.ozet));
+    R.kamp_sonrasi_arkadas_gider = !Sahne.aktor('eftu') && !Dunya.kamp(Dunya.aktif) || (Dunya.kamp(Dunya.aktif) && Dunya.kamp(Dunya.aktif).K.id !== 'kamp_eftu');
+    telsizBitir(); for (let i = 0; i < 400; i++) { Telsiz.t = Telsiz.BOSLUK * 2 + 60 * i - 1; Telsiz.sonT = 0; Telsiz.update(Dunya); telsizBitir(); }
+    R.secime_bagli_telsiz = Anlati.h.said.eftu_yuzles_sonra === 1 && !Anlati.h.said.eftu_ertele;
+    // kırılması eşikte olan arkadaş kampta yok: boş yatak, bir kez
+    yeni('kenar'); Anlati.olay('eftu_kuzey_bitti'); Game.save.rupt.eftu = 95; Iliski.bag('eftu', 'goko').guven = 0; Dunya.odayaGir(Dunya.aktif);
+    const kb = Dunya.kamp(Dunya.aktif);
+    R.kamp_esik_bos_yatak = kb && kb.bos && !Sahne.aktor('eftu');
+    Object.assign(Dunya.p, { x: kb.n.x - 5, y: kb.n.y - 30, vx: 0 }); kare(2); R.kamp_bos_istem = Dunya.yakinNesne && Dunya.yakinNesne.ist === 'boş yatak';
+    kare(1, { yukari: true }); yaziBitir();
+    R.kamp_bos_bir_kez = Anlati.oldu('kamp_bos_eftu') && !Anlati.h.said.kamp_eftu && (!Dunya.kamp(Dunya.aktif) || !Dunya.kamp(Dunya.aktif).bos);
+    // Mete'nin kampı: söz seçimi kırılmayı düşürür
+    yeni('kenar'); Anlati.olay('mete_duvar'); Dunya.odayaGir(Dunya.aktif); telsizBitir();
+    const km = Dunya.kamp(Dunya.aktif), rm = Kirilma.ham('mete');
+    Object.assign(Dunya.p, { x: km.n.x - 5, y: km.n.y - 30, vx: 0 }); kare(2); kare(1, { yukari: true }); sahneBitir([0]);
+    R.kamp_mete_soz = km.K.id === 'kamp_mete' && Anlati.kosul('secim:mete_soz=soz') && Kirilma.ham('mete') === Math.max(0, rm - 8);
+  });
+};

@@ -164,6 +164,14 @@ onaranOlay yoksa kalıcı); tavır (dost/düşman/korkar/borçlu/mesafeli); bağ
 Test (eski `relTests`'in yeni dünya sürümü): sınır, simetri, kalıcı kilit, anlamlı eylemle onarım, tavır, bağ→kırılma, olayın kalıcı izi, kayıtta korunma.
 Durum: **bitti.** `anlati` takımı 39/39 (ilişki 14 ölçüt dahil).
 
+### Adım 3 (talimat): ara sahne, telsiz ve kamp sisteminin tamamlanması
+Plan: seçim arayüzü (`Secenek`: koşullu seçenekler, seçim geçmişine yazım, sahneye dal ekleme); ara sahneye `sor`, `eger`, `olay` adımları;
+telsizde kırılma işaretleri (kırık: geç cevap ya da kesik/yalan satırlar; eşik: arkadaş başlatmaz, lider başlatırsa cızırtı; çağrı noktasında
+"telsiz açık, cevap yok"); kamp her kayıt fenerinde olabilir (haritada K yoksa fenerin yanı); eşikteki arkadaşın yatağı boş; seçimli yeni kamp
+konuşmaları (Eftu: sandık yalanıyla yüzleşme; Mete: köy açlığı ve Tarikat ekmeği) ve seçime bağlı telsizler.
+Test: seçim, sahne dalı, kırılma bantlarına göre telsiz, susan konuşmanın işaretlenmemesi, çağrı noktasında susma, kamp konuşmaları ve kalıcı sonuçları, boş yatak.
+Durum: **bitti.** `anlati` takımı 61/61. Ekran görüntüsü `test/cikti/27_secim_kamp.png`.
+
 ## OTOMATİK KARARLAR (Phase 4)
 
 Her karar: ne · neden · alternatif · geri alma.
@@ -184,6 +192,17 @@ P4-5. **Teslim olmuş askeri öldürmek kalıcı iz bırakır:** Mete adını te
 P4-6. **Kahramanlar arası başlangıç bağları:** Göko–Mete en yüksek (55), Eftu–Eşref en düşük (10: Eşref paketi fark etti, susuyor), Eftu Göko'ya borçlu
    (Göko bir kez borcunu ödemiş). Bağ, liderin arkadaşının kırılmasını en çok 15 puan bastırır. Geri alma: `HIKAYE_VERI.bag`, `HIKAYE_AYAR.kirilma`.
 P4-7. **Eftu'nun Kuzey Yolu yalanı kırılmasını +8 artırır** (suçluluk). Geri alma: `HIKAYE_VERI.etki.eftu_kuzey_bitti`.
+P4-8. **Kırılmanın görünür işaretleri** (bar yok): 30-59 "çatlak" fark edilmez; 60-79 "kırık": telsizde geç cevap (1,5 sn sessizlik) ya da kesik/yalan satırlar;
+   80+ "eşik": arkadaş telsizi kendisi açmaz, Göko seslenirse yalnız cızırtı ("telsiz açık, cevap yok"), kampta yatağı boştur (eşyası eksik, bir iz bırakır).
+   Neden: NARRATIVE > 3.5 "davranıştan okunur". Alternatif: oyuncuya görünür ilişki çubuğu. Geri alma: `HIKAYE_AYAR.kirilma.bantlar`, `Telsiz.hazirla`.
+P4-9. **Eftu yüzleşmesi** (hikâyeyi etkiler): Göko Oduncu Kampı'ndaki baltada kehribar el izini incelediyse, Eftu'nun kamp konuşmasında onu sıkıştırabilir;
+   Eftu paketi taşıdığını ve paranın kardeşinin borcuna gittiğini **kısmen itiraf eder** (içeriğini bilmediğini söyler). Etki: Eftu'nun kırılması −12
+   (itiraf yükü hafifletir), Göko'ya güveni −4, borcu +5, "paket itirafı" kanıtı. "İnanıyorum" güveni artırır ama yalan sürer; "sonra" kırılmayı +3 artırır
+   ve Eftu telsizde "sonra ne zaman?" diye sorar. NARRATIVE > 4.1'de Göko paketi 3. perdede öğreniyordu; bu, oyuncunun dikkatine bağlı **erken ve kısmi**
+   bir öğrenme (paketin içeriği ve Gece hâlâ 3. perdede). Alternatif: yüzleşme seçeneği olmadan yalnız ima. Geri alma: `HIKAYE_VERI.tepki` > `kamp_eftu`.
+P4-10. **Mete'nin kampı** (hikâyeyi etkiler): köy aç, Tarikat ekmek dağıtıyor. "Söz" (kırılma −8; söz kayda geçer, tutulup tutulmadığı sonra sayılır),
+   "uzak dur" (kırılma +6, Tarikat −3; "karnı tok olanın öğüdü"), "al" (kırılma −3, Tarikat +5; Mete'nin Tarikat sofrasına ilk adımı: 3. perdedeki
+   penceresinde çekim olarak sayılacak). Geri alma: `kamp_mete`, `HIKAYE_VERI.etki['secim:mete_soz=…']`.
 
 ## OTOMATİK ÇALIŞMA (Phase 2 sonu + Phase 3; gözetimsiz, 2026-12-15)
 

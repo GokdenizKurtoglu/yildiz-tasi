@@ -57,7 +57,7 @@ const SUITES = {
   kayit: { ad: 'Kayıt sürümleme ve göç', file: 'kayit', run: `kayitTests()`, check: allTrue },
   dunya: { ad: 'Oda tabanlı dünya prototipi', file: 'dunya', run: `dunyaTests()`, check: allTrue },
   savas: { ad: 'Savaş, düşman, merhamet (Phase 3)', file: 'savas', run: `savasTests()`, check: allTrue },
-  anlati: { ad: 'Tepki havuzu, ilişki, telsiz (Phase 4)', file: 'anlati', run: `Object.assign(anlatiTests(), iliskiTests())`, check: allTrue },
+  anlati: { ad: 'Tepki havuzu, ilişki, telsiz (Phase 4)', file: 'anlati', run: `Object.assign(anlatiTests(), iliskiTests(), sahneTests())`, check: allTrue },
   sim: {
     ad: 'Bot (bilgi amaçlı; bulmaca ve boss çözmez)', info: true,
     run: `(Game.instant = true, Game.trans = null, simAll())`,
@@ -187,6 +187,9 @@ if (which.includes('shots')) {
     await sh('25_kamp_esref', `(Telsiz.sifirla(), Dunya.testBaslat('kayin_dal', { sifirla: true }), Object.assign(Dunya.p, { x: 27 * TS, y: 12 * TS - 30 }), Dunya.kameraAni(), 1)`, 900);
     await ev(`(Sahne.sifirla(), Telsiz.sifirla(), 1)`);
     await sh('26_kayit_yuvasi', `(YuvaEkrani.ac(), 1)`, 600);
+    await sh('27_secim_kamp', `(Dunya.testBaslat('kenar', { sifirla: true }), Anlati.olay('eftu_kuzey_bitti'), Anlati.olay('not_kamp_1'), Dunya.odayaGir(Dunya.aktif), Telsiz.sifirla(),
+      Object.assign(Dunya.p, { x: 22 * TS, y: 11 * TS - 30 }), Dunya.kameraAni(), Sahne.aktorler.forEach(a => a.face = 1), Secenek.ac(Tepki.bul('kamp_eftu').sor), 1)`, 700);
+    await ev(`(Secenek.sifirla(), Sahne.sifirla(), 1)`);
     // savaş görüntüleri: düşmanlar yerinde (donuk), arayüz dolu
     const kur = `const o = Dunya.testBaslat('kamp', { sifirla: true }); Object.assign(Dunya.d, { yuvalar: ['fener', 'kuburluk'], barut: 5, efsun: 'kor' }); Dunya.d.esya.fener = Dunya.d.esya.kuburluk = true;
       Object.assign(Dunya.p, { x: 15 * TS + 3, y: 11 * TS - 30, face: 1 }); Dunya.kameraAni();`;

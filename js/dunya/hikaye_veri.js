@@ -61,6 +61,49 @@ const HIKAYE_VERI = {
         ['goko', 'Yalnız kalma.'],
         ['esref', 'Teorik olarak hepimiz yalnızız şu an, Göko. Ben Kule\'nin ışığını izleyeceğim.'],
       ] },
+    /* Eftu, Kuzey Yolu'ndan sonra Orman Kenarı'nın fenerinde. Göko kamptaki el izini gördüyse yüzleşebilir. */
+    { id: 'kamp_eftu', kanal: 'kamp', kim: 'eftu', oda: 'kenar', oncelik: 2, gerek: ['olay:eftu_kuzey_bitti'],
+      satirlar: [
+        ['eftu', 'Kuzey yolundan döndüm. Ayaklarım ıslak, kafam kuru. Ne soracaksan sor.'],
+        ['goko', 'Sandıklar. Şenlik malı dedin.'],
+        ['eftu', 'Dedim.'],
+      ],
+      sor: { soru: ['goko', '...'], secenekler: [
+        { metin: 'Sana inanıyorum.', secim: ['eftu_sandik', 'inan', 'Eftu\'nun "şenlik malı" sözüne inandın.'],
+          satirlar: [['eftu', 'İnanma. Ama sağ ol.']] },
+        { metin: 'Baltanın sapında kehribar bir el izi gördüm. Sandıkta da var mıydı?', kosul: ['olay:not_kamp_1'],
+          secim: ['eftu_sandik', 'yuzles', 'Eftu\'yu el iziyle sıkıştırdın; bir paket taşıdığını itiraf etti.'],
+          satirlar: [
+            ['eftu', 'Gördün demek.'],
+            ['eftu', 'Şenlikten bir gün önce bir paket taşıdım. Pelerinli biri için. Para kardeşimin borcuna gitti.'],
+            ['goko', 'İçinde ne vardı?'],
+            ['eftu', 'Bilmiyorum. Bilmek istemedim. Aynı eldiven sandıkta da vardı. Bu kadar.'],
+            ['goko', 'Neden şimdi söylüyorsun?'],
+            ['eftu', 'Sen sordun. Kimse sormuyordu.'],
+          ] },
+        { metin: 'Sonra konuşuruz. Önce Merve.', secim: ['eftu_sandik', 'ertele', 'Eftu\'nun sandık hikâyesini sonraya bıraktın.'],
+          satirlar: [['eftu', 'Sonra. Tamam.']] },
+      ] } },
+    /* Mete, duvarı yıktıktan sonra Orman Kenarı'nın fenerinde: köy aç, Tarikat ekmek dağıtıyor. Söz, uyarı ya da izin. */
+    { id: 'kamp_mete', kanal: 'kamp', kim: 'mete', oda: 'kenar', oncelik: 1, gerek: ['olay:mete_duvar'],
+      satirlar: [
+        ['mete', 'Köyün yoluna baktım. Kova Nine ormanın ağzında yağ topluyor. Kimsenin şişesi dolu değil.'],
+        ['mete', 'Tarikat\'ın adamları ormanda ekmek dağıtıyormuş. Karşılığında bir şey istemiyorlarmış.'],
+        ['goko', 'Tarikat hiçbir şeyi karşılıksız vermez.'],
+        ['mete', 'Aç olan sormaz, kanka. Dedem Uzun Kış\'ta sormamış. Sorsaydı ben burada olmazdım.'],
+      ],
+      sor: { soru: ['goko', '...'], secenekler: [
+        { metin: 'Köye yağ bulacağım. Söz.', secim: ['mete_soz', 'soz', 'Mete\'ye köye yağ bulacağına söz verdin.'],
+          satirlar: [['mete', 'Söz dedin. Ben sözleri sayarım, biliyorsun.']] },
+        { metin: 'Tarikat\'tan uzak dur.', secim: ['mete_soz', 'uzak', 'Mete\'yi Tarikat\'tan uzak durması için uyardın.'],
+          satirlar: [['mete', 'Sen de Gece gibi konuşmaya başladın. Karnı tok olanın öğüdü.'], ['goko', 'Mete.'], ['mete', 'Tamam. Uzak dururum. Şimdilik.']] },
+        { metin: 'Ekmek ekmektir. Al.', secim: ['mete_soz', 'al', 'Mete\'ye Tarikat\'ın ekmeğini almasını söyledin.'],
+          satirlar: [['mete', 'Sağ ol. Bunu senden duymak lazımdı.'], ['mete', 'Yarın sofralarına giderim. Sadece ekmek için.']] },
+      ] } },
+    { id: 'eftu_ertele', kanal: 'telsiz', gerek: ['secim:eftu_sandik=ertele'], kosul: ['ekip:eftu'],
+      satirlar: [['eftu', 'Sonra konuşuruz demiştin.'], ['goko', 'Evet.'], ['eftu', 'Sonra ne zaman, Göko? Saat durdu.']] },
+    { id: 'eftu_yuzles_sonra', kanal: 'telsiz', gerek: ['secim:eftu_sandik=yuzles'],
+      satirlar: [['eftu', 'Başkasına söyleme. Eşref zaten biliyor sanırım. Mete bilmesin.'], ['goko', 'Neden Mete?'], ['eftu', 'Mete affeder. Dayanamam.']] },
   ],
 
   /* ---------------- gönderme anahtarları (4.2 testi) ----------------
@@ -78,6 +121,9 @@ const HIKAYE_VERI = {
     { re: /Merve'yi bulunca/i, gerek: ['ad>=1'] },
     { re: /yalvardı|o sen miydin|konuşmak istemiyorum/i, gerek: ['olay:muhafiz_infaz'] },
     { re: /Telsizde değil/i, gerek: ['olay:ilk_bagisla'] },
+    { re: /el izi|eldiven/i, gerek: ['olay:not_kamp_1', 'olay:eftu_kuzey_bitti'] },
+    { re: /Sonra konuşuruz demiştin/i, gerek: ['secim:eftu_sandik=ertele'] },
+    { re: /Başkasına söyleme/i, gerek: ['secim:eftu_sandik=yuzles'] },
   ],
 
   /* ---------------- kahramanlar arası bağ: başlangıç (4.3) ---------------- */
@@ -102,5 +148,12 @@ const HIKAYE_VERI = {
     /* Eftu el izini bulup yalan söyledi: suçluluk kırılmasını büyütür */
     eftu_kuzey_bitti: { rupt: { eftu: 8 } },
     borazan: {},
+    /* kamp seçimleri */
+    'secim:eftu_sandik=inan': { iliski: { 'bag:eftu-goko': { guven: 6 } } },
+    'secim:eftu_sandik=yuzles': { iliski: { 'bag:eftu-goko': { guven: -4, borc: 5 } }, rupt: { eftu: -12 }, kanit: 'paket_itiraf' },
+    'secim:eftu_sandik=ertele': { rupt: { eftu: 3 } },
+    'secim:mete_soz=soz': { rupt: { mete: -8 }, iliski: { 'bag:goko-mete': { guven: 4, borc: -10 } } },
+    'secim:mete_soz=uzak': { rupt: { mete: 6 }, fac: { tarikat: -3 }, iliski: { 'bag:goko-mete': { guven: -3 } } },
+    'secim:mete_soz=al': { rupt: { mete: -3 }, fac: { tarikat: 5 } },
   },
 };

@@ -13,33 +13,63 @@ const Telsiz = {
   kuyruk: [], aktif: null, sonT: -1e9, t: 0,
   sifirla() { this.kuyruk = []; this.aktif = null; this.sonT = -1e9; this.t = 0; },
   /* satırlar: [[kim, metin], ...]. Olay konuşmaları beklemeden kuyruğa girer. */
-  soyle(satirlar) { for (const s of satirlar) this.kuyruk.push({ kim: s[0], metin: s[1] }); },
+  soyle(satirlar) { for (const s of satirlar) this.kuyruk.push(s.bekle ? { bekle: s.bekle } : { kim: s[0], metin: s[1] }); },
   sure(s) { return 70 + Math.round(s.metin.length * 2.6); },
   bos() { return !this.aktif && !this.kuyruk.length; },
   update(D) {
     this.t++;
     if (this.aktif) {
       this.aktif.t++;
-      if (this.aktif.t > this.sure(this.aktif)) { this.aktif = null; this.sonT = this.t; }
+      if (this.aktif.t > (this.aktif.bekle || this.sure(this.aktif))) { this.aktif = null; this.sonT = this.t; }
       return;
     }
     if (this.kuyruk.length) {
       this.aktif = { ...this.kuyruk.shift(), t: 0 };
-      if (this.aktif.kim !== 'goko') D.ses('telsiz');
+      if (!this.aktif.bekle && this.aktif.kim !== 'goko' && this.aktif.kim !== 'not') D.ses('telsiz');
       return;
     }
     // rastgele (koşullu, tek seferlik) konuşma: tepki havuzundan (js/dunya/anlati.js)
     if (this.t - this.sonT < this.BOSLUK || this.t % 60) return;
-    const R = Tepki.sec('telsiz');
-    if (R) { this.cal(R); D.kaydet(); }
+    for (const R of Tepki.adaylar('telsiz').sort((a, b) => (b.oncelik || 0) - (a.oncelik || 0))) if (this.cal(R)) { D.kaydet(); return; }
   },
   /* bir olay anında (oda girişi, olay kaydı) havuzdan uygun telsiz konuşmasını çal */
-  tetikle(t) { const R = Tepki.sec('telsiz', { tetik: t }); if (R) { this.cal(R); if (typeof Dunya === 'object' && Game.save.world) Dunya.kaydet(); return true; } return false; },
-  cal(R) { Tepki.isaretle(R); const d = Game.save.world; if (d) (d.state.telsiz || (d.state.telsiz = {}))[R.id] = true; this.soyle(R.satirlar); },
+  tetikle(t) {
+    for (const R of Tepki.adaylar('telsiz', { tetik: t }).sort((a, b) => (b.oncelik || 0) - (a.oncelik || 0)))
+      if (this.cal(R)) { if (typeof Dunya === 'object' && Game.save.world) Dunya.kaydet(); return true; }
+    return false;
+  },
+  cal(R) {
+    const sat = this.hazirla(R);
+    if (!sat) return false;                      // arkadaş susuyor: konuşma başlamaz, sonra yeniden denenebilir
+    Tepki.isaretle(R); const d = Game.save.world; if (d) (d.state.telsiz || (d.state.telsiz = {}))[R.id] = true;
+    this.soyle(sat); return true;
+  },
+  /* kırılmanın telsizdeki işaretleri (NARRATIVE > 3.10): bar yok, davranış var.
+     catlak: değişmez · kirik: alt.kirik satırları varsa onlar (kesik/yalan), yoksa geç cevap (sessizlik payı)
+     esik: alt.esik varsa o; yoksa arkadaş başlattıysa konuşma hiç olmaz, lider başlattıysa cevap gelmez (cızırtı) */
+  hazirla(R) {
+    const lider = Anlati.h.lider, arkadaslar = Tepki.konusanlar(R).filter(k => Tepki.KAHRAMAN.includes(k) && k !== lider);
+    let sat = R.satirlar;
+    for (const k of arkadaslar) {
+      const b = Kirilma.bant(k);
+      if (R.alt && R.alt[b]) { sat = R.alt[b]; continue; }
+      if (b === 'esik') {
+        Anlati.olay('sustu_' + k);
+        if (sat[0][0] === k) return null;
+        const kalan = sat.filter(s => s[0] !== k);
+        sat = [...kalan, ['not', 'Cevap yok. Telsizde yalnız cızırtı.']];
+      } else if (b === 'kirik') {
+        const yeni = [];
+        sat.forEach((s, i) => { if (s[0] === k && i > 0 && sat[i - 1][0] !== k) yeni.push({ bekle: HIKAYE_AYAR.kirilma.gecCevap }); yeni.push(s); });
+        sat = yeni;
+      }
+    }
+    return sat;
+  },
   /* arayüz: sol üstte, fener çubuğunun altında */
   draw(c, D) {
     const a = this.aktif;
-    if (!a) return;
+    if (!a || a.bekle) return;
     const K = ORMAN.konusmaci[a.kim] || ['', PAL.kemik[0]], gos = Math.min(a.metin.length, Math.floor(a.t * 1.6));
     const x = 16, y = 46, w = 330, F = UI.fit(a.metin, w - 24, 2, 13, 11, '#d6d0bc');
     const h = 26 + F.lines.length * Math.round(F.size * 1.35);
@@ -76,7 +106,7 @@ const Sahne = {
     }
     this.aktorler = this.aktorler.filter(a => a.a > 0);
     const S = this.aktif;
-    if (!S || D.yazi) return;
+    if (!S || D.yazi || Secenek.aktif) return;
     if (S.bekle > 0) { S.bekle--; return; }
     if (S.telsizBekle) { if (!Telsiz.bos()) return; S.telsizBekle = false; }
     if (S.yuruyen && this.aktorler.some(a => a.kim === S.yuruyen && a.hedef != null)) return;
@@ -91,6 +121,9 @@ const Sahne = {
       if (A.sil) { const a = this.aktor(A.sil); if (a) a.sil = true; continue; }
       if (A.bekle) { S.bekle = A.bekle; return; }
       if (A.fn) { A.fn(D); continue; }
+      if (A.olay) { Anlati.olay(A.olay); continue; }
+      if (A.eger) { const E = A.eger, dal = Anlati.kosul(E.kosul) ? E.evet : E.hayir; if (dal) S.adimlar.splice(S.i, 0, ...dal); continue; }
+      if (A.sor) { Secenek.ac(A.sor, ek => { if (ek && ek.length) S.adimlar.splice(S.i, 0, ...ek); }); return; }
     }
     this.aktif = null;
     if (D.p) D.p.kilit = false;
@@ -102,5 +135,53 @@ const Sahne = {
       D.figurCiz(g, a.kim, a.poz, a.kare, a.gx - kx, a.gy - ky, a.face);
       g.globalAlpha = 1;
     }
+  },
+};
+
+/* Seçim (ikilem, kamp konuşması, satıcı, ayartma). Oyunu durdurur. Seçenek: { metin, kosul, secim: [id, deger, özet], olay, satirlar, adimlar, fn }.
+   Doğru seçenek yoktur: metinler kısa, bedelleri sonradan görünür. */
+const Secenek = {
+  aktif: null,
+  sifirla() { this.aktif = null; },
+  ac(S, bitince) {
+    const L = (S.secenekler || []).filter(x => !x.kosul || Anlati.kosul(x.kosul));
+    if (!L.length) { if (bitince) bitince(null); return; }
+    this.aktif = { soru: S.soru || null, L, sec: 0, bitince, t: 0 };
+  },
+  /* testler ve dokunmatik için */
+  sec(i) {
+    const A = this.aktif; if (!A) return false;
+    const x = A.L[Math.max(0, Math.min(A.L.length - 1, i))];
+    this.aktif = null;
+    if (x.secim) Anlati.secim(x.secim[0], x.secim[1], x.secim[2]);
+    if (x.olay) Anlati.olay(x.olay);
+    if (x.fn) x.fn(Dunya);
+    const ek = [...(x.satirlar ? [{ soyle: x.satirlar }] : []), ...(x.adimlar || [])];
+    if (A.bitince) A.bitince(ek);
+    else if (ek.length) Sahne.baslat(ek);
+    if (typeof Dunya === 'object' && Game.save.world) Dunya.kaydet();
+    return true;
+  },
+  update(D) {
+    const A = this.aktif; if (!A) return;
+    A.t++;
+    if (Input.tap('up')) { A.sec = (A.sec + A.L.length - 1) % A.L.length; Sound.sfx('select'); }
+    if (Input.tap('down') && !Input.codes.has('KeyS')) { A.sec = (A.sec + 1) % A.L.length; Sound.sfx('select'); }
+    if (A.t > 10 && Input.tap('ok', 'jump')) { Sound.sfx('ok'); this.sec(A.sec); }
+  },
+  draw(c) {
+    const A = this.aktif; if (!A) return;
+    const h = 36 + A.L.length * 26 + (A.soru ? 26 : 0), y0 = 346 - h;
+    c.fillStyle = 'rgba(7,8,12,0.92)'; c.fillRect(40, y0, 560, h);
+    c.fillStyle = PAL.kehribar[1]; c.fillRect(40, y0, 560, 1); c.fillRect(40, y0 + h - 1, 560, 1);
+    let y = y0 + 24;
+    if (A.soru) { const K = ORMAN.konusmaci[A.soru[0]] || ['', PAL.kemik[0]]; text(c, (K[0] ? K[0] + ': ' : '') + A.soru[1], 58, y, 14, K[0] ? K[1] : PAL.kemik[0], 'left', 700); y += 26; }
+    A.L.forEach((x, i) => {
+      const on = i === A.sec;
+      if (on) { c.fillStyle = 'rgba(138,74,28,0.45)'; c.fillRect(52, y - 17, 536, 23); c.fillStyle = PAL.kehribar[2]; c.fillRect(52, y - 17, 2, 23); }
+      text(c, x.metin, 64, y, 14, on ? PAL.kehribar[4] : PAL.kemik[0], 'left', on ? 700 : 400);
+      y += 26;
+    });
+    text(c, '↑ ↓ seç · Enter', 588, y0 + h - 8, 10, PAL.sis[3], 'right');
   },
 };
