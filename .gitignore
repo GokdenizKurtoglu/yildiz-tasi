@@ -3,3 +3,5 @@ yedek/
 .claude/
 # Kişisel Claude tercihleri (yerel, depoya girmez)
 CLAUDE.local.md
+# Test koşucusunun çıktıları (rapor, ekran görüntüleri)
+test/cikti/

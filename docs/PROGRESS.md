@@ -9,7 +9,7 @@ Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa 
 |---|---|---|---|
 | Phase 0 | Denetim ve yedek | **Bitti** (2026-12-14) | onaylandı (silah değişikliğiyle) |
 | Phase 1 | Yaratıcı yeniden tasarım (GDD, sanat yönü, anlatı, referans analizi, dünya, sütunlar, yol haritası) | **Bitti** (2026-12-15) | onaylandı (Kırık Kut, V2) |
-| Phase 2 | Dünya topolojisi ve keşif prototipi | başlamadı | |
+| Phase 2 | Dünya topolojisi ve keşif prototipi | **sürüyor** (gece oturumu 2026-12-15: 2.1, 2.2, kaba Orman prototipi) | |
 | Phase 3 | Çekirdek oynanış (hareket, savaş, düşman) | başlamadı | |
 | Phase 4 | Anlatı ve dünya sistemleri | başlamadı | |
 | Phase 5 | Bölge üretimi (ilk bölge = dikey dilim, onaylı) | başlamadı | |
@@ -63,6 +63,23 @@ Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa 
 - V2 belgelere işlendi: NARRATIVE (ihanet pencereleri, ayrılık/dönüş/rakip, sahte ihanet güvencesi), GDD (ekipten ayrılma, hain boss'ları, ihanet simülasyonu testi),
   WORLD (ekip kapılarına araç yolu), ROADMAP (4.10, 4.10b `test/ihanet.js`, 4.10c; tahmin ~58-78 + 11-14 oturum).
 - **Phase 1 onaylandı.** Commit ve push yapıldı (`yeniden-tasarim`; `main`'e dokunulmadı).
+
+## Gece çalışması (2026-12-15 gecesi, gözetimsiz)
+
+Kullanıcı talimatı: Phase 2'nin ilk üç adımı sırayla; bu gece onay kapısı yok; her adımın planı burada, test geçerse commit + `yeniden-tasarim`'e push.
+Kararlar aşağıda "GECE KARARLARI"nda; her büyük karar ayrı commit (geri almak için `git revert <commit>`).
+
+### Adım 1: başsız test koşucusu `test/run.mjs` (ROADMAP 2.1)
+
+Plan: `docs/test_kosucu_taslak.mjs`'i projeye al; takım (suite) yapısı, her takım için geçti/kaldı ölçütü, çıkış kodu, konsol hatası yakalama,
+tuval ekran görüntüleri, kare süresi ölçümü, rapor dosyası (`test/cikti/rapor.md` + `rapor.json`; klasör `.gitignore`'da). Yeni test dosyaları
+(`test/kayit.js`, `test/dunya.js`) varsa kendiliğinden yüklenir.
+
+Durum: **bitti.** `node test/run.mjs` → flow ✓ (4 karakter `end`), mem 19/19, npc 25/25, rel 25/25, feas 8 kesit × 4 karakter ✓, konsol hatası 0.
+Kare süresi (update+draw, başsız): eski kısımlarda ort. ~1,2 ms, p95 ≤ 2,4 ms (bütçe 16,7 ms).
+Bulunan iki test kurulumu sorunu (oyun hatası değil): taslakta `feasible` hep ✗ veriyordu (`fullFlow` sonunda `Game.instant=false` kalıyordu);
+`npcTests` bitince gerçek oyun döngüsü yarım kalmış sahneyi oynatıp konsola hata düşürüyordu. Koşucu her takımdan önce `instant`'ı açıyor,
+takım bittiği anda aynı değerlendirmede başlığa dönüyor.
 
 ## Kullanıcı onayı bekleyen kararlar
 
