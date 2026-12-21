@@ -8,7 +8,7 @@ Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa 
 | Adım | Plan | Durum |
 |---|---|---|
 | 1 | Görsel: sis bandı ve ışık katmanında dithering yalnız geçişte (kafes kalktı); evlere dolu çatı, kiremit, saçak, baca, kapı; meydana arka ev sırası, tezgâhlar, kalabalık (tören sonrası devrik/boş); Merve ayrı çocuk çizimi (12x24, aynı piksel ölçeği); kule iskelesi; bütün odalar pafta hâlinde gözden geçirildi (`test/cikti/pafta_odalar.png`) | bitti |
-| 2 | Eksik odalar: Orman Kenarı +2, Kamp +2, Sisli Koru +3 (amaçlı; en az bir gizli, bir ödüllü meydan okuma; biri Pıtırcık'a hizmet) | bekliyor |
+| 2 | Eksik odalar: Kenar Meşesi (tırmanış, manzara, Saray dürbünü), Bekçi Zulası (gizli; çatlak duvar, barut testisi; can kabı), Oduncu Yamacı (savaş; Pıtırcık'ın ikinci sahnesi), Kütük Deposu (ödüllü meydan okuma: yağ ve barut), Koru Derinliği (pusu; Saray muhafızının kayıt defteri), Sınama Taşı (ödüllü meydan okuma: can kabı). Sisli Koru'ya üçüncü oda eklenmedi (dolgu olurdu). Bilinçli çıkmazlar veride `cikmaz: true` | bitti |
 | 3 | Pıtırcık'ın ölümü (Saray'ın mektubu; üç sonuç; kalıcı iz) ve lider seçiminde kilitli kahramanlar | bekliyor |
 | 4 | Baştan sona gerçek tuş olaylı test; diyalog okuması | bekliyor |
 

@@ -129,7 +129,7 @@ window.dunyaTests = function () {
     // 2) sınır tutarlılığı: yandaki açıklık bir odaya açılmalı; odalar birbirine bağlı
     const yanAcik = [], bag = {};
     for (const r of O) for (let ty = 0; ty < r.h; ty++) for (const [tx, dx] of [[0, -1], [r.w - 1, 1]]) {
-      if (r.fizik(r.grid[ty][tx]) === '#') continue;
+      if (r.fizik(r.grid[ty][tx]) === '#' && r.grid[ty][tx] !== 'R' && r.grid[ty][tx] !== 'C') continue;      // kapılı açıklıklar (kök perdesi, çatlak duvar) de bağlantıdır
       const n = Dunya.odaBul(r.x + tx + dx, r.y + ty);
       if (!n) yanAcik.push(r.id + '@' + tx + ',' + ty); else (bag[r.id] = bag[r.id] || new Set()).add(n.id);
     }
@@ -141,7 +141,7 @@ window.dunyaTests = function () {
     const bagli = new Set([ORMAN.baslangic]), q = [ORMAN.baslangic];
     while (q.length) for (const n of bag[q.shift()] || []) if (!bagli.has(n)) { bagli.add(n); q.push(n); }
     R.butun_odalar_bagli = bagli.size === O.length;
-    R.her_oda_en_az_iki_baglanti_ya_da_cikmaz = O.filter(r => (bag[r.id] || new Set()).size >= 2).length >= O.length - 4;   // çıkmaz: Mum Sofrası, Şenlik Kulesi, Sisli Koru
+    R.her_oda_en_az_iki_baglanti_ya_da_cikmaz = O.every(r => (bag[r.id] || new Set()).size >= 2 || ORMAN.odalar[r.id].cikmaz || (R['cikmaz_isaretsiz_' + r.id] = true, false));   // bilinçli çıkmazlar veride 'cikmaz: true'
 
     // 3) zıplama ölçüleri (tasarım varsayımı: tek ~3 karo, çift ~6 karo)
     dunyaYorungeler(); const OL = window.__dunyaOlcu;
