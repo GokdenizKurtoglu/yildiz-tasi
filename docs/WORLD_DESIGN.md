@@ -155,6 +155,12 @@ Hedef: oyunun yeni kimliğini (sanat, ses, savaş, keşif, karar) tek bölgede s
 
 Ölçüt: 35-50 dakika; en az 1 orta seviye seçim köyde görünür; 3 "sonra dönerim" noktası (zincir, çan, rüzgâr gerektiren).
 
+**Uygulama (Phase 5.1, 2026-12-22; onay bekliyor):** köy Orman Kenarı'nın batısında (Şenlik Kulesi, Şenlik Meydanı, Köy Yolu, Melisa'nın Bahçesi);
+Ninni Ana'nın odaları Sisli Geçit'in altında (Ninninin Eşiği, Yuva; giriş Mete'nin duvarının ardındaki yarık); Sisli Koru Kayın Gövdesi'nin doğusunda
+(sağ duvardaki yarık); dönüş kestirmesi Kök Yolu (köyün ve ormanın altında, Yuva'dan bahçedeki kuyuya). "Sonra dönerim": demir kapı (Kayın Dibi),
+kopmuş halat (Fener Kulübesi), kristal damar (Sisli Koru). Oda sayısı hedefin gerisinde (Kenar 1/3, Kamp 1/3, Sisli Koru 1/4). Veri `js/dunya/koy.js`,
+mantık `js/dunya/dilim.js`; kararlar PROGRESS > "OTOMATİK KARARLAR (Phase 5.1)".
+
 ## 9. Teknik uygunluk (Phase 2'de doğrulanacak)
 
 - Mevcut `Level` 12 satır sabit yükseklikte (TECHNICAL_RISKS R1). Gerekli: **oda formatı** (değişken genişlik ve yükseklik ızgarası +

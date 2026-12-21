@@ -634,11 +634,30 @@ düşmanlar uçurum kenarında durur ama dikenleri tanımaz; muhafızın devriye
   (`T.boss`) yalnız kodda. Sandık yok (iyileşme düşmandan).
 - **Kalanlar:** kullanıcının his denemesi ve H1-H5 kararları; gerekirse sayı ayarı (his_ayar.js).
 
+## Oturum 16 (2026-12-22, gözetimsiz): Phase 5.1, dikey dilim (önsöz + Fısıltı Ormanı)
+
+- **Yapılan:** Adım 0: kökteki eski belgeler (GELISTIRME_GUNLUGU, OYUN_PLANI, NPC_LISTESI) `yedek/2026-12-22_kok_eski_belgeler/` altına; kullanıcı kararı
+  "komedi yok" belgelere (NARRATIVE oranı, tuhaf sonlar, GDD, sütunlar) ve metinlere (Eşref'in "teorik olarak" kalıbı) işlendi. Adım 1: görsel kalite
+  onaylı örnek sahne seviyesine (sis rampasında ağaç silüetleri, karakter boyunda sis bandı, hafif karartma + vinyet, dokulu gövdeler, aydınlık toprak,
+  ön plan silüeti, parçacıklar; arayüz çakışmaları). Adım 2: önsöz köyü (4 oda), Pıtırcık ve yedi kuzen, dört ninni dizesi, Fısıltı Ağacı, Tarikat
+  öncüsü ve orman parçası, Sisli Koru (Doğan'ın enkazı), Ninni Ana (dört çözüm + boss), Kök Yolu kestirmesi, köye dönüş. Adım 3: kodla ortam sesi,
+  müzik kutusu motifi, Ninni teması, geçiş sesi, öğretici ipuçları.
+- **Sistemler:** yeni `js/dunya/koy.js` (veri: 8 yeni oda, sahneler, dizeler) ve `js/dunya/dilim.js` (mantık: önsöz, bariyer, kayıt ışığında bağışlama,
+  kuzenler, dizeler, adlar, sonra noktaları, Fısıltı Ağacı, NinniBoss, kestirme, dönüş, ipuçları); Dunya'ya kancalar; `Kisi` durum `gizli` bayrağı;
+  `ses.js`'e ortam/tema; `figur.js`'e 5 figür (çocuk ölçeği); `his_ayar.js`'e `DUSMAN.ninni`.
+- **Değişen dosyalar:** index.html, js/dunya/{koy, dilim (yeni), dunya, sanat, sahne, savas, figur, his_ayar, orman, kisi, kisi_veri, hikaye_veri, ses}.js,
+  test/{dilim.js (yeni), dunya, kisi, ihanet, run.mjs}, docs/{NARRATIVE_DIRECTION, GAME_DESIGN_DOCUMENT, CORE_GAMEPLAY_PILLARS, PROGRESS, GELISTIRME_GUNLUGU}.md.
+- **Testler:** `node test/run.mjs` GEÇTİ (konsol hatası 0). Yeni `dilim` takımı 68/68; dunya 94/94, kisi 50/50, ihanet 66/66 (yeni dünyaya uyarlandı).
+- **Bilinen hatalar / doğrulanmayanlar:** elle oynanmadı; süre (35-50 dk) tahmin; ses başsız tarayıcıda duyulmadı (yalnız hatasız çalıştığı ölçüldü);
+  Merve küçültülmüş figürle çiziliyor (piksel ölçeği farklı); WORLD > 8'deki oda sayıları tam değil (bkz. PROGRESS raporu).
+- **Kalanlar:** kullanıcı onayı (Phase 2, 3, 4, 5.1); elle oynanış turu; Phase 5.2'ye geçilmedi.
+
 ## Sıradaki adım
 
 **Geçerli (yeniden tasarım):**
-1. Kullanıcı `PROGRESS.md` > "DÖNÜNCE ONAYLANACAKLAR"ı okur; Phase 2, 3 ve 4'ü onaylar ya da düzeltme ister; prototipi oynar (Yolculuk).
-2. HİS TURU 1'in denemesi (PROGRESS > HİS TURU 1 > "Yeniden denemen gerekenler", H1-H5); sonra Phase 5.1 (dikey dilim: önsöz + Fısıltı Ormanı).
+1. Kullanıcı `PROGRESS.md` > "DÖNÜNCE ONAYLANACAKLAR"ı okur; Phase 2, 3, 4 ve 5.1'i onaylar ya da düzeltme ister.
+2. Dikey dilimi baştan sona oynar (Yolculuk > boş yuva): PROGRESS > Phase 5.1 raporu > "Nasıl denenir". Notlarıyla bir his/denge turu.
+3. Onaydan sonra Phase 5.2 (Yankı Mağaraları). Kullanıcı onayı olmadan sonraki bölgeye geçilmez.
 
 **Eski "Sıradaki adım" listesi — GEÇERSİZ, tarihçe olarak duruyor** (her maddenin akıbeti `docs/PROJECT_AUDIT.md` > 6):
 

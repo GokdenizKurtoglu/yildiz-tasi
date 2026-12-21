@@ -3,18 +3,145 @@
 Ana yönerge: `docs/YILDIZ_TASI_DIRECTIVE.md`. Her aşamanın sonunda kullanıcı onayı beklenir; onay gelmeden sonraki aşamaya geçilmez.
 Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa durum panosudur.
 
+## OTOMATİK ÇALIŞMA RAPORU (Phase 5.1: dikey dilim; 2026-12-22)
+
+Gözetimsiz çalışıldı. Phase 5.1 bitince durdum; **5.2'ye geçilmedi.** Her adım ayrı commit, `yeniden-tasarim`'e push edildi; `main`'e dokunulmadı.
+pixellab/elevenlabs kullanılmadı (bütün görseller kodla çizim, bütün sesler Web Audio). Phase 2, 3 ve 4 hâlâ **kullanıcı onayı bekliyor.**
+
+### 1. Yapılanlar
+
+| Adım | Ne | Commit |
+|---|---|---|
+| 0 | Kökteki eski belgeler `yedek/2026-12-22_kok_eski_belgeler/`'e (commit edilmedi; yedek/ git dışı). **Komedi yok**: NARRATIVE'de %20 mizah kaldırıldı (%60 gerilim-gizem / %30 dostluk / %10 yas-sessizlik), tuhaf sonlar ironik-trajik, Eşref'in "teorik olarak" kalıbı ve espri satırları ciddi satırlara çevrildi, GDD ve sütunlar düzeltildi | `0670f0f` |
+| 1 | **Görsel kalite** örnek sahne seviyesine: gökyüzü gece→sis, uzak ağaçlar sis rampasında okunur taç kümeleri, karakter boyunda dithering'li **sis bandı** (koyu figür + açık sis), karartma katmanı hafifledi + vinyet, dokulu ağaç gövdeleri (orta plan + odada bir dev gövde, Kayın Dibi'nde yıldız oyması), aydınlık toprak ve taşlar, dal kenarında açık dudak, ön plan yaprak silüetleri, parçacıklar (zerre, yaprak, fener kıvılcımı), büyük fener ışık havuzu. **Arayüz:** telsiz kutusu artık "akçe · merhem" satırının altında; Defter sayacı araç kutularının altında; kontrol ipucu ekrandan taşıyordu (iki satır oldu); akçe satırı HUD kutusunun içinde. Karşılaştırma: `test/cikti/karsilastirma_kenar.png` | `cfe5619` |
+| 2 | **İçerik** (aşağıda ayrıntı) | `49dec1e` |
+| 3 | **Ses ve cila:** kodla ortam (orman: rüzgâr, yaprak, baykuş, dal; sisli; ağaç içi: dron, damla; yuva: fısıltı), köyde şenlik mırıltısı ve **müzik kutusu** (tören sonrası akordu bozuk parçalar), taş kırılınca 5 sn **sessizlik**, **Ninni teması** (dron + ninni ezgisi), bölge geçişinde hışırtı, menüde susar. **Öğretici ipuçları** (bir kez, telsiz kutusunda): kayıt feneri, savaş, sersem sisli, merhem, harita, fener | `a6ddd6e` + son commit |
+
+**İçerik (WORLD > 8 sırasıyla):**
+1. **Önsöz (Pırıltı Köyü, 4 oda):** Şenlik Kulesi, Şenlik Meydanı, Köy Yolu, Melisa'nın Bahçesi. Yeni yolculuk meydanda başlar: dörtlünün şenlik konuşması
+   (on bir yıllık çentikler, Kova Nine'nin dört kişilik sofrası), **lider seçimi**, kulede **Göko'nun kişisel açılışı** (babasının planörü; Merve'nin
+   "DOĞAN AMCA" çizimi), **tören**: Kont taşı kaldırır, taş dört parçaya bölünür, ışık söner, sis yükselir, **Merve kaybolur** (Eftu "kürsüden uzaklaşalım",
+   Mete karanlıkta adını duyar, Eşref'in ölçeri ters döner: üç sırrın ilk tohumu). Tören bitmeden ormana gidilmez. Köy sonra karanlık ve sisli.
+2. **Orman Kenarı:** köyden yürünerek girilir; dörtlünün ayrılış sahnesi; kayıt fenerinin yanında **ilk sisli**: fener yokken bile **kayıt fenerinin
+   ışığında ↑ basılı** tutarak bağışlanır (yağ harcamaz). Bitir/Bağışla öğretimi.
+3. **Oduncu Kampı:** balta, sarmaşık kapısı (önceden vardı), **Pıtırcık** (posta çırağı) ve **Yedi Kuzen** görevi: kuzenler ormandaki oduncu sislileri
+   (Kenar, Kamp ×2, Sisli Geçit, Sisli Koru ×2, Eşik). Dördü bağışlanırsa Pıtırcık köye döner; dördü öldürülürse sise yürür, çantası kalır; çantadaki
+   **son mektup** tuhaf son "Teslim Edilemedi"yi açar.
+4. **Fener Kulübesi:** Bekçi Feneri ve G. mektubu (önceden vardı); **fenerle görünen dize** (gizli katman).
+5. **Kayın Gövdesi / Kayın Dibi:** dize, **Fısıltı Ağacı** (bildiğin bir sır karşılığı unuttuğun bir dize; sır Tolga'ya satılmış gibi yayılır),
+   **Tarikat öncüsü Selim** ve taşın orman parçası: bırak / zorla al / bir şişe yağla al / "Ninni'yi size bırakırım" sözü (bozulursa Tarikat -25).
+   Öncüyle konuşunca **Mete'nin ilk Tarikat sofrası** (telsiz: "Bir tas çorba verdiler. Bir şey sormadılar."; Mete kırılma +3).
+6. **Sisli Koru (isteğe bağlı):** Kayın Gövdesi'nin sağ duvarındaki yarıktan; dikenli meydan okuma (fenerle kolay), iki kuzen, **Doğan'ın enkazı**
+   (kurşun deliği; Göko telsizde Mete'ye "eski bir enkaz" der, Mete susar), **üç unutulmuş ad** (Hamdi, Necla, İlyas), dize.
+7. **Ninni Ana:** Sisli Geçit'in dibinden (Mete'nin "orada biri adını sayıyor" dediği yer) **Ninninin Eşiği** (kayıt feneri, dize) ve **Yuva**.
+   Merve beşikte uyuyor. Çözümler: **dört dize** (uyutur, öldürmeden), **"Ayaz."** (hatırlatır), **Tarikat'ın mumu** (teslim), ya da **dövüş**:
+   üç saldırı (kol savurma, iki yana sis dalgası, tavandan düşen beşikler; hepsinin ≥26 karelik uyarısı ve kırmızı işareti), toparlanırken açık,
+   yarı canda hızlanır; canı bitince ölmez, **yıkılır**: öldürmeden çözümler hâlâ açık ya da **Bitir**.
+8. **Köye dönüş:** hangi yoldan olursa olsun Merve uyanır, **Kök Yolu** kestirmesi açılır (kök perdesi; köy bahçesindeki kuyunun kapağı aşağıdan).
+   Bahçede Melisa ve Merve; seçimlerin sonucu köyde: yanan pencereler (bağışlanan sisliler + verilen yağ), mezarlıkta yeni taşlar (öldürülenler),
+   Pıtırcık, Ninni'nin akıbeti, parçanın kimde olduğu. "Birinci Perde · Son".
+- **"Sonra dönerim" noktaları (3):** Kayın Dibi'nde Saray mühürlü **demir kapı** (Mağara), Fener Kulübesi'nde **kopmuş teleferik halatı** (Rüzgâr Tüyü),
+  Sisli Koru'da **kristal damar** (Yankı Çanı).
+- Tek kahraman kuralı korundu: arkadaşlar önsözde ve ara sahnelerde görünür, ormanda telsiz/kamp/ara sahneyle.
+
+### 2. Kalanlar ve sınırlar (dürüst liste)
+
+- **Elle oynanmadı.** Akış, erişim, boss ve bütün çözümler betikle sınandı; his, zorluk, okunabilirlik ve süre senin denemeni bekliyor.
+- **Süre (35-50 dk) ölçülmedi, tahmin:** önsöz ~6 dk, Kenar+Kamp ~13, Kayın+Kulübe+Kovuk ~9, Sisli Geçit ~5, Ninni ~7, dönüş ~4 → ana yol ~45 dk;
+  isteğe bağlı (Sisli Koru, Mum Sofrası, Kuzey Yolu) +10-15 dk. Okuma hızına çok bağlı.
+- **Oda sayıları WORLD > 8'in gerisinde:** Orman Kenarı 1 (hedef 3), Oduncu Kampı 1 (3), Sisli Koru 1 (4); köy 4 ✓, Ninni 2 ✓, Kayın 3 + Kovuk ✓.
+  İçerik odalara yoğunlaştırıldı; eksik odalar 5.1 onayından sonra eklenebilir.
+- **Ses başsız tarayıcıda duyulamadı:** yalnız hatasız çalıştığı ve bölgeye göre doğru katmanın seçildiği sınandı. Ses düzeyleri tahmin.
+- Merve, aynı iskeletin %72 küçültülmüş hâli (piksel ölçeği farklı görünür); Phase 6'da ayrı çocuk çizimi önerilir. Portre yok (Phase 6).
+- "Sonra dönerim" noktaları haritada simgeyle gösterilmiyor (yalnız yerinde not). Mete'nin Tarikat sofrası telsizle, ayrı ara sahne değil.
+- Ninni boss'u kodla çizildi (yırtık örtü, yüzsüz başlık; 4 kare sallanma); ayrı ölüm/uyku animasyonu yok (soluyor).
+
+### 3. Testler
+
+`node test/run.mjs` → **GEÇTİ** (konsol hatası 0). Yeni **dilim** takımı **68/68**: önsöz akışı (lider, bariyer, kule, tören, karanlık, Merve kayıp, kenar açılışı),
+kayıt ışığında bağışlama (fenersiz, yağ harcamadan, ↑ kayda dönmeden), kuzenler (4 kurtarılınca / 4 ölünce, son mektup), dizeler (fenerle görünen dahil),
+Fısıltı Ağacı, enkaz sahnesi ve Mete'nin susması, üç ad, sonra noktaları, Ninni'nin dize yolu, kestirme ve kuyu kapağı, dönüş sonuçları, boss (üç saldırı,
+uyarı ≥26 kare, toparlanırken açık, 2. evre, yıkılır-ölmez, Bitir), parça yolları ve sözün bozulması, ses seçimi, ipuçları, yeni nesnelere erişim.
+Uyarlanan eski ölçütler (bilerek): oda sayısı 6-8 → 14-24; çıkmaz oda toleransı 2 → 4 (Kule, Sisli Koru, Mum Sofrası); kapı ardındaki odalar (Ninni, Kök Yolu)
+kapı açıkken erişilir; açılış sahnesi artık törenden sonra Orman Kenarı'nda; Ninni'nin yeri Kovuk → Yuva. dunya 94/94, kisi 50/50, ihanet 66/66, ihsim 6884/6884.
+FPS: en kötü p95 5,5 ms (bütçe 16,7). Ekran görüntüleri `test/cikti/`: `1xx_oda_*` (19 oda), `50_onsoz`, `51_toren_tas_kirilir`, `52_ninni_boss`, `53_koy_sonra`, `20_harita`.
+
+### 4. Nasıl denenir
+
+`index.html` → **Yolculuk** → **boş bir yuva** (eski kaydını korumak için 2. ya da 3. yuva). Eski kayıtlar ormanda kaldığı yerden açılır (önsöz yaşanmış sayılır).
+1. Meydanda dörtlü; Melisa "kim başınızda?" → Göko. Direği (↑) incele. **Batıya** git, kuleye tırman; tepede Göko'nun sahnesi.
+2. Meydana dön: tören. Sonra **doğuya**, bahçeden ormana. Kenarda kayıt fenerinin yanındaki sisliyi sersemlet, ışığın içinde **↑ basılı** tut.
+3. Kampta **Pıtırcık** (girişte). Kayın Dibi'nde **Öncü Selim** (parça). Kayın Gövdesi'nde **Fısıltı Ağacı** ve dize; sağ duvardaki **yarık** → Sisli Koru.
+4. Fener Kulübesi'nde feneri al; dizeyi fenerle oku. Sisli Geçit'te Mete'nin duvarı → duvarın ardındaki **yarıktan aşağı**: Eşik (kaydet) → Yuva.
+5. Ninni Ana'yla konuş (↑): dört dizen varsa "Ninniyi söyle"; yoksa "Merve'yi geri ver" (dövüş). Batıdaki kök perdesi açılır → Kök Yolu → kuyu kolu → köy.
+İki ayrı yuvada iki farklı yol (öldürmeden / Bitir; kuzenleri bağışla / öldür) köyde farkı gösterir. Esc > Defter > Görevler/Seçimler/Unutulanlar.
+
+### 5. Benden beklenenler
+
+- "DÖNÜNCE ONAYLANACAKLAR" > Phase 5.1 kararlarını onayla ya da değiştir (özellikle **P5-10 Merve'nin 1. perdede bulunması**, **P5-9 Pıtırcık'ın insan
+  olması**, **P5-4 lider seçiminin gösterimi**, **P5-12 dize metinleri**).
+- Dilimi baştan sona oyna; süreyi, zorluğu (boss), okunabilirliği (karanlık odalar, ağaç içi), ses düzeyini not et.
+- Onaylarsan sıradaki: eksik odalar (Kenar ve Kamp'a ikişer oda, Sisli Koru'ya meydan okuma odaları) ya da doğrudan Phase 5.2.
+
+## OTOMATİK KARARLAR (Phase 5.1)
+
+Her satır: karar · neden · geri alma yolu.
+- **P5-1** Komedi yok: ton oranı %60 gerilim-gizem / %30 dostluk / %10 yas-sessizlik; tuhaf sonlar ironik-trajik ("Son Lokma" yeniden yazıldı, "Peruk" → "Maske").
+  Neden: kullanıcı kararı. · NARRATIVE > 1, 7; `git revert 0670f0f`.
+- **P5-2** Görsel: karartma katmanı `0.05 + karanlık×0.4` (dış), `0.06 + karanlık×0.36` (iç) + vinyet; sis bandı odanın zeminine bağlı; her açık odada bir dev
+  gövde (veride `devGovde: false` ile kapanır). Neden: örnek sahnenin ortam ışığı. · `Dunya.draw`, `Sanat.arka`.
+- **P5-3** Önsöz köyü Orman Kenarı'nın batısında 4 oda; yeni yolculuk meydanda başlar; eski kayıtlarda önsöz yaşanmış sayılır. · `koy.js`, `ORMAN.baslangic`, `Dilim.baslat`.
+- **P5-4** Lider seçimi dört seçenekle gösterilir; yalnız Göko yolu yazılı, diğerleri kısa bir satırla Göko'ya bırakır (Phase 7b). · `ORMAN.dilim.liderSor`.
+- **P5-5** Tören bitmeden ormana gidilmez (bahçede yumuşak bariyer). · `Dilim.adim`.
+- **P5-6** Göko'nun açılışı kulede; Merve "DOĞAN AMCA" çizimini verir (Merve unutulanı görür). · `ORMAN.dilim.kule`.
+- **P5-7** Törende üç sır tohumu: Eftu kürsüden uzaklaşmak ister, Mete adını duyar, Eşref'in ölçeri ters döner. · `ORMAN.dilim.toren`.
+- **P5-8** Kayıt fenerinin ışığında, fener yokken ↑ basılı Bağışla (yağsız); ilk sisli Kenar'daki kayıt fenerinin yanında. Neden: Bağışla öğretimi fenerden önce
+  gelmeli. · `Savas.merhamet` (`isik`), `orman.js` kenar dusman.
+- **P5-9** Pıtırcık postacı kirpi değil, 17 yaşında posta çırağı (insan): sevimli hayvan tona aykırı. Yedi kuzen = oduncu sislileri. · `kisi_veri.js > pitircik`, `KUZENLER`.
+- **P5-10** **Merve 1. perdenin sonunda Ninni Ana'nın yuvasında bulunur** ve köye döner (haritalar onun). Neden: beyin fırtınası "Ninni Ana Merve'yi korur";
+  boss'a duygusal hedef. Bundan sonra ana itki parçalar ve dörtlünün kırılması. Seçenek B: yuvada yalnız Merve'nin çizimleri bulunur, Merve kayıp kalır. · `ORMAN.dilim.merveUyanir`, `Dilim.ninniCozuldu`.
+- **P5-11** Ninni Ana Kovuk'tan Sisli Geçit'in altındaki Yuva'ya taşındı; dört çözüm (dize, Ayaz, mum, dövüş → Bitir); canı bitince ölmez, yıkılır. · `NinniBoss`, `ninniKarar`.
+- **P5-12** Dört dize metni (özgün) ve yerleri: Kayın Gövdesi, Fener Kulübesi (fenerle), Sisli Koru, Eşik. Fısıltı Ağacı bir sır karşılığı bir dize verir. · `ORMAN.dilim.dizeler`, `Dilim.agac`.
+- **P5-13** Orman parçası Tarikat öncüsü Selim'de (yeni NPC, Kayın Dibi): bırak +10 / zorla -30 / yağ -10 / Ninni sözü (bozulursa -25). · `kisi_veri.js > oncu`.
+- **P5-14** Mete'nin ilk Tarikat sofrası telsizle (öncüyle konuşunca), Mete kırılma +3. · `HIKAYE_VERI.tepki.mete_sofra`, `etki.oncu_gordu`.
+- **P5-15** Doğan'ın enkazı Sisli Koru'da (isteğe bağlı); Göko sırrı saklar, Mete susar. Girişi Kayın Gövdesi'nin sağ duvarındaki yarık (zincirsiz). · `ORMAN.dilim.enkaz`.
+- **P5-16** Üç "sonra dönerim" noktası (demir kapı, kopmuş halat, kristal damar); şimdilik yalnız işaret ve not. · `ORMAN.dilim.sonra`.
+- **P5-17** Kestirme: Kök Yolu (Ninni çözülünce kök perdesi açılır) → bahçedeki kuyu (kol aşağıdan). · `koy.js > kok_yolu`, kapı `ninni_yuva_R`.
+- **P5-18** Dönüş sahnesi sonuçları özetler; perde sayacı ilerletilmedi (5.2'de). · `Dilim.donus`.
+- **P5-19** Ninni boss değerleri: can 30, denge 9, uyarı kol 28 / dalga 34 / beşik 46 kare (2. evrede en az 24), toparlanma 46. · `his_ayar.js > DUSMAN.ninni`.
+- **P5-20** Ses: ortam katmanları ve müzik kutusu; Ninni teması; taş kırılınca sessizlik. · `ses.js > ORTAM, MOTIF, tema, sus`.
+- **P5-21** Öğretici ipuçları telsiz kutusunda, her biri bir kez. · `Dilim.ipuclari`.
+- **P5-22** Çocuk figürü küçültmeyle (Merve %72); Phase 6'da ayrı çizim. · `Figur.TIP.merve.olcek`.
+- **P5-23** Teknik: `Kisi` durumlarında `gizli` bayrağı (öldürülen NPC görünmez, izi kalır); `Dilim` kancaları Dunya'da `typeof Dilim` ile korunur (dosya
+  çıkarılırsa oyun Phase 4 gibi çalışır).
+- **P5-24** Geçici adlar: Melisa (belgeden), Öncü Selim, Hamdi, Necla, İlyas.
+
 ## PHASE 5.1 ÇALIŞMA PLANI (otomatik çalışma, 2026-12-22)
 
 | Adım | Plan | Durum |
 |---|---|---|
 | 0 | Kökteki eski belgeler yedeğe; komedi yok kararı belgelere ve metinlere | bitti (`0670f0f`) |
 | 1 | Görsel kalite: gökyüzü ve uzak ağaçlar sis rampasında (okunur silüet), karakter boyunda sis bandı, karartma katmanı hafifler, dokulu orta plan gövdeleri, aydınlık toprak ve yosun kenarı, ön plan silüeti, parçacıklar (toz, ateş böceği, yaprak, sis tutamı); arayüz çakışması (telsiz kutusu ↔ akçe satırı, Defter sayacı ↔ araç kutuları); önce Orman Kenarı, örnekle yan yana | bitti (karşılaştırma: `test/cikti/karsilastirma_kenar.png`) |
-| 2 | İçerik (WORLD > 8 sırasıyla): önsöz köyü, orman kenarı öğretimi, kamp, fener kulübesi, Kayın, Sisli Koru, Ninni boss'u, köye dönüş | bekliyor |
-| 3 | Ses ve cila: ortam sesi, boss teması, geçişler, öğretici ipuçları | bekliyor |
+| 2 | İçerik (WORLD > 8 sırasıyla): önsöz köyü, orman kenarı öğretimi, kamp, fener kulübesi, Kayın, Sisli Koru, Ninni boss'u, köye dönüş | bitti (`49dec1e`) |
+| 3 | Ses ve cila: ortam sesi, boss teması, geçişler, öğretici ipuçları | bitti (`a6ddd6e` + düzeltme) |
 
 ## DÖNÜNCE ONAYLANACAKLAR
 
-Her satır: karar · geri alma/değiştirme yolu. "Onaylıyorum" ya da "şunu değiştir" demen yeterli. (Phase 4 bitince güncellenecek.)
+Her satır: karar · geri alma/değiştirme yolu. "Onaylıyorum" ya da "şunu değiştir" demen yeterli. (Phase 5.1 sonunda güncellendi.)
+
+**Phase 5.1 (dikey dilim; ayrıntı yukarıda "OTOMATİK KARARLAR (Phase 5.1)" P5-1…P5-24):**
+- P5-10 · **Merve 1. perdenin sonunda Ninni'nin yuvasında bulunur** (seçenek B: yalnız çizimleri bulunur, kayıp kalır) · `ORMAN.dilim.merveUyanir`
+- P5-9 · Pıtırcık insan (17 yaşında posta çırağı); yedi kuzen oduncu sislileri; 4 bağış / 4 ölüm eşiği · `kisi_veri.js > pitircik`
+- P5-4 · Lider seçimi dört seçenekle görünür, yalnız Göko yazılı · `ORMAN.dilim.liderSor`
+- P5-12 · Dört ninni dizesinin metni ve yerleri; Fısıltı Ağacı sır karşılığı dize verir · `ORMAN.dilim.dizeler`
+- P5-11 · Ninni'nin dört çözümü; canı bitince ölmez, yıkılır · `NinniBoss`
+- P5-13/14 · Orman parçası dört yol; Mete'nin Tarikat sofrası telsizle · `kisi_veri.js > oncu`
+- P5-8 · Kayıt fenerinin ışığında fenersiz Bağışla · `Savas.merhamet`
+- P5-6/7 · Kule sahnesi ve tören satırları (üç sır tohumu) · `koy.js`
+- P5-1 · Komedi yok: ton oranı ve tuhaf sonlar · NARRATIVE > 1, 7
+- P5-2 · Görsel değerler (karartma, sis bandı, dev gövde) · `Dunya.draw`, `Sanat.arka`
+- P5-19/20 · Boss sayıları, ses düzeyleri · `his_ayar.js`, `ses.js`
+- **Phase 5.1: bitti, kullanıcı onayı bekliyor. Phase 2, 3, 4: hâlâ kullanıcı onayı bekliyor.**
 
 **Phase 2 ve 3 (önceki otomatik çalışma; ayrıntı aşağıda "ÖNEMLİ KARARLAR" A-K):**
 - A · Dörtlü açılışta bilerek ayrılır · `ORMAN.sahneler.acilis`

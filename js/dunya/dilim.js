@@ -65,6 +65,7 @@ const Dilim = {
     const p = D.p, o = D.aktif;
     if (this.bariyerT > 0) this.bariyerT--;
     for (const q of this.parcaKir) { q.x += q.vx; q.y += q.vy; q.vy += 0.03; q.t++; }
+    if (typeof Ses === 'object' && Ses.temaAd && !this.savasta()) Ses.tema(null);       // ölüp fenerde uyanınca ya da çözülünce tema susar
     this.parcaKir = this.parcaKir.filter(q => q.t < 160);
     // tören bitmeden ormana gidilmez (yazı ekranı açıkken de tutar)
     if (!this.g('toren') && o.id === 'koy_bahce' && p.x > 14 * TS) { p.x = 14 * TS; p.vx = Math.min(0, p.vx); if (this.bariyerT <= 0 && !D.yazi) { D.soyle(ORMAN.dilim.bariyer); this.bariyerT = 400; } }
@@ -136,7 +137,7 @@ const Dilim = {
     D.varliklar.push(this.boss);
   },
   savasBaslat() { if (this.boss) this.boss.savasBaslat(Dunya); },
-  savasta() { return !!(this.boss && !this.boss.sil && this.boss.savasta); },
+  savasta() { return !!(this.boss && !this.boss.sil && this.boss.savasta && Dunya.varliklar.includes(this.boss)); },
   /* yıkılınca: öldürmeden çözümler hâlâ açık; ya da Bitir */
   ninniSecenek(D) {
     const L = [
