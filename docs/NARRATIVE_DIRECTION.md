@@ -14,7 +14,7 @@ Dayanak: yönerge Bölüm 4, 5, 15-18, 20; kullanıcının 2026-12-15 cevapları
   - **Onaylandı (2026-12-15), varyant V2 "Açık Kut":** her arkadaş kendi perdesinde ihanet edebilir, aynı oyunda birden çok ihanet olabilir.
 - **Eftu'nun Sarayda rehine tutulan küçük kardeşi** eklendi (kullanıcı onayı). **Phase 1 onaylandı.**
 - **Ton:** karanlık ama korku değil; gizem, macera, aksiyon, ihanet ve ihtiras. Eski "ponçik" havadan hiçbir şey kalmaz; pastel görünüm hiçbir katmanda kullanılmaz.
-  Mizah kuru ve karakterden gelir.
+  **Komedi yok (kullanıcı kararı, 2026-12-22):** komik diyalog, şaka, espri ve komik görev eklenmez. Ton olgun ve ciddi.
 - 16+; dörtlü 18-19 yaşında. **Küfüre izin var.** "Melisa'nın Bahçesi" adı onaylandı.
 - Ölüm paketi **Bedelli**. Mert'in ölümü önlenebilir. Merve çocuk: asla ölmez, romantik ya da dövüş hedefi olmaz.
 - Lider oyun başında seçilir. Ortak omurga + her lider için kişisel katman. Uygulama aşamalı: önce Göko'nun yolu.
@@ -24,7 +24,7 @@ Dayanak: yönerge Bölüm 4, 5, 15-18, 20; kullanıcının 2026-12-15 cevapları
 
 ## 1. Ton ve sınırlar
 
-- **Ton formülü:** karanlık masal + siyasi entrika. Kaba oran: %50 gerilim ve entrika, %30 sıcaklık ve dostluk (kırılınca acıtsın diye), %20 kuru mizah ve küfürlü atışma.
+- **Ton formülü:** karanlık masal + siyasi entrika. Kaba oran: %60 gerilim, gizem ve entrika, %30 sıcaklık ve dostluk (kırılınca acıtsın diye), %10 yas ve sessizlik. **Mizah payı yok** (2026-12-22): dostluk şakayla değil, sadakatle, paylaşılan geçmişle ve küçük jestlerle gösterilir. Küfür öfke ve korku anında, gülmece için değil.
 - **Korku değil:** ani korkutma, vücut korkusu, iğrenç görüntü yok. Tekinsizlik yalanlardan, unutulmuş suçlardan ve güvenilen insanlardan gelir.
 - **Her taraf bir şey ister, hiçbiri temiz değildir.** Saray zalim, Tarikat yalan söyler, Bekçiler masum kanı göze alır, köy kalabalığı linç edebilir.
   Doğru taraf yoktur; daha az yanlış taraflar vardır.
@@ -154,8 +154,8 @@ burada görünür.
 | **Telsiz** | olaya bağlı (oda girişi, bulunan eşya, açılan kapı) ya da rastgele (en az ~40 sn arayla) | oyunu durdurmaz; satır başına ~80 harf; her konuşma bir kez; koşulu dünya durumuna bağlı |
 | **Kısa yan bölüm** | perde başına en fazla bir | arkadaşla oynanır (kendi hareket seti); onun gözünden bir şey öğrenilir |
 
-**Telsizin tonu:** eski telsiz şakaları, lakaplar ve avokado kalkar. Kuru, kısa, karakterden gelen mizah kalır (Eftu sayı ve süre söyler,
-Eşref "teorik olarak" der, Mete sıcak ama bir şeyi saklar). Cızırtı karanlıkta artar.
+**Telsizin tonu:** eski telsiz şakaları, lakaplar ve avokado kalkar. Kısa ve ciddi; karakterin sesi korunur ama şaka yok (Eftu sayı ve süre söyler,
+Eşref ölçer ve hesaplar, Mete sıcak ama bir şeyi saklar). Cızırtı karanlıkta artar.
 **Kırılmanın telsizdeki işaretleri:** geç cevap, kesik cevap, yalan konum, susma. Çok kırılan arkadaş telsizde **susar**; ihanet edip ayrılan hiç cevap vermez
 (çağrı noktasında yalnız cızırtı). Lider "Susan olursa gelip bulurum" der: bu söz sonra geri döner.
 **Hafıza kuralı:** telsiz ve kamp konuşmaları da tepki havuzu gibi bayrağa bağlıdır; yaşanmamış olaya gönderme yok; ekipte olmayan arkadaş konuşmaz (testli).
@@ -191,10 +191,10 @@ Prototipte (Fısıltı Ormanı): açılış ara sahnesi (ayrılık), Fener Kulü
 | **Hainin Zaferi** | bir ihanet karşılıksız kaldı ve hainin grubu en çok parçayı tutuyor | Hainin grubu kazanır, hain onun başındadır (ör. Eşref Kontes'in yanında Saray Mucidi). Yukarıdaki sonların karanlık bir biçimi |
 | Lider kapanışları | her sona eklenen 3-5 satır | liderin bakışından |
 
-**Tuhaf sonlar** (kuru, kara mizahlı; hedef 8, en fazla 15):
+**Tuhaf sonlar** (kısa, ironik ve trajik; komedi değil; hedef 8, en fazla 15):
 - **Evde Kal:** önsözde gitmeyi reddet.
-- **Son Lokma:** Mete ilk parçayı yer.
-- **Peruk:** baloda Kont'un peruğunu çıkar; taşın yaktığı kafası herkesin önünde.
+- **Son Lokma:** açlıktan çıldıran Mete ilk parçayı yutar; kut onun içinde söner, Mete her şeyi hatırlayan tek kişi olarak kalır.
+- **Maske:** baloda Kont'un maskesini herkesin önünde indir; taşın yaktığı yüz görülür, salon dağılır, Kule o gece düşer ama kimse taşı aramaz.
 - **Dedikodu:** Fısıltı Ağacı'na her sırrı sat; bütün vadi her şeyi aynı anda öğrenir ve isyan çıkar.
 - **Defter:** Doğan'ın defterini yak; kanıt yok, kimse hiçbir şeyi hatırlamaz.
 - **Teslim Edilemedi:** Pıtırcık'ın çantasındaki son mektubu aç.

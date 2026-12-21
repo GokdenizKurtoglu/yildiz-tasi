@@ -1,6 +1,6 @@
 'use strict';
 /* Yıldız Taşı: Phase 4 hikâye verisi (Fısıltı Ormanı örnek içeriği). Kod değil veri: metinler ve koşullar burada değişir.
-   Koşul dili: js/dunya/anlati.js başındaki tablo. Ton: NARRATIVE > 1 ve 7 (kuru mizah, karakterden; şaka yok; küfür karaktere göre).
+   Koşul dili: js/dunya/anlati.js başındaki tablo. Ton: NARRATIVE > 1 ve 7 (karanlık, ciddi; komedi ve şaka yok; küfür karaktere göre).
    Telsiz satırı ~80 harf, sahne satırı ~130 harf. */
 const HIKAYE_VERI = {
   /* ---------------- tepki havuzu (4.2) ---------------- */
@@ -9,7 +9,7 @@ const HIKAYE_VERI = {
     { id: 'kayin_dibi_uc', kanal: 'telsiz', tetik: 'oda:kayin_dibi', grup: 'kayin_dibi', oncelik: 2,
       satirlar: [['esref', 'Kayının dibindeyim. Gövdesi oyuk, içinden yukarı çıkılıyor. Önden gidiyorum.'], ['eftu', 'Doğuda sisli bir geçit var. Mete orada olmalı. Ses vermiyor.'], ['mete', 'Buradayım. Cızırtıdan duymadım.']] },
     { id: 'kayin_dibi_iki', kanal: 'telsiz', tetik: 'oda:kayin_dibi', grup: 'kayin_dibi', oncelik: 1,
-      satirlar: [['esref', 'Kayının dibindeyim. Gövdesi oyuk, içinden yukarı çıkılıyor. Önden gidiyorum.'], ['goko', 'Diğerleri?'], ['esref', 'Telsiz sessiz. Teorik olarak menzil dışındalar.']] },
+      satirlar: [['esref', 'Kayının dibindeyim. Gövdesi oyuk, içinden yukarı çıkılıyor. Önden gidiyorum.'], ['goko', 'Diğerleri?'], ['esref', 'Telsiz sessiz. Menzil dışındalar. Ya da cevap vermiyorlar.']] },
     { id: 'gecit_mete', kanal: 'telsiz', tetik: 'oda:sisli_gecit', grup: 'gecit', oncelik: 2,
       satirlar: [['mete', 'Göko, o ışık sen misin? Duvarın öbür yanındayım. Su sesi var. Ya da bir şeyin nefesi.'], ['goko', 'Duvar örülmüş. Geçemiyorum.'], ['mete', 'İşaretin yanında dur, beni çağır. Buradan yıkarım.']],
       alt: { kirik: [['mete', '...Göko? Duvarın öbür yanındayım.'], ['goko', 'Duvar örülmüş.'], ['mete', 'Biliyorum. Çağırırsan gelirim. Belki.']] } },
@@ -30,7 +30,7 @@ const HIKAYE_VERI = {
     { id: 'eftu_asker', kanal: 'telsiz', tetik: 'olay:ilk_birak',
       satirlar: [['eftu', 'Kuzeyde bir asker kaçıyor. Silahsız, tek başına. Senin işin mi?'], ['goko', 'Bıraktım.'], ['eftu', 'Kont onu bırakmaz. Bunu bil.']] },
     { id: 'borazan_esref', kanal: 'telsiz', tetik: 'olay:borazan',
-      satirlar: [['esref', 'Bir borazan duydum. Saray borazanı. Teorik olarak ormanda Saray yok.'], ['goko', 'Teorik olarak.']] },
+      satirlar: [['esref', 'Bir borazan duydum. Saray borazanı. Ormanda Saray olmamalı.'], ['goko', 'Olmamalı. Ama var.']] },
     { id: 'mete_infaz', kanal: 'telsiz', tetik: 'olay:muhafiz_infaz',
       satirlar: [['mete', 'Biri yalvardı. Adını söyledi. Sonra sustu.'], ['mete', 'Göko... o sen miydin?'], ['goko', 'Asker mızrağını bırakmamıştı, arkamı dönsem saplayacaktı, başka yolu yoktu.'], ['mete', 'Hı.']] },
     /* ölüm (4.5): ekipte kalanların yası. Ölen telsizden çıkar; kanalı boş kalır. */
@@ -77,9 +77,9 @@ const HIKAYE_VERI = {
         ['esref', 'Işık Ölçer burada saçmalıyor. Ya ölçer bozuk ya da bu ormanda bir şey ışığı yiyor.'],
         ['goko', 'Merve?'],
         ['esref', 'Kayının tepesinde küçük ayak izleri vardı. Sonra yoktu. Kovuktan aşağı inmiş olabilir.'],
-        ['esref', 'Eftu telsizde sana bir şey sordu mu? Bir paket hakkında... Boş ver. Teorik olarak hiçbir şey.'],
+        ['esref', 'Eftu telsizde sana bir şey sordu mu? Bir paket hakkında... Boş ver. Hiçbir şey.'],
         ['goko', 'Yalnız kalma.'],
-        ['esref', 'Teorik olarak hepimiz yalnızız şu an, Göko. Ben Kule\'nin ışığını izleyeceğim.'],
+        ['esref', 'Şu an hepimiz yalnızız, Göko. Ben Kule\'nin ışığını izleyeceğim.'],
       ] },
     /* Eftu, Kuzey Yolu'ndan sonra Orman Kenarı'nın fenerinde. Göko kamptaki el izini gördüyse yüzleşebilir. */
     { id: 'kamp_eftu', kanal: 'kamp', kim: 'eftu', oda: 'kenar', oncelik: 2, gerek: ['olay:eftu_kuzey_bitti'],
@@ -252,13 +252,13 @@ const HIKAYE_VERI = {
   ihanetSahne: {
     eftu: [['eftu', 'Göko. Telsizi kapatıyorum.'], { bekle: 60 }, ['eftu', 'Kardeşim Saray\'ın mutfağında. On dört yaşında.'], ['eftu', 'Sen olsan ne yapardın? Cevap verme.'], ['not', 'Telsiz sustu. Eftu\'nun kanalı boş.']],
     mete: [['mete', 'Tarikat\'ın sofrası kalabalık, Göko. Köy doyacak.'], { bekle: 60 }, ['mete', 'Gece\'nin yerini söyledim. Bir de parçanın.'], ['mete', 'Affetme. Ben de etmiyorum.'], ['not', 'Mete\'nin telsizi kapandı. Sonra kendi kendine bir kez daha açıldı; kimse konuşmadı.']],
-    esref: [['esref', 'Kontes bana bir unvan verdi. Saray Mucidi.'], { bekle: 60 }, ['esref', 'Teorik olarak hiçbir şey değişmedi. Pratikte her şey.'], ['esref', 'Hesaplarım doğruydu, Göko. Herkes gördü sonunda.'], ['not', 'Eşref\'in kanalında yalnız bir ölçer sesi kaldı. Sonra o da gitti.']],
+    esref: [['esref', 'Kontes bana bir unvan verdi. Saray Mucidi.'], { bekle: 60 }, ['esref', 'Kimse bana ne yaptığımı sormadı. Yalnız nasıl yaptığımı.'], ['esref', 'Hesaplarım doğruydu, Göko. Herkes gördü sonunda.'], ['not', 'Eşref\'in kanalında yalnız bir ölçer sesi kaldı. Sonra o da gitti.']],
     goko: [['goko', 'Duman\'ı buldum. Ateşkes bitti.'], { bekle: 60 }, ['goko', 'Bunu benden bekliyordun. Hepiniz bekliyordunuz.'], ['not', 'Göko\'nun telsizi sustu.']],
   },
   donusSahne: {
     eftu: [['eftu', 'Ece çıktı. Sen çıkardın.'], ['eftu', 'Telsizi açıyorum. Bana güvenme. Ama açıyorum.']],
     mete: [['mete', 'Köyün fırını yanıyor. Tarikat\'ın değil, bizim.'], ['mete', 'Geri dönebilir miyim, kanka? Sorma. Geliyorum.']],
-    esref: [['esref', 'Defterime adımı değil, ölçümleri yazdım bu sefer.'], ['esref', 'Teorik olarak geri dönmem saçma. Dönüyorum.']],
+    esref: [['esref', 'Defterime adımı değil, ölçümleri yazdım bu sefer.'], ['esref', 'Geri dönmemin hesabı tutmuyor. Dönüyorum.']],
     goko: [['goko', 'Kanıt yetti. Duman konuştu, ben susmadım.'], ['goko', 'Geliyorum.']],
   },
   /* miras eşyası (4.5): ölen kahramanın yeteneği lidere geçer; o kahramanın kapı türünü açar */

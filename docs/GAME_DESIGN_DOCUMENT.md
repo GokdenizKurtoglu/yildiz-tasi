@@ -290,7 +290,7 @@ dünyada kalıcı sonuç.
 - **İlişki boyutları:** tek puan yerine **Güven** (mevcut puanın yerine), **Korku**, **Borç**. Bazı olaylar bir boyutu kalıcı kilitler (ör. Kontes'e ihanet).
   Açtıkları: konu, görev, anahtar, indirim, gizli yol, bilgi, yardım. Kahramanlar arası bağ (`save.bond`) ayrı kalır.
 - **Görev türleri:** keşif, soruşturma, karakter çatışması, çevre bulmacası, dövüş sınavı, ahlaki ikilem, getirme, pazarlık, gizli hedef, çok aşamalı,
-  kuru mizahlı yan iş (ör. Tolga'nın 1001. kaydı, Gözcü Sincap'ın çürük borsa işi). Mevcut 4 tür (bul, yen, ulaş, ilet) korunur.
+  küçük ama ağır yan iş (ör. ölmüş bir köylünün borcunu kapatmak, yanlış adrese giden mektup). Komik yan iş yok (2026-12-22). Mevcut 4 tür (bul, yen, ulaş, ilet) korunur.
 - **Anlatı hafızası (mevcut `memory.js` + `save.flags` üstüne):**
 
 | Yönergedeki kavram | Kayıtta karşılığı |
