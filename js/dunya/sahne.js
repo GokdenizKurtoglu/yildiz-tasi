@@ -72,7 +72,7 @@ const Telsiz = {
     const a = this.aktif;
     if (!a || a.bekle) return;
     const K = ORMAN.konusmaci[a.kim] || ['', PAL.kemik[0]], gos = Math.min(a.metin.length, Math.floor(a.t * 1.6));
-    const x = 16, y = 46, w = 330, F = UI.fit(a.metin, w - 24, 2, 13, 11, '#d6d0bc');
+    const x = 16, y = (D.hudAlt || 46) + 6, w = 330, F = UI.fit(a.metin, w - 24, 2, 13, 11, '#d6d0bc');
     const h = 26 + F.lines.length * Math.round(F.size * 1.35);
     const sonma = Math.min(1, (this.sure(a) - a.t) / 12);
     c.globalAlpha = Math.max(0, sonma);

@@ -124,6 +124,7 @@ window.dunyaTests = function () {
     R.veri_cakisma_yok = O.every((a, i) => O.every((b, j) => j <= i || !(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h)));
     R.oda_sayisi_6_8 = O.length >= 6 && O.length <= 8;
     R.ekrandan_kucuk_oda_yok = O.every(r => r.w * TS >= VW && r.h * TS >= VH);
+    R.her_odada_anlati_nesnesi = O.every(r => Object.keys(r.notlar).length > 0);              // Phase 5.1: boş geçiş odası yok (WORLD > 5)
     R.tekil_nesneler_tekrarsiz = O.every(r => ['P', 'F', 'L', 'M', 'A', 'H', 'K'].every(t => r.nesneler.filter(n => n.tip === t).length <= 1));
     // 2) sınır tutarlılığı: yandaki açıklık bir odaya açılmalı; odalar birbirine bağlı
     const yanAcik = [], bag = {};

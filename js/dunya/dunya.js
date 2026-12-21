@@ -28,12 +28,16 @@ class Oda {
     }
     this.tuval = null;
     this.govdeler = [];                              // açık havada orta plan gövdeleri (çarpışmasız)
-    if (!this.ic) for (let tx = 2; tx < this.w - 1; tx += 5) {
-      const r = Sanat.hash(this.x + tx, this.y, 71);
-      if (r < 0.45) continue;
-      let zemin = this.h; for (let ty = 0; ty < this.h; ty++) if (this.grid[ty][tx] === '#') { zemin = ty; break; }
-      if (zemin < 3) continue;
-      this.govdeler.push({ x: tx * TS + Math.floor(Sanat.hash(tx, 1, 72) * 12), alt: zemin * TS, gen: 7 + Math.floor(Sanat.hash(tx, 2, 73) * 9) });
+    const zeminBul = tx => { let ty = this.h - 1; while (ty >= 0 && this.grid[ty][tx] === '#') ty--; return ty < 0 || ty === this.h - 1 ? this.h : ty + 1; };   // en alttaki açık alanın zemini
+    if (!this.ic && !D.govdeYok) {
+      for (let tx = 2; tx < this.w - 1; tx += 5) {
+        if (Sanat.hash(this.x + tx, this.y, 71) < 0.4) continue;
+        const zemin = zeminBul(tx); if (zemin < 3) continue;
+        this.govdeler.push({ x: tx * TS + Math.floor(Sanat.hash(tx, 1, 72) * 12), alt: zemin * TS, gen: 7 + Math.floor(Sanat.hash(tx, 2, 73) * 7), s: (tx * 7 + this.x) % 13 });
+      }
+      // bir dev, dokulu gövde (örnekteki gibi): odanın bir kenarında, sıcak kabuk rampası
+      const sol = D.devGovde ? D.devGovde[0] : (Sanat.hash(this.x, this.y, 74) < 0.5 ? 3 : this.w - 6), zemin = zeminBul(Math.max(0, Math.min(this.w - 1, sol + 1)));
+      if (zemin >= 4 && D.devGovde !== false) this.govdeler.push({ x: sol * TS - 8, alt: zemin * TS, gen: 34 + Math.floor(Sanat.hash(this.x, 3, 75) * 12), s: this.x % 17, yakin: true, yildiz: !!D.yildizGovde });
     }
   }
   ham(tx, ty) { return tx >= 0 && ty >= 0 && tx < this.w && ty < this.h ? this.grid[ty][tx] : null; }
@@ -846,10 +850,13 @@ const Dunya = {
       const kat = (img, k, ky0, kyk) => { const w = img.width, x = -(((kx * k) % w) + w) % w, y = Math.round(ky0 - ky * kyk); for (let xx = x; xx < VW; xx += w) g.drawImage(img, xx, y); };
       // Kayın işaret yapısı: dünyada sabit, derinlikte
       const KX = 89 * TS, kk = 0.55, sx = Math.round(VW / 2 + (KX - (kx + VW / 2)) * kk - A.kayin.width / 2), sy = Math.round(-230 - ky * 0.3);
-      kat(A.uzak, 0.15, 70, 0.12);
+      kat(A.uzak, 0.15, 14, 0.12);
       g.drawImage(A.kayin, sx, sy);
-      kat(A.orta, 0.35, 92, 0.3);
-      g.globalAlpha = 0.22 * o.sis; kat(A.sis2, 0.5, 96 + Math.sin(this.t / 200) * 4, 0.4); g.globalAlpha = 1;
+      kat(A.orta, 0.35, -46, 0.3);
+      // sis bandı karakter boyunda: odanın zemin hizasına bağlı (koyu figür + açık sis = okunur silüet)
+      const zem = (o.y + (o.giris ? o.giris[1] + 1 : o.h - 3)) * TS - ky;
+      g.globalAlpha = 0.55 + 0.45 * Math.min(1, o.sis * 1.4); kat(A.bant, 0.42, Math.round(zem - 92 + Math.sin(this.t / 220) * 2), 0); g.globalAlpha = 1;
+      g.globalAlpha = 0.3 * o.sis; kat(A.sis2, 0.5, zem - 70 + Math.sin(this.t / 200) * 4, 0); g.globalAlpha = 1;
     }
     // odalar (görünen her oda; komşular da görünür)
     for (const R of Object.values(this.odalar)) {
@@ -876,10 +883,12 @@ const Dunya = {
     Savas.draw(g, this, kx, ky);
     // parçacıklar
     for (const q of this.parca) { const x = Math.round(q.x - kx), y = Math.round(q.y - ky); if (x < -2 || y < -2 || x > VW || y > VH) continue; g.fillStyle = q.c; g.fillRect(x, y, q.yap ? 2 : 1, 1); }
+    this.ortamCiz(g, o, kx, ky);
     // ön sis
     if (!o.ic) { g.globalAlpha = 0.16 * o.sis; const w = A.sis1.width, x = -(((kx * 1.2 + this.t * 0.25) % w) + w) % w; for (let xx = x; xx < VW; xx += w) g.drawImage(A.sis1, xx, VH - 70 + Math.sin(this.t / 140) * 6); g.globalAlpha = 1; }
-    // ışık
-    Sanat.isikCiz(g, this.isiklar(kx, ky), o.karanlik);
+    if (!o.ic) this.onPlanCiz(g, o, kx, ky);
+    // ışık: oda karanlığı örnek sahnedeki ortam ışığına göre hafifletildi (Phase 5.1); vinyet Sanat'ta
+    Sanat.isikCiz(g, this.isiklar(kx, ky), o.ic ? 0.06 + o.karanlik * 0.36 : 0.05 + o.karanlik * 0.4);
     if (this.solma > 0) { g.fillStyle = PAL.gece[0]; g.globalAlpha = Math.min(1, this.solma / 10); g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
   },
   /* NPC'ler (etkin oda ve komşular) ve izleri */
@@ -916,13 +925,42 @@ const Dunya = {
   },
   govdeCiz(g, R, rx, ry) {
     for (const G of R.govdeler) {
-      const x = rx + G.x, alt = ry + G.alt;
-      if (x + G.gen < 0 || x > VW || alt < 0) continue;
-      const ust = Math.max(0, ry - 40);
-      g.fillStyle = PAL.gece[1]; g.fillRect(x, ust, G.gen, alt - ust);
-      g.fillStyle = PAL.gece[2]; g.fillRect(x + G.gen - 2, ust, 1, alt - ust);
-      g.fillStyle = PAL.yaprak[0]; for (let y = ust; y < alt; y += 7) g.fillRect(x + 1 + ((y >> 3) % 3), y, 1, 3);
-      g.fillStyle = PAL.gece[1]; g.fillRect(x - 3, alt - 3, G.gen + 6, 3);
+      const x = rx + G.x, alt = ry + G.alt, T = Sanat.govde(G.gen, G.s || 0, G.yakin, G.yildiz);
+      if (x + G.gen + T.fl < 0 || x - T.fl > VW || alt < 0 || alt - T.c.height > VH) continue;
+      g.drawImage(T.c, x - T.fl, alt - T.c.height + 3);
+    }
+  },
+  /* ortam parçacıkları (durumsuz: zamanın ve sıranın fonksiyonu): süzülen toz/sis zerreleri, düşen yapraklar, fenerlerin çevresinde kıvılcım */
+  ortamCiz(g, o, kx, ky) {
+    const t = this.t, H = (i, k) => Sanat.hash(i, k, 81), md = (v, m) => ((v % m) + m) % m;
+    const n = o.ic ? 22 : 36;
+    for (let i = 0; i < n; i++) {
+      const x = md(H(i, 1) * 900 + t * (0.04 + H(i, 2) * 0.12) - kx * (0.7 + H(i, 5) * 0.4), VW + 40) - 20, y = md(H(i, 3) * 400 + Math.sin(t / 70 + i) * 6 - ky * 0.8 - t * 0.02, VH + 20) - 10;
+      if ((t + i * 37) % 160 > 120) continue;
+      g.fillStyle = o.ic ? (i % 3 ? PAL.kehribar[1] : PAL.sis[2]) : (i % 4 ? PAL.sis[3] : PAL.sis[4]); g.fillRect(x | 0, y | 0, 1, 1);
+    }
+    if (!o.ic) for (let i = 0; i < 7; i++) {
+      const y = md(H(i, 7) * 300 + t * (0.25 + H(i, 8) * 0.2) - ky, VH + 30) - 15, x = md(H(i, 9) * 700 + Math.sin(t / 37 + i * 2) * 12 + t * 0.15 - kx, VW + 30) - 15;
+      g.fillStyle = i % 2 ? PAL.yaprak[3] : PAL.yaprak[4]; g.fillRect(x | 0, y | 0, (t / 9 + i) % 4 < 2 ? 2 : 1, 1);
+    }
+    for (const id of this.komsular(o)) for (const N of this.odalar[id].nesneler) { const R = this.odalar[id];
+      if (N.tip !== 'S') continue;
+      const cx = R.x * TS + N.x - kx, cy = R.y * TS + N.y - 34 - ky;
+      if (cx < -60 || cx > VW + 60 || cy < -60 || cy > VH + 60) continue;
+      for (let k = 0; k < 10; k++) {
+        const a = t / (40 + k * 3) + k * 2.1, d = 7 + (k * 7) % 28, yy = cy - Math.abs(Math.sin(a * 0.7 + k)) * d * 0.9 + 6;
+        if ((t + k * 13) % 50 < 34) { g.fillStyle = k % 3 ? PAL.kehribar[3] : PAL.kehribar[4]; g.fillRect(Math.round(cx + Math.cos(a) * d), Math.round(yy), 1, 1); }
+      }
+    }
+  },
+  /* ön plan silüeti: koyu yaprak kümeleri, ekranın alt köşelerinde, kameradan hızlı kayar */
+  onPlanCiz(g, o, kx, ky) {
+    const A = Sanat.arka(), alt = (o.y + o.h) * TS - ky, W = o.w * TS;
+    for (let i = 0; i * 300 < W + 300; i++) {
+      const img = i % 2 ? A.onSag : A.onSol, wx = o.x * TS + i * 300 + Sanat.hash(i, o.x, 76) * 90;
+      const sx = Math.round(VW / 2 + (wx - kx - VW / 2) * 1.3), sy = Math.round(alt * 1.12 - VH * 0.12 - img.height + 12);
+      if (sx > VW || sx + img.width < 0 || sy > VH) continue;
+      g.drawImage(img, sx, sy);
     }
   },
   dekorCiz(g, R, rx, ry) {
@@ -933,7 +971,7 @@ const Dunya = {
       if (tip === 'flama') {                       // iki dal arası yırtık bayraklar
         const w = a * TS, sark = b;
         for (let i = 0; i <= w; i++) { const yy = y - TS * 2 + Math.round(Math.sin(i / w * Math.PI) * sark); g.fillStyle = PAL.kabuk[3]; g.fillRect(x + i, yy, 1, 1);
-          if (i % 7 === 3) { const yirtik = Sanat.hash(i, tx, 3) > 0.6, cols = [PAL.kehribar[1], PAL.sis[2], PAL.kabuk[3]], c = cols[(i / 7 | 0) % 3], uz = yirtik ? 2 : 5;
+          if (i % 7 === 3) { const yirtik = Sanat.hash(i, tx, 3) > 0.6, cols = [PAL.tehlike[1], PAL.sis[3], PAL.tehlike[0]], c = cols[(i / 7 | 0) % 3], uz = yirtik ? 2 : 5;
             if (Sanat.hash(i, tx, 4) > 0.2) for (let k = 0; k < uz; k++) { g.fillStyle = c; g.fillRect(x + i - 2 + Math.ceil(k / 2), yy + 1 + k, Math.max(1, 5 - k), 1); } } }
       } else if (tip === 'araba') {
         g.fillStyle = PAL.kabuk[1]; g.fillRect(x - 10, y - 12, 26, 9); g.fillStyle = PAL.kabuk[2]; g.fillRect(x - 10, y - 12, 26, 2);
@@ -1073,7 +1111,7 @@ const Dunya = {
       if (rx > VW + 120 || ry > VH + 120 || rx + R.w * TS < -120 || ry + R.h * TS < -120) continue;
       for (const n of R.nesneler) {
         const x = rx + n.x, y = ry + n.y;
-        if (n.tip === 'S') L.push({ x, y: y - 33, r: 70 + Math.sin(this.t / 9) * 2, g: 0.95, sic: 0.18 });
+        if (n.tip === 'S') L.push({ x, y: y - 33, r: 96 + Math.sin(this.t / 9) * 2, g: 1, sic: 0.26 });
         else if (n.tip === 'F' && !this.d.esya.fener) L.push({ x, y: y - 9, r: 34, g: 0.8 });
         else if (n.tip === 'E' && !this.d.state.alinan[this.esyaTanim(R, n).id]) L.push({ x, y: y - 8, r: 24, g: 0.6 });
         else if (n.tip === 'Y') L.push({ x, y: y - 8, r: 30, g: 0.6, renk: PAL.sis[4], sic: 0.06 });
@@ -1091,7 +1129,7 @@ const Dunya = {
     const d = this.d, o = this.aktif;
     this.hudCiz(c);
     Telsiz.draw(c, this);
-    if (d.adlar.length) text(c, `Unutulanlar Defteri: ${d.adlar.length}`, 624, 32, 13, PAL.sis[4], 'right');
+    if (d.adlar.length) text(c, `Unutulanlar Defteri: ${d.adlar.length}`, 624, 60, 12, PAL.sis[4], 'right');
     if (this.afis && this.afis.t > 0) {
       const a = Math.min(1, this.afis.t / 30, (150 - this.afis.t) / 20);
       c.globalAlpha = Math.max(0, a);
@@ -1166,7 +1204,7 @@ const Dunya = {
       c.fillStyle = dolu ? (p.can === 1 && (this.t >> 4) % 2 ? PAL.tehlike[2] : PAL.kehribar[3]) : PAL.gece[2]; c.fillRect(x + 2, y + 3, 4, 8);
       if (dolu) { c.fillStyle = PAL.kehribar[4]; c.fillRect(x + 3, y + 4, 1, 3); }
     }
-    { const h = Anlati.h, y = d.esya.fener ? 64 : 50; text(c, (this.kisa ? '' : `akçe ${h.akce} · `) + `merhem ${this.merhem}` + (h.yagSise && !this.kisa ? ` · yağ şişesi ${h.yagSise}` : ''), 20, y, 11, PAL.sis[4], 'left');
+    { const h = Anlati.h, y = d.esya.fener ? 64 : 50; this.hudAlt = y + (this.kisa ? 22 : 10); text(c, (this.kisa ? '' : `akçe ${h.akce} · `) + `merhem ${this.merhem}` + (h.yagSise && !this.kisa ? ` · yağ şişesi ${h.yagSise}` : ''), 20, y, 11, PAL.sis[4], 'left');
       if (p.merhemT > 0) { c.fillStyle = PAL.gece[2]; c.fillRect(20, y + 4, 60, 3); c.fillStyle = PAL.yaprak[4]; c.fillRect(20, y + 4, Math.round(60 * p.merhemT / HIS_AYAR.iyilesme.merhemSure), 3); }
       if (this.kisa) { const H = p.H, hazir = p.kim === 'eftu' ? p.golgeBekle <= 0 : p.kim === 'esref' ? p.kapanBekle <= 0 : p.kacBekle <= 0;
         text(c, { eftu: 'C Gölge Adımı', mete: 'C hücum · havada çakıl', esref: 'C kapan · ↑+C platform' }[p.kim] + (hazir ? '' : ' · bekle'), 20, y + 14, 10, hazir ? PAL.kehribar[3] : PAL.sis[3], 'left'); } }

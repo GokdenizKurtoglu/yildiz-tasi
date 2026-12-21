@@ -3,6 +3,15 @@
 Ana yönerge: `docs/YILDIZ_TASI_DIRECTIVE.md`. Her aşamanın sonunda kullanıcı onayı beklenir; onay gelmeden sonraki aşamaya geçilmez.
 Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa durum panosudur.
 
+## PHASE 5.1 ÇALIŞMA PLANI (otomatik çalışma, 2026-12-22)
+
+| Adım | Plan | Durum |
+|---|---|---|
+| 0 | Kökteki eski belgeler yedeğe; komedi yok kararı belgelere ve metinlere | bitti (`0670f0f`) |
+| 1 | Görsel kalite: gökyüzü ve uzak ağaçlar sis rampasında (okunur silüet), karakter boyunda sis bandı, karartma katmanı hafifler, dokulu orta plan gövdeleri, aydınlık toprak ve yosun kenarı, ön plan silüeti, parçacıklar (toz, ateş böceği, yaprak, sis tutamı); arayüz çakışması (telsiz kutusu ↔ akçe satırı, Defter sayacı ↔ araç kutuları); önce Orman Kenarı, örnekle yan yana | bitti (karşılaştırma: `test/cikti/karsilastirma_kenar.png`) |
+| 2 | İçerik (WORLD > 8 sırasıyla): önsöz köyü, orman kenarı öğretimi, kamp, fener kulübesi, Kayın, Sisli Koru, Ninni boss'u, köye dönüş | bekliyor |
+| 3 | Ses ve cila: ortam sesi, boss teması, geçişler, öğretici ipuçları | bekliyor |
+
 ## DÖNÜNCE ONAYLANACAKLAR
 
 Her satır: karar · geri alma/değiştirme yolu. "Onaylıyorum" ya da "şunu değiştir" demen yeterli. (Phase 4 bitince güncellenecek.)

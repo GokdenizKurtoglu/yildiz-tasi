@@ -15,7 +15,7 @@ const ORMAN = {
     tolga: ['Tolga Hoca', '#c9a06a'], kova: ['Kova Nine', '#b8a88a'], mumbaci: ['Mum Bacı', '#e8d8a8'], ninni: ['Ninni Ana', '#8fb0aa'], donen: ['Sisten Dönen', '#c9c2a8'], mumcu: ['Mumcu Hasan', '#e8c890'] },
   odalar: {
     kenar: {
-      ad: "Orman Kenarı", x: 0, y: 0, w: 44, h: 14, karanlik: 0.42, malzeme: 'toprak', sis: 0.5, giris: [4, 10],
+      ad: "Orman Kenarı", x: 0, y: 0, w: 44, h: 14, karanlik: 0.42, malzeme: 'toprak', sis: 0.5, giris: [4, 10], devGovde: [24],
       harita: [
         '##..........................................',
         '##..........................................',
@@ -70,7 +70,7 @@ const ORMAN = {
       ilk: [["goko", "Oduncular kampı yarım bırakmış. Ateş soğuk ama kül hâlâ kuru."], ["goko", "Kimse bu kadar aceleyle kaçmaz. Bir şey kovaladı onları."]],
     },
     kayin_dibi: {
-      ad: "Kayın Dibi", x: 76, y: 0, w: 26, h: 14, karanlik: 0.6, malzeme: 'toprak', sis: 0.55, giris: [2, 10],
+      ad: "Kayın Dibi", x: 76, y: 0, w: 26, h: 14, karanlik: 0.6, malzeme: 'toprak', sis: 0.55, giris: [2, 10], devGovde: [19], yildizGovde: true,
       harita: [
         '##########......##########',
         '##########......##########',
@@ -207,13 +207,14 @@ const ORMAN = {
         '######........######',
         '######........######',
         '######........######',
-        '######.Y.E.L..######',
+        '######1Y.E.L..######',
         '######DDDDDDDD######',
       ],
       dekor: [["mantar", 6, 20], ["mantar", 13, 9]],
       efsun: 'golge', esya: ['akce'],
       notlar: {
         L: "Kapağın kolu. Aşağısı oduncu kampı olmalı.",
+        1: "Kovuğun duvarına tırnakla çizilmiş çentikler: on üç. Sonuncusu yarım. Altında bir çocuk eli izi, kurumuş reçinede.",
       },
       ilk: [],
     },

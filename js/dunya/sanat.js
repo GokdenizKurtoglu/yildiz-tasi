@@ -81,9 +81,12 @@ const Sanat = {
             col = this.ton([KAB[0], KAB[1], KAB[2], KAB[3]], v, x, y);
             if ((gx + Math.floor(this.gurultu(gx / 9, gy / 40, 8) * 6)) % 11 === 0) col = KAB[1];
           } else {                                                  // toprak ve kök
-            const n = this.gurultu(gx / 9, gy / 7, 1), v = 1.25 + n * 0.9 - der[ty][tx] * 0.3;
-            col = this.ton([G[1], KAB[0], KAB[1], KAB[2]], v, x, y);
-            if (this.hash(gx >> 2, gy >> 1, 9) > 0.995) { col = PAL.tas[0]; }
+            const n = this.gurultu(gx / 9, gy / 7, 1) * 0.75 + this.gurultu(gx / 3, gy / 2.5, 2) * 0.25, v = 1.85 + n * 1.15 - der[ty][tx] * 0.3;
+            col = this.ton([G[1], KAB[0], KAB[1], KAB[2], KAB[3]], v, x, y);
+            if (this.hash(tx + oda.x, ty + oda.y, 19) > 0.9 && der[ty][tx] < 4) {     // gömülü taş: üstü aydınlık
+              const sx = X0 + 3 + Math.floor(this.hash(tx, ty, 20) * 9), sy = Y0 + 4 + Math.floor(this.hash(tx, ty, 22) * 8), rx = 1.6 + this.hash(tx, ty, 23) * 2.8, ry = 1.2 + this.hash(tx, ty, 24) * 1.4, e = ((x - sx) / rx) ** 2 + ((y - sy) / ry) ** 2;
+              if (e < 1) col = y < sy - ry * 0.5 && x < sx ? PAL.tas[1] : PAL.tas[0]; else if (e < 1.6 && y > sy) col = G[1];
+            }
           }
           if (ust && ch === '#') {                                  // yüzey: yosun ya da kabuk
             if (odun) { if (py === 0) col = KAB[3]; else if (py === 1) col = this.hash(gx, gy, 2) > 0.7 ? KAB[4] : KAB[3]; else if (py < 4) col = this.ton([KAB[1], KAB[2]], 1.4 - py * 0.3, x, y); }
@@ -113,7 +116,7 @@ const Sanat = {
           const gx = GX + px, kal = (solU && px < 3) || (sagU && px > TS - 4);
           for (let py = 0; py < 6; py++) {
             if (kal && (py === 0 || py >= 4)) continue;
-            let col = py === 0 ? (this.hash(gx, 1, 3) > 0.6 ? KAB[4] : KAB[3]) : py < 3 ? KAB[3] : py < 4 ? KAB[2] : py === 4 ? KAB[1] : G[0];
+            let col = py === 0 ? (this.hash(gx, 1, 3) > 0.45 ? KAB[4] : PAL.kemik[0]) : py === 1 ? KAB[4] : py < 3 ? KAB[3] : py < 4 ? KAB[2] : py === 4 ? KAB[1] : G[0];
             if (py > 0 && py < 4 && this.hash(gx >> 1, py, 5) > 0.9) col = KAB[1];
             P.set(X0 + px, Y0 + py, col);
           }
@@ -133,42 +136,51 @@ const Sanat = {
     return P.bitir();
   },
 
-  /* ---------------- arka planlar (bölge başına bir kez) ---------------- */
+  /* ---------------- arka planlar (bölge başına bir kez) ----------------
+     Phase 5.1: onaylı örnek sahnenin (docs/sanat/ornek_sahne.png) yöntemi. Gökyüzü gece rampasından sise iner; uzak ağaçlar gökyüzünden
+     AÇIK (sis rampası) okunur silüetler; karakter boyunda yoğun, dithering'li bir sis bandı karakterleri arkadan ayırır (koyu figür + açık sis). */
   _arka: null,
   arka() {
     if (this._arka) return this._arka;
-    const A = {};
-    // gökyüzü: gece rampası sise iner; ay ve az yıldız
-    { const P = this.tampon(VW, VH), R = [PAL.gece[0], PAL.gece[1], PAL.gece[2], PAL.sis[0], PAL.sis[1]];
-      for (let y = 0; y < VH; y++) for (let x = 0; x < VW; x++) P.set(x, y, this.ton(R, Math.pow(y / VH, 1.4) * 4.2, x, y));
-      for (let i = 0; i < 70; i++) { const x = this.hash(i, 1, 21) * VW | 0, y = this.hash(i, 2, 21) * 90 | 0; P.set(x, y, this.hash(i, 3, 21) > 0.8 ? PAL.kemik[0] : PAL.sis[2]); }
-      const mx = 246, my = 34;
-      for (let y = -14; y <= 14; y++) for (let x = -14; x <= 14; x++) {
+    const A = {}, S = PAL.sis, G = PAL.gece, K = PAL.kabuk, Y = PAL.yaprak;
+    // gökyüzü
+    { const P = this.tampon(VW, VH), R = [G[0], G[1], G[2], S[0], S[1], S[2]];
+      for (let y = 0; y < VH; y++) for (let x = 0; x < VW; x++) P.set(x, y, this.ton(R, 0.75 + 2.9 * Math.pow(y / VH, 1.35), x, y));
+      for (let i = 0; i < 46; i++) { const x = this.hash(i, 1, 21) * VW | 0, y = this.hash(i, 2, 21) * 70 | 0; P.set(x, y, this.hash(i, 3, 21) > 0.85 ? PAL.kemik[0] : S[2]); }
+      const mx = 252, my = 30;
+      for (let y = -16; y <= 16; y++) for (let x = -16; x <= 16; x++) {
         const d = Math.hypot(x, y);
-        if (d <= 8.5) P.set(mx + x, my + y, x + y > 4 ? PAL.sis[4] : (x - y > 8 ? PAL.sis[3] : PAL.kemik[0]));
-        else if (d <= 13 && (BAYER4[(my + y) & 3][(mx + x) & 3] / 16) > (d - 8.5) / 4.5 + 0.35) P.set(mx + x, my + y, PAL.sis[1]);
+        if (d <= 7.5) P.set(mx + x, my + y, x + y > 4 ? S[4] : (x - y > 7 ? S[3] : PAL.kemik[0]));
+        else if (d <= 15 && (BAYER4[(my + y) & 3][(mx + x) & 3] / 16) > (d - 7.5) / 7.5 + 0.3) P.set(mx + x, my + y, d < 11 ? S[2] : S[1]);
       }
       A.gok = P.bitir(); }
-    // orman silüet şeritleri (yatay döşenir): gövde + yuvarlak, gürültülü taç; üst kenarda bir ton açık sınır
-    const serit = (w, h, s, renk, n, rmin, rmax, ust) => {
-      const dolu = new Uint8Array(w * h), isle = (x, y) => { x = ((x % w) + w) % w; if (y >= 0 && y < h) dolu[y * w + x] = 1; };
+    // ağaç silüet şeritleri (yatay döşenir): gövde + gürültülü taç kümeleri; tacın üstü açık (ay ışığı), altı koyu
+    const orman = (w, h, s, n, R, b0, tepe0, tepe1, r0, r1, g0, g1) => {
+      const V = new Float32Array(w * h).fill(-9), koy = (x, y, v) => { x = ((x % w) + w) % w; if (y >= 0 && y < h) V[y * w + x] = v; };
       for (let i = 0; i < n; i++) {
-        const x = Math.floor(this.hash(i, s, 31) * w), r = rmin + this.hash(i, s, 32) * (rmax - rmin), cy = ust + this.hash(i, s, 33) * h * 0.35, tw = Math.max(2, Math.round(r / 5));
-        for (let y = Math.floor(cy); y < h; y++) for (let k = 0; k < tw; k++) isle(x + k - (tw >> 1), y);
-        for (let j = 0; j < 4; j++) {
-          const cx2 = x + (j - 1.5) * r * 0.45, cy2 = cy - this.hash(i * 4 + j, s, 34) * r * 0.5, rr = r * (0.55 + this.hash(i * 4 + j, s, 35) * 0.4);
-          for (let y = Math.floor(cy2 - rr - 2); y <= cy2 + rr + 2; y++) for (let xx = Math.floor(cx2 - rr - 2); xx <= cx2 + rr + 2; xx++)
-            if (Math.hypot(xx - cx2, (y - cy2) * 1.15) < rr * (0.82 + this.gurultu(xx / 5, y / 5, s + 7) * 0.35)) isle(xx, y);
+        const tx = Math.floor(this.hash(i, s, 31) * w), tw = Math.round(g0 + this.hash(i, s, 32) * (g1 - g0)), top = Math.round(tepe0 + this.hash(i, s, 33) * (tepe1 - tepe0));
+        for (let y = top; y < h; y++) for (let k = 0; k < tw; k++) koy(tx + k, y, b0 - 0.15 + 0.4 * (k / tw) + (this.gurultu((tx + k) * 0.9, y / 16, s) - 0.5) * 0.3);
+        for (let j = 0; j < 5; j++) {
+          const cx = tx + tw / 2 + (this.hash(i * 5 + j, s, 34) - 0.5) * 30, cy = top - 4 + this.hash(i * 5 + j, s, 35) * 30, rr = r0 + this.hash(i * 5 + j, s, 36) * (r1 - r0);
+          for (let y = Math.floor(cy - rr - 3); y <= cy + rr + 3; y++) for (let x = Math.floor(cx - rr - 3); x <= cx + rr + 3; x++)
+            if (Math.hypot(x - cx, (y - cy) * 1.3) < rr * (0.74 + 0.32 * this.gurultu(x / 4, y / 4, s + j))) koy(x, y, b0 - 0.25 + 0.6 * (1 - (y - cy + rr) / (2 * rr)));
         }
       }
-      for (let y = h - 18; y < h; y++) for (let x = 0; x < w; x++) isle(x, y);
+      for (let y = h - 14; y < h; y++) for (let x = 0; x < w; x++) V[y * w + x] = Math.max(V[y * w + x], b0 - 0.2);
       const P = this.tampon(w, h);
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (dolu[y * w + x]) P.set(x, y, y > 0 && !dolu[(y - 1) * w + x] ? renk[1] : renk[0]);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (V[y * w + x] > -9) P.set(x, y, this.ton(R, V[y * w + x], x, y));
       return P.bitir();
     };
-    A.uzak = serit(640, 150, 1, [PAL.gece[2], PAL.sis[0]], 34, 14, 26, 24);
-    A.orta = serit(640, 170, 2, [PAL.gece[1], PAL.gece[2]], 16, 22, 38, 34);
-    // sis şeritleri: dithering'li bulut kümeleri (saydam arka)
+    A.uzak = orman(640, 170, 1, 17, [S[0], S[1], S[2]], 1.25, 22, 60, 15, 30, 5, 10);
+    A.orta = orman(640, 260, 2, 6, [G[0], G[1], G[2]], 1.1, 0, 14, 14, 24, 6, 10);
+    // sis bandı: karakter boyunda (örnekteki 70-150 bandı); dithering'li, merkezi yoğun
+    { const w = 640, h = 112, P = this.tampon(w, h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        let k = 1 - Math.abs(y - 64) / 50; k *= 0.62 + 0.38 * this.gurultu(x / 22, y / 16, 3); k = Math.max(0, Math.min(1, (k - 0.25) * 3.4));
+        if (k > (BAYER4[y & 3][x & 3] + 0.5) / 16) P.set(x, y, this.ton(S, 2.0 + 0.62 * k, x, y));
+      }
+      A.bant = P.bitir(); }
+    // ince sis şeritleri (önde ve arkada sürüklenen)
     const sis = (s, renk, esik) => {
       const P = this.tampon(320, 56);
       for (let y = 0; y < 56; y++) for (let x = 0; x < 320; x++) {
@@ -177,29 +189,72 @@ const Sanat = {
       }
       return P.bitir();
     };
-    A.sis1 = sis(41, PAL.sis[3], 0.36); A.sis2 = sis(43, PAL.sis[2], 0.3);
-    // Fısıltı Kayını: işaret yapısı (her odadan görünür)
-    { const w = 150, h = 420, P = this.tampon(w, h), cx = 75;
+    A.sis1 = sis(41, S[3], 0.36); A.sis2 = sis(43, S[2], 0.3);
+    // Fısıltı Kayını: işaret yapısı (her açık odadan görünür); uzak ağaçlardan bir ton koyu, tacı geniş
+    { const w = 170, h = 440, P = this.tampon(w, h), cx = 85;
       for (let y = 0; y < h; y++) {
-        const yar = y < 110 ? 0 : 26 + Math.max(0, (y - 330) * 0.35);
+        const yar = y < 120 ? 0 : 24 + Math.max(0, (y - 340) * 0.4);
         for (let x = 0; x < w; x++) {
           const dx = Math.abs(x - cx);
-          if (y >= 110 && dx <= yar) P.set(x, y, this.ton([PAL.gece[2], PAL.sis[0]], 0.6 + this.gurultu(x / 3, y / 30, 51) * 0.9 - dx / yar * 0.5, x, y));
-          const tac = Math.hypot((x - cx) / 74, (y - 78) / 70) - this.gurultu(x / 11, y / 11, 52) * 0.3;
-          if (y < 160 && tac < 0.78) P.set(x, y, tac > 0.7 && (BAYER4[y & 3][x & 3] / 16) < 0.5 ? PAL.sis[0] : PAL.gece[2]);
+          if (y >= 120 && dx <= yar) P.set(x, y, this.ton([G[2], S[0], S[1]], 0.5 + this.gurultu(x / 3, y / 30, 51) * 0.8 + (x - cx) / yar * 0.35, x, y));
+          const tac = Math.hypot((x - cx) / 82, (y - 84) / 76) - this.gurultu(x / 11, y / 11, 52) * 0.32;
+          if (y < 175 && tac < 0.78) P.set(x, y, this.ton([G[2], S[0], S[1]], 0.4 + (1 - y / 175) * 1.1 - Math.max(0, tac - 0.6) * 2, x, y));
         }
       }
-      // gövdede dört köşeli yıldız: sönük
-      for (let k = -4; k <= 4; k++) { P.set(cx + k, 220, PAL.sis[2]); P.set(cx, 220 + k, PAL.sis[2]); }
+      for (let k = -5; k <= 5; k++) { P.set(cx + k, 230, S[3]); P.set(cx, 230 + k, S[3]); }
+      for (let k = 0; k < 4; k++) for (let j = 0; j < 3; j++) P.set(cx - 3 + k * 2, 240 + j, G[1]);
       A.kayin = P.bitir(); }
-    // ağaç içi duvarı
+    // ağaç içi duvarı: dikey lif, gövdedeki yarıklardan sızan soğuk ışık
     { const P = this.tampon(VW, VH);
       for (let y = 0; y < VH; y++) for (let x = 0; x < VW; x++) {
-        const n = this.gurultu(x / 3, y / 40, 61), kenar = Math.min(x, VW - x) / 90;
-        P.set(x, y, this.ton([PAL.gece[0], PAL.kabuk[0], PAL.kabuk[1]], n * 1.2 + Math.min(1, kenar) * 0.35, x, y));
+        const n = this.gurultu(x / 3, y / 40, 61), kenar = Math.min(x, VW - x) / 90, yarik = Math.max(0, 1 - Math.abs(((x + y * 0.18) % 97) - 48) / 3.5) * (0.5 + 0.5 * this.gurultu(x / 7, y / 20, 62));
+        let col = this.ton([G[0], K[0], K[1], K[2]], 0.35 + n * 1.35 + Math.min(1, kenar) * 0.55, x, y);
+        if (yarik > 0.35 && (BAYER4[y & 3][x & 3] / 16) < yarik * 0.6) col = yarik > 0.8 ? S[2] : S[1];
+        P.set(x, y, col);
       }
       A.ic = P.bitir(); }
+    // ön plan yaprak silüetleri (köşelerde; oyun alanını kapatmaz)
+    const on = (s, w, h, sol) => {
+      const P = this.tampon(w, h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const ux = sol ? x / w : 1 - x / w, d = Math.hypot(ux * 1.05, (h - y) / h) - 0.18 * this.gurultu(x / 5, y / 5, s);
+        if (d < 0.86) P.set(x, y, d > 0.78 ? ((BAYER4[y & 3][x & 3] / 16) < 0.5 ? Y[1] : null) : Y[0]);
+        else if (d < 0.95 && this.hash(x, y, s) > 0.93) P.set(x, y, Y[1]);
+      }
+      for (let i = 0; i < 9; i++) { const bx = Math.floor(this.hash(i, s, 3) * w * 0.8), by = Math.floor(h * (0.25 + this.hash(i, s, 4) * 0.5)), l = 6 + this.hash(i, s, 5) * 14;
+        for (let k = 0; k < l; k++) P.set(bx + (sol ? k : -k) * 0.4 | 0, by - k, Y[0]); }
+      return P.bitir();
+    };
+    A.onSol = on(71, 110, 46, true); A.onSag = on(72, 96, 54, false);
+    // vinyet (ışık haritasına eklenir): 160x90 kat
+    A.vinyet = new Float32Array(160 * 90);
+    for (let y = 0; y < 90; y++) for (let x = 0; x < 160; x++) A.vinyet[y * 160 + x] = 0.24 * Math.pow(Math.hypot((x - 80) / 80, (y - 45) / 45), 2.2);
     return (this._arka = A);
+  },
+  /* dokulu ağaç gövdesi (önbellekli): yakin = sıcak kabuk rampası, aydınlık (örnekteki dev gövde); değilse orta plan, koyu ve soğuk */
+  _govde: {},
+  govde(w, s, yakin, yildiz) {
+    const key = w + '_' + s + '_' + (yakin ? 1 : 0) + (yildiz ? 'y' : '');
+    if (this._govde[key]) return this._govde[key];
+    const h = 340, fl = Math.round(w * (yakin ? 0.7 : 0.45)), W2 = w + fl * 2, P = this.tampon(W2, h), K = PAL.kabuk, Y = PAL.yaprak;
+    const R = yakin ? [K[0], K[1], K[2], K[3], K[4]] : [PAL.gece[1], PAL.gece[2], K[1], K[2]], b0 = yakin ? 0.7 : 0.35, kaz = yakin ? 2.0 : 1.2;
+    for (let y = 0; y < h; y++) {
+      const f = fl * Math.pow(Math.max(0, (y - (h - 34)) / 34), 2.4), x0 = Math.round(fl - f + 2 * (this.gurultu(y * 0.1, 0, s) - 0.5)), x1 = Math.round(fl + w + f + 2 * (this.gurultu(y * 0.1, 3, s) - 0.5));
+      for (let x = x0; x < x1; x++) {
+        const u = (x - x0) / Math.max(1, x1 - x0);
+        let v = b0 + kaz * (1 - Math.abs(u - 0.62) * 1.6) + 0.9 * (this.gurultu(x * 0.9, y / 18, s + 5) - 0.5);
+        if (x === x0) v = 0;
+        P.set(x, y, this.ton(R, v, x, y));
+        if (yakin && (y % 7 === 0) && x < x0 + 3 + this.hash(y, s, 2) * 10 && this.hash(x, y, s) > 0.4) P.set(x, y, Y[3]);
+      }
+    }
+    if (yildiz) {
+      const cx = fl + Math.round(w * 0.5), cy = h - 120;
+      for (let k = -3; k <= 3; k++) { P.set(cx + k, cy, PAL.kemik[0]); P.set(cx, cy + k, PAL.kemik[0]); }
+      P.set(cx - 1, cy - 1, PAL.kemik[0]); P.set(cx + 1, cy + 1, PAL.kemik[0]); P.set(cx + 1, cy - 1, PAL.kemik[0]); P.set(cx - 1, cy + 1, PAL.kemik[0]);
+      for (let k = 0; k < 4; k++) for (let j = 0; j < 4; j++) P.set(cx - 3 + k * 2, cy + 9 + j, K[0]);
+    }
+    return (this._govde[key] = { c: P.bitir(), fl });
   },
 
   /* karakterler: js/dunya/figur.js (Figur) */
@@ -219,14 +274,14 @@ const Sanat = {
   _isik: null,
   isikCiz(g, isiklar, karanlik) {
     if (!this._isik) { const T = this.tuval(160, 90); this._isik = { ...T, img: T.g.createImageData(160, 90) }; }
-    const L = this._isik, D = L.img.data, KR = RGB[PAL.gece[0]];
+    const L = this._isik, D = L.img.data, KR = RGB[PAL.gece[0]], V = this._arka && this._arka.vinyet;
     const ls = isiklar.map(l => ({ x: l.x, y: l.y, r: l.r, r2: l.r * l.r, g: l.g ?? 1, c: RGB[l.renk || PAL.kehribar[2]], sic: l.sic ?? 0.16 }));
     for (let y = 0; y < 90; y++) for (let x = 0; x < 160; x++) {
       const px = x * 2 + 1, py = y * 2 + 1;
       let I = 0, L0 = null;
       for (const l of ls) { const dx = px - l.x, dy = py - l.y, d2 = dx * dx + dy * dy; if (d2 < l.r2) { const v = (1 - Math.sqrt(d2) / l.r) * l.g; if (v > I) { I = v; L0 = l; } } }
       const q = Math.min(4, Math.floor(I * 4.6 + BAYER4[y & 3][x & 3] / 16)) / 4;
-      const kar = karanlik * (1 - q), sic = L0 ? L0.sic * q : 0, a = kar + sic, i = (y * 160 + x) * 4;
+      const kar = (karanlik + (V ? V[y * 160 + x] : 0)) * (1 - q * 0.85), sic = L0 ? L0.sic * q : 0, a = kar + sic, i = (y * 160 + x) * 4;
       if (a <= 0.003) { D[i + 3] = 0; continue; }
       const c = L0 ? L0.c : KR;
       D[i] = (KR[0] * kar + c[0] * sic) / a; D[i + 1] = (KR[1] * kar + c[1] * sic) / a; D[i + 2] = (KR[2] * kar + c[2] * sic) / a; D[i + 3] = Math.min(255, a * 255);
