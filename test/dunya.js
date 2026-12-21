@@ -122,10 +122,10 @@ window.dunyaTests = function () {
     // 1) veri
     R.veri_boyutlar = O.every(r => ORMAN.odalar[r.id].harita.length === r.h && ORMAN.odalar[r.id].harita.every(s => s.length === r.w));
     R.veri_cakisma_yok = O.every((a, i) => O.every((b, j) => j <= i || !(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h)));
-    R.oda_sayisi_6_8 = O.length >= 6 && O.length <= 8;
+    R.oda_sayisi_dilim = O.length >= 14 && O.length <= 24;                       // Phase 5.1: önsöz + Fısıltı Ormanı dikey dilimi
     R.ekrandan_kucuk_oda_yok = O.every(r => r.w * TS >= VW && r.h * TS >= VH);
     R.her_odada_anlati_nesnesi = O.every(r => Object.keys(r.notlar).length > 0);              // Phase 5.1: boş geçiş odası yok (WORLD > 5)
-    R.tekil_nesneler_tekrarsiz = O.every(r => ['P', 'F', 'L', 'M', 'A', 'H', 'K'].every(t => r.nesneler.filter(n => n.tip === t).length <= 1));
+    R.tekil_nesneler_tekrarsiz = O.every(r => ['P', 'F', 'L', 'M', 'A', 'H', 'K', 'J', 'I'].every(t => t === 'A' && ORMAN.odalar[r.id].adlar ? r.nesneler.filter(n => n.tip === t).length === ORMAN.odalar[r.id].adlar.length : r.nesneler.filter(n => n.tip === t).length <= 1));
     // 2) sınır tutarlılığı: yandaki açıklık bir odaya açılmalı; odalar birbirine bağlı
     const yanAcik = [], bag = {};
     for (const r of O) for (let ty = 0; ty < r.h; ty++) for (const [tx, dx] of [[0, -1], [r.w - 1, 1]]) {
@@ -141,7 +141,7 @@ window.dunyaTests = function () {
     const bagli = new Set([ORMAN.baslangic]), q = [ORMAN.baslangic];
     while (q.length) for (const n of bag[q.shift()] || []) if (!bagli.has(n)) { bagli.add(n); q.push(n); }
     R.butun_odalar_bagli = bagli.size === O.length;
-    R.her_oda_en_az_iki_baglanti_ya_da_cikmaz = O.filter(r => (bag[r.id] || new Set()).size >= 2).length >= O.length - 2;
+    R.her_oda_en_az_iki_baglanti_ya_da_cikmaz = O.filter(r => (bag[r.id] || new Set()).size >= 2).length >= O.length - 4;   // çıkmaz: Mum Sofrası, Şenlik Kulesi, Sisli Koru
 
     // 3) zıplama ölçüleri (tasarım varsayımı: tek ~3 karo, çift ~6 karo)
     dunyaYorungeler(); const OL = window.__dunyaOlcu;
@@ -151,9 +151,11 @@ window.dunyaTests = function () {
     // 4) erişilebilirlik (fenersiz, bütün kapılar kapalı)
     const S0 = dunyaErisim({});
     // grup kapısının ardındaki odalar (4.9: Mum Sofrası) kapı açılınca erişilir; kapı her zaman zor yoldan da açılabilir (test/grup.js)
-    const S3 = dunyaErisim({ kapilar: { sisli_gecit_C: true, mum_sofrasi_T: true } }), kapiArkasi = r => ORMAN.odalar[r.id].kapiArkasi;
+    const kapiArkasi = r => ORMAN.odalar[r.id].kapiArkasi, butunKapilar = { sisli_gecit_C: true, mum_sofrasi_T: true };
+    for (const r of O) if (kapiArkasi(r)) butunKapilar[kapiArkasi(r)] = true;
+    const S3 = dunyaErisim({ kapilar: butunKapilar });
     R.erisim_butun_odalar = O.every(r => kapiArkasi(r) ? S3.odaDugum[r.id] > 0 : S0.odaDugum[r.id] > 0);
-    const nes = (tipler, S) => O.flatMap(r => r.nesneler.filter(n => tipler.includes(n.tip)).map(n => [r, n])).every(([r, n]) => S.ulasir(r, n));
+    const nes = (tipler, S) => O.flatMap(r => r.nesneler.filter(n => tipler.includes(n.tip)).map(n => [r, n])).every(([r, n]) => (kapiArkasi(r) ? S3 : S).ulasir(r, n) || (R['erisemez_' + r.id + '_' + n.tip + n.tx] = true, false));
     R.erisim_kayit_fenerleri = nes(['S'], S0);
     R.erisim_bekci_feneri = nes(['F'], S0);
     R.erisim_kol_ve_yardim = nes(['L', 'M'], S0);
@@ -327,12 +329,16 @@ window.dunyaTests = function () {
     const gez = Object.keys(Game.save.world.rooms);
     R.harita_gezilmeyen_bos = gez.length === 2 && !Game.save.world.rooms.sisli_gecit;
     // 14) tek kahraman: arkadaşlar yanında yürümez; açılış ara sahnesi, telsiz, kamp
-    Game.save.world = Dunya.yeniDurum(); Dunya.baslat(); kare(1);
+    // Phase 5.1: yeni yolculuk köyde (önsöz) başlar; Orman Kenarı'nın açılışı törenden sonra kenara ilk girişte
+    Game.save.world = Dunya.yeniDurum(); delete Game.save.hikaye; Dunya.baslat(); kare(1);
+    R.onsoz_koyde_baslar = Dunya.aktif.id === 'koy_meydan' && !!Sahne.aktif && Dunya.p.kilit && Sahne.aktorler.length === 3;
+    Dunya.d.state.gorulen.toren = true; Dunya.d.state.gorulen.onsoz = true; Sahne.sifirla(); Dunya.yazi = null; Dunya.kuyruk = []; Secenek.sifirla();
+    Dunya.yerlestir(Dunya.odalar.kenar, 4 * TS, 11 * TS - 30); Dunya.odayaGir(Dunya.odalar.kenar); kare(1);
     R.acilis_sahnesi_baslar = !!Sahne.aktif && Dunya.p.kilit && Sahne.aktorler.length === 3;
     Dunya.testSahneBitir(); kare(260);
     R.acilis_sonrasi_yalniz_lider = !Sahne.aktif && !Dunya.p.kilit && Sahne.aktorler.length === 0 && Dunya.d.state.gorulen.acilis === true;
     R.takipci_yok = !('takim' in Dunya) && !('takipKonum' in Dunya);
-    Dunya.baslat(); R.acilis_bir_kez = !Sahne.aktif;
+    Dunya.odayaGir(Dunya.odalar.kenar); R.acilis_bir_kez = !Sahne.aktif;
     // telsiz oyunu durdurmaz: telsiz konuşurken lider yürür
     Dunya.testBaslat('kenar'); Telsiz.soyle([['eftu', 'Deneme satırı, telsizden.']]); const x0 = Dunya.p.x; kare(30, { sag: true });
     R.telsiz_oyunu_durdurmaz = !!Telsiz.aktif && Dunya.p.x > x0 + 20 && !Dunya.yazi;

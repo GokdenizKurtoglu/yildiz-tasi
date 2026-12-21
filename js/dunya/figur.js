@@ -51,6 +51,22 @@ const Figur = {
     ninni: { ad: 'Ninni Ana', silah: null, gen: 1, boy: -1, sisli: true,        // sisli anne: uzun yırtık örtü, yüz yok
       ceket: [PAL.sis[1], PAL.sis[2], PAL.sis[3]], astar: PAL.gece[2], etek: 'uzun', atki: null,
       pant: [PAL.gece[2], PAL.tas[0]], bot: [PAL.gece[1], PAL.gece[2]], sac: [PAL.sis[2], PAL.sis[3], PAL.sis[4]], baslik: true, yuz: 'bos', el: PAL.sis[4] },
+    /* Phase 5.1: köy ve orman NPC'leri */
+    melisa: { ad: 'Melisa', silah: null, gen: 0, boy: 0,                          // köyün muhtarı, Merve'nin annesi: koyu yün ceket, kahverengi atkı, topuz
+      ceket: [PAL.gece[2], PAL.tas[0], PAL.tas[1]], astar: PAL.kabuk[1], etek: 'uzun', atki: [PAL.kabuk[2], PAL.kabuk[3], PAL.kabuk[4]],
+      pant: [PAL.gece[1], PAL.gece[2]], bot: [PAL.kabuk[0], PAL.kabuk[1]], sac: [PAL.kabuk[1], PAL.kabuk[2], PAL.kabuk[3]], at: true, el: PAL.ten[1] },
+    merve: { ad: 'Merve', silah: null, gen: -1, boy: 0, olcek: 0.72,              // çocuk: aynı iskelet küçültülür (Figur'da değil, çizimde)
+      ceket: [PAL.kabuk[2], PAL.kabuk[3], PAL.kabuk[4]], astar: PAL.kabuk[1], etek: 'kisa', atki: [PAL.sis[2], PAL.sis[3], PAL.sis[4]],
+      pant: [PAL.gece[1], PAL.gece[2]], bot: [PAL.kabuk[1], PAL.kabuk[2]], sac: [PAL.gece[1], PAL.gece[2], PAL.tas[0]], at: true, el: PAL.ten[2] },
+    pitircik: { ad: 'Pıtırcık', silah: null, gen: -1, boy: 1,                     // posta çırağı: koyu ceket, kehribar çanta kayışı, kızıl saç
+      ceket: [PAL.kabuk[0], PAL.kabuk[1], PAL.kabuk[2]], astar: PAL.gece[1], etek: 'kisa', atki: null, serit: PAL.kehribar[2],
+      pant: [PAL.gece[1], PAL.gece[2]], bot: [PAL.kabuk[1], PAL.kabuk[2]], sac: [PAL.kabuk[3], PAL.kabuk[4], PAL.kehribar[2]], kisaSac: true, canta: true, el: PAL.ten[1] },
+    kont: { ad: 'Kont Pus', silah: null, gen: 2, boy: 0,                           // Kont: koyu kehribar kaftan, altın şerit, gümüş saç
+      ceket: [PAL.kehribar[0], PAL.kehribar[1], PAL.kehribar[2]], astar: PAL.gece[1], etek: 'uzun', atki: null, serit: PAL.kehribar[3],
+      pant: [PAL.gece[1], PAL.gece[2]], bot: [PAL.gece[0], PAL.gece[1]], sac: [PAL.tas[0], PAL.tas[1], PAL.kemik[0]], el: PAL.ten[2] },
+    oncu: { ad: 'Öncü Selim', silah: null, gen: 1, boy: 0,                         // Tarikat öncüsü: soluk cübbe, başlık, kehribar şerit
+      ceket: [PAL.tas[1], PAL.kemik[0], PAL.kemik[0]], astar: PAL.kehribar[1], etek: 'uzun', atki: null, serit: PAL.kehribar[2],
+      pant: [PAL.tas[0], PAL.tas[1]], bot: [PAL.kabuk[1], PAL.kabuk[2]], sac: [PAL.kabuk[1], PAL.kabuk[2], PAL.kabuk[3]], baslik: true, el: PAL.ten[1] },
     ninni_insan: { ad: 'Ninni Ana', silah: null, gen: 1, boy: -1,             // hatırladıktan sonra: koyu örtü, gerçek yüz
       ceket: [PAL.gece[2], PAL.tas[0], PAL.tas[1]], astar: PAL.kabuk[1], etek: 'uzun', atki: null,
       pant: [PAL.gece[2], PAL.tas[0]], bot: [PAL.gece[1], PAL.gece[2]], sac: [PAL.tas[0], PAL.tas[1], PAL.kemik[0]], baslik: true, el: PAL.ten[1] },

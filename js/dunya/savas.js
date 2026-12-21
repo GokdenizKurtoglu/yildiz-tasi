@@ -234,8 +234,9 @@ const Savas = {
     const p = D.p, hedef = this.sersemHedef(D);
     D.merhametIstem = hedef ? hedef : null;
     if (!hedef) { this.bagislaT = 0; return; }
-    if (D.fenerYanik && hedef.fenerde(D)) {
-      this.bagislaT++; this.bagislaHedef = hedef; D.d.yag = Math.max(0, D.d.yag - 0.12);
+    const isik = !D.fenerYanik && G.yukariBasili && hedef.durum === 'sersem' && hedef.yakin(D, 60) && typeof Dilim === 'object' && Dilim.kayitIsigi(D, hedef);   // Phase 5.1: kayıt fenerinin ışığı
+    if (D.fenerYanik && hedef.fenerde(D) || isik) {
+      this.bagislaT++; this.bagislaHedef = hedef; if (!isik) D.d.yag = Math.max(0, D.d.yag - 0.12);
       if (this.bagislaT % 12 === 1) D.ses('bagisla');
       if (this.bagislaT >= 90) { this.bagislaT = 0; hedef.bagisla(D); }
     } else this.bagislaT = Math.max(0, this.bagislaT - 2);

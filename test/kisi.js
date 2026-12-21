@@ -25,7 +25,7 @@ window.kisiTests = function () {
     Iliski.al('tolga').guven = 0;
     // durum değişimi: Ninni'nin Tarikat'a teslimi → Ninni ölür (iz kalır), Sisten Dönen ölür, Tolga taşınır, Mum Bacı yerinde
     Anlati.secim('ninni', 'teslim', 'deneme');
-    R.kisi_olum = Kisi.durumu('ninni') === 'olu' && !Kisi.gorunur('ninni') && Kisi.izler('dusus').some(n => n.id === 'ninni');
+    R.kisi_olum = Kisi.durumu('ninni') === 'olu' && !Kisi.gorunur('ninni') && Kisi.izler('ninni_yuva').some(n => n.id === 'ninni');
     R.kisi_olum_baska_npc = Kisi.durumu('donen') === 'olu' && Kisi.izler('kenar').some(n => n.id === 'donen' && /Tarikat mumu/.test(n.metin));
     R.kisi_tasinma = Kisi.yer('tolga').oda === 'mum_sofrasi' && Kisi.odadakiler('mum_sofrasi').some(n => n.id === 'tolga') && !Kisi.odadakiler('kenar').some(n => n.id === 'tolga');
     R.kisi_tasinan_iz_birakmaz = !Kisi.izler('kenar').some(n => n.id === 'tolga');
@@ -33,7 +33,7 @@ window.kisiTests = function () {
     R.kisi_olu_konusmaz = !Tepki.adaylar('npc', { kim: 'ninni' }).length || !Kisi.gorunur('ninni');
     R.kisi_gecis_bir_kez = (() => { Kisi.kayit('tolga').yer = { oda: 'kenar', tx: 19, ty: 10 }; Kisi.olayaGore('secim:ninni=teslim'); return Kisi.yer('tolga').oda === 'kenar'; })();
     // öbür yol: hatırlatma → Ninni insan olur (görünüş değişir), Mum Bacı kaybolur (iz)
-    yeni('dusus');
+    yeni('ninni_yuva');
     Anlati.secim('ninni', 'hatirlat', 'deneme');
     R.kisi_hal_degisimi = Kisi.durumu('ninni') === 'hatirladi' && Kisi.figur('ninni') === 'ninni_insan' && Kisi.gorunur('ninni') && /Ayaz/.test(Kisi.satirlar('ninni').satirlar[0][1]);
     R.kisi_kayip = Kisi.durumu('mumbaci') === 'kayip' && Kisi.izler('sisli_gecit').some(n => n.id === 'mumbaci');
@@ -61,9 +61,9 @@ window.gorevTests = function () {
       Object.assign(Dunya.p, { x: N.x - 18, y: N.y - 30, vx: 0 }); kare(2); kare(1, { yukari: true }); sahneBitir(sec); };
     R.gorev_veri = Object.values(HIKAYE_VERI.gorev).every(G => G.ad && G.asamalar.length >= 3 && G.asamalar.some(A => A.id === G.bitis)) && Object.keys(HIKAYE_VERI.gorev).length >= 3;
     // ikilem yolu A: teslim
-    yeni('dusus');
+    yeni('ninni_yuva');
     R.gorev_baslamadan_yok = !Gorev.durum('ninni');
-    konus('dusus', 'ninni');
+    konus('ninni_yuva', 'ninni');
     const D = Gorev.durum('ninni');
     R.gorev_baslar = D && D.tamam.buldu && D.asama === 'tarikat';
     R.gorev_ninni_karar_secenegi_yok = Anlati.h.gorev.ninni && !Anlati.oldu('secim:ninni');
@@ -71,7 +71,7 @@ window.gorevTests = function () {
     R.gorev_ikinci_asama = Gorev.durum('ninni').tamam.tarikat && Gorev.durum('ninni').asama === 'karar';
     R.gorev_gizli_hedef_gizli = !Gorev.liste().find(g => g.id === 'ninni').asamalar.some(A => /baskın defteri/.test(A.metin));
     Game.save.world.state.merhamet.bagisla = 1;
-    konus('dusus', 'ninni', ['Tarikat']);
+    konus('ninni_yuva', 'ninni', ['Tarikat']);
     const fa = { ...Game.save.fac };
     R.ikilem_teslim_kalici = Anlati.kosul('secim:ninni=teslim') && Kisi.durumu('ninni') === 'olu' && Kisi.durumu('donen') === 'olu' && Kisi.yer('tolga').oda === 'mum_sofrasi'
       && fa.tarikat === 20 && Game.save.world.state.ormanTarikatin === true && Game.save.world.state.koy.ekmek === 1 && Ekonomi.guc('tarikat') === 2;
@@ -82,9 +82,9 @@ window.gorevTests = function () {
     // ikilem yolu B: hatırlat (gizli hedef: kamptaki baskın defteri, bir şişe yağla)
     yeni('kamp'); Game.save.world.esya.fener = true; Anlati.h.yagSise = 1;
     const Z = Dunya.aktif.nesneler.find(n => n.tip === 'Z'); Object.assign(Dunya.p, { x: Z.x - 5, y: Z.y - 30, vx: 0 }); kare(2, { fener: true }); kare(1, { yukari: true, fener: true }); sahneBitir([0]);
-    konus('dusus', 'ninni');
+    konus('ninni_yuva', 'ninni');
     R.gizli_hedef_bulununca_gorunur = Gorev.liste().find(g => g.id === 'ninni').asamalar.some(A => A.gizli && A.tamam && /Ayaz/.test(A.metin));
-    konus('dusus', 'ninni', ['"Ayaz."']);
+    konus('ninni_yuva', 'ninni', ['"Ayaz."']);
     R.ikilem_hatirlat_kalici = Anlati.kosul('secim:ninni=hatirlat') && Kisi.durumu('ninni') === 'hatirladi' && Kisi.figur('ninni') === 'ninni_insan' && Kisi.durumu('mumbaci') === 'kayip'
       && Game.save.world.adlar.includes('gulsum') && Anlati.h.kanit.baskin_tanigi && Itibar.al('saray') === -10 && Itibar.al('bekciler') === 10 && Game.save.world.state.ninniUyanik;
     telsizBitir(); R.ikilem_hatirlat_eftu_baglantisi = Anlati.h.said.eftu_mutfak === 1;
@@ -111,7 +111,7 @@ window.defterTests = function () {
     Game.save.world.adlar.push('saadet', 'gulsum');
     R.defter_unutulanlar = /2 \/ 30/.test(S('ad')) && /Saadet · Sisli Geçit/.test(S('ad')) && /Gülsüm/.test(S('ad'));
     Anlati.olay('ninni_gordu');
-    R.defter_gorevler = /Ninni/.test(S('gorev')) && /✓ Kovuğun dibinde/.test(S('gorev')) && !/baskın defteri/.test(S('gorev'));
+    R.defter_gorevler = /Ninni/.test(S('gorev')) && /✓ Geçidin altında/.test(S('gorev')) && !/baskın defteri/.test(S('gorev'));
     Game.save.fac.saray = -60;
     R.defter_gruplar_tavirla = /Kont'un Sarayı · düşman/.test(S('grup')) && /borazan/.test(S('grup')) && !/-60/.test(S('grup')) && /\?\?\?/.test(S('grup'));
     Defter.sayiGoster = true; R.defter_grup_sayi_secenegi = /\(-60\)/.test(S('grup')); Defter.sayiGoster = false;

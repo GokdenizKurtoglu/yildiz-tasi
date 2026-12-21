@@ -27,6 +27,7 @@ const Kisi = {
   gorunur(id) {
     const V = this.veri(id), d = this.durumu(id), y = this.yer(id);
     if (d === 'olu' || d === 'kayip' || !y) return false;
+    const D = V.durumlar && V.durumlar[d]; if (D && D.gizli) return false;            // durum görünmez (ör. öldürüldü: yalnız izi kalır)
     return !V.gorun || Anlati.kosul(V.gorun);
   },
   /* odadaki görünür NPC'ler ve izler (ölü/kayıp/taşınmış NPC'nin eski yerinde) */

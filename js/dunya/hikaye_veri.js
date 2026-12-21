@@ -136,7 +136,7 @@ const HIKAYE_VERI = {
     { id: 'mumbaci_mete', kanal: 'npc', kim: 'mumbaci', oncelik: 2, gerek: ['secim:mete_soz=al'],
       satirlar: [['mumbaci', 'Arkadaşın Mete sofraya geldi. İki ekmek aldı, birini cebine koydu. Köy için.'], ['mumbaci', 'İyi çocuk. Işık iyi çocukları sever.']] },
     { id: 'mumbaci_teklif', kanal: 'npc', kim: 'mumbaci', oncelik: 2,
-      satirlar: [['mumbaci', 'Işık seninle, yolcu. Bu geçitte çok ses var. Biz onları susturmaya geldik. Kibarca.'], ['mumbaci', 'Kovuğun dibinde bir kadın var. Ninni söylüyor, kayıp çocukları topluyor. Otuz yıldır acı çekiyor.'],
+      satirlar: [['mumbaci', 'Işık seninle, yolcu. Bu geçitte çok ses var. Biz onları susturmaya geldik. Kibarca.'], ['mumbaci', 'Geçidin dibinde, köklerin altında bir kadın var. Ninni söylüyor, kayıp çocukları topluyor. Otuz yıldır acı çekiyor.'],
         ['mumbaci', 'Bu mumu onun yanında yak. Gerisini Işık yapar. Köye de ekmek göndeririz; bizim sofradan.'], ['goko', 'Kim o kadın?'],
         ['mumbaci', 'Bilmek acıyı uzatır, yolcu. Mumu al.']], sonra: 'mumbaci_teklif' },
     { id: 'eftu_mutfak', kanal: 'telsiz', tetik: 'olay:secim_ninni_hatirlat',
@@ -144,7 +144,24 @@ const HIKAYE_VERI = {
     { id: 'mete_ninni', kanal: 'telsiz', tetik: 'olay:secim_ninni_teslim',
       satirlar: [['mete', 'Göko, bir ninni vardı. Hep vardı. Şimdi yok.'], ['mete', 'Tarikat köye ekmek yolluyormuş. İyi. İyi mi?']] },
     { id: 'ninni_ilk', kanal: 'npc', kim: 'ninni', oncelik: 3, kosul: ['npc:ninni=normal'],
-      satirlar: [['ninni', 'Şşş. Uyuyorlar. Hepsi benim. Hepsi benimdi.']] },
+      satirlar: [['not', 'Köklerden örülmüş bir beşik. İçinde Merve uyuyor; nefesi düzgün.'], ['ninni', 'Şşş. Uyandırma. Bu sefer kimse almayacak.'],
+        ['goko', 'O köyün çocuğu. Annesi bekliyor.'], ['ninni', 'Annesi. Ben de anneydim. Kapıya geldiler, aldılar. Bir daha kimse almayacak.']] },
+    /* Phase 5.1: Pıtırcık, Tarikat öncüsü, Merve, Doğan'ın enkazı */
+    { id: 'pitircik_ilk', kanal: 'npc', kim: 'pitircik', oncelik: 3,
+      satirlar: [['pitircik', 'Postacı çırağıyım. Bugün ilk iş günümdü. Kampa mektup getiriyordum.'],
+        ['pitircik', 'Yedi kuzenim burada çalışıyordu. Yedisi de. Şimdi baltaları ellerinde, yüzleri yok.'],
+        ['pitircik', 'Öldürme onları. Işık varsa ışığında tut; annem öyle derdi: sisliyi ışık uyandırır.'],
+        ['goko', 'Kaçını bulursam.'], ['pitircik', 'Dördü yeter. Dördü dönerse ötekileri onlar bulur. Dördü dönmezse...'], ['pitircik', 'Dördü dönmezse ben giderim.']] },
+    { id: 'oncu_ilk', kanal: 'npc', kim: 'oncu', oncelik: 3, sonra: 'oncu_teklif',
+      satirlar: [['oncu', 'Işık seninle. Kayın\'ın köküne bir parça düştü; biz bulduk. Taşın bir parçası.'],
+        ['oncu', 'Nur Ana bunun bir işaret olduğunu söylüyor: kut artık tek elde değil. Onu tapınağa götüreceğiz. Herkes huzurla unutsun diye.'],
+        ['goko', 'Unutmak mı?'], ['oncu', 'Acı unutulunca biter. Sen de bir şey unutmak istemez misin, Doğan\'ın oğlu?']] },
+    { id: 'mete_sofra', kanal: 'telsiz', tetik: 'olay:oncu_gordu', kosul: ['ekip:mete'],
+      satirlar: [['mete', 'Göko. Tarikat\'ın öncüleri kayının dibinde ateş yakmış. Bana bir tas çorba verdiler.'], ['mete', 'Bir şey sormadılar. Köyde soran çok, veren yok.']] },
+    { id: 'goko_enkaz', kanal: 'telsiz', tetik: 'olay:dogan_enkaz', kosul: ['ekip:mete'],
+      satirlar: [['mete', 'Göko. Sesin değişti. Ne buldun?'], ['goko', 'Hiçbir şey. Eski bir enkaz.'], ['mete', '...Peki.']] },
+    { id: 'merve_bulundu_telsiz', kanal: 'telsiz', tetik: 'olay:merve_bulundu',
+      satirlar: [['mete', 'Göko? Buldun mu? Söyle bana buldun.'], ['goko', 'Buldum. Uyuyor.'], ['eftu', 'Kaç dakika? Kaç dakikada buldun?'], ['goko', 'Bilmiyorum, Eftu. Uzun.'], ['esref', 'Köye dönün. Ben parçanın peşindeyim.']] },
     { id: 'eftu_satildi', kanal: 'telsiz', tetik: 'olay:sir_satildi_paket_itiraf', oncelik: 3,
       satirlar: [['eftu', 'Tolga\'yla konuşmuşsun.'], ['goko', 'Eftu...'], ['eftu', 'Kaç akçe? Merak ettim sadece. Kaça gittiğimi.']] },
     { id: 'mete_soz_tutuldu', kanal: 'telsiz', tetik: 'olay:mete_soz_tutuldu',
@@ -182,6 +199,9 @@ const HIKAYE_VERI = {
     { re: /kanalı hâlâ açık|ölçecek bir şey yok|Eftu hiç durmazdı|saati durmuş|defteri bende|Eşref biliyordu/i, gerek: ['olay:olu_mete', 'olay:olu_eftu', 'olay:olu_esref'] },
     { re: /mutfağı mı dedin/i, gerek: ['secim:ninni=hatirlat', 'olay:secim_ninni_hatirlat'] },
     { re: /bir ninni vardı/i, gerek: ['secim:ninni=teslim', 'olay:secim_ninni_teslim'] },
+    { re: /çorba verdiler/i, gerek: ['olay:oncu_gordu'] },
+    { re: /Sesin değişti/i, gerek: ['olay:dogan_enkaz'] },
+    { re: /Buldun mu\? Söyle bana/i, gerek: ['olay:merve_bulundu'] },
     { re: /Telsizini kapatmadın|Sofrada yerin hazır|frekansını ben değiştirmiştim/i, gerek: ['fate:eftu=rakip', 'fate:mete=rakip', 'fate:esref=rakip'] },
   ],
 
@@ -296,12 +316,20 @@ const HIKAYE_VERI = {
   gorev: {
     ninni: { ad: 'Ninni', tur: 'ikilem', baslat: [a => a.kosul('olay:ninni_gordu') || a.kosul('olay:mumbaci_teklif')], bitis: 'karar', sonucSecim: 'ninni',
       asamalar: [
-        { id: 'buldu', metin: 'Kovuğun dibinde boş bir beşik sallayan, yüzü olmayan bir kadın: Ninni Ana.', tamam: ['olay:ninni_gordu'] },
+        { id: 'buldu', metin: 'Geçidin altında, köklerden bir yuvada Merve\'yi beşikte tutan, yüzü olmayan bir kadın: Ninni Ana.', tamam: ['olay:ninni_gordu'] },
         { id: 'tarikat', metin: 'Mum Bacı, Kovuktaki kadını Tarikat mumuyla "huzura kavuşturmak" istiyor.', tamam: ['olay:mumbaci_teklif'] },
         { id: 'defter', gizli: true, metin: 'Saray\'ın baskın defteri: "Ayaz, iki yaşında, annesi ağlayıcı. Saray mutfağına." İmza: Çavuş Duman.', tamam: ['kanit:ninni_defter'] },
         { id: 'karar', metin: 'Ninni Ana\'ya ne olacağına karar ver.', tamam: ['olay:secim:ninni'] },
       ],
-      sonucMetin: { teslim: 'Tarikat\'ın mumunu yaktın. Ninni Ana sustu. Tarikat ormanı tutuyor; köye ekmek gidiyor.', hatirlat: 'Ninni Ana\'ya oğlunun adını söyledin. Adı Gülsüm. Saray\'ın suçunun tanığı oldu.' } },
+      sonucMetin: { teslim: 'Tarikat\'ın mumunu yaktın. Ninni Ana sustu. Tarikat ormanı tutuyor; köye ekmek gidiyor.', hatirlat: 'Ninni Ana\'ya oğlunun adını söyledin. Adı Gülsüm. Saray\'ın suçunun tanığı oldu.',
+        uyut: 'Ninninin dört dizesini söyledin. Ninni Ana uyudu; Merve\'yi bıraktı. Sis yuvadan çekildi.', bitir: 'Ninni Ana\'yı öldürdün. Merve\'yi aldın. Kim olduğunu bilmeden.' } },
+    kuzenler: { ad: 'Yedi Kuzen', tur: 'kurtarma', baslat: ['olay:pitircik_gordu'], bitis: 'sonuc', sonucSecim: 'kuzenler',
+      asamalar: [
+        { id: 'tanis', metin: 'Pıtırcık\'ın yedi kuzeni oduncu kampında çalışıyordu; hepsi sisli oldu. Dördü sisten dönerse Pıtırcık kalır.', tamam: ['olay:pitircik_gordu'] },
+        { id: 'dort', metin: 'Dört kuzeni bağışla (fenerin ışığında).', tamam: [a => typeof Dilim === 'object' && Dilim.kuzenSay('bagisla') >= 4] },
+        { id: 'sonuc', metin: 'Kuzenlerin akıbeti.', tamam: ['olay:secim:kuzenler'] },
+      ],
+      sonucMetin: { kurtuldu: 'Dört kuzen eve döndü. Pıtırcık köyde, çantası omzunda.', kayboldu: 'Dört kuzen öldü. Pıtırcık ötekilerin peşinden sise yürüdü; çantası kampta kaldı.' } },
     kova: { ad: 'On İki Ev', tur: 'getirme', baslat: ['olay:kova_gordu'], bitis: 'uc',
       asamalar: [
         { id: 'tanis', metin: 'Kova Nine köy için yağ topluyor. Sis, ışığı olmayan evi yutuyor.', tamam: ['olay:kova_gordu'] },
@@ -317,6 +345,13 @@ const HIKAYE_VERI = {
   },
   /* Ninni ikilemi: iki sonuç da kalıcı (etkiler: etki['secim:ninni=…'] ve NPC geçişleri) */
   ninniKarar: {
+    uyut: { ozet: 'Ninni Ana\'ya ninninin dört dizesini söyledin. Uyudu; Merve\'yi bıraktı.', satirlar: [
+      ['goko', 'Uyu yavrum, sis kapıda; ışığı ben tutarım.'], ['goko', 'Saydım, saydım, biri eksik; eksik olan da uyusun.'],
+      ['ninni', 'Kapıya demir geldi... adını alıp götürdü.'], ['goko', 'Adını bana bırak yavrum.'], ['ninni', 'Ben unutmam. Ben unutmam.'],
+      ['not', 'Ninni Ana beşiğin yanına çöktü. Örtüsünün altından bir nefes; uzun, düzgün. Otuz yıl sonra ilk kez uyuyor.']] },
+    bitir: { ozet: 'Ninni Ana\'yı öldürdün. Merve\'yi geri aldın.', satirlar: [
+      ['not', 'Paları örtüye indirdin. Altında sis vardı, sonra hiçbir şey.'], ['ninni', 'Saydım... kaç...'],
+      ['not', 'Kökler bir an sustu. Beşiklerin hepsi aynı anda durdu.'], ['goko', 'Bitti.']] },
     teslim: { ozet: 'Ninni Ana\'yı Tarikat\'ın mumuyla "huzura kavuşturdun".', satirlar: [
       ['not', 'Mum Bacı\'nın verdiği mumu beşiğin yanında yaktın. Alev hiç titremedi.'],
       ['ninni', 'Sıcak... Kimin mumu bu? Uyusunlar. Uyusunlar artık.'],
@@ -337,6 +372,9 @@ const HIKAYE_VERI = {
     saadet: { ad: 'Saadet', not: 'Sisli Geçit. Oduncu kampına ekmek getirirdi. Adını birine verdi.' },
     bekir: { ad: 'Bekir', not: 'Mum Sofrası\'nın toprağı altında, on bir taşın birinde. Tarikat "huzura kavuşturdu".' },
     gulsum: { ad: 'Gülsüm', not: 'Ninni Ana. Oğlu Ayaz, otuz yıl önce Saray mutfağına alındı.' },
+    hamdi: { ad: 'Hamdi', not: 'Sisli Koru. Bekçilerin fener yağını taşıyan katırcı.', fisilti: 'Adım Hamdi. Yağı yokuştan çıkarırdım, katırla. Katırın adını hatırlıyorum; benimkini değil.' },
+    necla: { ad: 'Necla', not: 'Sisli Koru. Fener Burnu\'nun yolunu bilen ebe.', fisilti: 'Necla. Köyün çocuklarının yarısını ben doğurttum. Sonra kimse beni çağırmadı.' },
+    ilyas: { ad: 'İlyas', not: 'Sisli Koru, planörün yanında. Doğan\'ın planörünü yamayan marangoz.', fisilti: 'İlyas. Kanadı ben yamadım. Uçmasın diye değil; dönsün diye.' },
   },
   /* grubun tavrı: Defter'de sayı yerine görünen tek cümle */
   grupTavir: {
@@ -376,6 +414,13 @@ const HIKAYE_VERI = {
     goko_adalet: {},
     /* Ninni ikilemi: iki kalıcı sonuç */
     'secim:ninni=teslim': { fac: { tarikat: 20, meclis: 5, bekciler: -5 }, koy: { ekmek: 1 }, dunya: { ormanTarikatin: true }, rupt: { mete: -4 } },
+    'secim:ninni=uyut': { fac: { bekciler: 5, meclis: 5 }, dunya: { ninniUyudu: true }, rupt: { mete: -4 }, iliski: { 'bag:goko-mete': { guven: 4 } } },
+    'secim:ninni=bitir': { fac: { tarikat: 5 }, rupt: { mete: 8 }, iliski: { 'bag:goko-mete': { korku: 6 } } },
+    /* Phase 5.1: Tarikat sofrası (Mete'nin kırılma tohumu), parça, söz */
+    oncu_gordu: { rupt: { mete: 3 } },
+    ninni_soz_bozuldu: { fac: { tarikat: -25 } },
+    'secim:kuzenler=kurtuldu': { fac: { meclis: 10 }, iliski: { 'bag:goko-mete': { guven: 3 } } },
+    'secim:kuzenler=kayboldu': { fac: { meclis: -10 }, rupt: { mete: 4 } },
     'secim:ninni=hatirlat': { fac: { tarikat: -10, saray: -10, bekciler: 10 }, kanit: 'baskin_tanigi', dunya: { ninniUyanik: true }, rupt: { mete: 6 },
       iliski: { 'bag:eftu-goko': { guven: 5 } } },
     /* kamp seçimleri */

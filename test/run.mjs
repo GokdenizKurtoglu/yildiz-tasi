@@ -68,6 +68,7 @@ const SUITES = {
   statik: { ad: 'Kaynak taraması (eski metin globalleri, his değerlerine yazma, yasak sözcük)', node: () => statikTarama(), check: allTrue },
   kisi: { ad: 'NPC veritabanı (Phase 4.4)', file: 'kisi', run: `Object.assign(kisiTests(), gorevTests(), defterTests())`, check: allTrue },
   anlati: { ad: 'Tepki havuzu, ilişki, telsiz (Phase 4)', file: 'anlati', run: `Object.assign(anlatiTests(), iliskiTests(), sahneTests())`, check: allTrue },
+  dilim: { ad: 'Phase 5.1 dikey dilim (önsöz, kuzenler, dizeler, Ninni Ana, kestirme, dönüş)', file: 'dilim', run: `dilimTests()`, check: allTrue },
   his: { ad: 'HİS TURU 1: menzil, muhafız, can ve iyileşme, kahraman tarzları, denemeler', file: 'his', run: `hisTests()`, check: allTrue },
   klavye: { ad: 'Gerçek klavye olayları (CDP keydown/keyup → KEYMAP → eylem → oyun)', cdp: () => klavyeTesti(), check: allTrue },
   sim: {
@@ -188,7 +189,7 @@ function statikTarama() {
   R.kodda_yasak_sozcuk_yok = dosyalar.every(f => !yasak.test(kod(f)));
   return R;
 }
-const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'klavye', 'fps', 'shots'];
+const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'klavye', 'fps', 'shots'];
 const ifadeI = process.argv.indexOf('--ifade'), IFADE = ifadeI >= 0 ? process.argv[ifadeI + 1] : null;   // ayıklama: tek ifade değerlendir, sonucu yaz
 let which = IFADE ? ['-'] : process.argv.slice(2);
 if (!which.length) which = DEFAULT;
@@ -246,7 +247,7 @@ rapor.boot = await ev(`({ scene: Game.scene, scripts: document.scripts.length, l
 if (!booted || !rapor.boot || rapor.boot.HATA) { console.error('Oyun açılmadı:', JSON.stringify(rapor.boot), errors); finish(2); await sleep(5000); }
 
 // test betiklerini yükle (varsa)
-const files = ['bot', 'feasible', 'flow', 'memory', 'npc', 'iliski', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'metin', 'his'].filter(f => existsSync(`${ROOT}/test/${f}.js`));
+const files = ['bot', 'feasible', 'flow', 'memory', 'npc', 'iliski', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'metin', 'his', 'dilim'].filter(f => existsSync(`${ROOT}/test/${f}.js`));
 for (const f of files) { const r = await ev(readFileSync(`${ROOT}/test/${f}.js`, 'utf8') + ';"ok"'); if (r !== 'ok') rapor.hatalar.push(`test/${f}.js yüklenemedi: ${JSON.stringify(r)}`); }
 await ev(`Sound.muted = true; 1`);
 
@@ -312,6 +313,20 @@ if (which.includes('shots')) {
     await ev(`(Defter.acik = false, 1)`);
     await sh('44_durdur_menu', `(Dunya.durdu = true, Dunya.dsec = 2, 1)`, 300);
     await ev(`(Dunya.durdu = false, 1)`);
+    // Phase 5.1 dikey dilim: önsöz, tören (taş kırılır), Ninni Ana, sonrasında köy
+    if (await ev(`typeof Dilim === 'object'`)) {
+      await sh('50_onsoz', `(Game.save.world = Dunya.yeniDurum(), delete Game.save.hikaye, Dunya.baslat(), Dunya.adim(), 1)`, 1200);
+      await ev(`(Dunya.testSahneBitir(), Sahne.sifirla(), Secenek.sifirla(), Dunya.yazi = null, Dunya.kuyruk = [], 1)`);
+      await sh('51_toren_tas_kirilir', `(() => { const st = Dunya.d.state.gorulen; st.onsoz = st.kule = true; Dilim.dostlarDur(Dunya);
+        Sahne.aktorler.push({ kim: 'kont', gx: -90 * TS + 28 * TS + 3, gy: 9 * TS - 30, face: -1, poz: 'dur', kare: 0, a: 1, hiz: 1 });
+        Object.assign(Dunya.p, { x: 20 * TS, y: 11 * TS - 30 }); Dunya.kameraAni(); Dilim.tasKir(Dunya); Dilim.flas = 0; return 1; })()`, 350);
+      await ev(`(Sahne.sifirla(), 1)`);
+      await sh('52_ninni_boss', `(() => { Dunya.testBaslat('ninni_yuva', { sifirla: true, dusman: true }); Object.assign(Dunya.p, { x: 30 * TS, y: 13 * TS - 30, face: -1 }); Dunya.kameraAni();
+        Dilim.savasBaslat(); Dunya.yazi = null; Dunya.kuyruk = []; const B = Dilim.boss; B.durumAyarla('besik_uyari'); B.besikIsaretle(Dunya); B.dalgaYolla(Dunya); B.dalgalar.forEach(w => w.x += w.vx * 30); Dunya.testDondur = true; return 1; })()`, 500);
+      await ev(`(Dunya.testDondur = false, 1)`);
+      await sh('53_koy_sonra', `(() => { Dunya.testBaslat('koy_sokak', { sifirla: true }); const st = Dunya.d.state; Object.assign(st.gorulen, { onsoz: true, kule: true, toren: true, acilis: true, ninni_cozuldu: true, donus: true });
+        st.koy.pencere = 3; st.koy.mezar = 2; Dilim.durumUygula(Dunya); Dunya.odalar.koy_sokak.tuval = null; return 1; })()`, 700);
+    }
     // savaş görüntüleri: düşmanlar yerinde (donuk), arayüz dolu
     const kur = `const o = Dunya.testBaslat('kamp', { sifirla: true }); Object.assign(Dunya.d, { yuvalar: ['fener', 'kuburluk'], barut: 5, efsun: 'kor' }); Dunya.d.esya.fener = Dunya.d.esya.kuburluk = true;
       Object.assign(Dunya.p, { x: 15 * TS + 3, y: 11 * TS - 30, face: 1 }); Dunya.kameraAni();`;

@@ -190,7 +190,7 @@ window.kapiTests = function () {
     // Orman (gerçek harita): bütün arkadaşlar yokken, fenerle, grup kapısı zor yoldan açık: bütün odalar ve bütün izler
     yeni('kenar'); Game.save.fate = { goko: 'ekip', eftu: 'olu', mete: 'ayrildi', esref: 'ayrildi' };
     Dunya.kur(); const O = Object.values(Dunya.odalar).filter(r => !r.gizli);
-    const S = dunyaErisim({ fener: true, kapilar: { mum_sofrasi_T: true, kamp_V: true } });       // sarmaşık: oduncunun baltası ya da Kor (arkadaşsız)
+    const S = dunyaErisim({ fener: true, kapilar: { mum_sofrasi_T: true, kamp_V: true, ninni_yuva_R: true } });       // sarmaşık: oduncunun baltası ya da Kor (arkadaşsız)
     R.orman_arkadassiz_butun_odalar = O.every(r => S.odaDugum[r.id] > 0);
     R.orman_arkadassiz_butun_izler = O.every(r => r.nesneler.filter(n => '123456789AHZUSFEY'.includes(n.tip) && n.tip.length === 1).every(n => S.ulasir(r, n)));
     // araç yolu gerçekten: Barut Testisi kapıdan önce alınabilir (Kayın Dibi) ve çatlak duvarı kırar
@@ -234,7 +234,7 @@ window.akibetTests = function () {
     const ark = ['eftu', 'mete', 'esref'];
     for (let m = 0; m < 8; m++) {
       yeni('kenar'); ark.forEach((k, i) => { if (m & (1 << i)) Akibet.ol(k, 'deneme'); }); yaziBitir();
-      const S = dunyaErisim({ fener: true, kapilar: { mum_sofrasi_T: true, kamp_V: true } });
+      const S = dunyaErisim({ fener: true, kapilar: { mum_sofrasi_T: true, kamp_V: true, ninni_yuva_R: true } });
       if (!O.every(r => S.odaDugum[r.id] > 0)) erisim = false;
       for (const K of OMURGA.kapilar) if (!Kapi.gecilir(K)) kapi = false;
     }

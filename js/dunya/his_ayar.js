@@ -101,6 +101,11 @@ const DUSMAN = {
   muhafiz: { ad: 'Saray Muhafızı', aile: 'muhafiz', w: 12, h: 30, can: 7, denge: 6, hiz: 0.5, kovala: 0.85, gorus: 140, alarmR: 240, figur: 'muhafiz', kalkan: true,
     gard: 4, gardAcik: 75, donus: 30, toparlanAcik: true,
     saldiri: { menzil: 38, uyari: 22, akt: 8, top: 40, kutu: [2, 40, 10, 18], hasar: 1, itme: 3.2 }, teslim: true },
+  /* Phase 5.1: Ninni Ana (Orman boss'u; js/dunya/dilim.js > NinniBoss). Canı bitince ölmez, yıkılır (son karar oyuncunun).
+     Uyarılar en az 26 kare; saldırıdan sonra toparlanırken açık (vuruş dengeyi bir fazla düşürür). Yarı canın altında hızlanır. */
+  ninni: { ad: 'Ninni Ana', aile: 'sisli', w: 22, h: 50, can: 30, denge: 9, hiz: 0.5, kovala: 0.8, gorus: 400, her: true, boss: true, alarmR: 0, figur: 'ninni',
+    saldiri: { menzil: 50, uyari: 26, akt: 9, top: 46, kutu: [0, 50, -10, 30], hasar: 1, itme: 3.4 },
+    saldirilar: { ara: 70, faz2Hiz: 1.3, toparlan: 46, sendele: 100, kol: { uyari: 28, akt: 9, menzil: 50 }, dalga: { uyari: 34, hiz: 2.1, boy: 14 }, besik: { uyari: 46 } } },
 };
 /* sabitlenme ve sersemleme gibi "açık" durumlar: bu durumlarda kalkan tutmaz, Eftu kritik vurur, Eşref'in cıvatası iki kat işler */
 const ACIK_DURUM = new Set(['sendele', 'sersem', 'tuzak', 'teslim']);
