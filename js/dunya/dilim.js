@@ -50,7 +50,9 @@ const Dilim = {
     if (B) B.notlar = { ...ORMAN.odalar.koy_bahce.notlar, 1: !kar ? ORMAN.odalar.koy_bahce.notlar[1] : this.g('donus') ? 'Merve tebeşirle yeni bir resim çizmiş: bir kadın, bir beşik, dört çöp adam. Kadının yüzü yok ama gülümsüyor gibi.' : 'Tebeşirle çizilmiş bir ok, ormanı gösteriyor. Çizgi titrek: koşarken çizilmiş. Ucunda dört nokta.' };
     for (const id of ['ninni_yuva', 'kok_yolu']) if (D.odalar[id]) D.odalar[id].tuval = null;
   },
+  bolge(o) { return o.koy ? 'koy' : o.ic ? 'ic' : 'orman'; },
   odayaGir(D, oda, yeni) {
+    const b = this.bolge(oda); if (this._bolge && this._bolge !== b && typeof Ses === 'object') Ses.gecis(); this._bolge = b;
     if (oda.id === 'kenar' && this.g('toren') && !this.g('acilis') && !Sahne.aktif) {
       D.afis.t = 0;
       Sahne.baslat(ORMAN.sahneler.acilis, D2 => { D2.d.state.gorulen.acilis = true; D2.kaydet(); D2.afis = { ad: oda.ad, t: 150 }; });
@@ -67,6 +69,7 @@ const Dilim = {
     // tören bitmeden ormana gidilmez (yazı ekranı açıkken de tutar)
     if (!this.g('toren') && o.id === 'koy_bahce' && p.x > 14 * TS) { p.x = 14 * TS; p.vx = Math.min(0, p.vx); if (this.bariyerT <= 0 && !D.yazi) { D.soyle(ORMAN.dilim.bariyer); this.bariyerT = 400; } }
     if (Sahne.aktif || D.yazi || Secenek.aktif) return;
+    this.ipuclari(D);
     // kişisel sahne noktaları (J): yaklaşınca bir kez
     const J = o.nesneler.find(n => n.tip === 'J');
     if (J && o.sahne && !this.g(o.sahne) && D.yakin(J) !== false) {
@@ -80,10 +83,24 @@ const Dilim = {
       else if (this.g('kule') && p.x > 15 * TS) Sahne.baslat(ORMAN.dilim.toren, D2 => D2.kaydet());
     }
   },
+  /* ---------------- öğretici ipuçları: ilk kez gerektiğinde, bir kez, oyunu durdurmadan (telsiz kutusunda) ---------------- */
+  ipucu(id, metin) { if (this.g('ip_' + id) || !Telsiz.bos()) return false; this.isaret('ip_' + id); Telsiz.soyle([['not', metin]]); return true; },
+  ipuclari(D) {
+    const p = D.p, o = D.aktif, d = D.d;
+    if (p.olu || D.kisa) return;
+    const yn = D.yakinNesne && D.yakinNesne.n;
+    if (yn && yn.tip === 'S') this.ipucu('kayit', '↑ kayıt feneri: yolculuğu kaydeder; can, merhem ve fener yağı dolar. Ölürsen son yaktığın fenerde uyanırsın.');
+    const tehdit = D.varliklar.some(v => v instanceof Dusman && v.canli && v.fark === 2 && v.R === o && v.uzaklik(D) < 150);
+    if (tehdit) this.ipucu('savas', 'X vur (üçlü zincir) · basılı tut: ağır yarma. Kırmızı parıltı: saldırı geliyor. C ile kaç ya da geri çekil.');
+    if (D.merhametIstem && D.merhametIstem.durum === 'sersem') this.ipucu('sersem', 'Sersemleyen sisli bir köylü. X ile bitirirsin; ışıkta tutarsan sisten döner. Karar kalıcı.');
+    if (!tehdit && p.can <= p.canMax - 2 && D.merhem > 0) this.ipucu('merhem', '↓ basılı tut (dururken): merhem, +2 can. Kayıt fenerinde yeniden dolar.');
+    if (Object.keys(d.rooms).length >= 4) this.ipucu('harita', 'Tab: harita. Gezdiğin yerler kendiliğinden çizilir.');
+    if (d.esya.fener && o.ic) this.ipucu('fener', 'A basılı: fener. Işığı unutulanı gösterir: yazılar, adlar, platformlar. Yağ sınırlı.');
+  },
   /* ---------------- önsöz: taş kırılır ---------------- */
   tasKir(D) {
     const gx = -90 * TS + 28 * TS + 8, gy = 9 * TS - 40;
-    D.sarsinti = 34; D.solma = 0; Sound.sfx('break'); Sound.sfx('pound'); D.ses('kirildi');
+    D.sarsinti = 34; D.solma = 0; Sound.sfx('break'); Sound.sfx('pound'); D.ses('kirildi'); if (typeof Ses === 'object') Ses.sus(5);
     D.patla(gx, gy, 40, [PAL.kehribar[4], PAL.kehribar[3], PAL.kemik[0]], 3.2);
     for (const [vx, vy] of [[-3.2, -2.6], [3.0, -3.0], [-1.4, -3.8], [1.8, -3.4]]) this.parcaKir.push({ x: gx, y: gy, vx, vy, t: 0 });
     this.flas = 18;
@@ -519,4 +536,10 @@ class NinniBoss extends Dusman {
     // can çubuğu (dövüşte)
     if (this.savasta && !['olu', 'cozuldu'].includes(this.durum)) { const w = 120, X = VW / 2 - w / 2; g.fillStyle = PAL.gece[0]; g.fillRect(X - 1, VH - 13, w + 2, 5); g.fillStyle = PAL.sis[1]; g.fillRect(X, VH - 12, w, 3); g.fillStyle = PAL.sis[4]; g.fillRect(X, VH - 12, Math.round(w * Math.max(0, this.can) / this.T.can), 3); }
   }
+}
+
+/* menüye dönünce ortam sesi ve tema susar */
+if (typeof Game === 'object' && Game.toTitle && !Game.__dilimTitle) {
+  const eski = Game.toTitle; Game.__dilimTitle = true;
+  Game.toTitle = function (...a) { if (typeof Ses === 'object' && Ses.ortam) { Ses.ortam(null); Ses.tema(null); } return eski.apply(this, a); };
 }

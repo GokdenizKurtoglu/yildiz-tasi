@@ -57,4 +57,101 @@ const Ses = {
     }
     return false;
   },
+
+  /* ---------------- ortam sesi ve temalar (Phase 5.1; ART > 10) ----------------
+     Katmanlı döngüler (gürültü + süzgeç + yavaş dalgalanma) ve seyrek olaylar (baykuş, dal kırılması, gıcırtı). Müzik az ve yerinde:
+     köyde müzik kutusu (şenlik motifi; tören sonrası akordu bozuk), Ninni Ana'da ninni ezgisi ve dron. Önemli anlarda sessizlik.
+     Her kare Ses.tick(D) çağrılır; zamanlama AudioContext saatine göre 0,2 sn ileriden yapılır. */
+  ortamTip: null, katman: [], temaAd: null, sonraki: 0, olayT: 0, adimT: 0, adim: 0, sessizT: 0,
+  ORTAM: {
+    orman: { ruzgar: [480, 0.018], yaprak: [3200, 0.005], olay: ['baykus', 'dal', 'gicirti'], ara: [14, 30] },
+    sisli: { ruzgar: [360, 0.022], yaprak: [2400, 0.004], olay: ['fisilti', 'dal', 'baykus'], ara: [10, 22] },
+    ic: { ruzgar: [180, 0.02], yaprak: [900, 0.002], dron: [55, 0.006], olay: ['gicirti', 'damla'], ara: [8, 18] },
+    yuva: { ruzgar: [150, 0.018], dron: [49, 0.008], yaprak: [1800, 0.003], olay: ['fisilti', 'gicirti'], ara: [7, 14], kutu: 'ninni' },
+    senlik: { ruzgar: [600, 0.008], yaprak: [700, 0.006], olay: ['kalabalik'], ara: [5, 10], kutu: 'senlik' },
+    karanlik: { ruzgar: [320, 0.026], yaprak: [2600, 0.004], olay: ['baykus', 'gicirti', 'kutuBozuk'], ara: [9, 20] },
+  },
+  /* motifler (MIDI): şenlik melodisi müzik kutusunda; ninni dört dizenin ezgisi (aynı motifin minör ve yavaş biçimi) */
+  MOTIF: {
+    senlik: { bpm: 96, nota: [76, 79, 83, 81, 79, 76, 74, 76, 79, 0, 76, 74, 72, 74, 76, 0], dalga: 'sine', ses: 0.018 },
+    ninni: { bpm: 54, nota: [69, 72, 76, 74, 72, 69, 67, 69, 72, 0, 69, 67, 65, 67, 69, 0], dalga: 'triangle', ses: 0.02 },
+  },
+  ortamSec(D) {
+    const o = D.aktif; if (!o) return null;
+    if (o.id === 'ninni_yuva' && !(typeof Dilim === 'object' && Dilim.g('ninni_cozuldu'))) return 'yuva';
+    if (o.koy) return typeof Dilim === 'object' && Dilim.g('toren') ? 'karanlik' : 'senlik';
+    if (o.ic) return 'ic';
+    return o.sis >= 0.9 ? 'sisli' : 'orman';
+  },
+  dongu(c, tip, f, vol, q) {
+    const s = c.createBufferSource(), F = c.createBiquadFilter(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+    s.buffer = this.gurultuTampon(c); s.loop = true; F.type = tip; F.frequency.value = f; F.Q.value = q;
+    g.gain.value = 0; g.gain.setTargetAtTime(vol, c.currentTime, 1.2);
+    lfo.frequency.value = 0.05 + Math.random() * 0.1; lg.gain.value = vol * 0.6; lfo.connect(lg); lg.connect(g.gain);
+    s.connect(F); F.connect(g); g.connect(c.destination); s.start(0, Math.random()); lfo.start();
+    return { g, kapat: () => { const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.6); setTimeout(() => { try { s.stop(); lfo.stop(); } catch (_) { } }, 3000); } };
+  },
+  dronKur(c, f, vol) {
+    const o = c.createOscillator(), o2 = c.createOscillator(), F = c.createBiquadFilter(), g = c.createGain();
+    o.type = 'sawtooth'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 1.5 + 0.4; F.type = 'lowpass'; F.frequency.value = f * 4;
+    g.gain.value = 0; g.gain.setTargetAtTime(vol, c.currentTime, 2);
+    o.connect(F); o2.connect(F); F.connect(g); g.connect(c.destination); o.start(); o2.start();
+    return { g, kapat: () => { const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.8); setTimeout(() => { try { o.stop(); o2.stop(); } catch (_) { } }, 4000); } };
+  },
+  ortam(tip) {
+    if (tip === this.ortamTip) return;
+    const c = Sound.ctx; this.ortamTip = tip;
+    for (const k of this.katman) k.kapat(); this.katman = [];
+    if (!c || c.state !== 'running' || Sound.muted || !tip) return;
+    const O = this.ORTAM[tip];
+    if (O.ruzgar) this.katman.push(this.dongu(c, 'lowpass', O.ruzgar[0], O.ruzgar[1], 0.7));
+    if (O.yaprak) this.katman.push(this.dongu(c, 'bandpass', O.yaprak[0], O.yaprak[1], 0.9));
+    if (O.dron) this.katman.push(this.dronKur(c, O.dron[0], O.dron[1]));
+    this.olayT = c.currentTime + 3 + Math.random() * 4; this.adim = 0; this.adimT = c.currentTime + 1;
+  },
+  /* boss teması: ad ya da null (bitir). Tema çalarken ortamın müzik kutusu susar. */
+  tema(ad) {
+    const c = Sound.ctx; if (this._tema) { this._tema.kapat(); this._tema = null; }
+    this.temaAd = ad || null; this.adim = 0;
+    if (!ad || !c || c.state !== 'running' || Sound.muted) return;
+    this._tema = this.dronKur(c, 41.2, 0.022); this.adimT = c.currentTime + 0.2;
+  },
+  /* önemli an: kısa sessizlik (tören: taş kırılınca) */
+  sus(sn) { const c = Sound.ctx; if (!c) return; this.sessizT = c.currentTime + sn; for (const k of this.katman) k.g.gain.setTargetAtTime(0, c.currentTime, 0.15); },
+  tick(D) {
+    const c = Sound.ctx; if (!c || c.state !== 'running' || Sound.muted) { if (Sound.muted && this.ortamTip) this.ortam(null); return; }
+    if (D) this.ortam(this.ortamSec(D));
+    const O = this.ORTAM[this.ortamTip], t = c.currentTime;
+    if (this.sessizT) { if (t < this.sessizT) return; this.sessizT = 0; const T0 = this.ortamTip; this.ortamTip = null; this.ortam(T0); }
+    if (!O) return;
+    // seyrek olaylar
+    if (t > this.olayT) { const L = O.olay; this.olay(L[Math.floor(Math.random() * L.length)]); this.olayT = t + O.ara[0] + Math.random() * (O.ara[1] - O.ara[0]); }
+    // müzik: boss teması > ortamın kutusu
+    const M = this.temaAd ? this.MOTIF.ninni : O.kutu ? this.MOTIF[O.kutu] : null;
+    if (!M) return;
+    const dt = 60 / M.bpm / (this.temaAd ? 1 : 2), mf = m => 440 * Math.pow(2, (m - 69) / 12);
+    if (this.adimT < t) this.adimT = t + 0.05;
+    while (this.adimT < t + 0.2) {
+      const n = M.nota[this.adim % M.nota.length];
+      if (n) {
+        if (this.temaAd) { Sound.at(mf(n), this.adimT, dt * 1.6, 'triangle', 0.03); if (this.adim % 4 === 0) Sound.at(mf(n - 24), this.adimT, dt * 3, 'sine', 0.05); }
+        else Sound.at(mf(n + (this.ortamTip === 'yuva' ? 0 : 12)), this.adimT, dt * 2.2, M.dalga, M.ses);
+      }
+      if (this.temaAd && this.adim % 8 === 0) this.gur(0.25, 0.08, 'lowpass', 160, 60, 1, this.adimT - t);
+      this.adimT += dt; this.adim++;
+    }
+  },
+  olay(n) {
+    switch (n) {
+      case 'baykus': { const f = 360 + Math.random() * 40; this.ton(f, 0.28, 'sine', 0.018, -20); this.ton(f - 30, 0.42, 'sine', 0.016, -25, 0.38); break; }
+      case 'dal': this.gur(0.05, 0.05, 'highpass', 2800, 2200, 1); this.gur(0.08, 0.03, 'bandpass', 1200, 600, 2, 0.06); break;
+      case 'gicirti': this.ton(140 + Math.random() * 60, 0.9, 'sawtooth', 0.006, 40); break;
+      case 'damla': this.ton(1400 + Math.random() * 500, 0.12, 'sine', 0.02, -600); break;
+      case 'fisilti': this.gur(1.2, 0.02, 'bandpass', 1800 + Math.random() * 800, 1400, 6); this.gur(0.9, 0.015, 'bandpass', 2400, 2000, 7, 0.5); break;
+      case 'kalabalik': for (let i = 0; i < 3; i++) this.gur(0.5 + Math.random() * 0.5, 0.01, 'bandpass', 500 + Math.random() * 500, 400, 3, i * 0.3); break;
+      case 'kutuBozuk': { const N = this.MOTIF.senlik.nota; for (let i = 0; i < 5; i++) { const m = N[i]; if (m) this.ton(440 * Math.pow(2, (m + 12 - 69) / 12) * (1 + (Math.random() - 0.5) * 0.06), 0.5, 'sine', 0.01, -8, i * 0.42); } break; }
+    }
+  },
+  /* bölge geçişi (köy ↔ orman ↔ kök): yumuşak bir hışırtı */
+  gecis() { this.gur(0.7, 0.03, 'bandpass', 600, 2200, 0.8); },
 };

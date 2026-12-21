@@ -164,6 +164,19 @@ window.dilimTests = function () {
     Object.assign(Dunya.p, { x: O2.x - 18, y: O2.y - 30, vx: 0 }); kare(2); kare(1, { yukari: true }); sahneBitir(['Parçayı bana']);
     R.parca_zorla = Game.save.shards.p1 === 'oyuncu' && !Kisi.gorunur('oncu') && Itibar.al('tarikat') === -30;
 
+    // ---------- 8b) ses ve ipuçları: ortam seçimi bölgeye ve duruma göre; ipucu bir kez ----------
+    yeni('koy_meydan'); const sec = id => { Dunya.aktif = Dunya.odalar[id]; return Ses.ortamSec(Dunya); };
+    const once = [sec('koy_meydan'), sec('kenar'), sec('sisli_gecit'), sec('kayin_govde'), sec('ninni_yuva')].join();
+    Game.save.world.state.gorulen.toren = true; const sonra = sec('koy_sokak');
+    R.ses_ortam_secimi = once === 'senlik,orman,sisli,ic,yuva' && sonra === 'karanlik';
+    let sesHata = false; try { Ses.tick(Dunya); Ses.tema('ninni'); Ses.tema(null); Ses.sus(1); Ses.ortam(null); } catch (e) { sesHata = true; }
+    R.ses_baglamsiz_hatasiz = !sesHata;
+    yeni('kenar'); Telsiz.sifirla();
+    R.ipucu_bir_kez = Dilim.ipucu('deneme', 'x') === true && (Telsiz.sifirla(), Dilim.ipucu('deneme', 'x')) === false;
+    Telsiz.sifirla(); Object.assign(Dunya.p, { x: 7 * TS - 10 }); kare(3);
+    R.ipucu_kayit_feneri = Game.save.world.state.gorulen.ip_kayit === true;
+    Telsiz.sifirla();
+
     // ---------- 8) erişim: yeni nesneler (dize, sonra, ağaç, sahne, adlar) ulaşılabilir ----------
     const kapilar = { sisli_gecit_C: true, mum_sofrasi_T: true, ninni_yuva_R: true };
     const S = dunyaErisim({ kapilar, fener: true });

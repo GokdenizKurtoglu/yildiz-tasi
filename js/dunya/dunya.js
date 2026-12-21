@@ -488,6 +488,7 @@ const Dunya = {
     if (Input.tap('pause')) { this.durdu = true; this.dsec = 0; Sound.sfx('select'); return; }
     if (Input.tap('harita')) { this.harita = true; Sound.sfx('select'); return; }
     this.adim();
+    if (typeof Ses === 'object' && Ses.tick) Ses.tick(this);           // ortam sesi ve temalar (Phase 5.1)
   },
   /* tek oyun karesi (testler girdisiz ya da yapay girdiyle çağırır) */
   adim(girdi) {
