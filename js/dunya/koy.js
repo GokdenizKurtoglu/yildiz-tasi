@@ -478,9 +478,9 @@ ORMAN.dilim = {
   ],
   liderSor: { soru: ['melisa', 'Kim başınızda bu gece?'], secenekler: [
     { metin: 'Göko.', secim: ['lider', 'goko', 'Şenlik gecesi dörtlünün başına Göko geçti.'] },
-    { metin: 'Eftu. (Bu yol henüz yazılmadı.)', secim: ['lider', 'goko', 'Şenlik gecesi dörtlünün başına Göko geçti.'], satirlar: [['eftu', 'Ben öne koşarım, arkamı kimse toplamaz. Göko toplasın.']] },
-    { metin: 'Mete. (Bu yol henüz yazılmadı.)', secim: ['lider', 'goko', 'Şenlik gecesi dörtlünün başına Göko geçti.'], satirlar: [['mete', 'Ben sofradan kalkmam. Göko gitsin.']] },
-    { metin: 'Eşref. (Bu yol henüz yazılmadı.)', secim: ['lider', 'goko', 'Şenlik gecesi dörtlünün başına Göko geçti.'], satirlar: [['esref', 'Ölçmem lazım. Göko yürüsün, ben yazarım.']] },
+    { metin: 'Eftu. (yolu henüz yazılmadı)', kilitli: true },
+    { metin: 'Mete. (yolu henüz yazılmadı)', kilitli: true },
+    { metin: 'Eşref. (yolu henüz yazılmadı)', kilitli: true },
   ] },
   onsozSon: [
     ['goko', 'Ben öndeyim. Her zamanki gibi.'],

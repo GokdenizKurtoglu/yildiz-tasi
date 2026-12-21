@@ -156,6 +156,7 @@ const Secenek = {
   sec(i) {
     const A = this.aktif; if (!A) return false;
     const x = A.L[Math.max(0, Math.min(A.L.length - 1, i))];
+    if (x.kilitli) { Sound.sfx('select'); return false; }                  // kilitli seçenek görünür ama seçilmez (ör. yolu yazılmamış lider)
     this.aktif = null;
     if (x.secim) Anlati.secim(x.secim[0], x.secim[1], x.secim[2]);
     if (x.olay) Anlati.olay(x.olay);
@@ -183,7 +184,7 @@ const Secenek = {
     A.L.forEach((x, i) => {
       const on = i === A.sec;
       if (on) { c.fillStyle = 'rgba(138,74,28,0.45)'; c.fillRect(52, y - 17, 536, 23); c.fillStyle = PAL.kehribar[2]; c.fillRect(52, y - 17, 2, 23); }
-      text(c, x.metin, 64, y, 14, on ? PAL.kehribar[4] : PAL.kemik[0], 'left', on ? 700 : 400);
+      text(c, x.metin + (x.kilitli ? '  · kilitli' : ''), 64, y, 14, x.kilitli ? PAL.tas[1] : on ? PAL.kehribar[4] : PAL.kemik[0], 'left', on ? 700 : 400);
       y += 26;
     });
     text(c, '↑ ↓ seç · Enter', 588, y0 + h - 8, 10, PAL.sis[3], 'right');

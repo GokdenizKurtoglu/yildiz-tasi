@@ -12,6 +12,8 @@ window.dilimTests = function () {
     Game.save = Kayit.temiz(); Game.save.world = Dunya.yeniDurum(); Dunya.baslat(); kare(1);
     R.onsoz_baslar = Dunya.aktif.id === 'koy_meydan' && !!Sahne.aktif && Sahne.aktorler.length === 3;
     sahneBitir(['Göko.']);
+    R.onsoz_lider_kilitli = (() => { Game.save = Kayit.temiz(); Game.save.world = Dunya.yeniDurum(); Dunya.baslat(); for (let i = 0; i < 600 && !Secenek.aktif; i++) { if (Dunya.yazi) Dunya.sonrakiYazi(); else kare(1); }
+      const L = Secenek.aktif ? Secenek.aktif.L : []; const red = Secenek.sec(1) === false && !!Secenek.aktif; Secenek.sec(0); sahneBitir(); return L.length === 4 && L.slice(1).every(x => x.kilitli) && red; })();
     R.onsoz_lider_secildi = g('onsoz') && Anlati.kosul('secim:lider=goko') && !Dunya.p.kilit;
     R.onsoz_dortlu_meydanda = ['mete', 'eftu', 'esref'].every(k => !!Sahne.aktor(k));
     R.onsoz_koy_npc = Kisi.odadakiler('koy_meydan').map(n => n.id).sort().join() === 'melisa,merve';
