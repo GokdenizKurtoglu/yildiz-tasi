@@ -70,11 +70,43 @@ window.dilimTests = function () {
     R.kuzen_dort_kurtulur = Anlati.kosul('secim:kuzenler=kurtuldu') && Kisi.yer('pitircik').oda === 'koy_sokak' && Gorev.durum('kuzenler').bitti;
     yeni('kamp');
     for (const id of ['kenar_1', 'kamp_0', 'kamp_2', 'sisli_gecit_0']) kuzen(id, 'bitir');
-    R.kuzen_dort_olurse_kaybolur = Anlati.kosul('secim:kuzenler=kayboldu') && Kisi.durumu('pitircik') === 'kayip' && Kisi.izler('kamp').some(n => n.id === 'pitircik');
-    // son mektup (tuhaf son "Teslim Edilemedi")
-    const iz = Kisi.izler('kamp').find(n => n.id === 'pitircik');
+    R.kuzen_dort_olurse_yalniz = Anlati.kosul('secim:kuzenler=kayboldu') && Kisi.durumu('pitircik') === 'yalniz' && Kisi.gorunur('pitircik') && Kisi.yer('pitircik').oda === 'kamp';
+    // emanet: tanışınca düdük
+    yeni('kamp'); const P2 = Kisi.odadakiler('kamp').find(n => n.id === 'pitircik');
+    Object.assign(Dunya.p, { x: P2.x - 18, y: P2.y - 30, vx: 0 }); kare(2); kare(1, { yukari: true }); sahneBitir();
+    R.pitircik_emanet = Game.save.world.state.pitircikDudugu === true;
+    // ikinci sahne (Oduncu Yamacı): mektup ve söz; sırtta bir gölge
+    git('kamp_yamac', 14, 11); yaziBitir(); kare(2);
+    R.yamac_sahnesi = !!Sahne.aktif && g('yamac'); sahneBitir(); kare(80);
+    R.yamac_soz = Anlati.oldu('pitircik_soz');
+
+    // ---------- 3b) Pıtırcık'ın ölümü: üç sürüm (kuzenlere göre); her oynayışta ölür ----------
+    const olumKur = (kuzenSonuc) => { yeni('koy_bahce'); Object.assign(Game.save.world.state.gorulen, { onsoz: true, kule: true, toren: true, acilis: true, ninni_cozuldu: true, donus: true });
+      Anlati.olay('pitircik_gordu'); if (kuzenSonuc) Anlati.secim('kuzenler', kuzenSonuc, 'deneme'); Dilim.durumUygula(Dunya); git('koy_sokak', 27, 10); kare(2);
+      const basladi = !!Sahne.aktif; let s = ''; for (let i = 0; i < 6000 && (Sahne.aktif || Dunya.yazi || Secenek.aktif); i++) {
+        if (Secenek.aktif) { if (Dunya.yazi) Dunya.sonrakiYazi(); else Secenek.sec(0); } else if (Dunya.yazi) { s += Dunya.yazi.metin + '\n'; Dunya.sonrakiYazi(); } else kare(1); }
+      kare(60); telsizBitir(); return { basladi, s }; };
+    let o = olumKur('kurtuldu');
+    R.olum_kavusur = o.basladi && /dördü geldi/.test(o.s) && Anlati.h.kanit.g_mektubu === true && Anlati.h.olay.pitircik_oldu.sonuc === 'kavusur';
+    R.olum_npc_kaydi = Kisi.durumu('pitircik') === 'olu_kavusur' && !Kisi.gorunur('pitircik') && Kisi.izler('koy_sokak').some(n => n.id === 'pitircik');
+    R.olum_karar_intikam = Anlati.kosul('secim:pitircik_hesap=intikam') && Itibar.al('saray') <= -15;
+    R.olum_telsiz_uclu = ['pitircik_eftu', 'pitircik_mete', 'pitircik_esref'].every(k => Anlati.h.said[k] === 1) && Game.save.rupt.eftu >= 10;
+    R.olum_perde_sonu = Anlati.oldu('dilim_bitti') && Game.save.world.state.dudukMiras === true;
+    // ölümden sonra kuzenler bitse de geri gelmez; kimse onunla yaşıyormuş gibi konuşmaz
+    Anlati.secim('kuzenler', 'kurtuldu', 'sonradan'); Kisi.olayaGore('secim:kuzenler=kurtuldu');
+    R.olum_kalici = !Kisi.gorunur('pitircik') && !Tepki.adaylar('npc', { kim: 'pitircik' }).length;
+    // son mektup (tuhaf son "Teslim Edilemedi"): çantası köyde
+    const iz = Kisi.izler('koy_sokak').find(n => n.id === 'pitircik');
     Object.assign(Dunya.p, { x: iz.x - 5, y: iz.y - 30, vx: 0 }); kare(2); kare(1, { yukari: true }); sahneBitir(['Mektubu aç.']);
     R.mektup_tuhaf_son = Anlati.oldu('tuhaf_mektup');
+    o = olumKur('kayboldu');
+    R.olum_yalniz = o.basladi && /Geç kaldın/.test(o.s) && !Anlati.h.kanit.g_mektubu && Anlati.oldu('mektup_saray') && Kisi.durumu('pitircik') === 'olu_yalniz';
+    o = olumKur(null);
+    R.olum_yarim = o.basladi && /Yarısını/.test(o.s) && Anlati.h.kanit.g_mektubu_yarim === true && Anlati.oldu('mektup_eksik') && Kisi.durumu('pitircik') === 'olu_yarim';
+    R.olum_karar_sessiz = (() => { Anlati.h.olay = {}; Anlati.h.secim = []; Game.save.world.state.gorulen.donus = true; git('koy_bahce', 4, 10); git('koy_sokak', 27, 10); kare(2);
+      for (let i = 0; i < 6000 && (Sahne.aktif || Dunya.yazi || Secenek.aktif); i++) { if (Secenek.aktif) Secenek.sec(Secenek.aktif.L.length - 1); else if (Dunya.yazi) Dunya.sonrakiYazi(); else kare(1); }
+      return Anlati.kosul('secim:pitircik_hesap=sessiz'); })();
+    R.olum_kilitlemez = (() => { const S = dunyaErisim({ kapilar: { sisli_gecit_C: true, ninni_yuva_R: true } }); return S.odaDugum.kamp > 0 && S.odaDugum.koy_meydan > 0 && S.odaDugum.ninni_yuva > 0; })();
 
     // ---------- 4) dört dize (bilgi kapısı) ve Fısıltı Ağacı ----------
     yeni('kayin_govde');
@@ -126,7 +158,7 @@ window.dilimTests = function () {
     git('koy_bahce', 4, 10); kare(2);
     R.donus_sahnesi = !!Sahne.aktif && g('donus');
     let satir = ''; for (let i = 0; i < 4000 && (Sahne.aktif || Dunya.yazi); i++) { if (Dunya.yazi) { satir += Dunya.yazi.metin + '\n'; Dunya.sonrakiYazi(); } else kare(1); }
-    R.donus_sonuclari = /pencere yanıyor/.test(satir) && /uzaktan bir ninni/.test(satir) && /Pıtırcık/.test(satir) && Anlati.oldu('dilim_bitti');
+    R.donus_sonuclari = /pencere yanıyor/.test(satir) && /uzaktan bir ninni/.test(satir) && /Köy Yolu/.test(satir) && !/Pıtırcık/.test(satir);
     R.donus_merve_evde = Kisi.odadakiler('koy_bahce').some(n => n.id === 'merve') && Kisi.odadakiler('koy_bahce').some(n => n.id === 'melisa');
 
     // ---------- 6) Ninni Ana: dövüş (boss) ve Bitir ----------

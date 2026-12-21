@@ -102,7 +102,7 @@ Object.assign(ORMAN.odalar, {
       '..............................',
       '..............................',
       '..............................',
-      '.........1...####...E...2.....',
+      '...E.....1...####.......2.....',
       '##############################',
       '##############################',
       '##############################',
@@ -320,7 +320,7 @@ Object.assign(ORMAN.odalar, {
   },
   /* Oduncu Kampı +2: yamaçta savaş ve Pıtırcık'ın ikinci sahnesi (Saray izi) · kütük deposunda ödüllü meydan okuma */
   kamp_yamac: {
-    ad: "Oduncu Yamacı", x: 24, y: -14, w: 29, h: 14, karanlik: 0.5, malzeme: 'toprak', sis: 0.55, giris: [24, 11], devGovde: false,
+    ad: "Oduncu Yamacı", x: 24, y: -14, w: 29, h: 14, karanlik: 0.5, malzeme: 'toprak', sis: 0.55, giris: [24, 11], devGovde: false, sahne: 'yamac',
     harita: [
       '###....######################',
       '#...........................#',
@@ -333,7 +333,7 @@ Object.assign(ORMAN.odalar, {
       '................====........#',
       '............................#',
       '.........#####..............#',
-      '#...1....#####.J...........2#',
+      '#...1....#####.J.....3.....2#',
       '######################....###',
       '######################....###',
     ],
@@ -342,6 +342,7 @@ Object.assign(ORMAN.odalar, {
     notlar: {
       1: "Ağaç kesim çizelgesi: yedi ad, yedi balta. Her adın yanında bir tik. Son günün satırı boş.",
       2: "Saray mühürlü bir sandık; kilidi sağlam. Yanında çizme izleri: biri burada uzun süre beklemiş, ateş yakmadan.",
+      3: "Kütüklerin arasında açılmış bir zarf. Saray kâtibinin mührü kırık, içi boş. Kâtipler mühürsüz zarf taşımaz; bunu biri bir şeyle değiştirmek için getirmiş.",
     },
     ilk: [["goko", "Kampın üstü. Kütükler sıra sıra; biri saymış, sonra bırakmış."]],
   },
@@ -590,6 +591,68 @@ ORMAN.dilim = {
     ['melisa', 'Borcumu nasıl öderim bilmiyorum.'],
     ['goko', 'Ödeme. Kapını açık tut, yeter.'],
   ],
+  /* Pıtırcık'ın ikinci sahnesi (Oduncu Yamacı): mektup, söz; sırtta bir gölge */
+  yamac: [
+    { aktor: { kim: 'pitircik', gx: 24 * 16 + 15 * 16 - 2, gy: -14 * 16 + 12 * 16 - 30, face: -1 } },
+    { fn: () => { const a = Sahne.aktor('pitircik'); if (a) a.poz = 'in'; } },
+    { soyle: [
+      ['not', 'Pıtırcık soğuk ateşin başında oturuyor; çantası kucağında, iki eli kayışta.'],
+      ['pitircik', 'Kuzenlerimi sayıyordum. Sonra bunu saymaya başladım.'],
+      ['not', 'Mühürsüz, ağır bir zarf. Üstünde yalnız bir ad: Melisa.'],
+      ['pitircik', 'Şenlikten önceki gece pelerinli biri verdi. "Törenden sonra, muhtara. Kimseye gösterme" dedi.'],
+      ['pitircik', 'Sana gösterdim.'],
+      ['goko', 'Çantanın kayışı kesilmiş gibi.'],
+      ['pitircik', 'Uyuyakaldım bir ara. Uyandığımda zarf yerindeydi. Yerindeydi, değil mi?'],
+      ['pitircik', 'Köye dönünce Melisa\'nın kapısına beraber gidelim mi? Yalnız gitmek istemiyorum.'],
+      ['goko', 'Beraber.'],
+    ] },
+    { olay: 'pitircik_soz' },
+    { aktor: { kim: 'muhafiz', gx: 24 * 16 + 26 * 16, gy: -14 * 16 + 1 * 16 - 30, face: -1 } },
+    { fn: () => { const a = Sahne.aktor('muhafiz'); if (a) a.a = 0.35; } },
+    { bekle: 40 },
+    { yuru: 'muhafiz', gx: 24 * 16 + 40 * 16, hiz: 1.2, sil: true, bekle: false },
+    { soyle: [['pitircik', 'Biri mi vardı orada?'], ['goko', 'Rüzgâr.']] },
+    { fn: () => { const a = Sahne.aktor('pitircik'); if (a) a.poz = 'dur'; } },
+    { yuru: 'pitircik', gx: 24 * 16 + 23 * 16, hiz: 1, sil: true, bekle: false },
+    { bekle: 30 },
+  ],
+  /* Pıtırcık'ın ölümü (Köy Yolu; Merve bulunduktan hemen sonra). Ortak giriş + kuzenlere göre üç sürüm. Kan yok; ağırlık yarım kalan sözde. */
+  olum: {
+    giris: [['not', 'Köy Yolu\'nun ortasında, Melisa\'nın kapısına on adım kala, Pıtırcık yere oturmuş. Çantası kucağında. Sırtı bir çite dayalı.']],
+    kavusur: [
+      ['pitircik', 'Göko. Geldin. Kuzenlerim... dördü geldi. Adlarını bilmiyorlar ama kapıyı bildiler.'],
+      ['pitircik', 'Yolda biri vardı. Saray\'ın çizmesi. Zarfı istedi. Kuzenlerim gelince kaçtı. Ama önce...'],
+      ['pitircik', 'Bunu al. Melisa\'ya beraber götürecektik. Sen götür.'],
+      ['not', 'Mühürsüz, ağır zarf. Pıtırcık\'ın parmakları zarftan bir süre çekilmedi.'],
+      ['pitircik', 'İlk iş günüm. Bitmedi mi daha? Bir mektup daha vardı; dağın öbür...'],
+      ['not', 'Cümlenin sonu gelmedi.'],
+      ['not', 'Kuzenlerinden biri çantayı aldı, omzuna astı. Kimse ağlamadı. Sonra hepsi aynı anda ağladı.'],
+    ],
+    yalniz: [
+      ['not', 'Yanında kimse yok. Çantanın kapağı kesilmiş.'],
+      ['pitircik', 'Göko? Geç kaldın. Ben de geç kaldım.'],
+      ['pitircik', 'Kuzenlerim gelmedi. Saydım. Hep saydım.'],
+      ['pitircik', 'Çizmeli bir adam. Zarfı aldı. Düdüğü çalmadım. Çalsaydım gelir miydin?'],
+      ['not', 'Cevap vermeye vakit kalmadı.'],
+      ['not', 'Çantada mektuplar duruyor. Mühürsüz zarf yok. Yerinde, Saray kâtibinin mührüyle kapatılmış boş bir zarf.'],
+    ],
+    yarim: [
+      ['not', 'Pıtırcık\'ın elinde yırtık bir zarf; yarısı.'],
+      ['pitircik', 'Göko. Çekiştirdi. Bıraktım sandı. Bırakmadım. Yarısını.'],
+      ['pitircik', 'Melisa\'ya götür. Öbür yarısını bul. Söz?'],
+      ['goko', 'Söz.'],
+      ['pitircik', 'İlk iş günüm...'],
+      ['not', 'Bitiremedi.'],
+    ],
+    mektupTam: [['not', '*G.\'nin mektubu.* İçinde Saray\'ın baskın defterinden koparılmış bir yaprak: otuz yıl önce Fener\'de öldürülenlerin adları, altında Kont\'un mührüyle tek kelime: UNUTUN. Kenarda başka bir el: "Taş kırılınca bu adlar geri gelecek. Hatırlayan, kanıtı da tutsun. G."']],
+    mektupYarim: [['not', '*G.\'nin mektubunun yarısı.* Kont\'un mührü ve "UNUTUN" kelimesi duruyor; adların listesi yırtılıp gitmiş. Öbür yarısı Saray\'da bir yerde.']],
+    dudukYok: [['not', 'Cebinde Pıtırcık\'ın düdüğü. Hiç çalmadın.']],
+    karar: { soru: ['not', 'Melisa kapıyı açtı. Sana baktı, sonra yola.'], secenekler: [
+      { metin: 'Bunu yapanı bulacağım.', secim: ['pitircik_hesap', 'intikam', 'Pıtırcık\'ı öldüreni bulacağına yemin ettin.'], satirlar: [['goko', 'Bunu yapanı bulacağım. Saray\'da hangi kapının ardında saklanırsa saklansın.'], ['melisa', 'Bulduğunda ne yapacaksın, Göko? Onu da düşün.']] },
+      { metin: 'Sustu. Melisa\'nın elini tuttu.', secim: ['pitircik_hesap', 'sessiz', 'Pıtırcık\'ın ölümüne sessiz kaldın; yasını tuttun.'], satirlar: [['melisa', 'Onu kuzenlerinin yanına gömeriz. Adını taşa yazarız. Biri yazmazsa unutulur.']] },
+    ] },
+    son: [['not', '*Fısıltı Ormanı* bitti. Birinci perdenin dikey dilimi burada sona eriyor.']],
+  },
   /* Fısıltı Ağacı: sır karşılığı fısıltı (bir dize) */
   agac: {
     bos: [['fisilti', 'Sır ver, fısıltı al. Senin henüz sırrın yok. Gel, bir gün olur.']],

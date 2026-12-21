@@ -50,6 +50,8 @@ const Dilim = {
     if (B) B.notlar = { ...ORMAN.odalar.koy_bahce.notlar, 1: !kar ? ORMAN.odalar.koy_bahce.notlar[1] : this.g('donus') ? 'Merve tebeşirle yeni bir resim çizmiş: bir kadın, bir beşik, dört çöp adam. Kadının yüzü yok ama gülümsüyor gibi.' : 'Tebeşirle çizilmiş bir ok, ormanı gösteriyor. Çizgi titrek: koşarken çizilmiş. Ucunda dört nokta.' };
     for (const id of ['ninni_yuva', 'kok_yolu']) if (D.odalar[id]) D.odalar[id].tuval = null;
   },
+  /* kişisel sahne koşulları: yamaçtaki sahne yalnız Pıtırcık'la tanışılmışsa ve o hâlâ kamptaysa */
+  SAHNE_KOSUL: { yamac: () => Anlati.oldu('pitircik_gordu') && ['normal', 'yalniz'].includes(Kisi.durumu('pitircik')) && !Anlati.oldu('pitircik_oldu') },
   bolge(o) { return o.koy ? 'koy' : o.ic ? 'ic' : 'orman'; },
   odayaGir(D, oda, yeni) {
     const b = this.bolge(oda); if (this._bolge && this._bolge !== b && typeof Ses === 'object') Ses.gecis(); this._bolge = b;
@@ -59,6 +61,7 @@ const Dilim = {
     }
     if (oda.id === 'ninni_yuva') this.bossKur(D);
     if (oda.id === 'koy_bahce' && this.g('ninni_cozuldu') && !this.g('donus') && !Sahne.aktif) this.donus(D);
+    if (oda.id === 'koy_sokak' && this.g('donus') && !Anlati.oldu('pitircik_oldu') && !Sahne.aktif) this.pitircikOlum(D);
   },
   /* her oyun karesi (Dunya.adim sonunda) */
   adim(D, G) {
@@ -73,7 +76,7 @@ const Dilim = {
     this.ipuclari(D);
     // kişisel sahne noktaları (J): yaklaşınca bir kez
     const J = o.nesneler.find(n => n.tip === 'J');
-    if (J && o.sahne && !this.g(o.sahne) && D.yakin(J) !== false) {
+    if (J && o.sahne && !this.g(o.sahne) && (!this.SAHNE_KOSUL[o.sahne] || this.SAHNE_KOSUL[o.sahne]()) && D.yakin(J) !== false) {
       this.isaret(o.sahne);
       const S = ORMAN.dilim[o.sahne];
       Sahne.baslat(S, D2 => { if (o.sahne === 'kule') Anlati.olay('kule'); D2.kaydet(); });
@@ -168,10 +171,6 @@ const Dilim = {
     const st = D.d.state, L = [...ORMAN.dilim.donus], yol = Anlati.h.olay['secim:ninni'] && Anlati.h.olay['secim:ninni'].deger;
     const pen = st.koy.pencere + (st.koy.yagVerildi || 0), mez = st.koy.mezar;
     L.push(['not', `Köyde ${pen} pencere yanıyor${mez ? `; mezarlıkta ${mez} yeni taş var` : ''}.`]);
-    const K = Anlati.h.olay['secim:kuzenler'];
-    if (K && K.deger === 'kurtuldu') L.push(['not', 'Pıtırcık kuzenlerinin kapısında bekliyor. Dördü eve döndü; adlarını hatırlamıyorlar ama kapıyı biliyorlar.']);
-    else if (K && K.deger === 'kayboldu') L.push(['not', 'Pıtırcık köye dönmedi. Çantası hâlâ kampta, çamurun içinde.']);
-    else L.push(['not', `Pıtırcık kuzenlerini sayıyor: ${this.kuzenSay('bagisla')} döndü, ${this.kuzenSay('bitir')} öldü. Ötekiler hâlâ ormanda.`]);
     L.push(['not', {
       uyut: 'Gece köyde uzaktan bir ninni duyuldu. Kimse korkmadı.',
       hatirlat: 'Gülsüm adında bir kadın köyün kapısına kadar geldi; içeri girmedi. Saray\'ın adını ağzına almadan gitti.',
@@ -181,8 +180,35 @@ const Dilim = {
     const p1 = Game.save.shards && Game.save.shards.p1;
     L.push(['not', p1 === 'oyuncu' ? 'Taşın orman parçası cebinde. Sıcak; nabız gibi atıyor.' : p1 === 'tarikat' ? 'Taşın orman parçası Tarikat\'ta. Nur Ana\'nın tapınağına gidiyor.' : 'Taşın orman parçası kimde, bilmiyorsun.']);
     L.push(['melisa', 'Merve sizi ormanda çizmiş. Dördünüzü. Haritası senin olsun; yolun uzun.']);
-    L.push(['not', '*Fısıltı Ormanı* bitti. Birinci perdenin dikey dilimi burada sona eriyor.']);
-    Sahne.baslat([{ soyle: L }], D2 => { Anlati.olay('dilim_bitti'); D2.afis = { ad: 'Birinci Perde · Son', t: 200 }; D2.kaydet(); });
+    L.push(['not', 'Batıdan, Köy Yolu\'ndan bir ses: "Göko!" Sonra hiçbir şey.']);
+    Sahne.baslat([{ soyle: L }], D2 => D2.kaydet());
+  },
+  /* ---------------- Pıtırcık'ın ölümü: her oynayışta; kuzenlere göre üç sürüm ----------------
+     kavusur: dört kuzen döndü → onlara kavuşur, mektubu sana verir (tam kanıt) · yalniz: dört kuzen öldü → yalnız ölür, mektup Saray'da
+     yarim: ikisi de değil → mektubun yarısı kalır, öbür yarısı sonraki perdelerde aranır. */
+  pitircikSonu() { const K = Anlati.h.olay['secim:kuzenler']; return K && K.deger === 'kurtuldu' ? 'kavusur' : K && K.deger === 'kayboldu' ? 'yalniz' : 'yarim'; },
+  pitircikOlum(D) {
+    if (Anlati.oldu('pitircik_oldu')) return;
+    const son = this.pitircikSonu(), O = ORMAN.dilim.olum, R = D.odalar.koy_sokak, x0 = R.x * TS, y0 = (R.y + 11) * TS - 30;
+    const adim = [{ aktor: { kim: 'pitircik', gx: x0 + 11 * TS, gy: y0, face: 1 } }, { fn: () => { const a = Sahne.aktor('pitircik'); if (a) a.poz = 'in'; } }];
+    if (son === 'kavusur') for (const tx of [13, 14, 9]) adim.push({ aktor: { kim: 'koylu', gx: x0 + tx * TS, gy: y0, face: tx < 11 ? 1 : -1 } });
+    if (Sound.ctx && typeof Ses === 'object') Ses.sus(8);
+    adim.push({ soyle: [...O.giris, ...O[son]] }, { fn: () => { const a = Sahne.aktor('pitircik'); if (a) { a.poz = 'olum'; a.kare = 3; } } }, { bekle: 60 });
+    adim.push({ fn: D2 => this.pitircikSonrasi(D2, son) });
+    adim.push({ soyle: son === 'kavusur' ? O.mektupTam : son === 'yarim' ? O.mektupYarim : [['not', 'Melisa\'nın mektubu yok. Saray onu aldı.']] });
+    if (Game.save.world.state.pitircikDudugu) adim.push({ soyle: O.dudukYok });
+    adim.push({ sor: O.karar }, { soyle: O.son });
+    Sahne.baslat(adim, D2 => { for (const a of Sahne.aktorler) a.sil = true; for (const k of [1, 2, 3]) Anlati.olay('pitircik_yas_' + k); Anlati.olay('dilim_bitti'); D2.afis = { ad: 'Birinci Perde · Son', t: 220 }; D2.kaydet(); });
+  },
+  pitircikSonrasi(D, son) {
+    const K = Kisi.kayit('pitircik'); K.eskiYer = { oda: 'koy_sokak', tx: 11, ty: 10 };          // izi (çantası) ölüm yerinde kalır
+    K.gecis = K.gecis || {}; K.gecis[0] = K.gecis[1] = true;                                          // ölümden sonra kuzen sonucu onu "eve döndürmez"
+    Anlati.olay('pitircik_oldu', { sonuc: son }); Anlati.olay('pitircik_oldu_' + son);
+    if (son === 'kavusur') Anlati.h.kanit.g_mektubu = true;
+    else if (son === 'yarim') { Anlati.h.kanit.g_mektubu_yarim = true; Anlati.olay('mektup_eksik'); }
+    else Anlati.olay('mektup_saray');
+    if (Game.save.world.state.pitircikDudugu) Game.save.world.state.dudukMiras = true;                // emanet → miras: Pıtırcık'ın düdüğü
+    D.kaydet();
   },
   /* ---------------- nesneler: N (dize), W (sonra), J (sahne), I (Fısıltı Ağacı), A (adlar listesi olan odalarda) ---------------- */
   dizeTanim(o, n) { const L = ORMAN.odalar[o.id].dize || [], i = o.nesneler.filter(m => m.tip === 'N').indexOf(n); return L[i] || [1, false]; },
@@ -306,7 +332,13 @@ const Dilim = {
       return true;
     }
     if (tip === 'mezarlik') {                        // eski taşlar + öldürülen her sisli için yeni bir taş
-      const yeni = this.g('toren') ? this.d.state.koy.mezar : 0;
+      const yeni = this.g('toren') ? this.d.state.koy.mezar : 0, P = Anlati.h.olay.pitircik_oldu;
+      if (P) {                                       // Pıtırcık'ın mezarı: kavuştuysa yedi taş ve asılı çanta; yalnızsa adsız; yarımsa yarım kazınmış ad
+        const px = x - 34; g.fillStyle = PAL.tas[1]; g.fillRect(px, y - 13, 8, 13); g.fillRect(px + 1, y - 14, 6, 1); g.fillStyle = PAL.gece[1];
+        if (P.sonuc !== 'yalniz') for (let k = 0; k < (P.sonuc === 'kavusur' ? 5 : 2); k++) g.fillRect(px + 2 + k, y - 10, 1, 1);
+        if (P.sonuc === 'kavusur') { g.fillStyle = PAL.tas[0]; for (let k = 0; k < 7; k++) g.fillRect(px - 8 + k * 3, y - 2, 2, 2); g.fillStyle = PAL.kabuk[2]; g.fillRect(px + 8, y - 12, 5, 6); g.fillStyle = PAL.kehribar[2]; g.fillRect(px + 7, y - 13, 1, 4); }
+        if (P.sonuc === 'yarim') { g.fillStyle = PAL.kemik[0]; g.fillRect(px + 2, y - 6, 1, 1); }
+      }
       for (let i = 0; i < 4 + yeni; i++) { const px = x - 20 + (i % 8) * 10, py = y - (i >= 8 ? 3 : 0), yen = i >= 4;
         g.fillStyle = yen ? PAL.tas[1] : PAL.tas[0]; g.fillRect(px, py - 9, 6, 9); g.fillRect(px + 1, py - 10, 4, 1); if (yen) { g.fillStyle = PAL.kemik[0]; g.fillRect(px + 2, py - 7, 2, 1); } }
       return true;

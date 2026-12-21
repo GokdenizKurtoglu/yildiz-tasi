@@ -324,6 +324,10 @@ if (which.includes('shots')) {
       await sh('52_ninni_boss', `(() => { Dunya.testBaslat('ninni_yuva', { sifirla: true, dusman: true }); Object.assign(Dunya.p, { x: 30 * TS, y: 13 * TS - 30, face: -1 }); Dunya.kameraAni();
         Dilim.savasBaslat(); Dunya.yazi = null; Dunya.kuyruk = []; const B = Dilim.boss; B.durumAyarla('besik_uyari'); B.besikIsaretle(Dunya); B.dalgaYolla(Dunya); B.dalgalar.forEach(w => w.x += w.vx * 30); Dunya.testDondur = true; return 1; })()`, 500);
       await ev(`(Dunya.testDondur = false, 1)`);
+      await sh('54_pitircik_olum', `(() => { Dunya.testBaslat('koy_bahce', { sifirla: true }); Object.assign(Dunya.d.state.gorulen, { onsoz: true, kule: true, toren: true, acilis: true, ninni_cozuldu: true, donus: true });
+        Anlati.secim('kuzenler', 'kurtuldu', 'x'); Dilim.durumUygula(Dunya); const R = Dunya.odalar.koy_sokak; Dunya.yerlestir(R, 24 * TS, 11 * TS - 30); Dunya.odayaGir(R);
+        for (let i = 0; i < 40; i++) Dunya.adim({}); for (let i = 0; i < 3; i++) Dunya.sonrakiYazi(); return 1; })()`, 700);
+      await ev(`(Sahne.sifirla(), Dunya.yazi = null, Dunya.kuyruk = [], 1)`);
       await sh('53_koy_sonra', `(() => { Dunya.testBaslat('koy_sokak', { sifirla: true }); const st = Dunya.d.state; Object.assign(st.gorulen, { onsoz: true, kule: true, toren: true, acilis: true, ninni_cozuldu: true, donus: true });
         st.koy.pencere = 3; st.koy.mezar = 2; Dilim.durumUygula(Dunya); Dunya.odalar.koy_sokak.tuval = null; return 1; })()`, 700);
     }

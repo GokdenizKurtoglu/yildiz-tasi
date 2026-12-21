@@ -297,7 +297,7 @@ Her lider oyunu bitirdiğinde en az bir sırrı ancak başka liderle tam anlar (
 | Nur Ana | seçim | — | — |
 | Esinti / Bora | biri ölür | önce yenilen | Yel Ana'nın tüyü |
 | Eftu'nun kardeşi (geçici ad: Ece; 14 yaşında, Sarayda borç karşılığı hizmetkâr, fiilen rehine) | **ölmez** (çocuk; Merve kuralı gibi dövüş hedefi olmaz, zarar ekranda gösterilmez) | kurtarılmazsa Kontes onu Eftu'ya karşı koz olarak tutar; Demir Taht sonunda vadiden götürülür (kayıp) | Kulenin Mutfağı görevi (Eftu'nun kırılmasını sıfırlar; ihanetten sonra yapılırsa Eftu dönebilir) |
-| Pıtırcık | seçim | 7 kuzenden 4'ünden azı kurtarılırsa | kuzenleri kurtarmak |
+| Pıtırcık | **ölür, her oynayışta** (kullanıcı kararı, 2026-12-22) | Saray, G.'nin mektubu ("Unutun" yaprağı) yüzünden öldürtür; 1. perde sonunda, Merve bulunduktan hemen sonra | kurtarılamaz; kuzenler nasıl öldüğünü değiştirir: 4 bağış → kavuşur, mektup sana (tam kanıt) · 4 ölüm → yalnız, mektup Saray'da · arada → mektubun yarısı |
 | Tolga Hoca | yaşar | ölmez; her gruba bilgi satan küçük bir tüccar. Yakalanırsa sürgün edilebilir | — |
 | Merve | **asla ölmez** | — | — |
 

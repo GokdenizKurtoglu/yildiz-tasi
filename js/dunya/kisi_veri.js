@@ -132,16 +132,22 @@ const KISI_VERI = {
   pitircik: {
     ad: 'Pıtırcık', figur: 'pitircik', konusmaci: 'pitircik', grup: 'meclis', tur: 'gorev',
     gorunus: 'On yedi yaşında; koyu ceket, omzunda kehribar kayışlı posta çantası, kızıl saç.',
-    kisilik: 'Köyün posta çırağı; bugün ilk iş günüydü. Yedi kuzeni oduncu kampında çalışıyordu. Mektupları okumaz; okuduğunu kimseye söylemez.',
+    kisilik: 'Köyün posta çırağı; şenlik günü ilk iş günüydü. Yedi kuzeni oduncu kampında çalışıyordu. Dileği: dağın öbür yanına mektup götürmek. Korkusu: emanet edilen mektubun yanlış ele geçmesi. Saray onu G.\'nin mektubu yüzünden öldürtür (Phase 5.1 tamamlama; her oynayışta).',
     yer: { oda: 'kamp', tx: 3, ty: 10 }, iliski: { guven: 0, korku: 0, borc: 0 },
-    gecis: [{ olay: 'secim:kuzenler=kurtuldu', durum: 'evde', yer: { oda: 'koy_sokak', tx: 11, ty: 10 } }, { olay: 'secim:kuzenler=kayboldu', durum: 'kayip' }],
+    gecis: [{ olay: 'secim:kuzenler=kurtuldu', durum: 'evde', yer: { oda: 'koy_sokak', tx: 11, ty: 10 } }, { olay: 'secim:kuzenler=kayboldu', durum: 'yalniz' },
+      { olay: 'pitircik_oldu_kavusur', durum: 'olu_kavusur', yer: { oda: 'koy_sokak', tx: 11, ty: 10 } },
+      { olay: 'pitircik_oldu_yalniz', durum: 'olu_yalniz', yer: { oda: 'koy_sokak', tx: 11, ty: 10 } },
+      { olay: 'pitircik_oldu_yarim', durum: 'olu_yarim', yer: { oda: 'koy_sokak', tx: 11, ty: 10 } }],
     durumlar: {
-      evde: {},
-      kayip: { iz: 'Pıtırcık\'ın posta çantası çamurun içinde, ağzı açık. Mektuplar saçılmış; birinin üstünde senin adın yazılı, mühürlü.' },
+      evde: {}, yalniz: {},
+      olu_kavusur: { gizli: true, iz: 'Pıtırcık\'ın posta çantası kuzenlerinin kapısına asılı. İçinde dağıtılmamış mektuplar; birinin üstünde senin adın yazılı, mühürlü.' },
+      olu_yalniz: { gizli: true, iz: 'Pıtırcık\'ın posta çantası yolun ortasında; kapağı kesik. Mektuplar saçılmış; birinin üstünde senin adın yazılı, mühürlü.' },
+      olu_yarim: { gizli: true, iz: 'Pıtırcık\'ın posta çantası Melisa\'nın kapısına on adım kala. Mektuplar sırayla dizilmiş; birinin üstünde senin adın yazılı, mühürlü.' },
     },
     diyalog: {
       genel: [['pitircik', 'Kaç tanesini gördün? Sayıyorum. Sayıyorum.'], ['pitircik', 'Mektupları dağıtamadım. Adresler değişmedi ama insanlar değişti.']],
-      evde: { genel: [['pitircik', 'Dördü eve döndü. Adlarını hatırlamıyorlar ama kapıyı biliyorlar.'], ['pitircik', 'Yarın yeniden dağıtıma çıkacağım. Kimin kapısı kaldıysa.']] },
+      evde: { genel: [['pitircik', 'Dördü eve döndü. Adlarını hatırlamıyorlar ama kapıyı biliyorlar.'], ['pitircik', 'Melisa\'nın mektubu hâlâ bende. Beraber götürecektik, unutmadın değil mi?']] },
+      yalniz: { genel: [['pitircik', 'Saydım. Dördü öldü. Ötekiler gelmeyecek.'], ['pitircik', 'Melisa\'ya bir mektup götürmem lazım. Yalnız gitmek istemiyorum.']] },
     },
   },
   oncu: {
