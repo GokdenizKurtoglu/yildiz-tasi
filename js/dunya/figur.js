@@ -55,7 +55,7 @@ const Figur = {
     melisa: { ad: 'Melisa', silah: null, gen: 0, boy: 0,                          // köyün muhtarı, Merve'nin annesi: koyu yün ceket, kahverengi atkı, topuz
       ceket: [PAL.gece[2], PAL.tas[0], PAL.tas[1]], astar: PAL.kabuk[1], etek: 'uzun', atki: [PAL.kabuk[2], PAL.kabuk[3], PAL.kabuk[4]],
       pant: [PAL.gece[1], PAL.gece[2]], bot: [PAL.kabuk[0], PAL.kabuk[1]], sac: [PAL.kabuk[1], PAL.kabuk[2], PAL.kabuk[3]], at: true, el: PAL.ten[1] },
-    merve: { ad: 'Merve', silah: null, gen: -1, boy: 0, olcek: 0.72,              // çocuk: aynı iskelet küçültülür (Figur'da değil, çizimde)
+    merve: { ad: 'Merve', silah: null, gen: -1, boy: 0, cocuk: true,               // çocuk: dünyada js/dunya/dilim.js > MERVE çizimi kullanılır (aynı piksel ölçeği)
       ceket: [PAL.kabuk[2], PAL.kabuk[3], PAL.kabuk[4]], astar: PAL.kabuk[1], etek: 'kisa', atki: [PAL.sis[2], PAL.sis[3], PAL.sis[4]],
       pant: [PAL.gece[1], PAL.gece[2]], bot: [PAL.kabuk[1], PAL.kabuk[2]], sac: [PAL.gece[1], PAL.gece[2], PAL.tas[0]], at: true, el: PAL.ten[2] },
     pitircik: { ad: 'Pıtırcık', silah: null, gen: -1, boy: 1,                     // posta çırağı: koyu ceket, kehribar çanta kayışı, kızıl saç

@@ -926,9 +926,9 @@ const Dunya = {
     let img = Figur.al(tip, poz, kare, silah);
     if (beyaz) img = Figur.beyaz(img, beyaz === true ? PAL.kemik[0] : beyaz);
     const T = Figur.TIP[tip];
-    if (T && T.olcek) {                              // çocuk (Merve): aynı iskelet, küçültülmüş; ayak hizası korunur
-      const w = Math.round(Figur.W * T.olcek), h = Math.round(Figur.H * T.olcek), ax = Math.round(x + 5 - (Figur.OX + 9) * T.olcek), ay = Math.round(y + 29 - (Figur.OY + 34) * T.olcek);
-      if (face >= 0) g.drawImage(img, ax, ay, w, h); else { g.save(); g.translate(ax + w, ay); g.scale(-1, 1); g.drawImage(img, 0, 0, w, h); g.restore(); }
+    if (T && T.cocuk && typeof Dilim === 'object') {  // çocuk (Merve): ayrı, aynı piksel ölçeğinde çizim (12x24); ayak hizası gövdeyle aynı
+      const im = Dilim.merveKare(poz === 'kos' ? 'kos' : 'dur', kare), ax = Math.round(x + 5 - 6), ay = Math.round(y + 30 - 24);
+      if (face >= 0) g.drawImage(im, ax, ay); else { g.save(); g.translate(ax + 12, ay); g.scale(-1, 1); g.drawImage(im, 0, 0); g.restore(); }
       return;
     }
     const sx = Math.round(x + 5 - (Figur.OX + 9)), sy = Math.round(y + 29 - (Figur.OY + 34));

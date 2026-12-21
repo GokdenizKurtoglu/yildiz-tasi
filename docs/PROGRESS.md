@@ -3,6 +3,15 @@
 Ana yönerge: `docs/YILDIZ_TASI_DIRECTIVE.md`. Her aşamanın sonunda kullanıcı onayı beklenir; onay gelmeden sonraki aşamaya geçilmez.
 Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa durum panosudur.
 
+## PHASE 5.1 TAMAMLAMA PLANI (otomatik çalışma, 2026-12-22, ikinci tur)
+
+| Adım | Plan | Durum |
+|---|---|---|
+| 1 | Görsel: sis bandı ve ışık katmanında dithering yalnız geçişte (kafes kalktı); evlere dolu çatı, kiremit, saçak, baca, kapı; meydana arka ev sırası, tezgâhlar, kalabalık (tören sonrası devrik/boş); Merve ayrı çocuk çizimi (12x24, aynı piksel ölçeği); kule iskelesi; bütün odalar pafta hâlinde gözden geçirildi (`test/cikti/pafta_odalar.png`) | bitti |
+| 2 | Eksik odalar: Orman Kenarı +2, Kamp +2, Sisli Koru +3 (amaçlı; en az bir gizli, bir ödüllü meydan okuma; biri Pıtırcık'a hizmet) | bekliyor |
+| 3 | Pıtırcık'ın ölümü (Saray'ın mektubu; üç sonuç; kalıcı iz) ve lider seçiminde kilitli kahramanlar | bekliyor |
+| 4 | Baştan sona gerçek tuş olaylı test; diyalog okuması | bekliyor |
+
 ## OTOMATİK ÇALIŞMA RAPORU (Phase 5.1: dikey dilim; 2026-12-22)
 
 Gözetimsiz çalışıldı. Phase 5.1 bitince durdum; **5.2'ye geçilmedi.** Her adım ayrı commit, `yeniden-tasarim`'e push edildi; `main`'e dokunulmadı.

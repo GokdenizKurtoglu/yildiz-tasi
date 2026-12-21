@@ -248,13 +248,15 @@ const Dilim = {
         if (i % 24 === 12) { g.fillStyle = PAL.tas[0]; g.fillRect(x + i - 1, yy + 1, 3, 4); g.fillStyle = karanlik ? PAL.gece[2] : (t + i) % 23 < 12 ? PAL.kehribar[4] : PAL.kehribar[3]; g.fillRect(x + i, yy + 2, 1, 2); } }
       return true;
     }
-    if (tip === 'iskele') {                          // kule iskelesi: iki dikme, her katta kiriş ve çapraz (arkada)
-      const w = a * TS, h = b * TS;
-      for (const dx of [0, w - 4]) { g.fillStyle = PAL.kabuk[1]; g.fillRect(x + dx, y - h, 4, h); g.fillStyle = PAL.kabuk[2]; g.fillRect(x + dx, y - h, 1, h); }
-      for (let k = 0; k + 48 <= h; k += 48) {
-        g.fillStyle = PAL.kabuk[2]; g.fillRect(x, y - k - 48, w, 2);
-        g.fillStyle = PAL.kabuk[1]; for (let i = 0; i < w; i++) g.fillRect(x + i, y - k - Math.round((k / 48) % 2 ? i / w * 46 : 46 - i / w * 46) - 2, 1, 1);
+    if (tip === 'iskele') {                          // kule iskelesi: iki dikme, her katta kiriş ve kalın X destek (arkada)
+      const w = a * TS, h = b * TS, kat = 48;
+      for (let k = 0; k + kat <= h; k += kat) {
+        const y0 = y - k - kat;
+        g.fillStyle = PAL.kabuk[1];
+        for (let i = 4; i < w - 4; i++) { const f = (i - 4) / (w - 8), d1 = Math.round(f * (kat - 4)), d2 = Math.round((1 - f) * (kat - 4)); g.fillRect(x + i, y0 + 2 + d1, 1, 2); g.fillRect(x + i, y0 + 2 + d2, 1, 2); }
+        g.fillStyle = PAL.kabuk[2]; g.fillRect(x, y0, w, 3); g.fillStyle = PAL.kabuk[3]; g.fillRect(x, y0, w, 1);
       }
+      for (const dx of [0, w - 5]) { g.fillStyle = PAL.kabuk[2]; g.fillRect(x + dx, y - h, 5, h); g.fillStyle = PAL.kabuk[3]; g.fillRect(x + dx, y - h, 1, h); g.fillStyle = PAL.gece[0]; g.fillRect(x + dx + 4, y - h, 1, h); }
       return true;
     }
     if (tip === 'kursu') {                           // kürsü: tahta, kehribar örtü (tören sonrası yırtık)
@@ -275,13 +277,32 @@ const Dilim = {
       g.fillStyle = PAL.gece[0]; for (const dx of [-14, 16]) g.fillRect(x + dx, y - 6, 7, 6); g.fillStyle = PAL.tas[1]; for (const dx of [-12, 18]) g.fillRect(x + dx, y - 4, 2, 2);
       return true;
     }
-    if (tip === 'ev') {                              // köy evi: pencereler köyün sayacıyla yanar (bağışlanan sisliler, verilen yağ)
+    if (tip === 'ev') {                              // köy evi: dolu çatı, saçak, baca, kapı; pencereler köyün sayacıyla yanar
       const w = a * TS, n = b, h = 58, st = this.d.state.koy, yanik = this.g('toren') ? Math.max(0, st.pencere + (st.yagVerildi || 0) - ((e && e[5]) || 0)) : 99;
-      g.fillStyle = PAL.gece[1]; g.fillRect(x, y - h, w, h); g.fillStyle = PAL.kabuk[1]; for (let k = 0; k < w; k += 5) g.fillRect(x + k, y - h, 1, h);
-      g.fillStyle = PAL.kabuk[2]; for (let k = 0; k < w + 16; k++) g.fillRect(x - 8 + k, y - h - 1 - Math.round(Math.min(k, w + 16 - k) * 0.35), 1, 3);
-      for (let i = 0; i < n; i++) { const px = x + 10 + i * Math.floor((w - 20) / Math.max(1, n - 1 || 1)), py = y - 40, on = i < yanik;
-        g.fillStyle = PAL.gece[0]; g.fillRect(px - 1, py - 1, 9, 11); g.fillStyle = on ? ((t + i * 11) % 60 < 56 ? PAL.kehribar[3] : PAL.kehribar[2]) : PAL.gece[2]; g.fillRect(px, py, 7, 9); g.fillStyle = PAL.kabuk[1]; g.fillRect(px + 3, py, 1, 9); g.fillRect(px, py + 4, 7, 1); }
-      g.fillStyle = PAL.kabuk[0]; g.fillRect(x + w - 18, y - 22, 10, 22);
+      this.evCiz(g, x, y, w, h, n, yanik, t, 1);
+      return true;
+    }
+    if (tip === 'evArka') {                          // meydanın arkasındaki evler: koyu silüet, birkaç pencere
+      const kar = this.g('toren');
+      for (let i = 0; i < a; i++) { const ex = x + i * 74 + (i * 37 % 19), ew = 50 + (i * 13 % 18), eh = 38 + (i * 7 % 14);
+        this.evCiz(g, ex, y - 22, ew, eh, 2, kar ? (i % 3 === 0 ? 1 : 0) : 2, t + i * 17, 0); }
+      return true;
+    }
+    if (tip === 'tezgah') {                          // şenlik tezgâhı: tente, tahta; tören sonrası devrik
+      const kar = this.g('toren'), cols = [PAL.tehlike[1], PAL.kehribar[1], PAL.sis[2]];
+      for (let i = 0; i < a; i++) { const tx0 = x + i * 58;
+        if (kar) { g.fillStyle = PAL.kabuk[1]; g.fillRect(tx0, y - 6, 36, 4); g.fillRect(tx0 + 4, y - 12, 3, 8); g.fillStyle = cols[i % 3]; for (let k = 0; k < 30; k += 3) g.fillRect(tx0 + 2 + k, y - 3 + (k % 2), 2, 2); continue; }
+        g.fillStyle = PAL.kabuk[1]; g.fillRect(tx0, y - 30, 2, 30); g.fillRect(tx0 + 34, y - 30, 2, 30);
+        g.fillStyle = PAL.kabuk[2]; g.fillRect(tx0 - 2, y - 14, 40, 3); g.fillStyle = PAL.kabuk[3]; g.fillRect(tx0 - 2, y - 14, 40, 1);
+        for (let k = 0; k < 40; k++) { g.fillStyle = (k >> 2) % 2 ? cols[i % 3] : PAL.kemik[0]; g.fillRect(tx0 - 2 + k, y - 34 + Math.abs((k % 8) - 4) / 2, 1, 4); }
+        g.fillStyle = PAL.kehribar[2]; for (let k = 0; k < 4; k++) g.fillRect(tx0 + 4 + k * 8, y - 18, 4, 4); }
+      return true;
+    }
+    if (tip === 'kalabalik') {                       // şenlik kalabalığı silüeti (tören öncesi); sonra yalnız bırakılmış bir şal, bir fener
+      if (this.g('toren')) { g.fillStyle = PAL.kabuk[2]; g.fillRect(x + 40, y - 2, 12, 2); g.fillStyle = PAL.tas[0]; g.fillRect(x + 90, y - 5, 4, 5); return true; }
+      for (let i = 0; i < a; i++) { const px = x + i * 11 + (i * 7 % 5), hb = 20 + (i * 5 % 7), sal = (t >> 5) + i;
+        g.fillStyle = PAL.gece[2]; g.fillRect(px, y - hb, 8, hb); g.fillRect(px + 1, y - hb - 6 + (sal % 9 === 0 ? 1 : 0), 6, 6);
+        g.fillStyle = PAL.sis[0]; g.fillRect(px + 1, y - hb - 6, 6, 1); if (i % 4 === 1) { g.fillStyle = PAL.kehribar[(t >> 3) % 2 ? 3 : 2]; g.fillRect(px + 7, y - hb + 2, 2, 3); } }
       return true;
     }
     if (tip === 'mezarlik') {                        // eski taşlar + öldürülen her sisli için yeni bir taş
@@ -326,6 +347,41 @@ const Dilim = {
       return true;
     }
     return false;
+  },
+  /* ev: duvar tahtaları, dolu üçgen çatı + saçak, baca (dumanı tören öncesi), kapı, pencereler. on: 1 ön plan, 0 arka silüet */
+  evCiz(g, x, y, w, h, n, yanik, t, on) {
+    const duvar = on ? PAL.gece[1] : PAL.gece[2], tahta = on ? PAL.kabuk[1] : PAL.sis[0], cati = on ? PAL.kabuk[1] : PAL.gece[1], catiK = on ? PAL.kabuk[2] : PAL.sis[0];
+    g.fillStyle = duvar; g.fillRect(x, y - h, w, h);
+    g.fillStyle = tahta; for (let k = 3; k < w; k += 5) g.fillRect(x + k, y - h, 1, h);
+    const ch = Math.round((w + 12) * 0.32);
+    for (let r = 0; r < ch; r++) { const yar = Math.round((w / 2 + 6) * (r + 1) / ch), y0 = y - h - ch + r; g.fillStyle = r === ch - 1 ? PAL.gece[0] : cati; g.fillRect(x + w / 2 - yar, y0, yar * 2, 1);
+      if (r % 4 === 2 && r < ch - 1) { g.fillStyle = catiK; for (let k = (r >> 2) % 2 ? 3 : 0; k < yar * 2 - 2; k += 6) g.fillRect(x + w / 2 - yar + k, y0, 3, 1); } }        // kiremit sıraları
+    g.fillStyle = on ? PAL.kabuk[3] : PAL.sis[1]; for (let r = 0; r < ch; r++) { const yar = Math.round((w / 2 + 6) * (r + 1) / ch); g.fillRect(x + w / 2 - yar, y - h - ch + r, 1, 1); g.fillRect(x + w / 2 + yar - 1, y - h - ch + r, 1, 1); }
+    g.fillStyle = PAL.gece[0]; g.fillRect(x - 6, y - h, w + 12, 1);                                       // saçak gölgesi
+    const bx = x + Math.round(w * 0.72); g.fillStyle = on ? PAL.tas[0] : PAL.gece[2]; g.fillRect(bx, y - h - ch + 2, 5, Math.round(ch * 0.6)); g.fillStyle = on ? PAL.tas[1] : PAL.sis[0]; g.fillRect(bx - 1, y - h - ch + 1, 7, 1);
+    if (on && !this.g('toren')) { g.fillStyle = PAL.sis[2]; for (let k = 0; k < 4; k++) g.fillRect(bx + 2 + Math.round(Math.sin(t / 30 + k) * 2), y - h - ch - 3 - k * 4 - (t >> 3) % 4, 2, 2); }
+    if (on) { g.fillStyle = PAL.kabuk[0]; g.fillRect(x + w - 18, y - 24, 11, 24); g.fillStyle = PAL.kabuk[2]; g.fillRect(x + w - 18, y - 24, 11, 1); g.fillRect(x + w - 18, y - 24, 1, 24); g.fillStyle = PAL.kehribar[1]; g.fillRect(x + w - 10, y - 13, 1, 2); }
+    for (let i = 0; i < n; i++) { const px = x + 8 + i * Math.floor((w - 30) / Math.max(1, n - 1)), py = y - h + 16, yan = i < yanik, pw = on ? 7 : 5, ph = on ? 9 : 6;
+      g.fillStyle = PAL.gece[0]; g.fillRect(px - 1, py - 1, pw + 2, ph + 2); g.fillStyle = yan ? ((t + i * 11) % 60 < 56 ? PAL.kehribar[3] : PAL.kehribar[2]) : PAL.gece[2]; g.fillRect(px, py, pw, ph);
+      if (on) { g.fillStyle = PAL.kabuk[1]; g.fillRect(px + 3, py, 1, ph); g.fillRect(px, py + 4, pw, 1); } }
+  },
+  /* Merve: ayrı çocuk figürü, diğerleriyle aynı piksel ölçeğinde (12x24). Pozlar: dur (nefes), kos (2 kare). */
+  MERVE: {
+    dur: ['...oooo.....', '..ohhhho....', '.ohhHhhhoo..', '.ohhhhhhhho.', '.ohsssshhhoo', '.osesssdhoho', '.osssssdo.o.', '..osddso....',
+      '..offFfo....', '.offFFffo...', '.occfffcco..', 'ocCccccckco.', 'ocCccccckco.', 'osCccccckso.', 'o.cCcccckco.', '..cCcccckc..',
+      '..ockkkkko..', '..opp.ppo...', '..opp.ppo...', '..opp.ppo...', '..opp.ppo...', '.obbo.obbo..', '.obbo.obbo..', '.oooo.oooo..'],
+    kosA: ['.opp..ppo...', '.opp...ppo..', 'opp....ppo..', 'opp.....ppo.', 'obbo....obbo', 'oooo....oooo'],
+    kosB: ['..opppo.....', '..oppppo....', '..opp.ppo...', '...op.ppo...', '..obbobbo...', '..oooooooo..'],
+  },
+  merveKare(poz, kare) {
+    const key = poz + kare; this._mk = this._mk || {}; if (this._mk[key]) return this._mk[key];
+    const C = { o: PAL.gece[0], h: PAL.gece[2], H: PAL.tas[0], s: PAL.ten[2], d: PAL.ten[1], e: PAL.gece[0], c: PAL.kabuk[3], C: PAL.kabuk[4], k: PAL.kabuk[2], f: PAL.sis[3], F: PAL.sis[4], p: PAL.gece[1], b: PAL.kabuk[1] };
+    let L = this.MERVE.dur.slice();
+    if (poz === 'kos') L = [...L.slice(0, 18), ...(kare % 2 ? this.MERVE.kosA : this.MERVE.kosB)];
+    if (poz === 'dur' && kare % 4 === 2) L = ['............', ...L.slice(0, 17), ...L.slice(18)];          // nefes: bir piksel çöker
+    const P = Sanat.tampon(12, 24);
+    L.forEach((r, y) => [...r].forEach((ch, x) => { if (C[ch]) P.set(x, y, C[ch]); }));
+    return (this._mk[key] = P.bitir());
   },
   nesneCiz(D, g, n, x, y, R) {
     const t = D.t;

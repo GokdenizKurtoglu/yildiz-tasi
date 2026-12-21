@@ -64,7 +64,7 @@ Object.assign(ORMAN.odalar, {
     ilk: [],
   },
   koy_meydan: {
-    ad: "Şenlik Meydanı", x: -90, y: 0, w: 40, h: 14, karanlik: 0.25, malzeme: 'toprak', sis: 0.3, giris: [8, 10], koy: true, devGovde: false,
+    ad: "Şenlik Meydanı", x: -90, y: 0, w: 40, h: 14, karanlik: 0.25, malzeme: 'toprak', sis: 0.3, giris: [8, 10], koy: true, govdeYok: true,
     harita: [
       '........................................',
       '........................................',
@@ -81,7 +81,7 @@ Object.assign(ORMAN.odalar, {
       '########################################',
       '########################################',
     ],
-    dekor: [["kandil", 1, 4, 38, 5], ["flama", 22, 6, 14, 4], ["kursu", 26, 10], ["sofra", 17, 10], ["kamyonet", 36, 10], ["direk", 14, 10]],
+    dekor: [["evArka", 0, 10, 9], ["kalabalik", 21, 10, 14], ["tezgah", 2, 10, 2], ["kandil", 1, 4, 38, 5], ["flama", 22, 6, 14, 4], ["kursu", 26, 10], ["sofra", 17, 10], ["kamyonet", 36, 10], ["direk", 14, 10]],
     notlar: {
       1: "Şenlik direği. Dördünüzün çentikleri: her yıl dört tane, on bir yıldır. Bu yılınkileri henüz atmadınız.",
       2: "Kürsü. Kont'un taşı burada yükselecek. Tahtaya otuz yıldır aynı söz kazınır: \"Işık bizimle.\"",

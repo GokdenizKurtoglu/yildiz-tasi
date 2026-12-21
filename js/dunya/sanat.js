@@ -177,7 +177,9 @@ const Sanat = {
     { const w = 640, h = 112, P = this.tampon(w, h);
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         let k = 1 - Math.abs(y - 64) / 50; k *= 0.62 + 0.38 * this.gurultu(x / 22, y / 16, 3); k = Math.max(0, Math.min(1, (k - 0.25) * 3.4));
-        if (k > (BAYER4[y & 3][x & 3] + 0.5) / 16) P.set(x, y, this.ton(S, 2.0 + 0.62 * k, x, y));
+        // ART 1.6: düz sis yüzeyi düz renk; dithering yalnız kenar geçişinin ortasında (k 0.3-0.5)
+        const var_ = k >= 0.5 || (k > 0.3 && (k - 0.3) / 0.2 > (BAYER4[y & 3][x & 3] + 0.5) / 16);
+        if (var_) P.set(x, y, k > 0.82 ? S[3] : S[2]);
       }
       A.bant = P.bitir(); }
     // ince sis şeritleri (önde ve arkada sürüklenen)
@@ -280,7 +282,9 @@ const Sanat = {
       const px = x * 2 + 1, py = y * 2 + 1;
       let I = 0, L0 = null;
       for (const l of ls) { const dx = px - l.x, dy = py - l.y, d2 = dx * dx + dy * dy; if (d2 < l.r2) { const v = (1 - Math.sqrt(d2) / l.r) * l.g; if (v > I) { I = v; L0 = l; } } }
-      const q = Math.min(4, Math.floor(I * 4.6 + BAYER4[y & 3][x & 3] / 16)) / 4;
+      // ışık seviyeleri bantlı; dithering yalnız iki bandın geçişinin orta %30'unda (kafes görünmesin)
+      const v = Math.min(4, I * 4.6), vi = Math.floor(v), vf = v - vi, vf2 = vf < 0.35 ? 0 : vf > 0.65 ? 1 : (vf - 0.35) / 0.3;
+      const q = Math.min(4, vi + (vf2 > (BAYER4[y & 3][x & 3] + 0.5) / 16 ? 1 : 0)) / 4;
       const kar = (karanlik + (V ? V[y * 160 + x] : 0)) * (1 - q * 0.85), sic = L0 ? L0.sic * q : 0, a = kar + sic, i = (y * 160 + x) * 4;
       if (a <= 0.003) { D[i + 3] = 0; continue; }
       const c = L0 ? L0.c : KR;
