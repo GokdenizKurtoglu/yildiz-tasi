@@ -46,7 +46,7 @@ const KISI_VERI = {
   },
   kova: {
     ad: 'Kova Nine', figur: 'kova', konusmaci: 'kova', grup: 'meclis', tur: 'konus',
-    gorunus: 'Yetmişlerinde, koyu şal, kırmızı başörtüsü; sırtında boş yağ şişeleri bağlı bir sepet.',
+    gorunus: 'Altmışlarının sonunda, koyu şal, kırmızı başörtüsü; sırtında boş yağ şişeleri bağlı bir sepet.',
     kisilik: 'Köy Meclisi adına yağ topluyor. Ev sayar, insan saymaz. Bekçileri hatırlayan ama susan kuşaktan.',
     yer: { oda: 'kenar', tx: 33, ty: 10 }, iliski: { guven: 5, korku: 0, borc: 0 },
     gecis: [{ olay: 'kova_koye_dondu', durum: 'tasindi', yer: null }],

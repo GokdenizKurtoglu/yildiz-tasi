@@ -126,7 +126,7 @@ const DumanSon = {
     if (yol !== 'oldur') L.push(['not', 'Gece yarısı Saray\'ın atlıları köyün çevresinde dolaştı. Sabah meydanın iki köşesinde nöbetçi vardı.']);
     if (Anlati.oldu('sabri_kurtuldu')) L.push(['not', 'Demirhanenin bacası yeniden tütüyor. Sabri örsün başında; sana bakıp başını salladı.']);
     if (Anlati.oldu('halil_kacti')) L.push(['kova', 'Halil eve döndü. Babasının yapmadığını yaptı: bir emri dinlemedi.']);
-    if (Anlati.kosul('secim:kenan=bagisla')) L.push(['melisa', 'Kenan... On yıl. Merve onu ilk gördüğünde tanımadı. Sonra kaskını tanıdı.']);
+    if (Anlati.kosul('secim:kenan=bagisla')) L.push(['melisa', 'Kenan... Dokuz yıl. Merve onu hiç görmemişti. Kaskını tanıdı: her çiziminde o kask var.']);
     else if (Anlati.kosul('secim:kenan=bitir')) L.push(['melisa', 'Usta yukarı geldi. Bir kask getirdi. Merve\'ye vermemi istedi; veremedim.']);
     if (Anlati.oldu('tosun_oldu')) L.push(['mete', 'Tosun Dede\'nin atkısı bende. Köyde kimse onu hatırlamıyor. Ben hatırlıyorum.']);
     Sahne.baslat([{ soyle: L.filter(s => !['eftu', 'mete', 'esref'].includes(s[0]) || Dunya.arkadasVar(s[0])) }], D2 => { Anlati.olay('perde2_koy'); D2.afis = { ust: 'İkinci perdenin sonu', ad: 'Hatırlayanlar', t: 220 }; D2.kaydet(); });

@@ -34,7 +34,7 @@ Object.assign(SANDIK, {
 /* ---------------- kişiler ---------------- */
 Object.assign(KISI_VERI, {
   usta: { ad: 'Madenci Usta', figur: 'usta', konusmaci: 'usta', grup: 'meclis', tur: 'satici', satici: 'usta',
-    gorunus: 'Altmışlarında; paslı kask, nasırlı eller, bir gözü kristal tozundan bulanık.', kisilik: 'Otuz yıldır mağarada. Aletleri onarır, insanları onarmaz. Kardeşini arıyor.',
+    gorunus: 'Ellilerinin sonunda; paslı kask, nasırlı eller, bir gözü kristal tozundan bulanık.', kisilik: 'Otuz yıldır mağarada. Aletleri onarır, insanları onarmaz. Kardeşini arıyor.',
     yer: { oda: 'magara_kamp', tx: 20, ty: 11 }, iliski: { guven: 5, korku: 0, borc: 0 },
     diyalog: { genel: [['usta', 'Aletin bozuksa getir. Yüreğin bozuksa yukarıda bir muhtar var.'], ['usta', 'Kazmanın sesi bu mağarada bir dildir. Kardeşim o dili iyi konuşurdu.']] },
     eylemler: [{ metin: 'Aletlere bak.', dukkan: 'usta', kosul: ['!olay:usta_kapali'] }] },
@@ -48,7 +48,7 @@ Object.assign(KISI_VERI, {
     gecis: [{ olay: 'tosun_oldu', durum: 'olu', yer: null }], durumlar: { olu: { gizli: true, iz: 'Tosun Dede\'nin ateşi sönmüş. Yanında otuz çentikli bir taş ve yeşil bir atkı.' } },
     diyalog: { genel: [['tosun', 'Otuz. Her gece sayarım. Biri eksik çıkarsa unutmaya başlamışım demektir.']] } },
   halil: { ad: 'Halil', figur: 'muhafiz', konusmaci: 'halil', grup: 'saray', tur: 'konus',
-    gorunus: 'Yirmilerinde bir Saray muhafızı; miğferi koltuğunun altında. Elleri titriyor.', kisilik: 'Kova Nine\'nin oğlu. Babasının yaptığını yapmamak için bir sebep arıyor.',
+    gorunus: 'Yirmilerinin sonunda bir Saray muhafızı; miğferi koltuğunun altında. Elleri titriyor.', kisilik: 'Kova Nine\'nin oğlu. Babasının yaptığını yapmamak için bir sebep arıyor.',
     yer: { oda: 'magara_garnizon', tx: 8, ty: 13 }, iliski: { guven: 0, korku: 10, borc: 0 },
     gecis: [{ olay: 'halil_kacti', durum: 'kacti', yer: null }], durumlar: { kacti: { gizli: true, iz: 'Halil\'in miğferi, yere bırakılmış.' } },
     diyalog: { genel: [['halil', 'Nöbetteyim. Bir şey görmedim. Sen de bir şey görmedin.']] } },
@@ -78,7 +78,7 @@ Object.assign(HIKAYE_VERI.gorev, {
     asamalar: [
       { id: 'istek', metin: 'Madenci Usta\'nın kardeşi Kenan, Kör Ocak\'ta sise yakalanmış madencilerle kaybolmuş.', tamam: ['olay:usta_gordu'] },
       { id: 'ocak', metin: 'Kör Ocak\'a in.', tamam: ['oda:magara_ocak'] },
-      { id: 'merve', gizli: true, metin: 'Kenan\'ın cebinde Merve\'nin bir çizimi: dört çöp adam ve madenci kasklı bir baba. Kenan, Merve\'nin babası.', tamam: ['olay:kenan_cizim'] },
+      { id: 'merve', gizli: true, metin: 'Kenan\'ın cebinde Merve\'nin kuyuya attığı bir çizim: bir kadın, bir kız, kasklı bir adam. Kenan, Merve\'nin babası; kızını hiç görmedi.', tamam: ['olay:kenan_cizim'] },
       { id: 'akibet', metin: 'Kenan\'ın akıbeti.', tamam: ['olay:secim:kenan'] },
     ],
     odulSonuc: { bagisla: { silah: 'kazma', satici: 'usta_ucuz', saticiAd: 'Madenci Usta yarı fiyatına' }, bitir: { silah: 'kazma', olay: 'usta_kapali' } },
@@ -86,7 +86,7 @@ Object.assign(HIKAYE_VERI.gorev, {
   yanki_ad: { ad: 'Yankı\'nın Adı', kisi: 'Yankı', tur: 'sorusturma', baslat: ['olay:yanki_gordu'], bitis: 'karar', sonucSecim: 'yanki_ad',
     asamalar: [
       { id: 'tanis', metin: 'Yankı konuşmuyor; yalnız son sözü tekrar ediyor. Usta: "Adını mağara aldı."', tamam: ['olay:yanki_gordu'] },
-      { id: 'tosun', metin: 'Tosun Dede: "Adını annesinin yanına kazıdım. Çukurda."', tamam: ['olay:tosun_anlatti'] },
+      { id: 'tosun', metin: 'Tosun Dede: "Adını ninesinin ve annesinin arasına kazıdım. Çukurda."', tamam: ['olay:tosun_anlatti'] },
       { id: 'ad', metin: 'Toplu mezarda, Bekçi Nazlı\'nın taşının dibinde küçük bir ad: Elif.', tamam: ['olay:yanki_adi_bulundu'] },
       { id: 'bekci', gizli: true, metin: 'Yankı bir Bekçi torunu. Adını yüksek sesle söylersen garnizon duyabilir.', tamam: ['olay:yanki_adi_bulundu'] },
       { id: 'karar', metin: 'Adını ona söyleyecek misin?', tamam: ['olay:secim:yanki_ad'] },
@@ -183,7 +183,7 @@ const MagaraKisi = {
     Anlati.olay('tosun_anlatti');
     Sahne.baslat([{ soyle: [['tosun', 'Otuz yıl önce Fener\'e geldiler. Kont\'un adamları, başlarında genç bir çavuş: Duman.'],
       ['tosun', 'Otuz Bekçi. Bir gecede. Sonra bir taş "Unutun" dedi; herkes unuttu. Ben aşağıdaydım, kazmanın sesindeydim; duymadım. Unutmadım.'],
-      ['tosun', 'Gömdükleri yer eşiğin batısında, kristalin ardında. Bir de küçük bir ad kazıdım oraya; bir kızın adı. Kız şimdi yukarıda, Usta\'nın yanında.'],
+      ['tosun', 'Gömdükleri yer eşiğin batısında, kristalin ardında. Ninesi orada yatar; annesini de yıllar sonra ben yanına koydum. Aralarına küçük bir ad kazıdım; bir kızın adı. Kız şimdi yukarıda, Usta\'nın yanında.'],
       ['tosun', 'Senin arkadaşın... atkılı olan. O da duyuyor değil mi? Ölüleri. Benim soyumdan.']] }]);
   },
   tosunOlum(D) {
@@ -238,8 +238,8 @@ const MagaraKisi = {
     if (e.tur !== 'kenan') return;
     Anlati.olay('kenan_cizim');
     if (nasil === 'bagisla') { Anlati.secim('kenan', 'bagisla', 'Kör Ocak\'ta Kenan\'ı sisten döndürdün.');
-      D.soyle([['not', 'Kask düştü. Altında kırklarında bir adam; cebinde katlanmış bir çizim: dört çöp adam ve kasklı bir baba.'], ['kenan', 'Melisa... Merve. Kaç yıl oldu?'], ['goko', 'On yıl. Yukarıda bekliyorlar.']]); }
-    else { Anlati.secim('kenan', 'bitir', 'Kör Ocak\'ta Kenan\'ı öldürdün.'); D.soyle([['not', 'Kenan yere çöktü. Cebinden katlanmış bir çizim düştü: dört çöp adam ve kasklı bir baba. Merve\'nin çizgisi.']]); }
+      D.soyle([['not', 'Kask düştü. Altında kırklarında bir adam. Cebinde ıslak, katlanmış bir kâğıt: tebeşirle bir kadın, bir kız ve kasklı bir adam. Altında büyük harflerle: MERVE.'], ['kenan', 'Kuyudan kâğıtlar düşerdi. Ayda bir. Kimin attığını bilmiyordum.'], ['kenan', 'Melisa... Kaç yıl oldu?'], ['goko', 'Dokuz. Merve sekiz yaşında. Her ay kuyuya bir çizim atıyor.']]); }
+    else { Anlati.secim('kenan', 'bitir', 'Kör Ocak\'ta Kenan\'ı öldürdün.'); D.soyle([['not', 'Kenan yere çöktü. Cebinden ıslak, katlanmış bir kâğıt düştü: tebeşirle bir kadın, bir kız ve kasklı bir adam. Altında büyük harflerle: MERVE.']]); }
   },
 };
 
