@@ -16,6 +16,8 @@ const Telsiz = {
   soyle(satirlar) { for (const s of satirlar) this.kuyruk.push(s.bekle ? { bekle: s.bekle } : { kim: s[0], metin: s[1] }); },
   sure(s) { return 70 + Math.round(s.metin.length * 2.6); },
   bos() { return !this.aktif && !this.kuyruk.length; },
+  /* sahnede oyuncu beklerken telsiz satırı tuşla ilerler (S-27); en az 'enAz' kare görünür ki art arda basış satır yutmasın. Yürürken çalan telsize dokunulmaz. */
+  gec(enAz = 14) { if (!this.aktif || this.aktif.t < enAz) return false; this.aktif = null; this.sonT = this.t; return true; },
   update(D) {
     this.t++;
     if (this.aktif) {

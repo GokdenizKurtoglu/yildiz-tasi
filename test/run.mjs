@@ -81,7 +81,9 @@ const SUITES = {
   derin: { ad: 'Derinlik turu: karşılama, kıl payı, tepkiler, silahlar, düşmanlar, görevler, kararlar, ilişkiler', file: 'derinlik', run: `derinlikTests()`, check: allTrue },
   his: { ad: 'HİS TURU 1: menzil, muhafız, can ve iyileşme, kahraman tarzları, denemeler', file: 'his', run: `hisTests()`, check: allTrue },
   klavye: { ad: 'Gerçek klavye olayları (CDP keydown/keyup → KEYMAP → eylem → oyun)', cdp: () => klavyeTesti(), check: allTrue },
-  oynanis: { ad: 'Baştan sona oynanış: önsözden köye dönüşe (gerçek tuşla konuşma, seçim, dövüş, etkileşim; geçişler erişim aramasıyla doğrulanır)', cdp: () => oynanisTesti(), check: allTrue },
+  oynanis1: { ad: 'Oynanış 1. perde, ilk parça: önsözden Fener Kulübesi\'ne (gerçek tuşla konuşma, seçim, dövüş, etkileşim; geçişler erişim aramasıyla doğrulanır)', cdp: () => oynanisTesti(1), check: allTrue },
+  oynanis2: { ad: 'Oynanış 1. perde, ikinci parça: Sisli Koru\'dan Ninni Ana\'ya (ara kayıttan)', cdp: () => oynanisTesti(2), check: allTrue },
+  oynanis3: { ad: 'Oynanış 1. perde, üçüncü parça: kestirmeden perde sonuna (ara kayıttan)', cdp: () => oynanisTesti(3), check: allTrue },
   sim: {
     ad: 'Bot (bilgi amaçlı; bulmaca ve boss çözmez)', info: true,
     run: `(Game.instant = true, Game.trans = null, simAll())`,
@@ -102,7 +104,7 @@ const SUITES = {
     check: r => {
       if (!r || typeof r !== 'object') return { ok: false, note: String(r) };
       const worst = Math.max(...Object.values(r).map(v => v.p95));
-      return { ok: true, note: Object.entries(r).map(([k, v]) => `${k} ort ${v.ort} p95 ${v.p95}`).join(' · ') + ` (bütçe 16.7; en kötü p95 ${worst})` };
+      return { ok: worst < 16.7, note: Object.entries(r).map(([k, v]) => `${k} ort ${v.ort} p95 ${v.p95}`).join(' · ') + ` (bütçe 16.7; en kötü p95 ${worst})` };
     },
   },
 };
@@ -123,21 +125,28 @@ const bas = code => tus('rawKeyDown', code), birak = code => tus('keyUp', code);
    - Odalar arası geçiş: önce erişim araması (test/dunya.js > dunyaErisim; liderin gerçek zıplama yörüngeleri) o anki kapılar ve eşyalarla
      hedefe yol olduğunu doğrular, sonra lider oraya konur. Düz yollar (meydan, bahçe → kenar, bahçe → sokak) gerçek ok tuşlarıyla yürünür.
    - Can her karede dolu tutulur (bu test akışı sınar; dövüş dengesi his/savaş takımlarında). */
-async function oynanisTesti() {
-  const R = {}, yollar = [];
+/* Bağımsız parçalar, aynı anda koşar: 1 = önsöz..Fener Kulübesi (adım 1-6), 2 = Sisli Koru..Ninni Ana (7-9), 3 = kestirme..perde sonu (10-12).
+   Her parça bir öncekinin bitirdiği kayıttan başlar (test/veri/oynanis_N.json); N. parça kendi bitirdiği kaydın o dosyayla aynı olduğunu denetler
+   (bayat ara kayıt testi geçiremez). Yenilemek için sırayla: YT_ARA_YAZ=1 node test/run.mjs oynanis1 (sonra oynanis2) */
+const ARA = n => ROOT + `/test/veri/oynanis_${n}.json`;
+const araOzet = d => { const w = d.save.world, h = d.save.hikaye; return JSON.stringify({ oda: d.oda, esya: Object.keys(w.esya).filter(k => w.esya[k]).sort(), gates: Object.keys(w.gates).filter(k => w.gates[k]).sort(), gorulen: Object.keys(w.state.gorulen || {}).filter(k => !k.startsWith('ip_')).sort(),
+  secim: Object.keys(h.olay).filter(k => k.startsWith('secim:')).sort().map(k => k + '=' + h.olay[k].deger), dize: ['pitircik_gordu', 'pitircik_soz'].map(k => !!h.olay[k]) }); };
+async function oynanisTesti(yari) {
+  const sure = {}, t00 = Date.now(), R = new Proxy({}, { set(o, k, v) { sure[k] = +((Date.now() - t00) / 1000).toFixed(1); o[k] = v; return true; } }), yollar = [];     // sure: her ölçütün bittiği saniye (günlüğe)
   const tusla = async (code, ms = 45) => { await bas(code); await sleep(ms); await birak(code); await sleep(35); };
   await cmd('Page.bringToFront'); await ev(`(window.focus(), Input.clear(), 1)`);
   await ev(`(() => { Game.instant = false; Game.trans = null; Game.save.world = Dunya.yeniDurum(); delete Game.save.hikaye; for (const k of ['fate', 'fac', 'rupt', 'shards']) delete Game.save[k];
     Dunya.baslat(); window.__canTut = setInterval(() => { if (Dunya.p && !Dunya.p.olu) Dunya.p.can = Dunya.p.canMax; }, 30); return 1; })()`);
-  const durum = () => ev(`({ y: !!Dunya.yazi, s: Secenek.aktif ? Secenek.aktif.L.map(x => x.metin) : null, sec: Secenek.aktif ? Secenek.aktif.sec : -1, a: !!Sahne.aktif, oda: Dunya.aktif.id })`);
+  const durum = () => ev(`({ y: !!Dunya.yazi, m: Dunya.yazi ? Dunya.yazi.metin : Sahne.aktif ? JSON.stringify(Sahne.aktif).slice(0, 90) : '', s: Secenek.aktif ? Secenek.aktif.L.map(x => x.metin) : null, sec: Secenek.aktif ? Secenek.aktif.sec : -1, a: !!Sahne.aktif, t: !!(Sahne.aktif && Sahne.aktif.telsizBekle && Telsiz.aktif), oda: Dunya.aktif.id })`);
+  let telsizTus = 0;
   // konuşmayı ilerlet; seçimde 'sec' (metin başı listesi, sırayla) ya da ilk seçenek
   const ilerle = async (sec = [], sinir = 400) => {
     for (let i = 0; i < sinir; i++) {
-      const d = await durum();
+      const d = await durum(); if (process.env.YT_IZ) yollar.push(`\n${((Date.now() - t00) / 1000).toFixed(1)} ${JSON.stringify(d).slice(0, 160)}`);
       if (d.s) { const hedef = sec.length ? sec.shift() : null; let j = hedef ? d.s.findIndex(m => m.startsWith(hedef)) : 0; if (j < 0) j = 0;
         for (let k = d.sec; k < j; k++) await tusla('ArrowDown'); for (let k = d.sec; k > j; k--) await tusla('ArrowUp'); await sleep(200); await tusla('Enter'); continue; }
       if (d.y) { await tusla('Enter'); continue; }
-      if (d.a) { await sleep(120); continue; }
+      if (d.a) { if (d.t) { await tusla('Enter'); telsizTus++; } else await sleep(120); continue; }
       return true;
     }
     return false;
@@ -155,11 +164,13 @@ async function oynanisTesti() {
   const yuru = async (code, kosul, ms = 6000) => { await bas(code); const t0 = Date.now(); let ok = false; while (Date.now() - t0 < ms) { if (await ev(kosul)) { ok = true; break; } await sleep(60); } await birak(code); return ok; };
   // yakındaki saldırgan düşmanla gerçek tuşla dövüş (yönel, yaklaş, X); sersemleyen sisli saldırmaz, bırakılır
   const dovus = async () => {
+    let son = null, bos = 0;                                    // 12 tur boyunca ne yaklaşan ne canı azalan düşman (tavandaki örümcek gibi) bırakılır
     for (let i = 0; i < 80; i++) {
       const h = await ev(`(() => { const o = Dunya.aktif, m = Savas.oyuncuMerkez(Dunya); let en = null, eu = 160;
         for (const v of Dunya.varliklar) if (v instanceof Dusman && v.canli && v.R === o && !['sersem', 'teslim', 'gizli', 'bekle'].includes(v.durum)) { const u = v.uzaklik(Dunya); if (u < eu) { eu = u; en = v; } }
-        return en ? { dx: en.merkez().gx - m.gx, u: eu } : null; })()`);
+        return en ? { dx: en.merkez().gx - m.gx, u: eu, id: en.id, can: en.can } : null; })()`);
       if (!h) return true;
+      if (son && son.id === h.id && h.can >= son.can && h.u > son.u - 4) { if (++bos >= 12) return false; } else { bos = 0; son = { id: h.id, can: h.can, u: son && son.id === h.id ? Math.min(son.u, h.u) : h.u }; }
       const yon = h.dx > 0 ? 'ArrowRight' : 'ArrowLeft';
       if (Math.abs(h.dx) > 30) { await bas(yon); await sleep(90); await birak(yon); } else { await tusla(yon, 20); await tusla('KeyX', 40); await sleep(80); }
       await ilerle();
@@ -179,6 +190,19 @@ async function oynanisTesti() {
     return false;
   };
   try {
+    const araBitir = async n => {
+      const son1 = JSON.parse(await ev(`JSON.stringify({ oda: Dunya.aktif.id, x: Dunya.p.x, y: Dunya.p.y, save: Game.save })`));
+      if (process.env.YT_ARA_YAZ) { mkdirSync(dirname(ARA(n)), { recursive: true }); writeFileSync(ARA(n), JSON.stringify(son1)); }
+      const yeni = araOzet(son1), eski = existsSync(ARA(n)) ? araOzet(JSON.parse(readFileSync(ARA(n), 'utf8'))) : '';
+      R.ara_kayit_guncel = yeni === eski; if (yeni !== eski) yollar.push(`\nARA KAYIT FARKI\n yeni ${yeni}\n eski ${eski}\n`);
+    };
+    if (yari > 1) {
+      const ara = JSON.parse(readFileSync(ARA(yari - 1), 'utf8'));
+      await ev(`(() => { const A = ${JSON.stringify(ara)}; Object.assign(Game.save, A.save); Dunya.baslat(); Sahne.sifirla(); Secenek.sifirla(); Dunya.yazi = null; Dunya.kuyruk = [];
+        const o = Dunya.odalar[A.oda]; Dunya.yerlestir(o, A.x, A.y); Dunya.odayaGir(o); return 1; })()`); await sleep(400); await ilerle();
+      R.ara_kayit_acildi = await ev(`Dunya.aktif.id === ${JSON.stringify(ara.oda)} && Game.save.world.esya.fener === true`);
+    }
+    if (yari === 1) {
     // 1) önsöz: lider seçimi (kilitli seçenekler atlanır), kule, tören
     R.onsoz = await ilerle(['Göko.']) && await ev(`Anlati.kosul('secim:lider=goko') && Dunya.d.state.gorulen.onsoz === true`);
     R.kule = await git('koy_kule', 18, 32) && await git('koy_kule', 9, 5) && (await sleep(300), await ilerle()) && await ev(`Dunya.d.state.gorulen.kule === true`);
@@ -202,6 +226,9 @@ async function oynanisTesti() {
     R.fener = await git('kayin_dal', 20, 11) && (await sleep(200), await ilerle()) && await ev(`Game.save.world.esya.fener === true`);
     if (R.fener) { await git('kayin_dal', 40, 11); await bas('KeyA'); await sleep(300); await tusla('ArrowUp'); await birak('KeyA'); await ilerle(); }
     R.dize2_fenerle = await ev(`!!Dilim.dize()[2]`);
+    await araBitir(1);
+    }
+    if (yari === 2) {
     // 7) Sisli Koru: dize ve Doğan'ın enkazı
     R.dize3 = await etkiles('sisli_koru', 37, 10, /kazıntı/) && await ev(`!!Dilim.dize()[3]`);
     R.enkaz = await git('sisli_koru', 39, 10) && (await sleep(300), await ilerle()) && await ev(`Anlati.oldu('dogan_enkaz')`);
@@ -211,6 +238,10 @@ async function oynanisTesti() {
     R.esik = await etkiles('ninni_esik', 12, 12, /kazıntı/) && await ev(`Dilim.dizeSay() === 4`);
     R.ninni = await etkiles('ninni_yuva', 20, 12, /Ninni/, ['Ninniyi söyle.']) && (await sleep(1500), await ilerle())
       && await ev(`Anlati.kosul('secim:ninni=uyut') && Anlati.oldu('merve_bulundu') && Dunya.kapiAcik('ninni_yuva_R')`);
+    R.sahne_telsizi_tusla_ilerler = telsizTus > 0 && sure.mete_duvar - sure.enkaz < 30;      // S-27: ara sahnedeki telsiz oyuncuyu bekletmez
+    await araBitir(2);
+    }
+    if (yari === 3) {
     // 10) kestirme: Kök Yolu, kuyunun kolu, köy
     R.kestirme = await etkiles('kok_yolu', 9, 2, /kolu/) && await ev(`Dunya.kapiAcik('kok_yolu_D')`) && await git('koy_bahce', 4, 10) && await ilerle()
       && await ev(`Dunya.d.state.gorulen.donus === true`);
@@ -220,11 +251,12 @@ async function oynanisTesti() {
     R.sonda_her_yer_erisilir = await ev(`(() => { const p = Dunya.p, o = Dunya.aktif, d = Game.save.world, k = { kenar_tepe_C: true, kamp_V: true, mum_sofrasi_T: true }; for (const g in d.gates) if (d.gates[g]) k[g] = true;
       const S = dunyaErisim({ bas: [o.x + Math.floor((p.x + 5) / TS), o.y + Math.floor((p.y + p.h + 1) / TS)], kapilar: k, fener: true });
       const yok = Object.values(Dunya.odalar).filter(r => !r.gizli && !r.magara && !r.fener && !(S.odaDugum[r.id] > 0)).map(r => r.id); return yok.length ? yok.join() : true; })()`) === true;
+    }
   } catch (e) { R.istisna = e.message; }
   const son = await ev(`JSON.stringify({ oda: Dunya.aktif.id, x: Dunya.p.x | 0, y: Dunya.p.y | 0, yazi: Dunya.yazi && Dunya.yazi.metin, sahne: !!Sahne.aktif, sec: Secenek.aktif && Secenek.aktif.L.map(x => x.metin), kenar1: Dunya.d.state.dusman.kenar_1, merhamet: Dunya.merhametIstem && Dunya.merhametIstem.id })`);
-  writeFileSync(OUT + '/oynanis_gunluk.txt', 'Geçişler: ' + yollar.join(' ') + '\nSon durum: ' + son + '\n' + JSON.stringify(R, null, 1));
+  writeFileSync(OUT + `/oynanis${yari}_gunluk.txt`, 'Geçişler: ' + yollar.join(' ') + '\nSon durum: ' + son + '\n' + JSON.stringify(R, null, 1) + '\nSüre (sn): ' + JSON.stringify(sure));
   await ev(`(clearInterval(window.__canTut), Input.clear(), 1)`);
-  R.gecisler_dogrulandi = yollar.every(x => x.endsWith(':true')) || (R['yol_yok_' + yollar.filter(x => !x.endsWith(':true')).join('_')] = true, false);
+  R.gecisler_dogrulandi = yollar.filter(x => !x.startsWith('\n')).every(x => x.endsWith(':true')) || (R['yol_yok_' + yollar.filter(x => !x.startsWith('\n') && !x.endsWith(':true')).join('_')] = true, false);
   return R;
 }
 async function klavyeTesti() {
@@ -309,10 +341,10 @@ function statikTarama() {
   R.kodda_yasak_sozcuk_yok = dosyalar.every(f => !yasak.test(kod(f)));
   return R;
 }
-const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'derin', 'saglam', 'boss', 'kirsim', 'klavye', 'oynanis', 'fps', 'shots'];
+const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'derin', 'saglam', 'boss', 'kirsim', 'klavye', 'oynanis1', 'oynanis2', 'oynanis3', 'fps', 'shots'];
 /* argümansız koşu: birbirinden bağımsız takımlar ayrı süreç, ayrı tarayıcı, ayrı port ve çıktı klasöründe aynı anda koşar; sonuç tek raporda birleşir.
    Bütün takımlar aynen koşar. Tek süreçte sırayla koşmak için: node test/run.mjs sirali */
-const GRUPLAR = [['oynanis'], ['fps'], ['dunya', 'klavye'], ['shots'], DEFAULT.filter(k => !['oynanis', 'fps', 'dunya', 'klavye', 'shots'].includes(k))];
+const GRUPLAR = [['oynanis1'], ['oynanis2'], ['oynanis3'], ['fps'], ['dunya', 'klavye'], ['shots'], DEFAULT.filter(k => !['oynanis1', 'oynanis2', 'oynanis3', 'fps', 'dunya', 'klavye', 'shots'].includes(k))];
 if (process.argv.length <= 2) {
   const t0 = Date.now(); mkdirSync(OUT, { recursive: true });
   const L = await Promise.all(GRUPLAR.map((g, i) => new Promise(coz => {

@@ -542,6 +542,7 @@ const Dunya = {
       this.yavas--; this.yavasSay = ((this.yavasSay || 0) + 1) % (UI.opts.agirCekim === 1 ? 2 : HIS_AYAR.kilPayi.yavasOran);
       if (this.yavasSay) { this.parcalar(); if (Input.tap('vur')) this.p.saldirTampon = this.p.H.saldirTampon; return; }
     }
+    if (Sahne.aktif && Sahne.aktif.telsizBekle && Input.tap('ok', 'jump', 'attack')) Telsiz.gec();      // ara sahnede telsiz de konuşma gibi ilerletilir
     this.adim();
     if (typeof Ses === 'object' && Ses.tick) Ses.tick(this);           // ortam sesi ve temalar (Phase 5.1)
   },
