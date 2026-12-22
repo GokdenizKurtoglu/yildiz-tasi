@@ -17,7 +17,7 @@ Kullanıcının cevapları: T-1 G. kalır · T-4 etkiler 6. bölüme göre ağı
 | 2b | Ağırlığa göre düşman tepkileri (irkilme, savrulma, havaya kalkma, duvara çarpıp sersemleme, dikene/boşluğa itilme), havada süren kombo | bitti |
 | 2c | Katmanlı vuruş sesi (silah × yüzey: zırh, ahşap, beden, sis); silah başına kısa Bitir animasyonu (vahşetsiz) | bitti |
 | 2d | Çevreyle savaş: barut fıçısı, düşen kütük, kopan halat (en az üç); kalabalıkta sıra ve roller (saldıran, kuşatan, bekleyen) | bitti |
-| 3a | Ana silah altyapısı: Göko'nun silah yuvası, kayıt feneri menüsünde değiştirme, kayıt göçü; her silahın dizisi/şarjı/hava vuruşu/sesi/izi | |
+| 3a | Ana silah altyapısı: Göko'nun silah yuvası, kayıt feneri menüsünde değiştirme, kayıt göçü; her silahın dizisi/şarjı/hava vuruşu/sesi/izi | bitti (beş silah, çatal hamleleri ve kapma tablosu dahil; yerleştirme 3b) |
 | 3b | Dört yeni kalıcı ana silah (Orman 2, Mağara 2 — mağaradakiler 8. bölümde yerleşir), çatallı yükseltme (her silahta iki yön), geçici silahların çoğalması | |
 | 4 | Orman düşmanları: Ağ Örümceği, Aç Tilkiler, Mantar Ana, mini boss Sisli Ayı; türler arası etkileşim; isteğe bağlı ödüllü dövüş odası | |
 | 5a | Görev verisine ödül alanı, ödül ekranı ve Defter; açılan sandıklar (elle yerleştirilmiş içerik); dükkân eşyaları; Pıtırcık'ın düdüğüne işlev | |
@@ -42,6 +42,9 @@ Her satır: karar · neden · geri alma yolu.
 - **D-10** Bitir artık anında değil: silah başına kısa hareket (pala yatay, balta ve balyoz tepeden, hançer çift, arbalet nişan); düşman hareketin etkin karesinde, kan yerine sis/kıvılcımla düşer. · `SALDIRI.bitir_*`, `Savas.bitirVurus`.
 - **D-11** Çevreyle savaş (yeni `js/dunya/cevre.js`): barut fıçısı (Oduncu Kampı, Koru Derinliği; vurulunca fitil, patlama alanı oyuncuyu da yakar, kalkanı söker, zincirleme), asılı kütük (Kütük Deposu; halata vurulunca düşer, ezer), kopan halat (Oduncu Yamacı; sarkan kütük devriye yolunu süpürür). Kullanılan nesne fener/ölüm sıfırlamasında geri gelir. · oda verisinde `cevre`.
 - **D-12** Kalabalık: aynı odada aynı anda en çok 2 düşman saldırır (bilet). Bileti olmayan rolüne göre yer tutar: oduncu önde kuşatır, pusucu arkaya dolanır, muhafız yakında yolu keser. · `his_ayar.js > KALABALIK`.
+- **D-13** **Büyük karar (GDD 5.2 değişti):** Göko'nun ana silahı değiştirilebilir; Eftu, Mete, Eşref imza silahında kalır. Beş ana silah: Pervane Palası (orta, hava), Muhafız Mızrağı (uzun; dibini vurmaz), Ustanın Baltası (ağır; kalkan ve sarmaşık), Madenci Kazması (hızlı; kristal), Kırma Çifte (barutlu; iki atım + dolum, dolumda dipçik, havada aşağı ateş kaldırır). Her birinin dizisi, şarjı, hava/yukarı/aşağı vuruşu, sesi, izi ve Bitir'i ayrı. Kayıt feneri menüsünde X ile değiştirilir. Kayıt sürümü world v3 (göç: eski kayıtta yalnız pala). Geri alma: `world.silah = 'pala'` ve `Silah.etkin` null döndürürse eski davranış. · `js/dunya/silah.js`, `SALDIRI` (his_ayar.js).
+- **D-14** Çatallı yükseltme öne alındı (ROADMAP 7.1): her silahta iki yön ve yeni hamle (Pala: Kartal şok dalgası / Girdap · Mızrak: Saplama / Siper · Balta: Fırlat / Kök Sökücü · Kazma: Kıvılcım / Tırmanış · Çifte: Saçma / Tek Kurşun, uzak şalteri vurur). Hak kazanılınca fenerde V ile seçilir; öbürü o oyunda kapanır. · `SILAH.*.catal`, `Silah.catalSec`.
+- **D-15** Uzun silahlarda itme yönü vuruş kutusunun değil oyuncunun merkezine göre (mızrağın ucu düşmanı yanlış yöne itiyordu).
 - **D-4** Ara sahnede aktör olarak çizilen kişinin NPC kopyası çizilmez (Pıtırcık iki kez görünüyordu). · `Dunya.kisiCiz`.
 
 ## OTOMATİK ÇALIŞMA RAPORU (Phase 5.1 tamamlama; 2026-12-22, ikinci tur)

@@ -74,6 +74,7 @@ class Dusman {
     this.t++; this.dt++; this.anim++;
     if (this.parla > 0) this.parla--;
     if (this.karsiT > 0) this.karsiT--;
+    if (this.saplaT > 0) { this.saplaT--; if (this.saplaT === 29 && this.R.solid(Math.floor((this.x + (this.itme > 0 ? this.w + 2 : -2)) / TS), Math.floor((this.y + 10) / TS))) this.duvaraCarp(D); }
     const T = this.T, S = T.saldiri, p = D.p, { gx } = this.merkez(), o = Savas.oyuncuMerkez(D), dx = o.gx - gx, R = this.R;
     let hedefVx = 0;
     switch (this.durum) {
@@ -195,6 +196,7 @@ class Dusman {
     const A = TEPKI.duvar, m = this.merkez(); this.savrulT = 0; this.itme = 0; this.can -= A.hasar; this.parla = 6;
     D.ses('tok'); D.ses('denge'); D.sarsinti = Math.max(D.sarsinti, 6); D.patla(m.gx + this.face * -6, m.gy, 12, [PAL.tas[1], PAL.kemik[0], PAL.kabuk[3]], 2);
     if (this.can <= 0) { this.ol(D, 'bitir'); return; }
+    if (this.saplaT > 0) { this.saplaT = 0; this.tuzaga(D, 170); D.ses('kirildi'); return; }        // Mızrak/Saplama: duvara çivilenir
     this.durumAyarla('sendele'); this.dt = 60 - A.sersem;
   }
   dikeneDus(D) {

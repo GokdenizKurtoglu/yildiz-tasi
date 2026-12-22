@@ -71,12 +71,51 @@ const SALDIRI = {
   hava:     { poz: 'havaKesik', haz: 2, akt: 8, top: 6, hasar: 1, denge: 1, durak: 3, kutu: [-26, 34, -18, 34], itme: 1.6, adim: 0, ses: 'pala', sars: 2, hava: true, agirlik: 'hafif' },
   pike:     { poz: 'pike',      haz: 4, akt: 40, top: 6, hasar: 1, denge: 2, durak: 3, kutu: [-9, 15, 20, 46], itme: 0.8, adim: 0, ses: 'pala', sars: 3, hava: true, pike: true, agirlik: 'orta' },
   agir:     { poz: 'agir',      haz: 3, akt: 6, top: 18, hasar: 3, denge: 5, durak: 6, kutu: [-6, 56, -16, 30], itme: 3.6, adim: 2.2, ses: 'agir', sars: 8, gardKir: 9, agirlik: 'agir' },
-  balta:    { poz: 'agir',      haz: 9, akt: 5, top: 16, hasar: 3, denge: 4, durak: 5, kutu: [-4, 40, -10, 28], itme: 2.8, adim: 1.4, ses: 'agir', sars: 6, silah: 'balta', gardKir: 2, agirlik: 'orta' },
+  balta:    { poz: 'agir',      haz: 9, akt: 5, top: 16, hasar: 3, denge: 4, durak: 5, kutu: [-4, 40, -10, 28], itme: 2.8, adim: 1.4, ses: 'agir', sars: 6, silah: 'balta', gardKir: 2, kapma: true, sarmasik: true, agirlik: 'orta' },
+  // Göko'nun ana silahları (derinlik turu 3; tanımlar js/dunya/silah.js). Mızrak: uzun ve ince, ucu yakını vurmaz (kutu 14 px'ten başlar).
+  mizrak1:     { poz: 'durt',      haz: 5, akt: 4, top: 10, hasar: 1, denge: 1, durak: 3, kutu: [14, 66, 4, 14], itme: 1.6, adim: 0.6, ses: 'mizrak', sars: 2, agirlik: 'hafif', silah: 'mizrak' },
+  mizrak2:     { poz: 'durt',      haz: 3, akt: 4, top: 10, hasar: 1, denge: 1, durak: 3, kutu: [14, 66, 4, 14], itme: 1.6, adim: 0.8, ses: 'mizrak', sars: 2, agirlik: 'hafif', silah: 'mizrak' },
+  mizrak3:     { poz: 'saldir',    haz: 7, akt: 6, top: 16, hasar: 2, denge: 3, durak: 5, kutu: [-4, 56, -16, 30], itme: 3.0, adim: 1.4, ses: 'mizrak', sars: 5, agirlik: 'orta', silah: 'mizrak', gardKir: 2 },
+  mizrakSarj:  { poz: 'durt',      haz: 4, akt: 10, top: 18, hasar: 3, denge: 5, durak: 6, kutu: [4, 62, 2, 16], itme: 3.4, adim: 4.2, ses: 'mizrak', sars: 6, agirlik: 'orta', silah: 'mizrak', gardKir: 4 },
+  mizrakHava:  { poz: 'durtA',     haz: 3, akt: 7, top: 8, hasar: 1, denge: 2, durak: 3, kutu: [6, 52, 4, 40], itme: 1.8, adim: 0, ses: 'mizrak', sars: 2, agirlik: 'orta', silah: 'mizrak', hava: true, capraz: true },
+  mizrakYukari:{ poz: 'saldirY',   haz: 4, akt: 5, top: 10, hasar: 1, denge: 2, durak: 3, kutu: [-8, 16, -66, 0], itme: 1.0, adim: 0, ses: 'mizrak', sars: 2, agirlik: 'kaldir', silah: 'mizrak' },
+  // Balta: ağır ve yavaş; gardı ve kalkanı söker, kalın sarmaşığı keser
+  balta1:      { poz: 'agir',      haz: 9, akt: 5, top: 16, hasar: 3, denge: 4, durak: 5, kutu: [-4, 44, -12, 30], itme: 2.8, adim: 1.4, ses: 'balta', sars: 6, agirlik: 'orta', silah: 'balta', gardKir: 2, sarmasik: true },
+  balta2:      { poz: 'agir',      haz: 7, akt: 5, top: 18, hasar: 3, denge: 4, durak: 5, kutu: [-4, 44, -12, 30], itme: 3.4, adim: 1.6, ses: 'balta', sars: 7, agirlik: 'agir', silah: 'balta', gardKir: 3, sarmasik: true, ters: true },
+  baltaSarj:   { poz: 'agir',      haz: 6, akt: 6, top: 22, hasar: 5, denge: 8, durak: 8, kutu: [-6, 50, -20, 32], itme: 3.8, adim: 1.8, ses: 'balta', sars: 10, agirlik: 'agir', silah: 'balta', kalkanKir: true, sarmasik: true, dalga: true },
+  baltaHava:   { poz: 'pike',      haz: 6, akt: 40, top: 8, hasar: 3, denge: 5, durak: 6, kutu: [-10, 18, 16, 46], itme: 1.2, adim: 0, ses: 'balta', sars: 6, agirlik: 'agir', silah: 'balta', hava: true, pike: true },
+  baltaYukari: { poz: 'saldirY',   haz: 7, akt: 5, top: 14, hasar: 2, denge: 3, durak: 4, kutu: [-14, 26, -42, 6], itme: 1.0, adim: 0, ses: 'balta', sars: 4, agirlik: 'kaldir', silah: 'balta' },
+  baltaFirlat: { poz: 'firlat',    haz: 8, akt: 2, top: 12, hasar: 0, denge: 0, durak: 0, kutu: null, itme: 0, adim: 0, ses: 'firlat', sars: 2, silah: 'yok', mermi: 'balta' },
+  // Kazma: hızlı ve kısa, dört vuruşluk dizi; dördüncüsü kristali kırar
+  kazma1:      { poz: 'saldir',    haz: 2, akt: 3, top: 6, hasar: 1, denge: 1, durak: 2, kutu: [-2, 32, -6, 24], itme: 1.0, adim: 0.8, ses: 'kazma', sars: 1, agirlik: 'hafif', silah: 'kazma' },
+  kazma2:      { poz: 'saldir',    haz: 2, akt: 3, top: 6, hasar: 1, denge: 1, durak: 2, kutu: [-2, 32, -6, 24], itme: 1.0, adim: 0.8, ses: 'kazma', sars: 1, agirlik: 'hafif', silah: 'kazma', ters: true },
+  kazma3:      { poz: 'saldir',    haz: 2, akt: 3, top: 6, hasar: 1, denge: 1, durak: 2, kutu: [-2, 32, -6, 24], itme: 1.0, adim: 0.8, ses: 'kazma', sars: 1, agirlik: 'hafif', silah: 'kazma' },
+  kazma4:      { poz: 'agir',      haz: 3, akt: 4, top: 12, hasar: 2, denge: 2, durak: 4, kutu: [-4, 36, -8, 28], itme: 2.4, adim: 1.4, ses: 'kazma', sars: 3, agirlik: 'orta', silah: 'kazma', kristalKir: true },
+  kazmaSarj:   { poz: 'saldir',    haz: 3, akt: 18, top: 12, hasar: 1, denge: 2, durak: 2, kutu: [-2, 32, -8, 26], itme: 0.8, adim: 0.4, ses: 'kazma', sars: 2, agirlik: 'hafif', silah: 'kazma', coklu: 6, kristalKir: true },
+  kazmaHava:   { poz: 'havaKesik', haz: 1, akt: 6, top: 4, hasar: 1, denge: 1, durak: 2, kutu: [-20, 28, -14, 30], itme: 1.2, adim: 0, ses: 'kazma', sars: 1, agirlik: 'hafif', silah: 'kazma', hava: true },
+  kazmaYukari: { poz: 'saldirY',   haz: 2, akt: 4, top: 6, hasar: 1, denge: 1, durak: 2, kutu: [-12, 20, -36, 4], itme: 0.8, adim: 0, ses: 'kazma', sars: 1, agirlik: 'kaldir', silah: 'kazma' },
+  // Çifte: iki atım, sonra dolum (dolumda X: dipçik). Atış anlık saçma konisidir (savas.js > cifteAt)
+  cifte1:      { poz: 'atis',      haz: 4, akt: 2, top: 12, hasar: 0, denge: 0, durak: 0, kutu: null, itme: 0, adim: 0, ses: 'cifte', sars: 6, silah: 'cifte', atis: { menzil: 92, koni: 0.32, hasar: 2, denge: 4, itme: 3.0 } },
+  cifte2:      { poz: 'atis',      haz: 3, akt: 2, top: 14, hasar: 0, denge: 0, durak: 0, kutu: null, itme: 0, adim: 0, ses: 'cifte', sars: 6, silah: 'cifte', atis: { menzil: 92, koni: 0.32, hasar: 2, denge: 4, itme: 3.0 } },
+  cifteSarj:   { poz: 'atis',      haz: 6, akt: 2, top: 22, hasar: 0, denge: 0, durak: 0, kutu: null, itme: 0, adim: 0, ses: 'cifte', sars: 12, silah: 'cifte', atis: { menzil: 76, koni: 0.45, hasar: 5, denge: 9, itme: 4.4, kalkanKir: true, iki: true } },
+  cifteHava:   { poz: 'atis',      haz: 2, akt: 2, top: 10, hasar: 0, denge: 0, durak: 0, kutu: null, itme: 0, adim: 0, ses: 'cifte', sars: 6, silah: 'cifte', hava: true, atis: { menzil: 70, koni: 0.4, hasar: 2, denge: 4, itme: 3.0, asagi: true } },
+  cifteYukari: { poz: 'atis',      haz: 4, akt: 2, top: 12, hasar: 0, denge: 0, durak: 0, kutu: null, itme: 0, adim: 0, ses: 'cifte', sars: 6, silah: 'cifte', atis: { menzil: 84, koni: 0.32, hasar: 2, denge: 4, itme: 2.0, yukari: true } },
+  dipcik:      { poz: 'saldir',    haz: 4, akt: 4, top: 12, hasar: 1, denge: 2, durak: 3, kutu: [-2, 28, -8, 24], itme: 2.2, adim: 0.8, ses: 'kazma', sars: 2, agirlik: 'orta', silah: 'cifte' },
+  // çatallı yükseltmelerin açtığı hamleler
+  girdap:      { poz: 'havaKesik', haz: 3, akt: 30, top: 8, hasar: 1, denge: 2, durak: 2, kutu: [-34, 40, -24, 40], itme: -1.2, adim: 0, ses: 'pala', sars: 3, agirlik: 'hafif', hava: true, coklu: 10 },
+  siper:       { poz: 'karsila',   haz: 2, akt: 999, top: 8, hasar: 0, denge: 0, durak: 0, kutu: null, itme: 0, adim: 0, ses: 'mizrak', sars: 0, silah: 'mizrak', siper: true },
+  // kapma silahları (geçici; KAPMA tablosu): muhafızın mızrağı, Tarikat meşalesi, madencinin kazması
+  kapmaMizrak: { poz: 'durt',   haz: 4, akt: 4, top: 10, hasar: 2, denge: 2, durak: 3, kutu: [12, 60, 4, 14], itme: 2.0, adim: 0.8, ses: 'mizrak', sars: 2, agirlik: 'orta', silah: 'mizrak', kapma: true },
+  mesale:      { poz: 'saldir', haz: 5, akt: 5, top: 12, hasar: 1, denge: 2, durak: 3, kutu: [-4, 34, -10, 26], itme: 1.6, adim: 1.0, ses: 'efsun_kor', sars: 2, agirlik: 'hafif', silah: 'mesale', kapma: true, yak: true },
+  kapmaKazma:  { poz: 'saldir', haz: 3, akt: 3, top: 8, hasar: 2, denge: 1, durak: 2, kutu: [-2, 32, -6, 24], itme: 1.2, adim: 0.8, ses: 'kazma', sars: 1, agirlik: 'hafif', silah: 'kazma', kapma: true, kristalKir: true },
   // Bitir hareketleri (derinlik turu 2c): her silahın kısa, vahşetsiz bitirişi; düşman etkin karenin başında düşer (savas.js > merhamet)
   bitir_pala:   { poz: 'agir',   haz: 10, akt: 4, top: 22, hasar: 0, denge: 0, durak: 12, kutu: null, itme: 0, adim: 1.6, ses: 'pala', sars: 6, bitirHareket: 'yatay' },
   bitir_balta:  { poz: 'agir',   haz: 14, akt: 4, top: 22, hasar: 0, denge: 0, durak: 12, kutu: null, itme: 0, adim: 0.6, ses: 'agir', sars: 9, silah: 'balta', bitirHareket: 'tepe' },
   bitir_hancer: { poz: 'saldir', haz: 6, akt: 6, top: 16, hasar: 0, denge: 0, durak: 9, kutu: null, itme: 0, adim: 2.4, ses: 'hancer', sars: 4, bitirHareket: 'cift' },
   bitir_balyoz: { poz: 'agir',   haz: 18, akt: 4, top: 26, hasar: 0, denge: 0, durak: 14, kutu: null, itme: 0, adim: 0.4, ses: 'agir', sars: 12, bitirHareket: 'tepe' },
+  bitir_mizrak: { poz: 'durt',  haz: 8, akt: 4, top: 20, hasar: 0, denge: 0, durak: 11, kutu: null, itme: 0, adim: 2.2, ses: 'mizrak', sars: 6, silah: 'mizrak', bitirHareket: 'yatay' },
+  bitir_kazma:  { poz: 'agir',  haz: 6, akt: 4, top: 16, hasar: 0, denge: 0, durak: 9, kutu: null, itme: 0, adim: 0.8, ses: 'kazma', sars: 5, silah: 'kazma', bitirHareket: 'cift' },
+  bitir_cifte:  { poz: 'atis',  haz: 10, akt: 2, top: 22, hasar: 0, denge: 0, durak: 12, kutu: null, itme: 0, adim: 0, ses: 'cifte', sars: 10, silah: 'cifte', bitirHareket: 'nisan' },
   bitir_arbalet:{ poz: 'atis',   haz: 12, akt: 2, top: 20, hasar: 0, denge: 0, durak: 10, kutu: null, itme: 0, adim: 0, ses: 'arbalet', sars: 5, bitirHareket: 'nisan' },
   // kısa bölüm kahramanları
   hancer:   { poz: 'saldir',    haz: 2, akt: 3, top: 5, hasar: 1, denge: 1, durak: 2, kutu: [-4, 30, -6, 26], itme: 1.0, adim: 0.8, ses: 'hancer', sars: 1, agirlik: 'hafif' },
@@ -86,6 +125,16 @@ const SALDIRI = {
   delici:   { poz: 'atis',      haz: 4, akt: 2, top: 20, hasar: 0, denge: 0, durak: 0, kutu: null, itme: 0, adim: 0, ses: 'arbalet', sars: 3, mermi: 'delici' },
 };
 const SARJ_SURE = 34;
+/* kapma silahları (GDD > 5.4; derinlik turu 3b): düşmandan ya da yerden kapılır, 'kalan' isabette kırılır, imza silahının yerine geçer.
+   balta: Sisli Oduncu · mizrak: teslim olan ya da kalkanı kırılan Saray Muhafızı · mesale: Tarikat mumlarının yanında (ağ ve sarmaşık yakar, ışık verir) · kazma: Kör Madenci (Mağara) */
+const KAPMA = {
+  balta:  { ad: 'Balta', saldiri: 'balta', kalan: 8 },
+  mizrak: { ad: 'Muhafız mızrağı', saldiri: 'kapmaMizrak', kalan: 6 },
+  mesale: { ad: 'Meşale', saldiri: 'mesale', kalan: 10, isik: 40 },
+  kazma:  { ad: 'Paslı kazma', saldiri: 'kapmaKazma', kalan: 10 },
+};
+/* silahın dizi penceresi (kare): kazma hızlı, balta ağır (Göko'nun komboPencere'si palanın değeri) */
+const DIZI_PENCERE = { pala: 14, mizrak: 14, balta: 18, kazma: 10, cifte: 12 };
 /* mermiler: hasar, denge, hız; delici kalkanı söker ve iki düşmanı deler */
 const MERMI = {
   civata: { hasar: 2, denge: 3, hiz: 6.5, omur: 90, itme: 2, agirlik: 'hafif' },

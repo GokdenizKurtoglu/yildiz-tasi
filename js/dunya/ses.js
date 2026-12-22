@@ -65,6 +65,10 @@ const Ses = {
       case 'oyuncu_hasar': this.gur(0.18, 0.2, 'lowpass', 1400, 200, 1); this.ton(150, 0.25, 'sawtooth', 0.05, -80); return true;
       case 'olum_oyuncu': this.ton(196, 0.9, 'triangle', 0.06, -120); this.gur(1.2, 0.05, 'lowpass', 600, 80, 1, 0.2); return true;
       case 'kac': this.gur(0.14, 0.07, 'bandpass', 1200, 2600, 1.5); return true;
+      case 'mizrak': this.gur(0.09, 0.08, 'bandpass', 2600, 4200, 3); this.ton(420, 0.05, 'triangle', 0.02, 200); return true;
+      case 'balta': this.gur(0.26, 0.12, 'bandpass', 700, 260, 1.4); this.ton(95, 0.24, 'triangle', 0.08, -40); return true;
+      case 'kazma': this.ton(2300 + Math.random() * 300, 0.05, 'square', 0.02, -600); this.gur(0.04, 0.06, 'highpass', 5000, 3500, 2); return true;
+      case 'cifte': this.gur(0.12, 0.42, 'lowpass', 2600, 400, 0.8); this.ton(52, 0.4, 'sine', 0.28, -20); this.gur(0.25, 0.12, 'highpass', 3000, 1200, 0.6, 0.02); this.gur(1.2, 0.05, 'lowpass', 600, 100, 0.7, 0.08); return true;
       case 'karsila_hazir': this.gur(0.08, 0.05, 'bandpass', 2400, 3600, 2); return true;
       case 'karsila': this.ton(1480, 0.5, 'triangle', 0.07, -30); this.ton(2220, 0.35, 'sine', 0.04, -20); this.gur(0.06, 0.2, 'highpass', 5000, 3000, 1); this.ton(70, 0.25, 'sine', 0.12, -20); return true;
       case 'kilpayi': this.gur(0.5, 0.08, 'bandpass', 3000, 400, 1.2); this.ton(220, 0.5, 'sine', 0.05, -120); return true;

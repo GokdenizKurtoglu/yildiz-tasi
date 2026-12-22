@@ -10,7 +10,7 @@
 const Figur = {
   W: 48, H: 44, OX: 15, OY: 4,
   KARE: { dur: 4, kos: 8, zipla: 2, dus: 2, in: 2, suz: 2, kac: 4, tutun: 2, tirman: 3, saldir: 4, saldirY: 4, havaKesik: 4, pike: 2,
-    sarj: 2, agir: 4, hasar: 2, olum: 4, atis: 3, firlat: 3, sendele: 2, otur: 2, karsila: 2 },
+    sarj: 2, agir: 4, hasar: 2, olum: 4, atis: 3, firlat: 3, sendele: 2, otur: 2, karsila: 2, durt: 4, durtA: 4 },
   TIP: {
     goko: { ad: 'Göko', silah: 'pala', gen: 0, boy: 0,
       ceket: [PAL.gece[1], PAL.gece[2], PAL.tas[0]], astar: PAL.kabuk[1], etek: 'uzun',
@@ -89,7 +89,7 @@ const Figur = {
     const T0 = this.TIP[tip] || this.TIP.goko, T = silah ? { ...T0, silah } : T0, S = this.iskelet(poz, kare, T);
     if (silah === 'yok') S.silah = null;
     if (silah === 'kalkansiz') { S.kalkanYok = true; S.silah = S.silah || { a: 100, l: 1 }; T.silah = T0.silah; }
-    else if (silah && !S.silah && poz !== 'firlat') S.silah = { a: poz === 'atis' ? 0 : ({ mizrak: -75, balta: 115 }[silah] ?? 100), l: 1 };
+    else if (silah && !S.silah && poz !== 'firlat') S.silah = { a: poz === 'atis' ? 0 : ({ mizrak: -75, balta: 115, kazma: 120, cifte: 60, mesale: -60 }[silah] ?? 100), l: 1 };
     if (!silah && !S.silah && (T.silah === 'mizrak' || T.silah === 'balta') && poz !== 'olum') S.silah = { a: T.silah === 'mizrak' ? -75 : 115, l: 1 };
     return (this._c[key] = this.ciz(T, S, tip));
   },
@@ -256,6 +256,14 @@ const Figur = {
         kol('o', E[0], E[1]); kol('a', [7, 17], [8, 21]);
         break;
       }
+      case 'durt': case 'durtA': {         // mızrak dürtüşü: geri çek, uzan (iki kare), toparlan; durtA aşağı çapraz (havada)
+        const A = poz === 'durtA' ? 32 : 0, uz = [0, 1, 1, 0.4][k];
+        S.lean = [-1, 2, 2, 0][k]; S.atki = 2 + k % 2; S.etek = k === 1 ? 2 : 0;
+        S.bacak = k === 0 ? [[[6, 29], [4, 35]], [[12, 29], [13, 35]]] : [[[5, 29], [1, 35]], [[14, 28], [17, 35]]];
+        kol('o', [11 + uz * 3, 16], [12 + uz * 6, 16 + (A ? 3 * uz : 0)]); kol('a', [7, 17], [9 + uz * 4, 17]);
+        silah(A, 1);
+        break;
+      }
       case 'karsila': {                   // karşılama: alçak duruş, kılıç önde dik; k=1 savuşturma sonrası geri tepme
         S.by = 2; S.lean = k ? -2 : 1; S.atki = 2 + k; S.etek = 1;
         S.bacak = [[[5, 29], [2, 35]], [[13, 29], [15, 35]]];
@@ -414,6 +422,16 @@ const Figur = {
     } else if (tur === 'mizrak') {
       cizgi(ex - ca * 8, ey - sa * 8, ex + ca * 16, ey + sa * 16, PAL.kabuk[3]);
       for (let i = 16; i <= 20; i++) s(ex + ca * i, ey + sa * i, i > 18 ? PAL.kemik[0] : PAL.tas[1]);
+    } else if (tur === 'kazma') {                  // madenci kazması: kısa sap, çift uçlu demir baş
+      cizgi(ex - ca * 2, ey - sa * 2, ex + ca * 9, ey + sa * 9, PAL.kabuk[3]);
+      const hx = ex + ca * 9, hy = ey + sa * 9, nx = -sa, ny = ca;
+      for (let i = -4; i <= 4; i++) s(hx + nx * i - ca * Math.abs(i) * 0.3, hy + ny * i - sa * Math.abs(i) * 0.3, Math.abs(i) > 3 ? PAL.kemik[0] : PAL.tas[1]);
+    } else if (tur === 'cifte') {                  // kırma çifte: iki namlu, ahşap dipçik
+      cizgi(ex - ca * 4, ey - sa * 4, ex, ey, PAL.kabuk[3], 2); const nx = -sa, ny = ca;
+      cizgi(ex, ey, ex + ca * 11, ey + sa * 11, PAL.tas[0]); cizgi(ex + nx, ey + ny, ex + ca * 11 + nx, ey + sa * 11 + ny, PAL.tas[1]); s(ex + ca * 11, ey + sa * 11, PAL.gece[0]);
+    } else if (tur === 'mesale') {                 // meşale: sap, yağlı bez, titrek alev
+      cizgi(ex - ca * 2, ey - sa * 2, ex + ca * 8, ey + sa * 8, PAL.kabuk[2]); r(ex + ca * 8 - 1, ey + sa * 8 - 1, 3, 3, PAL.kabuk[1]);
+      s(ex + ca * 10, ey + sa * 10 - 1, PAL.kehribar[4]); s(ex + ca * 10, ey + sa * 10 - 2, PAL.kehribar[3]); s(ex + ca * 9 + 1, ey + sa * 9 - 3, PAL.tehlike[2]);
     } else if (tur === 'balta') {
       cizgi(ex - ca * 2, ey - sa * 2, ex + ca * 11, ey + sa * 11, PAL.kabuk[3]);
       const hx = ex + ca * 10, hy = ey + sa * 10, nx = -sa, ny = ca;

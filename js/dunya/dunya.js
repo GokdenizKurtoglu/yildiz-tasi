@@ -104,6 +104,13 @@ class Lider {
       if (this.hasarT <= 0) this.durum = 'normal';
       return;
     }
+    // Kazma/Tırmanış: duvara saplanmış; Z ile duvardan ters yöne zıplar, 120 karede ya da ↓ ile bırakır
+    if (this.durum === 'saplan') {
+      this.saplanT++; this.vx = 0; this.vy = 0; this.poz = 'tutun'; this.kare = 0; this.silah = 'kazma'; this.canDouble = true; this.havaKac = true;
+      if (this.jbuf) { this.jbuf = 0; this.face = -this.face; this.vx = this.face * 2.6; this.vy = -this.H.ziplama * 0.95; this.durum = 'normal'; D.ses && D.ses('jump'); }
+      else if (this.saplanT > 120 || g.asagi) this.durum = 'normal';
+      return;
+    }
     // karşılama (Savas.karsilaAdim pozu verir): yerinde, kaçış ve yürüyüş yok
     if (this.durum === 'karsila') { this.vy = Math.min(MAXFALL, this.vy + GRAV); this.vx *= 0.75; moveBody(this, oda, false); if (this.onGround) { this.coyote = 6; this.havaKac = true; } return; }
     // Çeki Zinciri çekerken hız zincirden gelir
@@ -233,6 +240,7 @@ const Dunya = {
   yazi: null, kuyruk: [], harita: false, durdu: false, dsec: 0, solma: 0, afis: null, parca: [], sarsinti: 0,
   AD: { goko: 'Göko', eftu: 'Eftu', mete: 'Mete', esref: 'Eşref' },
   gecici: new Map(),       // Eşref'in geçici platformları: "gx,gy" → kalan kare
+  gecIsik: [],             // geçici ışıklar (kazma kıvılcımı): { gx, gy, r, t }
   sesler: [],              // gürültü olayları (düşmanlar duyar): { gx, gy, r, t }
 
   /* klavye/dokunmatik → eylemler. Dünyada A ve S araç tuşudur: yürüme/aşağı sayılmaz. */
@@ -318,8 +326,9 @@ const Dunya = {
   },
 
   /* ---------------- dünya durumu (kayıtta) ---------------- */
-  yeniDurum() { return { ver: 2, rooms: {}, gates: {}, state: { gorulen: {}, telsiz: {}, merhamet: { bitir: 0, bagisla: 0, birak: 0 }, koy: { pencere: 0, mezar: 0 }, dusman: {}, alinan: {} },
-    adlar: [], esya: {}, yuvalar: [null, null], efsun: null, barut: 0, testi: 0, canKabi: 0, merhem: HIS_AYAR.iyilesme.merhemMax, yag: YAG_MAX, kayit: null }; },
+  yeniDurum() { return { ver: 3, rooms: {}, gates: {}, state: { gorulen: {}, telsiz: {}, merhamet: { bitir: 0, bagisla: 0, birak: 0 }, koy: { pencere: 0, mezar: 0 }, dusman: {}, alinan: {} },
+    adlar: [], esya: {}, yuvalar: [null, null], efsun: null, barut: 0, testi: 0, canKabi: 0, merhem: HIS_AYAR.iyilesme.merhemMax, yag: YAG_MAX, kayit: null,
+    silahlar: ['pala'], silah: 'pala', catal: {}, catalHak: {} }; },
   durumOnar(d) {
     const f = this.yeniDurum(), notlar = [];
     if (!d || typeof d !== 'object' || Array.isArray(d)) return { d: f, notlar: ['dunya: yok ya da bozuk'] };
@@ -344,7 +353,10 @@ const Dunya = {
     const k = d.kayit;
     if (k && !(k && this.odalar[k.oda] && typeof k.x === 'number' && typeof k.y === 'number')) { d.kayit = null; notlar.push('kayit'); }
     for (const id of Object.keys(d.rooms)) if (!this.odalar[id]) delete d.rooms[id];
-    d.ver = 2;
+    // sürüm 3 (derinlik turu): ana silahlar ve çatallı yükseltme; eski kayıtta yalnız Pervane Palası
+    if (d.ver < 3 || !Array.isArray(d.silahlar)) notlar.push('silahlar (göç: v3)');
+    if (typeof Silah === 'object') Silah.onar(d); else { d.silahlar = d.silahlar || ['pala']; d.silah = d.silah || 'pala'; d.catal = d.catal || {}; d.catalHak = d.catalHak || {}; }
+    d.ver = 3;
     return { d, notlar };
   },
   /* hikâye durumu (ROADMAP 2.5; GDD > 9): kayıtta üst düzey alanlar. fate: akıbet, fac: grup itibarı (-100..100),
@@ -367,6 +379,14 @@ const Dunya = {
   get d() { return Game.save.world; },
   kapiAcik(id) { const d = Game.save && Game.save.world; return !!(d && d.gates && d.gates[id]); },
   /* arkadaş ekipte mi (ölmemiş, ayrılmamış)? Akıbet alanı yoksa herkes ekipte. */
+  /* uzak şalter: Çifte/Tek Kurşun ile kol (L) vurulur (görüş çizgisinde, menzilde) */
+  uzakSalter(gx, gy, face, menzil) {
+    const o = this.aktif; if (this.kapiAcik(o.id + '_D')) return false;
+    for (const n of o.nesneler) if (n.tip === 'L') { const nx = o.x * TS + n.x, ny = o.y * TS + n.y - 8;
+      if (Math.sign(nx - gx) === face && Math.abs(nx - gx) < menzil && Math.abs(ny - gy) < 14 && Savas.gorusVar(this, gx, gy, nx - face * 6, ny)) {
+        this.d.gates[o.id + '_D'] = true; o.tuval = null; Sound.sfx('gate'); this.sarsinti = 12; this.soyle(ORMAN.metin.kolAc); this.kaydet(); return true; } }
+    return false;
+  },
   /* oda başlığının üstündeki bölge adı: odanın bolgeAdi'si, köy odalarında Pırıltı Köyü, yoksa Fısıltı Ormanı */
   /* erişilebilirlik (Ayarlar): sarsıntı ve parlama katsayısı 0 / 0,5 / 1 */
   sarsKat() { return [0, 0.5, 1][UI.opts.sarsinti ?? 2]; },
@@ -510,6 +530,7 @@ const Dunya = {
       if (G.vur) p.saldirTampon = p.H.saldirTampon; if (G.zipla) p.jbuf = 7;
       return;
     }
+    if (this.gecIsik.length) this.gecIsik = this.gecIsik.filter(l => --l.t > 0);
     if (this.gecici.size) for (const [k, v] of this.gecici) { if (v <= 1) { this.gecici.delete(k); } else this.gecici.set(k, v - 1); }
     Telsiz.update(this);
     if (Sahne.aktif || Sahne.aktorler.length) Sahne.update(this);
@@ -613,7 +634,7 @@ const Dunya = {
     if (typeof Cevre === 'object') Cevre.kur(this, oda);                // çevre nesneleri (barut fıçısı, asılı kütük, halat)
   },
   komsuKur(oda) { if (!this.d || this.testDusmansiz) return; for (const id of this.komsular(oda)) this.dusmanKur(this.odalar[id]); },
-  dusmanSifirla() { this.varliklar = this.varliklar.filter(v => !(v instanceof Dusman) && !(v instanceof Mermi) && !(v instanceof Zincir) && !(v instanceof Testi) && !(typeof CevreNesne === 'function' && v instanceof CevreNesne)); this.olenler.clear(); this.komsuKur(this.aktif); },
+  dusmanSifirla() { this.varliklar = this.varliklar.filter(v => !(v instanceof Dusman) && !(v instanceof Mermi) && !(v instanceof Zincir) && !(v instanceof Testi) && !(v instanceof BaltaMermi) && !(typeof CevreNesne === 'function' && v instanceof CevreNesne)); Savas.baltaUcuyor = false; this.olenler.clear(); this.komsuKur(this.aktif); },
   /* ölüm, bağışlama ve bırakma sayılır (GDD > 6: sayaçlar; köy dünya durumunda değişir: pencere ya da mezar) */
   dusmanOldu(e, nasil) {
     this.taneDusur(e, nasil);
@@ -756,7 +777,7 @@ const Dunya = {
     if (typeof Dilim === 'object' && n.tip !== 'npc' && n.tip !== 'iz' && Dilim.etkilesim(this, n)) return;
     if (n.tip === 'S') {
       d.kayit = { oda: o.id, x: n.x - 5, y: n.y - 30 }; d.yag = YAG_MAX; this.yagUyari = false; this.p.can = this.p.canMax; d.merhem = HIS_AYAR.iyilesme.merhemMax; this.dusmanSifirla(); this.kaydet(); Sound.sfx('lantern');
-      this.soyle(ORMAN.metin.kayit, () => { if (ARAC_SIRA.filter(a => d.esya[a]).length > 2) this.aracMenu = { sec: 0 }; });
+      this.soyle(ORMAN.metin.kayit, () => { if (this.fenerMenuGerek()) this.aracMenu = { sec: 0 }; });
     }
     else if (n.tip === 'E') {
       const E = this.esyaTanim(o, n); d.state.alinan[E.id] = true; Sound.sfx('secret');
@@ -814,13 +835,23 @@ const Dunya = {
   /* yeni araç boş yuvaya girer; iki yuva doluysa kayıt fenerinde değiştirilir */
   yuvayaKoy(ad) { const Y = this.d.yuvalar; if (Y.includes(ad)) return; const i = Y.indexOf(null); if (i >= 0) Y[i] = ad; },
   /* ---------------- araç menüsü (kayıt fenerinde, ikiden fazla araç varsa) ---------------- */
+  /* kayıt feneri menüsü (derinlik turu 3): ana silah (X: eline al · ↑ yükseltme hakkı varsa çatal seçimi) ve araç yuvaları (A/S) */
+  fenerMenuGerek() { const d = this.d; return ARAC_SIRA.filter(a => d.esya[a]).length > 2 || (this.p.kim === 'goko' && (d.silahlar.length > 1 || Object.keys(d.catalHak).length > 0)); },
+  fenerSatirlar() { const d = this.d, S = this.p.kim === 'goko' ? d.silahlar.map(s => ['silah', s]) : []; return [...S, ...ARAC_SIRA.filter(a => d.esya[a]).map(a => ['arac', a])]; },
   uAracMenu() {
-    const d = this.d, L = ARAC_SIRA.filter(a => d.esya[a]), M = this.aracMenu;
-    if (Input.tap('up')) { M.sec = (M.sec + L.length - 1) % L.length; Sound.sfx('select'); }
-    if (Input.tap('down') && !Input.codes.has('KeyS')) { M.sec = (M.sec + 1) % L.length; Sound.sfx('select'); }      // S yuva tuşu, aşağı sayılmaz
-    const koy = i => { const a = L[M.sec], Y = d.yuvalar, j = Y.indexOf(a); if (j >= 0) Y[j] = Y[i]; Y[i] = a; Sound.sfx('swap'); this.kaydet(); };
-    if (Input.tap('arac1')) koy(0);
-    if (Input.tap('arac2')) koy(1);
+    const d = this.d, L = this.fenerSatirlar(), M = this.aracMenu, n = Math.max(1, L.length);
+    if (Input.tap('up')) { M.sec = (M.sec + n - 1) % n; Sound.sfx('select'); }
+    if (Input.tap('down') && !Input.codes.has('KeyS')) { M.sec = (M.sec + 1) % n; Sound.sfx('select'); }      // S yuva tuşu, aşağı sayılmaz
+    const [tur, ad] = L[M.sec] || [];
+    if (tur === 'arac') { const koy = i => { const Y = d.yuvalar, j = Y.indexOf(ad); if (j >= 0) Y[j] = Y[i]; Y[i] = ad; Sound.sfx('swap'); this.kaydet(); };
+      if (Input.tap('arac1')) koy(0); if (Input.tap('arac2')) koy(1); }
+    if (tur === 'silah' && Input.tap('vur')) { if (Silah.sec(this, ad)) Sound.sfx('swap'); }
+    if (tur === 'silah' && Input.tap('karsila') && d.catalHak[ad]) {                 // V: çatallı yükseltme seçimi (biri seçilince öbürü kapanır)
+      const W = SILAH[ad]; this.aracMenu = null;
+      Secenek.ac({ soru: ['not', `${W.ad}: iki yol var. Biri seçilince öbürü bu yolculukta kapanır.`], secenekler: [
+        ...Object.entries(W.catal).map(([k, C]) => ({ metin: `${C.ad}: ${C.metin}`, fn: () => Silah.catalSec(this, ad, k) })), { metin: 'Sonra karar ver.' }] });
+      return;
+    }
     if (Input.tap('pause', 'back', 'ok')) { this.aracMenu = null; Sound.sfx('ok'); }
   },
   /* çatlak duvar: öbür yandan vuruş (çağrı sahnesi) ve yıkılma. Yıkan Mete ise öbür yanda belirir. */
@@ -1172,6 +1203,8 @@ const Dunya = {
       }
       if (typeof Dilim === 'object') Dilim.isiklar(this, L, R, rx, ry);
     }
+    for (const l of this.gecIsik) L.push({ x: l.gx - kx, y: l.gy - ky, r: l.r * Math.min(1, l.t / 30), g: 0.8, sic: 0.22 });
+    if (p.kapma && KAPMA[p.kapma.tur] && KAPMA[p.kapma.tur].isik) L.push({ x: px + p.face * 6, y: py - 2, r: 70, g: 0.9, sic: 0.24 });      // meşale
     if (this._isaretIsik) { const { I, ox, oy } = this._isaretIsik; for (const [x, y] of I.isik) L.push({ x: ox + x, y: oy + y, r: 9, g: 0.5, sic: 0.2 }); }
     return L;
   },
@@ -1275,7 +1308,12 @@ const Dunya = {
     let sx = 480;
     if (d.efsun) { const E = EFSUN[d.efsun]; kutu(sx - 80, 'Q', E.kisa, Efsun.bekleme ? 'bekle' : 'hazır', Efsun.bekleme ? 1 - Efsun.bekleme / E.bekleme : 0); }
     for (let i = 0; i < 2; i++) { const a = Y[i]; if (!a && !ARAC_SIRA.some(x => d.esya[x])) continue; kutu(sx + i * 80 - (d.efsun ? 0 : 0), i ? 'S' : 'A', a ? ARAC[a].kisa : null, a ? alt(a) : '', a ? dol(a) : 0); }
-    if (p.kapma) text(c, `Balta: ${p.kapma.kalan}`, 170, 30, 12, PAL.kemik[0], 'left', 700);
+    if (p.kapma) text(c, `${(KAPMA[p.kapma.tur] || KAPMA.balta).ad}: ${p.kapma.kalan}`, 170, 30, 12, PAL.kemik[0], 'left', 700);
+    else if (p.kim === 'goko' && d.silahlar && (d.silahlar.length > 1 || d.silah !== 'pala')) {     // ana silah (birden çok varsa)
+      const W = SILAH[d.silah] || SILAH.pala, cat = d.catal && d.catal[d.silah];
+      text(c, W.ad + (cat ? ' · ' + W.catal[cat].ad : ''), 170, 26, 11, PAL.kemik[0], 'left', 700);
+      if (d.silah === 'cifte') { for (let i = 0; i < SILAH.cifte.fisek; i++) { c.fillStyle = i < Savas.cifteFisek ? PAL.kehribar[3] : PAL.gece[2]; c.fillRect(172 + i * 7, 32, 4, 7); }
+        if (Savas.cifteDolum) text(c, 'dolum', 188, 39, 10, PAL.sis[4], 'left'); } }
     // Bitir / Bağışla
     const M = this.merhametIstem;
     if (M && !this.yazi) {
@@ -1287,14 +1325,17 @@ const Dunya = {
     }
   },
   aracMenuCiz(c) {
-    const d = this.d, L = ARAC_SIRA.filter(a => d.esya[a]), M = this.aracMenu;
-    c.fillStyle = 'rgba(7,8,12,0.86)'; c.fillRect(170, 80, 300, 70 + L.length * 26);
-    text(c, 'Araçlar', 320, 106, 18, PAL.kehribar[3], 'center', 700);
-    L.forEach((a, i) => { const y = 130 + i * 26, on = i === M.sec, j = d.yuvalar.indexOf(a);
-      if (on) { c.fillStyle = 'rgba(138,74,28,0.45)'; c.fillRect(186, y - 16, 268, 22); }
-      text(c, ARAC[a].ad, 200, y, 14, on ? PAL.kehribar[4] : PAL.kemik[0], 'left', 700);
-      text(c, j < 0 ? '' : j ? 'S yuvası' : 'A yuvası', 440, y, 12, PAL.sis[4], 'right'); });
-    text(c, '↑ ↓ seç · A: 1. yuvaya · S: 2. yuvaya · Enter kapat', 320, 140 + L.length * 26, 11, PAL.sis[3], 'center');
+    const d = this.d, L = this.fenerSatirlar(), M = this.aracMenu, h = 26, y0 = Math.max(40, 120 - L.length * 8);
+    c.fillStyle = 'rgba(7,8,12,0.9)'; c.fillRect(140, y0 - 30, 360, 74 + L.length * h);
+    text(c, 'Kayıt feneri · silah ve araçlar', 320, y0 - 6, 16, PAL.kehribar[3], 'center', 700);
+    L.forEach(([tur, a], i) => { const y = y0 + 24 + i * h, on = i === M.sec;
+      if (on) { c.fillStyle = 'rgba(138,74,28,0.45)'; c.fillRect(156, y - 16, 328, 22); }
+      if (tur === 'silah') { const W = SILAH[a], cat = d.catal[a];
+        text(c, W.ad + (cat ? ' · ' + W.catal[cat].ad : ''), 170, y, 14, on ? PAL.kehribar[4] : PAL.kemik[0], 'left', 700);
+        text(c, d.silah === a ? 'elinde' : d.catalHak[a] ? 'V: yükselt' : '', 470, y, 12, d.catalHak[a] ? PAL.kehribar[3] : PAL.sis[4], 'right');
+        if (on) text(c, 'Öne çıktığı yer: ' + W.ustun, 320, y0 + 34 + L.length * h, 10, PAL.sis[4], 'center'); }
+      else { const j = d.yuvalar.indexOf(a); text(c, ARAC[a].ad, 170, y, 14, on ? PAL.kehribar[4] : PAL.kemik[0], 'left', 700); text(c, j < 0 ? '' : j ? 'S yuvası' : 'A yuvası', 470, y, 12, PAL.sis[4], 'right'); } });
+    text(c, '↑ ↓ seç · X: silahı al · V: yükselt · A/S: araç yuvası · Enter kapat', 320, y0 + 18 + L.length * h + 30, 11, PAL.sis[3], 'center');
   },
   yaziCiz(c) {
     const y = this.yazi, K = ORMAN.konusmaci[y.kim] || ['', PAL.kemik[0]];

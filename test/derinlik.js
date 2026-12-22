@@ -139,6 +139,65 @@ window.derinlikTests = function () {
         const n = L.filter(x => x.durum === 'uyari' || x.durum === 'saldiri').length; enCok = Math.max(enCok, n); if (L.some(x => x.bekliyor)) bekleyen++; }
       R.kalabalik_en_cok_iki_saldiran = enCok <= KALABALIK.bilet && enCok >= 1;
       R.kalabalik_bekleyen_var = bekleyen > 20; }
+
+    /* ---- 3a: ana silahlar ---- */
+    const silahli = (id, tx = 16) => { const o = koy('kamp', tx); Object.assign(Dunya.d, { silahlar: Silah.SIRA.slice(), silah: id, catal: {}, catalHak: {} }); Savas.sifirla(); kare(2); return o; };
+    let kareSay = 0;
+    const sira = (n) => { const L = []; let onceki = null; kareSay = 0;          // her halkanın vuruşu bitince (toparlanmada) yeniden X: zincir
+      for (let i = 0; i < n; i++) { kare(1, { vur: true }); kareSay++; let s = null;
+        for (let j = 0; j < 90; j++) { if (Savas.s && Savas.s !== onceki) { s = Savas.s; break; } kare(1); kareSay++; }
+        if (!s) break; onceki = s; L.push(s.ad); for (let j = 0; j < 60 && Savas.s === s && s.t <= s.T.haz + s.T.akt + 3; j++) { kare(1); kareSay++; } }
+      return L; };
+    for (const id of Silah.SIRA) { silahli(id); const L = sira(SILAH[id].dizi.length); R['silah_' + id + '_dizi'] = id === 'cifte' ? L[0] === 'cifte1' && L[1] === 'cifte2' : L.join() === SILAH[id].dizi.join(); }
+    { const Z = {}; for (const id of Silah.SIRA) { silahli(id); kare(40, { vurBasili: true }); kare(1); Z[id] = Savas.s && Savas.s.ad; }
+      R.silah_sarjlar_farkli = Silah.SIRA.every(id => Z[id] === SILAH[id].sarj) && new Set(Object.values(Z)).size === 5; }
+    { const H = {}; for (const id of Silah.SIRA) { silahli(id); Dunya.p.y -= 30; Dunya.p.onGround = false; kare(1, { vur: true }); H[id] = Savas.s && Savas.s.ad; }
+      R.silah_hava_vuruslari_farkli = new Set(Object.values(H)).size === 5; }
+    R.silah_sesleri_farkli = new Set(Silah.SIRA.map(id => SALDIRI[SILAH[id].dizi[0]].ses)).size === 5;
+    R.silah_bitirleri_farkli = new Set(Silah.SIRA.map(id => SILAH[id].bitir)).size === 5 && Silah.SIRA.every(id => SALDIRI[SILAH[id].bitir]);
+    R.silah_turleri = ['hizli', 'uzun', 'agir', 'barut'].every(t => Silah.SIRA.some(id => SILAH[id].tur === t));
+    // mızrak: uzak düşmanı vurur (pala yetişmez), dibindekini vurmaz
+    const tekVur = (id, dx) => { silahli(id); const h = dusman('oduncu', 'kamp', 18); h.T = { ...h.T, bagislanir: false }; h.x = Dunya.p.x + dx; const c = h.can; kare(1, { vur: true }); for (let i = 0; i < 30; i++) kare(1); return c - h.can; };
+    R.mizrak_uzaga_yetisir = tekVur('mizrak', 50) > 0 && tekVur('pala', 50) === 0;
+    R.mizrak_dibini_vurmaz = tekVur('mizrak', 6) === 0 && tekVur('pala', 6) > 0;
+    // balta: kalkanlı muhafıza karşı öne çıkar (şarjlı yarma kalkanı söker; pala şarjı gardı açar ama kalkan kalır)
+    { silahli('balta'); e = dusman('muhafiz', 'kamp', 18); e.face = -1; kare(40, { vurBasili: true }); kare(1); for (let i = 0; i < 40; i++) kare(1); R.balta_kalkani_soker = !e.kalkan; }
+    // kazma: hızlı; dört vuruş balta ile iki vuruştan kısa sürede
+    { const sure = id => { silahli(id); sira(2); return kareSay; };
+      const kz = sure('kazma'), bt = sure('balta'); R.kazma_hizli = kz * 1.5 < bt; if (!R.kazma_hizli) R.dbg_kazma = kz + '/' + bt; }
+    // çifte: iki atım, sonra dipçik; dolumdan sonra yeniden iki fişek; koni iki düşmanı birden vurur; havada aşağı ateş kaldırır
+    { silahli('cifte'); const a1 = dusman('oduncu', 'kamp', 19), a2 = dusman('oduncu', 'kamp', 20); for (const h of [a1, a2]) { h.T = { ...h.T, bagislanir: false, can: 20 }; h.can = 20; }
+      kare(1, { vur: true }); for (let i = 0; i < 20; i++) kare(1); R.cifte_koni_iki_dusman = a1.can < 20 && a2.can < 20;
+      kare(1, { vur: true }); for (let i = 0; i < 20; i++) kare(1); const bos = Savas.cifteFisek === 0;
+      kare(1, { vur: true }); let dip = false; for (let i = 0; i < SILAH.cifte.dolum + 30; i++) { kare(1); dip = dip || !!(Savas.s && Savas.s.ad === 'dipcik'); }
+      R.cifte_iki_atim_dolum_dipcik = bos && dip && Savas.cifteFisek === SILAH.cifte.fisek; if (!R.cifte_iki_atim_dolum_dipcik) R.dbg_cifte = [bos, dip, Savas.cifteFisek, Savas.cifteDolum].join();
+      Dunya.p.y -= 40; Dunya.p.onGround = false; Dunya.p.vy = 1; kare(1, { asagi: true, vur: true }); let yuksel = false; for (let i = 0; i < 8; i++) { kare(1, { asagi: true }); yuksel = yuksel || Dunya.p.vy < -2; } R.cifte_hava_asagi_kaldirir = yuksel; }
+    // kayıt göçü: eski dünya kaydında yalnız pala
+    { const eski = Dunya.yeniDurum(); delete eski.silahlar; delete eski.silah; delete eski.catal; delete eski.catalHak; eski.ver = 2; const r = Dunya.durumOnar(eski).d;
+      R.kayit_goc_silah = r.ver === 3 && r.silahlar.join() === 'pala' && r.silah === 'pala' && typeof r.catal === 'object'; }
+    // fener menüsü: silah değiştirilir; çatal hakkı olmadan seçilmez, seçilince öbürü kapanır
+    { silahli('pala'); Dunya.d.silahlar = ['pala', 'mizrak']; Silah.sec(Dunya, 'mizrak'); R.fener_silah_degisir = Dunya.d.silah === 'mizrak' && Dunya.fenerMenuGerek();
+      R.catal_haksiz_secilmez = !Silah.catalSec(Dunya, 'pala', 'girdap'); Silah.hakVer(Dunya, 'pala', 'test'); const ok = Silah.catalSec(Dunya, 'pala', 'girdap');
+      R.catal_secilince_obur_kapanir = ok && Dunya.d.catal.pala === 'girdap' && !Silah.catalSec(Dunya, 'pala', 'kartal') && !Silah.hakVer(Dunya, 'pala', 'tekrar'); Dunya.yazi = null; Dunya.kuyruk = []; }
+    // çatal hamleleri
+    { silahli('pala'); Dunya.d.catal.pala = 'girdap'; Dunya.p.y -= 100; Dunya.p.onGround = false; let g = false; for (let i = 0; i < 30 && !g; i++) { kare(1, { vurBasili: true }); g = Savas.s && Savas.s.ad === 'girdap'; } R.catal_pala_girdap = g; }
+    { silahli('pala'); Dunya.d.catal.pala = 'kartal'; const h = dusman('oduncu', 'kamp', 18); h.T = { ...h.T, bagislanir: false }; Object.assign(Dunya.p, { x: 15 * TS }); Dunya.p.y -= 60; Dunya.p.onGround = false; const c = h.can;
+      kare(1, { asagi: true, vur: true }); for (let i = 0; i < 60 && !Dunya.p.onGround; i++) kare(1, { asagi: true }); for (let i = 0; i < 4; i++) kare(1); R.catal_pala_kartal_sok = c > h.can || Savas.efekt.some(x => x.tur === 'halka'); }
+    { silahli('mizrak'); Dunya.d.catal.mizrak = 'siper'; e = dusman('oduncu', 'kamp', 18, false); e.fark = 2; e.durumAyarla('kovala'); e.face = -1; const c0 = Dunya.p.can; let sav = 0;
+      for (let i = 0; i < 240; i++) { kare(1, { asagi: true, vurBasili: true }); if (e.vurdu === 'karsilandi') sav++; } R.catal_mizrak_siper = Dunya.p.can === c0 && sav > 0; }
+    { silahli('mizrak', 20); Dunya.d.catal.mizrak = 'saplama'; Dunya.p.face = -1; e = dusman('oduncu', 'kamp', 13, false); e.T = { ...e.T, bagislanir: false, can: 30 }; e.can = 30; e.x = 12 * TS + 1;
+      Object.assign(Dunya.p, { x: 14 * TS + 6 }); kare(40, { vurBasili: true }); kare(1); for (let i = 0; i < 40; i++) kare(1); R.catal_mizrak_saplama = e.durum === 'tuzak'; }
+    { silahli('balta'); Dunya.d.catal.balta = 'firlat'; e = dusman('oduncu', 'kamp', 21); e.T = { ...e.T, bagislanir: false, can: 30 }; e.can = 30; const c = e.can;
+      kare(1, { yukariBasili: true, vur: true }); let ucti = false; for (let i = 0; i < 200 && (Savas.baltaUcuyor || !ucti); i++) { kare(1); ucti = ucti || Savas.baltaUcuyor; } R.catal_balta_firlat_doner = ucti && !Savas.baltaUcuyor && e.can < c; }
+    { silahli('kazma'); Dunya.d.catal.kazma = 'kivilcim'; const h = dusman('oduncu', 'kamp', 18); h.T = { ...h.T, bagislanir: false, can: 30 }; h.can = 30; sira(4); R.catal_kazma_kivilcim = Dunya.gecIsik.length > 0; }
+    { const o = koy('kamp', 12, 1); Object.assign(Dunya.d, { silahlar: Silah.SIRA.slice(), silah: 'kazma', catal: { kazma: 'tirmanis' } }); Object.assign(Dunya.p, { x: 10 * TS + 4, y: 10 * TS - 30, vy: 0, face: 1, onGround: false });
+      kare(1, { vur: true }); const s1 = Dunya.p.durum === 'saplan'; kare(10); const tut = Dunya.p.durum === 'saplan' && Math.abs(Dunya.p.vy) < 0.01; kare(1, { zipla: true }); kare(2);
+      R.catal_kazma_tirmanis = s1 && tut && Dunya.p.vy < -2 && Dunya.p.face === -1; }
+    { silahli('cifte'); Dunya.d.catal.cifte = 'tekkursun'; const L = [22, 24, 26].map(tx => { const h = dusman('oduncu', 'kamp', tx); h.T = { ...h.T, bagislanir: false, can: 20 }; h.can = 20; return h; });
+      kare(1, { vur: true }); for (let i = 0; i < 20; i++) kare(1); R.catal_cifte_tekkursun_deler = L.every(h => h.can < 20); }
+    // kapma silahları: mızrak ve meşale
+    R.kapma_turleri = Object.keys(KAPMA).length >= 4 && Object.values(KAPMA).every(k => SALDIRI[k.saldiri]);
+    { koy('kamp', 16); Dunya.p.kapma = { tur: 'mizrak', kalan: 6 }; kare(1, { vur: true }); R.kapma_mizrak_durter = Savas.s && Savas.s.ad === 'kapmaMizrak'; }
   } catch (err) { R.istisna = String(err && err.stack || err).slice(0, 500); }
   finally { Kayit.store = asilStore; Game.save = asilSave; Object.assign(UI.opts, asilOpts); Savas.sifirla(); Dunya.yavas = 0; Secenek.sifirla(); Sahne.sifirla(); Telsiz.sifirla(); }
   return R;
