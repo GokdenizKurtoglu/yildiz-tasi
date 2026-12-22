@@ -223,6 +223,8 @@ const DumanSon = {
   },
   sonuc(D, B, yol) {
     Anlati.olay('duman_karar_verildi'); const S = Game.save; if (S.shards) S.shards.p2 = 'oyuncu';
+    // sağlamlaştırma 4c: Göko'nun penceresi (lider olarak ayartma): öldürmek intikamı seçmek; Meclis'e götürmek derdi (adalet) çözer
+    if (typeof Ihanet === 'object') { Ihanet.ayart('goko_duman', yol === 'oldur'); if (yol === 'meclis') Ihanet.dertCoz('goko'); }
     const tepki = {
       oldur: [['not', 'Paları kaldırdın. Duman bakmadı; gözünü mahzenin kırık fenerine dikti.'], ['not', 'Bitti. Babanın adı bu taşa yazılmadı; Duman\'ınki de yazılmayacak.'],
         ['eftu', '...Bir kişi daha. Hesap tuttu mu, Göko?'], ['mete', 'Karanlıkta yeni bir ad. Onunki. Fısıltılar onu da sayıyor şimdi.'], ['esref', 'Tanık öldü. Kanıt artık yalnız kâğıt.']],

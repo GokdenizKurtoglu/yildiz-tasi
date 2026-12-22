@@ -310,6 +310,7 @@ const HIKAYE_VERI = {
   },
   /* liderin ayartmaları (lider Göko: intikam). Kabul: kalıcı güç, bağ ve itibar bedeli. */
   ayartma: {
+    goko_duman: { kabulOzet: 'Çavuş Duman\'ı öldürdün: intikamı seçtin.', retOzet: 'Çavuş Duman\'ı öldürmedin.' },
     goko_intikam: { kabulOzet: 'Teslim olmuş askeri, Duman\'ın adını söyledikten sonra öldürdün: babanın hesabı.', retOzet: 'Duman\'ın adını öğrendin ve askeri bıraktın.' },
   },
   /* ---------------- sonlar (4.11, 4.7) ---------------- */
@@ -427,6 +428,7 @@ const HIKAYE_VERI = {
     sir_satildi_tarikat_huzur: { fac: { tarikat: -10, meclis: 5 } },
     donen_hediye: { yagSise: 1, iliski: { donen: { borc: -20, guven: 5 } } },
     /* ayartma ve dertler */
+    ayartma_goko_duman_kabul: { fac: { bekciler: 4 }, iliski: { 'bag:goko-mete': { korku: 6 }, 'bag:eftu-goko': { korku: 4 } } },
     ayartma_goko_intikam_kabul: { fac: { bekciler: 6, saray: -10 }, iliski: { 'bag:goko-mete': { guven: -6, korku: 8 }, 'bag:eftu-goko': { korku: 5 } } },
     ece_kurtarildi: { fac: { saray: -25 }, iliski: { 'bag:eftu-goko': { guven: 15, borc: 30 } } },
     koy_doydu: { fac: { meclis: 15 } },

@@ -24,7 +24,7 @@ const Magara = {
     if (typeof MagaraMekanik === 'object') MagaraMekanik.odayaGir(D, oda);
     if (!oda.magara) return;
     const h = Anlati.h;
-    if (!Anlati.oldu('perde2_basladi')) { Anlati.olay('perde2_basladi'); h.perde = Math.max(h.perde, 2); D.afis = { ust: 'İkinci Perde', ad: 'Yankı Mağaraları', t: 150 }; D.kaydet(); }
+    if (!Anlati.oldu('perde2_basladi')) { Anlati.olay('perde2_basladi'); h.perde = Math.max(h.perde, 2); if (typeof Ihanet === 'object' && !Anlati.oldu('perde_2')) Ihanet.perdeBasla(2); D.afis = { ust: 'İkinci Perde', ad: 'Yankı Mağaraları', t: 150 }; D.kaydet(); }
   },
   /* her kare: koşu sesi (Dunya.adim, lider güncellendikten sonra) */
   adim(D, G) {
