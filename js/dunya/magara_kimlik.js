@@ -12,9 +12,9 @@ const MAGARA_KIMLIK = {
   magara_ray:           { arka: 'maden', karanlik: 0.78, dekor: [['kandil', 8, 2], ['kandil', 26, 2], ['ay', 40, 1, 10]] },
   magara_damla:         { arka: 'gol', karanlik: 0.8, dekor: [['ay', 16, 1, 13], ['kandil', 3, 4]] },
   magara_kristal:       { arka: 'kristal', karanlik: 0.76, dekor: [] },
-  magara_galeri:        { arka: 'kristal', karanlik: 0.72, dekor: [] },
+  magara_galeri:        { arka: 'kristal', karanlik: 0.78, dekor: [['kandil', 4, 5], ['kandil', 30, 5]] },
   magara_tosun:         { arka: 'esik', karanlik: 0.74, dekor: [['kor', 18, 15], ['kandil', 10, 6]] },
-  magara_mezar:         { arka: 'mezar', karanlik: 0.9, dekor: [] },
+  magara_mezar:         { arka: 'mezar', karanlik: 0.84, dekor: [['ay', 11, 1, 12]] },
   magara_gol:           { arka: 'gol', karanlik: 0.8, dekor: [['ay', 20, 1, 12], ['kandil', 36, 5]] },
   magara_ocak:          { arka: 'ocak', karanlik: 0.74, dekor: [['kor', 6, 13], ['kor', 28, 13], ['kandil', 17, 3]] },
   magara_can:           { arka: 'kristal', karanlik: 0.76, dekor: [['ay', 11, 1, 15]] },
@@ -70,13 +70,14 @@ const MagaraKimlik = {
       for (let i = 0; i < 40; i++) { const x = S.hash(i, 8, 77) * VW | 0, uz = 20 + S.hash(i, 9, 77) * 90; for (let y = 0; y < uz; y++) set(x, y, y % 11 === 0 ? PAL.kristal[1] : PAL.yaprak[0]); }
     } else if (tur === 'garnizon') {                                       // taş örme duvar, sancaklar, silah askıları (aydınlık)
       for (let y = 0; y < VH; y++) for (let x = 0; x < VW; x++) { const sira = (y / 10) | 0, kay = sira & 1 ? 9 : 0, derz = y % 10 === 9 || (x + kay) % 18 === 17;
-        set(x, y, derz ? G[1] : S.ton([PAL.tas[0], PAL.tas[1]], 0.6 + S.gurultu(x / 8, y / 8, 78) * 0.8 - y / VH * 0.3, x, y)); }
+        set(x, y, derz ? G[1] : S.ton([G[2], PAL.tas[0], PAL.tas[1]], 1.4 + S.gurultu(x / 8, y / 8, 78) * 0.8 - Math.max(0, y - 90) / 90 * 1.3, x, y)); }   // duvarın dibi gölgede (zemin seçilsin)
       for (let k = 0; k < 3; k++) { const x0 = 40 + k * 110; kutu(x0, 20, 24, 56, PAL.tehlike[0]); kutu(x0 + 2, 20, 20, 52, PAL.tehlike[1]); for (let i = 0; i < 6; i++) kutu(x0 + 2 + i * 3, 72 + (i & 1) * 3, 2, 4, PAL.tehlike[1]);
         daire(x0 + 12, 40, 6, PAL.kehribar[2], PAL.kehribar[1]); kutu(x0 - 2, 18, 28, 3, PAL.kabuk[2]); }
       for (let k = 0; k < 6; k++) { const x0 = 20 + k * 52; kutu(x0, 104, 2, 40, PAL.kabuk[2]); kutu(x0 - 2, 102, 6, 3, PAL.tas[1]); }
     } else if (tur === 'mezar') {                                          // kireç beyazı, oyuklar
-      for (let y = 0; y < VH; y++) for (let x = 0; x < VW; x++) if (S.gurultu(x / 14, y / 12, 79) > 0.45) set(x, y, S.ton([G[2], PAL.tas[0], PAL.tas[1]], 0.6 + S.gurultu(x / 4, y / 4, 80), x, y));
-      for (let k = 0; k < 7; k++) kutu(14 + k * 44, 60 + (k & 1) * 24, 16, 26, G[0]);
+      for (let y = 20; y < VH; y++) for (let x = 0; x < VW; x++) { const n = S.gurultu(x / 9, y / 7, 79), cat = Math.abs(((x * 0.6 + y + S.gurultu(x / 6, y / 6, 80) * 20) % 37) - 18) < 0.7;
+        set(x, y, cat ? G[1] : S.ton([G[2], PAL.tas[0], PAL.tas[1]], 0.9 + n * 1.1 - Math.max(0, 60 - y) / 60, x, y)); }               // kireçle sıvanmış, çatlak duvar
+      for (let k = 0; k < 6; k++) { const x0 = 22 + k * 50, y0 = 70 + (k & 1) * 18; kutu(x0, y0, 18, 24, G[0]); kutu(x0, y0, 18, 1, G[1]); kutu(x0 + 6, y0 + 8, 6, 1, PAL.kemik[0]); }   // oyuklar (dört çentik)
     } else if (tur === 'mahzen') {                                         // tuğla kemerler, kırık fener camı
       for (let k = 0; k < 3; k++) { const cx = 55 + k * 105; for (let y = 0; y < 120; y++) for (let x = -44; x <= 44; x++) { const r = Math.hypot(x, Math.max(0, 60 - y)); if (r > 44 || r < 36 && y < 60 || Math.abs(x) < 36 && y >= 60) continue; set(cx + x, 30 + y, ((x + 44) >> 2) % 2 ? PAL.pas[0] : PAL.pas[1]); } }
       daire(160, 70, 22, PAL.kehribar[1], G[1]); for (let i = 0; i < 30; i++) set(150 + i, 56 + ((i * 7) % 26), PAL.kemik[0]);

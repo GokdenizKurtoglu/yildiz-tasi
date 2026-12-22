@@ -255,7 +255,7 @@ class GolgeSumuklu extends Dusman {
   draw(g, D, kx, ky) {
     const R = this.R, x = Math.round(R.x * TS + this.x - kx), y = Math.round(R.y * TS + this.y - ky), b = this.parlaK(D);
     if (!this.canli) g.globalAlpha = Math.max(0, 1 - this.dt / 46);
-    for (let px = 0; px < 18; px++) { const hh = 4 + Math.round(Math.sin((px + this.anim / 8) / 3) * 2 + 3 * Math.sin(px / 18 * Math.PI)); g.fillStyle = b ? Sanat.karis(PAL.gece[0], PAL.kemik[0], b) : PAL.gece[0]; g.fillRect(x + px, y + 10 - hh, 1, hh); }
+    for (let px = 0; px < 18; px++) { const hh = 4 + Math.round(Math.sin((px + this.anim / 8) / 3) * 2 + 3 * Math.sin(px / 18 * Math.PI)); g.fillStyle = b ? Sanat.karis(PAL.gece[0], PAL.kemik[0], b) : PAL.gece[0]; g.fillRect(x + px, y + 10 - hh, 1, hh); g.fillStyle = (px + (this.anim >> 3)) % 5 ? PAL.sis[3] : PAL.kristal[3]; g.fillRect(x + px, y + 10 - hh, 1, 1); if (px % 3 === 1) { g.fillStyle = PAL.sis[2]; g.fillRect(x + px, y + 11 - hh, 1, 1); } }   // ıslak parıltı: karanlıkta biçimi seçilir
     g.fillStyle = PAL.yaprak[1]; for (let i = 0; i < 4; i++) g.fillRect(x + 3 + i * 4, y + 5 + (i % 2), 1, 1); g.globalAlpha = 1;
   }
 }

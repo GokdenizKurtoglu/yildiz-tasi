@@ -89,7 +89,7 @@ const Magara = {
     const P = Sanat.tampon(R.w * TS, R.h * TS), kati = (tx, ty) => { const t = R.tile(tx, ty); return t === '#' || t === '='; };
     for (let ty = 0; ty < R.h; ty++) for (let tx = 0; tx < R.w; tx++) {
       if (!kati(tx, ty)) continue; const ust = !kati(tx, ty - 1), sol = !kati(tx - 1, ty), sag = !kati(tx + 1, ty);
-      if (ust) for (let px = 0; px < TS; px++) P.set(tx * TS + px, ty * TS, PAL.sis[3]);
+      if (ust) for (let px = 0; px < TS; px++) { P.set(tx * TS + px, ty * TS, PAL.sis[3]); P.set(tx * TS + px, ty * TS + 1, PAL.sis[2]); }   // iki piksellik kenar: zemin karanlıkta da seçilir
       if (ust && sol) for (let py = 0; py < 4; py++) P.set(tx * TS, ty * TS + py, PAL.sis[3]);
       if (ust && sag) for (let py = 0; py < 4; py++) P.set(tx * TS + TS - 1, ty * TS + py, PAL.sis[3]);
     }
@@ -99,7 +99,7 @@ const Magara = {
     const o = D.aktif; if (!o.magara) return;
     const A = MAGARA_AYAR, yanki = D.yankiT > 0 ? D.yankiT / A.yankiSure : 0;
     for (const id of D.komsular(o)) { const R = D.odalar[id]; if (!R.magara) continue; if (!R.tuval) R.kenarTuval = null;
-      g.globalAlpha = Math.max(A.kenarAlfa, yanki * 0.9); g.drawImage(this.kenar(R), R.x * TS - kx, R.y * TS - ky); }
+      g.globalAlpha = Math.max(Math.min(0.85, A.kenarAlfa + Math.max(0, R.karanlik - 0.7)), yanki * 0.9); g.drawImage(this.kenar(R), R.x * TS - kx, R.y * TS - ky); }   // karanlık odada kenar daha belirgin
     g.globalAlpha = 1;
     if (yanki) { g.globalAlpha = yanki * 0.5; g.fillStyle = PAL.kristal[4]; for (const id of D.komsular(o)) { const R = D.odalar[id]; for (const e of R.dekor) if (e[0] === 'kristal' || e[0] === 'kristalDev') g.fillRect((R.x + e[1]) * TS - kx + 6, (R.y + e[2] + 1) * TS - ky - 10, 4, 8); } g.globalAlpha = 1; }
     const p = D.p; g.globalAlpha = A.silAlfa;                                                                    // oyuncu silüeti (soluk)

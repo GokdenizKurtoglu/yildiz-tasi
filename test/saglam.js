@@ -102,6 +102,36 @@ window.saglamTests = function () {
       // hiçbir ana oda düz zeminli kutu değil: zemin yüksekliği en az iki farklı değer
       { const duz = Object.values(Dunya.odalar).filter(r => r.magara && r.id !== 'magara_mezar').filter(r => { const Z = new Set(); for (let tx = 3; tx < r.w - 3; tx++) { for (let y = Math.max(1, r.h - 8); y < r.h; y++) if (r.ham(tx, y) === '#' || r.ham(tx, y) === '^') { Z.add(y); break; } } return Z.size < 2; }).map(r => r.id);
         R.magara_duz_oda_yok = duz.length === 0 || (R['duz_' + duz.join('_')] = true, false); } }
+
+    /* ---- 3e: toplu mezar: fener ilerledikçe otuz eşya ve ad ---- */
+    { const o = Dunya.testBaslat('magara_mezar', { sifirla: true }); Anlati.olay('dilim_bitti'); Dunya.d.esya.fener = true; Dunya.d.yag = 100;
+      const B = { sag: false, sol: false, asagi: false, zipla: false, ziplaBasili: false, fener: true, yukari: false, yukariBasili: false, vur: false, vurBasili: false, kac: false, arac1: false, arac1Basili: false, arac2: false, arac2Basili: false, efsun: false, karsila: false };
+      Dunya.yerlestir(o, 1 * TS + 3, 13 * TS - 30); let ara = 0;
+      for (let i = 0; i < 2600; i++) { Dunya.adim({ ...B, sag: i < 1500 && i % 60 < 16, sol: i >= 1600 && i % 60 < 16, zipla: i % 90 === 0, ziplaBasili: i % 90 < 20 }); Dunya.yazi = null; Sahne.sifirla(); if (i === 300) ara = MagaraMezar.sayi(Dunya); }
+      R.mezar_isikla_belirir = ara > 3 && ara < 30;
+      R.mezar_otuz_ad_kanit = MagaraMezar.sayi(Dunya) === 30 && !!Anlati.h.kanit.toplu_mezar && ['bekci_rasim', 'bekci_nazli', 'bekci_omer'].every(a => Dunya.d.adlar.includes(a));
+      R.mezar_vahset_yok = !Dunya.odalar.magara_mezar.dekor.some(e => e[0] === 'kemik'); }
+
+    /* ---- 3f: seçilirlik ölçütü: fenersiz ekranda oyuncu, düşmanlar ve zemin arka plandan ayrılır (parlaklık farkı) ---- */
+    { const B = { sag: false, sol: false, asagi: false, zipla: false, ziplaBasili: false, fener: false, yukari: false, yukariBasili: false, vur: false, vurBasili: false, kac: false, arac1: false, arac1Basili: false, arac2: false, arac2Basili: false, efsun: false, karsila: false };
+      const c = document.getElementById('game'), g = c.getContext('2d', { willReadFrequently: true }), kotu = [];
+      const lum = (x, y, r = 2) => { x = Math.round(x); y = Math.round(y); if (x < r || y < r || x >= 640 - r || y >= 360 - r) return null; const d = g.getImageData(x - r, y - r, r * 2 + 1, r * 2 + 1).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; return s / (d.length / 4); };
+      for (const id of Object.keys(Dunya.odalar).filter(k => Dunya.odalar[k].magara && k !== 'magara_duman')) {
+        const o = Dunya.testBaslat(id, { sifirla: true, dusman: true }); Anlati.olay('dilim_bitti');
+        let tx = Math.floor(o.w / 2), ty = -1; for (let d = 0; d < o.w / 2 && ty < 0; d++) for (const cx of [tx + d, tx - d]) { for (let y = 2; y < o.h - 1; y++) if (o.tile(cx, y) === '#' && o.tile(cx, y - 1) === '.' && o.tile(cx, y - 2) === '.') { tx = cx; ty = y; break; } if (ty >= 0) break; }
+        Dunya.yerlestir(o, tx * TS + 3, ty * TS - 30); Sahne.sifirla(); for (let k = 0; k < 30; k++) { Dunya.adim({ ...B }); Dunya.yazi = null; Sahne.sifirla(); } Dunya.yazi = null; Dunya.afis.t = 0; Game.d_dunya();
+        const kx = Dunya.kgx, ky = Dunya.kgy, S = (gx, gy) => [(gx - kx) * 2, (gy - ky) * 2], m = Savas.oyuncuMerkez(Dunya);
+        // tuval iç çözünürlüğü 640x360'ın katı olabilir (getImageData dönüşümü yok sayar)
+        const sc = c.width / 640, kutu = (x, y, w, h) => { if (x < 0 || y < 0 || x + w > 640 || y + h > 360) return null; const d = g.getImageData(Math.round(x * sc), Math.round(y * sc), Math.round(w * sc), Math.round(h * sc)).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; return s / (d.length / 4); };
+        const fark = (a, b) => a == null || b == null ? 99 : Math.abs(a - b);
+        const al = (x, y, w, h) => { if (x < 0 || y < 0 || x + w > 640 || y + h > 360) return null; return g.getImageData(Math.round(x * sc), Math.round(y * sc), Math.round(w * sc), Math.round(h * sc)).data; };
+        const etki = (x, y, w, h, gizle, goster) => { const a = al(x, y, w, h); gizle(); Game.d_dunya(); const b = al(x, y, w, h); goster(); Game.d_dunya(); if (!a || !b) return 99;   // varlık çizilince bölge ne kadar değişiyor
+          let s = 0; for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return s / (a.length / 4) / 3; };
+        { const [x, y] = S(m.gx - 6, m.gy); const v = etki(x, y, 24, 60, () => { Dunya.p.olu = 4; }, () => { Dunya.p.olu = 0; }); if (v < 8) kotu.push(id + ':oyuncu' + Math.round(v)); }
+        if (!o.nesneler.some(n => n.tip === '^') && o.ham(tx, ty - 1) !== '^') { const [x, y] = S(m.gx - 20, (o.y + ty) * TS); const a = kutu(x, y, 80, 4), b = kutu(x, y - 24, 80, 4); if (fark(a, b) < 3) kotu.push(id + ':zemin' + Math.round(fark(a, b))); }
+        for (const e of Dunya.varliklar.slice()) { if (!(e instanceof Dusman) || !e.canli || e.oda !== id || ['gizli', 'uyku', 'tavan'].includes(e.durum)) continue; const k = e.kutu(Dunya), [x, y] = S(k.x0, k.y0), w = (k.x1 - k.x0) * 2, h = (k.y1 - k.y0) * 2;
+          if (x < 10 || x + w > 630 || y < 10 || y + h > 350) continue; const v = etki(x, y, w, h, () => { Dunya.varliklar = Dunya.varliklar.filter(q => q !== e); }, () => { Dunya.varliklar.push(e); }); if (v < 8) kotu.push(id + ':' + e.tur + Math.round(v)); } }
+      R.magara_secilirlik = kotu.length === 0 || (R['secilmez_' + kotu.slice(0, 6).join('_')] = true, false); }
   } catch (x) { R.hata = x.message + ' ' + (x.stack || '').split('\n')[1]; }
   finally { Kayit.store = asilStore; Game.save = asilSave; Sahne.sifirla(); Dunya.yazi = null; }
   return R;
