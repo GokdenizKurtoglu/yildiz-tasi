@@ -71,6 +71,7 @@ const SUITES = {
   dilim: { ad: 'Phase 5.1 dikey dilim (önsöz, kuzenler, dizeler, Ninni Ana, kestirme, dönüş)', file: 'dilim', run: `dilimTests()`, check: allTrue },
   his: { ad: 'HİS TURU 1: menzil, muhafız, can ve iyileşme, kahraman tarzları, denemeler', file: 'his', run: `hisTests()`, check: allTrue },
   klavye: { ad: 'Gerçek klavye olayları (CDP keydown/keyup → KEYMAP → eylem → oyun)', cdp: () => klavyeTesti(), check: allTrue },
+  oynanis: { ad: 'Baştan sona oynanış: önsözden köye dönüşe (gerçek tuşla konuşma, seçim, dövüş, etkileşim; geçişler erişim aramasıyla doğrulanır)', cdp: () => oynanisTesti(), check: allTrue },
   sim: {
     ad: 'Bot (bilgi amaçlı; bulmaca ve boss çözmez)', info: true,
     run: `(Game.instant = true, Game.trans = null, simAll())`,
@@ -107,6 +108,115 @@ const TUS = {
 const tus = (type, code) => { const [key, vk, location = 0] = TUS[code];
   return cmd('Input.dispatchKeyEvent', { type, code, key, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, location }); };
 const bas = code => tus('rawKeyDown', code), birak = code => tus('keyUp', code);
+/* Baştan sona oynanış (Phase 5.1 tamamlama, Adım 4). Oyun döngüsü canlı çalışır; Node tarafı gerçek tuş olayları gönderir.
+   - Konuşmalar Enter ile ilerler, seçimler ↑/↓ + Enter ile yapılır, etkileşimler ↑, dövüş X, bağışlama ↑ basılı, fener A basılı.
+   - Odalar arası geçiş: önce erişim araması (test/dunya.js > dunyaErisim; liderin gerçek zıplama yörüngeleri) o anki kapılar ve eşyalarla
+     hedefe yol olduğunu doğrular, sonra lider oraya konur. Düz yollar (meydan, bahçe → kenar, bahçe → sokak) gerçek ok tuşlarıyla yürünür.
+   - Can her karede dolu tutulur (bu test akışı sınar; dövüş dengesi his/savaş takımlarında). */
+async function oynanisTesti() {
+  const R = {}, yollar = [];
+  const tusla = async (code, ms = 45) => { await bas(code); await sleep(ms); await birak(code); await sleep(35); };
+  await cmd('Page.bringToFront'); await ev(`(window.focus(), Input.clear(), 1)`);
+  await ev(`(() => { Game.instant = false; Game.trans = null; Game.save.world = Dunya.yeniDurum(); delete Game.save.hikaye; for (const k of ['fate', 'fac', 'rupt', 'shards']) delete Game.save[k];
+    Dunya.baslat(); window.__canTut = setInterval(() => { if (Dunya.p && !Dunya.p.olu) Dunya.p.can = Dunya.p.canMax; }, 30); return 1; })()`);
+  const durum = () => ev(`({ y: !!Dunya.yazi, s: Secenek.aktif ? Secenek.aktif.L.map(x => x.metin) : null, sec: Secenek.aktif ? Secenek.aktif.sec : -1, a: !!Sahne.aktif, oda: Dunya.aktif.id })`);
+  // konuşmayı ilerlet; seçimde 'sec' (metin başı listesi, sırayla) ya da ilk seçenek
+  const ilerle = async (sec = [], sinir = 400) => {
+    for (let i = 0; i < sinir; i++) {
+      const d = await durum();
+      if (d.s) { const hedef = sec.length ? sec.shift() : null; let j = hedef ? d.s.findIndex(m => m.startsWith(hedef)) : 0; if (j < 0) j = 0;
+        for (let k = d.sec; k < j; k++) await tusla('ArrowDown'); for (let k = d.sec; k > j; k--) await tusla('ArrowUp'); await sleep(200); await tusla('Enter'); continue; }
+      if (d.y) { await tusla('Enter'); continue; }
+      if (d.a) { await sleep(120); continue; }
+      return true;
+    }
+    return false;
+  };
+  // erişim araması ile geçiş: o anki konumdan hedefe yol var mı (o anki kapılar ve fener)
+  const git = async (oda, tx, ty) => {
+    const r = await ev(`(() => { dunyaYorungeler(); const p = Dunya.p, o = Dunya.aktif, d = Game.save.world;
+      const bas = [o.x + Math.floor((p.x + 5) / TS), o.y + Math.floor((p.y + p.h + 1) / TS)], R = Dunya.odalar[${JSON.stringify(oda)}], hx = R.x + ${tx}, hy = R.y + ${ty} + 1;
+      const k = {}; for (const g in d.gates) if (d.gates[g]) k[g] = true;
+      const S = dunyaErisim({ bas, kapilar: k, fener: !!d.esya.fener }), var_ = S.dugum.some(([x, y]) => Math.abs(x - hx) <= 1 && y === hy);
+      if (var_) { Dunya.yerlestir(R, ${tx} * TS + 3, (${ty} + 1) * TS - 30); Dunya.odayaGir(R); }
+      return var_; })()`);
+    yollar.push(oda + ':' + r); if (r) { await sleep(350); await ilerle(); } return r;     // oda girişinin yazısı ↑'yu yutmasın
+  };
+  const yuru = async (code, kosul, ms = 6000) => { await bas(code); const t0 = Date.now(); let ok = false; while (Date.now() - t0 < ms) { if (await ev(kosul)) { ok = true; break; } await sleep(60); } await birak(code); return ok; };
+  // yakındaki saldırgan düşmanla gerçek tuşla dövüş (yönel, yaklaş, X); sersemleyen sisli saldırmaz, bırakılır
+  const dovus = async () => {
+    for (let i = 0; i < 80; i++) {
+      const h = await ev(`(() => { const o = Dunya.aktif, m = Savas.oyuncuMerkez(Dunya); let en = null, eu = 160;
+        for (const v of Dunya.varliklar) if (v instanceof Dusman && v.canli && v.R === o && !['sersem', 'teslim', 'gizli', 'bekle'].includes(v.durum)) { const u = v.uzaklik(Dunya); if (u < eu) { eu = u; en = v; } }
+        return en ? { dx: en.merkez().gx - m.gx, u: eu } : null; })()`);
+      if (!h) return true;
+      const yon = h.dx > 0 ? 'ArrowRight' : 'ArrowLeft';
+      if (Math.abs(h.dx) > 30) { await bas(yon); await sleep(90); await birak(yon); } else { await tusla(yon, 20); await tusla('KeyX', 40); await sleep(80); }
+      await ilerle();
+    }
+    return false;
+  };
+  const yakinda = async () => { await dovus(); await sleep(120); return ev(`Dunya.yakinNesne ? Dunya.yakinNesne.ist : ''`); };
+  // etkileşim: hedefe git (yol doğrulanır), çevreyi temizle, yeniden yerine geç, istemi doğrula, ↑ bas, konuşmayı ilerlet
+  const etkiles = async (oda, tx, ty, re, sec = [], once) => {
+    for (let k = 0; k < 4; k++) {
+      if (!(await git(oda, tx, ty))) return false;
+      await dovus(); if (!(await git(oda, tx, ty))) return false;
+      if (once) await once();
+      await sleep(150); const ist = await ev(`Dunya.yakinNesne ? Dunya.yakinNesne.ist : ''`);
+      if (re.test(ist)) { await tusla('ArrowUp'); await ilerle(sec); return true; }
+    }
+    return false;
+  };
+  try {
+    // 1) önsöz: lider seçimi (kilitli seçenekler atlanır), kule, tören
+    R.onsoz = await ilerle(['Göko.']) && await ev(`Anlati.kosul('secim:lider=goko') && Dunya.d.state.gorulen.onsoz === true`);
+    R.kule = await git('koy_kule', 18, 32) && await git('koy_kule', 9, 5) && (await sleep(300), await ilerle()) && await ev(`Dunya.d.state.gorulen.kule === true`);
+    R.toren = await git('koy_meydan', 10, 10) && await yuru('ArrowRight', `!!Sahne.aktif`) && await ilerle() && await ev(`Dunya.d.state.gorulen.toren === true && Kisi.durumu('merve') === 'kayip'`);
+    // 2) bahçeden ormana gerçek tuşla; açılış
+    R.ormana_yuru = await git('koy_bahce', 10, 10) && await yuru('ArrowRight', `Dunya.aktif.id === 'kenar'`) && await ilerle() && await ev(`Dunya.d.state.gorulen.acilis === true`);
+    // 3) ilk sisli: X ile sersemlet, kayıt fenerinin ışığında ↑ basılı bağışla
+    await ev(`(() => { const e = Dunya.varliklar.find(v => v.id === 'kenar_1'); Object.assign(Dunya.p, { x: e.x - 24, y: e.y, vx: 0, face: 1 }); return 1; })()`);
+    for (let i = 0; i < 40 && !(await ev(`(Dunya.varliklar.find(v => v.id === 'kenar_1') || {}).durum === 'sersem'`)); i++) { await tusla('KeyX', 40); await sleep(120); await ilerle(); }
+    R.sisli_sersem = await ev(`(Dunya.varliklar.find(v => v.id === 'kenar_1') || {}).durum === 'sersem'`);
+    await yuru('ArrowRight', `(() => { const e = Dunya.varliklar.find(v => v.id === 'kenar_1'); return !!e && e.uzaklik(Dunya) < 34; })()`, 2500);
+    await bas('ArrowUp'); await sleep(2200); await birak('ArrowUp'); await ilerle();
+    R.sisli_isikta_bagislandi = await ev(`Dunya.d.state.dusman.kenar_1 === 'bagisla'`);
+    // 4) kamp: Pıtırcık (emanet), yamaç (söz)
+    R.pitircik = await etkiles('kamp', 4, 10, /Pıtırcık/) && await ev(`Anlati.oldu('pitircik_gordu') && Dunya.d.state.pitircikDudugu`);
+    R.yamac = await git('kamp_yamac', 14, 11) && (await sleep(300), await ilerle()) && await ev(`Anlati.oldu('pitircik_soz')`);
+    // 5) Kayın Dibi: öncü ve parça; Kayın Gövdesi: dize
+    R.oncu = await etkiles('kayin_dibi', 13, 10, /Öncü/, ['Parça sizde']) && await ev(`Anlati.kosul('secim:orman_parcasi=birak')`);
+    R.dize1 = await etkiles('kayin_govde', 14, 11, /kazıntı/) && await ev(`!!Dilim.dize()[1]`);
+    // 6) Fener Kulübesi: Bekçi Feneri, fenerle görünen dize
+    R.fener = await git('kayin_dal', 20, 11) && (await sleep(200), await ilerle()) && await ev(`Game.save.world.esya.fener === true`);
+    if (R.fener) { await git('kayin_dal', 40, 11); await bas('KeyA'); await sleep(300); await tusla('ArrowUp'); await birak('KeyA'); await ilerle(); }
+    R.dize2_fenerle = await ev(`!!Dilim.dize()[2]`);
+    // 7) Sisli Koru: dize ve Doğan'ın enkazı
+    R.dize3 = await etkiles('sisli_koru', 37, 10, /kazıntı/) && await ev(`!!Dilim.dize()[3]`);
+    R.enkaz = await git('sisli_koru', 39, 10) && (await sleep(300), await ilerle()) && await ev(`Anlati.oldu('dogan_enkaz')`);
+    // 8) Sisli Geçit: Mete'nin duvarı (telsizle çağrı)
+    R.mete_duvar = await etkiles('sisli_gecit', 15, 16, /Mete/) && await ev(`Dunya.kapiAcik('sisli_gecit_C')`);
+    // 9) Ninni: eşik (dize, kayıt), yuva (ninniyi söyle)
+    R.esik = await etkiles('ninni_esik', 12, 12, /kazıntı/) && await ev(`Dilim.dizeSay() === 4`);
+    R.ninni = await etkiles('ninni_yuva', 20, 12, /Ninni/, ['Ninniyi söyle.']) && (await sleep(1500), await ilerle())
+      && await ev(`Anlati.kosul('secim:ninni=uyut') && Anlati.oldu('merve_bulundu') && Dunya.kapiAcik('ninni_yuva_R')`);
+    // 10) kestirme: Kök Yolu, kuyunun kolu, köy
+    R.kestirme = await etkiles('kok_yolu', 9, 2, /kolu/) && await ev(`Dunya.kapiAcik('kok_yolu_D')`) && await git('koy_bahce', 4, 10) && await ilerle()
+      && await ev(`Dunya.d.state.gorulen.donus === true`);
+    // 11) bahçeden sokağa gerçek tuşla: Pıtırcık'ın ölümü, Göko'nun kararı, perde sonu
+    R.pitircik_olum = await yuru('ArrowLeft', `Dunya.aktif.id === 'koy_sokak'`, 9000) && await ilerle(['Bunu yapanı']) && await ev(`Anlati.oldu('pitircik_oldu') && Anlati.oldu('dilim_bitti') && Anlati.kosul('secim:pitircik_hesap=intikam')`);
+    // 12) takılma yok: sondan bütün odalar (gizli kısa bölümler hariç) ulaşılır; kapılı olanlar açılmış kapılarla
+    R.sonda_her_yer_erisilir = await ev(`(() => { const p = Dunya.p, o = Dunya.aktif, d = Game.save.world, k = { kenar_tepe_C: true, kamp_V: true, mum_sofrasi_T: true }; for (const g in d.gates) if (d.gates[g]) k[g] = true;
+      const S = dunyaErisim({ bas: [o.x + Math.floor((p.x + 5) / TS), o.y + Math.floor((p.y + p.h + 1) / TS)], kapilar: k, fener: true });
+      const yok = Object.values(Dunya.odalar).filter(r => !r.gizli && !(S.odaDugum[r.id] > 0)).map(r => r.id); return yok.length ? yok.join() : true; })()`) === true;
+  } catch (e) { R.istisna = e.message; }
+  const son = await ev(`JSON.stringify({ oda: Dunya.aktif.id, x: Dunya.p.x | 0, y: Dunya.p.y | 0, yazi: Dunya.yazi && Dunya.yazi.metin, sahne: !!Sahne.aktif, sec: Secenek.aktif && Secenek.aktif.L.map(x => x.metin), kenar1: Dunya.d.state.dusman.kenar_1, merhamet: Dunya.merhametIstem && Dunya.merhametIstem.id })`);
+  writeFileSync(OUT + '/oynanis_gunluk.txt', 'Geçişler: ' + yollar.join(' ') + '\nSon durum: ' + son + '\n' + JSON.stringify(R, null, 1));
+  await ev(`(clearInterval(window.__canTut), Input.clear(), 1)`);
+  R.gecisler_dogrulandi = yollar.every(x => x.endsWith(':true')) || (R['yol_yok_' + yollar.filter(x => !x.endsWith(':true')).join('_')] = true, false);
+  return R;
+}
 async function klavyeTesti() {
   const R = {};
   await cmd('Page.bringToFront'); await ev(`(window.focus(), Input.clear(), 1)`);
@@ -189,7 +299,7 @@ function statikTarama() {
   R.kodda_yasak_sozcuk_yok = dosyalar.every(f => !yasak.test(kod(f)));
   return R;
 }
-const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'klavye', 'fps', 'shots'];
+const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'klavye', 'oynanis', 'fps', 'shots'];
 const ifadeI = process.argv.indexOf('--ifade'), IFADE = ifadeI >= 0 ? process.argv[ifadeI + 1] : null;   // ayıklama: tek ifade değerlendir, sonucu yaz
 let which = IFADE ? ['-'] : process.argv.slice(2);
 if (!which.length) which = DEFAULT;

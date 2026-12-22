@@ -157,6 +157,13 @@ window.dunyaTests = function () {
     R.erisim_butun_odalar = O.every(r => kapiArkasi(r) ? S3.odaDugum[r.id] > 0 : S0.odaDugum[r.id] > 0);
     const nes = (tipler, S) => O.flatMap(r => r.nesneler.filter(n => tipler.includes(n.tip)).map(n => [r, n])).every(([r, n]) => (kapiArkasi(r) ? S3 : S).ulasir(r, n) || (R['erisemez_' + r.id + '_' + n.tip + n.tx] = true, false));
     R.erisim_kayit_fenerleri = nes(['S'], S0);
+    // geri dönülemeyen yer yok (Phase 5.1 tamamlama): bütün kapılar açık ve fenerle, her odanın bir düğümünden başlangıç odasına dönülür.
+    // Bilinçli tek yönlüler (Kovuk'un kapağı, Ninni'nin eşiğine iniş) de sonunda kestirmeyle döner.
+    { const hepsi = { ...butunKapilar, kenar_tepe_C: true, kamp_V: true, ninni_yuva_R: true, kok_yolu_D: true, dusus_D: true };
+      const SA = dunyaErisim({ kapilar: hepsi, fener: true }), donmez = [];
+      for (const r of O) { const L = SA.dugum.filter(([x, y]) => Dunya.odaBul(x, y - 1) === r); if (!L.length) continue; const n = L.reduce((a, b) => b[1] > a[1] ? b : a);   // odanın en dibi
+        const SB = dunyaErisim({ bas: n, kapilar: hepsi, fener: true }); if (!(SB.odaDugum[ORMAN.baslangic] > 0)) donmez.push(r.id); }
+      R.her_odadan_donulur = donmez.length === 0 || (R['donulmez_' + donmez.join('_')] = true, false); }
     R.erisim_bekci_feneri = nes(['F'], S0);
     R.erisim_kol_ve_yardim = nes(['L', 'M'], S0);
     const sis = Dunya.odalar.sisli_gecit, A = sis.nesneler.find(n => n.tip === 'A');

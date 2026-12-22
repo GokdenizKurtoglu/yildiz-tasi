@@ -121,7 +121,7 @@ const Dilim = {
   kayitIsigi(D, hedef) {
     if (!hedef || hedef.T.aile !== 'sisli') return false;
     const m = hedef.merkez();
-    for (const id of D.komsular(D.aktif)) { const R = D.odalar[id]; for (const n of R.nesneler) if (n.tip === 'S' && Math.abs(R.x * TS + n.x - m.gx) < 92 && Math.abs(R.y * TS + n.y - 20 - m.gy) < 60) return true; }
+    for (const id of D.komsular(D.aktif)) { const R = D.odalar[id]; for (const n of R.nesneler) if (n.tip === 'S' && Math.abs(R.x * TS + n.x - m.gx) < 120 && Math.abs(R.y * TS + n.y - 20 - m.gy) < 64) return true; }   // fenerin ışık havuzu (r≈96) + sendeleme payı
     return false;
   },
   /* ---------------- kuzenler ---------------- */

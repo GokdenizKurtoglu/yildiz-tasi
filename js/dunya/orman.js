@@ -33,7 +33,7 @@ const ORMAN = {
         '############################################',
       ],
       dekor: [["flama", 8, 7, 16, 6], ["araba", 29, 8]],
-      dusman: [['pusucu', 35, 10], ['oduncu', 12, 10]],          // ikincisi ilk sisli: kayıt fenerinin ışığında (Bağışla öğretimi, Phase 5.1)
+      dusman: [['pusucu', 35, 10], ['oduncu', 10, 10]],          // ikincisi ilk sisli: kayıt fenerinin ışığında (Bağışla öğretimi, Phase 5.1)
       notlar: {
         1: "Yırtık şenlik flamaları. Yarısı çamura gömülmüş, yarısı hâlâ dalda. Kimse indirmeye yanaşmamış.",
         2: "Devrilmiş bir el arabası. İçinde şenlik için dökülmüş yüz mum var; hiçbiri yakılmamış. Tekerleğin altına biri dört çentik atmış.",

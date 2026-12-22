@@ -51,7 +51,7 @@ window.dilimTests = function () {
     Object.assign(Dunya.p, { x: sis.x - 26, y: sis.y, vx: 0 }); kare(2);
     R.kayit_isigi_algilanir = Dilim.kayitIsigi(Dunya, sis) && !Game.save.world.esya.fener;
     const kayitOnce = JSON.stringify(Game.save.world.kayit);
-    kare(100, { yukariBasili: true, yukari: true });
+    kare(100, i => ({ yukariBasili: true, yukari: i === 0 }));          // bir kez basılır, sonra basılı tutulur
     R.isikta_bagislanir = sis.durum === 'bagislandi' && Game.save.world.state.dusman.kenar_1 === 'bagisla' && Game.save.world.state.koy.pencere === 1;
     R.isikta_yukari_kayit_degil = JSON.stringify(Game.save.world.kayit) === kayitOnce;
     R.isikta_yag_harcanmaz = Game.save.world.yag === YAG_MAX;
