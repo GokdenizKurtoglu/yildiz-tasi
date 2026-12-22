@@ -255,7 +255,7 @@ Object.assign(ORMAN.odalar, {
     ],
     dekor: [["mantar", 10, 17], ["kokler", 33, 17], ["planor", 38, 10]],
     dize: [[3, false]], adlar: ['hamdi', 'necla', 'ilyas'], sonra: 'kristal', sahne: 'enkaz', devGovde: [7],
-    dusman: [['oduncu', 9, 17], ['oduncu', 33, 17], ['pusucu', 22, 12]],
+    dusman: [['oduncu', 9, 17], ['oduncu', 33, 17], ['pusucu', 22, 12], ['mantar', 5, 17], ['tilki', 29, 17], ['tilki', 31, 17]],   // 4: tilkiler sersemleyen oduncuyu avlar
     notlar: {
       1: "Ağaçlar burada sık ve eğri; hepsi aynı yöne, Kayın'a doğru eğilmiş. Aradaki toprak dikenli. Işık olmadan geçilmez; ışıkla da zor.",
     },
@@ -286,7 +286,7 @@ Object.assign(ORMAN.odalar, {
     ],
     dekor: [["flama", 2, 1, 18, 3]],
     esya: ['akce'],
-    dusman: [['pusucu', 10, 5], ['pusucu', 17, 2]],
+    dusman: [['pusucu', 10, 5], ['pusucu', 17, 2], ['tilki', 3, 11], ['tilki', 6, 11]],      // derinlik turu 4: tilki sürüsü
     notlar: {
       1: "Dalların arasından bütün köy görünüyor. Meydanın kürsüsü kararmış; kulenin fenerleri sönük. Kuzeyde, Sis Kulesi'nin tepesinde tek bir ışık yanıyor.",
       2: "Dala çakılmış yepyeni bir dürbün sehpası. Çivileri parlak; Saray demircisinin işi. Dürbün kampı görüyor, köyü değil. Biri burada birini bekliyormuş.",
@@ -369,7 +369,7 @@ Object.assign(ORMAN.odalar, {
     ],
     dekor: [["kutuk", 5, 12], ["sandik", 25, 9]],
     esya: ['yagSise', 'barut'],
-    dusman: [['pusucu', 14, 7], ['oduncu', 24, 9]],
+    dusman: [['pusucu', 14, 7], ['oduncu', 24, 9], ['orumcek', 12, 3]],
     cevre: [['kutuk', 23, 4, 3]],                                    // 2d: tavana asılı kütük; halatına vurulunca düşer
     notlar: {
       1: "Kütüklerin arasına sürülmüş kazıklar: kampa gelen yabanı durdurmak için. Şimdi yolu kapatıyor. Öbür uçta oduncuların kış zulası.",
@@ -405,7 +405,7 @@ Object.assign(ORMAN.odalar, {
     ],
     dekor: [["mantar", 12, 13], ["kokler", 24, 13], ["sandik", 23, 7]],
     esya: ['yagSise'],
-    dusman: [['pusucu', 12, 13], ['pusucu', 16, 13], ['pusucu', 26, 13], ['muhafiz', 22, 13]],
+    dusman: [['pusucu', 12, 13], ['pusucu', 16, 13], ['pusucu', 26, 13], ['muhafiz', 22, 13], ['mantar', 10, 13]],   // Mantar Ana pusucuları iyileştirir
     cevre: [['fici', 19, 13]],                                       // 2d: pusu sürüsünün ortasında Saray'ın barut fıçısı
     notlar: {
       1: "Bir Saray muhafızının pelerini, dala asılı. Altında soğumuş bir ateş. Kayıt defterinde tek satır: \"Ulak kampta. Mühürlü zarf. Emir bekleniyor.\"",
@@ -670,6 +670,34 @@ ORMAN.dilim = {
   },
 };
 
+/* Derinlik turu 4: isteğe bağlı dövüş odası (js/dunya/arena.js). Kenar Meşesi'nin tepesindeki delikten (Ü: dövüş sürerken kapanan geçit) girilir. */
+ORMAN.odalar.ayi_ini = {
+  ad: "Ayı İni", x: 2, y: -30, w: 22, h: 16, karanlik: 0.62, malzeme: 'odun', sis: 0.3, ic: true, giris: [12, 14], cikmaz: true,
+  harita: [
+    '######################',
+    '######################',
+    '##..................##',
+    '#....................#',
+    '#...====.............#',
+    '#....................#',
+    '#............====....#',
+    '#....................#',
+    '#..====..............#',
+    '#...........==.......#',
+    '#....................#',
+    '#....................#',
+    '#....................#',
+    '#.......1........2...#',
+    '#....................#',
+    '##############ÜÜÜ#####',
+  ],
+  dekor: [["kokler", 3, 14], ["kutuk", 9, 14], ["sandik", 19, 14]],
+  notlar: {
+    1: "Kemirilmiş kütükler, taze pençe izleri. Bir köşede kurumuş bal peteği ve bir çocuk ayakkabısı. Ayakkabı eski; ayı yeni.",
+    2: "Duvara bir zincir çakılmış, ucunda kırık bir tasma. Biri bu ayıyı bağlamış, sonra unutmuş.",
+  },
+  ilk: [["goko", "Bir kovuk. Hırıltı geliyor."]],
+};
 /* Derinlik turu 1b: orman odalarının kimliği. Her açık odanın kendi göğü (ay: dolunay / buyuk / hilal / soluk / bulut / yok), uzak silüeti
    (kesik, olu, tepe, kayalik, taclar, sik, yigin; yoksa sık orman), ışık tonu ve uzakta bir işaret nesnesi (ix: odada hangi karo sütununa bağlı).
    Çizim: Sanat.kimlik ve Dunya.draw. Bir oda bu listeden çıkarılırsa eski ortak görünüşe döner. */

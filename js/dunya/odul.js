@@ -11,6 +11,8 @@ const SANDIK = {
   zula_s0: { ad: 'Bekçi sandığı', yagSise: 1, akce: 4, not: 'Yağ şişesinin boynuna bağlı bir kâğıt: "Işık herkesindir. Al, ama bir başkasına da bırak." G.' },
   kamp_yamac_s0: { ad: 'Oduncu alet sandığı', akce: 5, kapma: 'mesale', not: 'Yağlı bez sarılmış bir meşale. Sarmaşığı ve ağı yakar; bir süre yolunu da aydınlatır.' },
   kamp_depo_s0: { ad: 'Ustanın sandığı', silah: 'balta', not: 'Sapına bir ad kazınmış: "Hamit Usta". Kütüklerin arasında kırk yıl beklemiş gibi; ağzı hâlâ keskin.' },
+  ayi_ini_s0: { ad: 'İnin dibindeki sandık', kosul: 'olay:arena_ayi_ini_bitti', canKabi: 1, catalHak: 'balta', akce: 8,
+    not: 'Oduncuların kayıp maaş kesesi ve bir balta ustasının notları: "Sapı fırlatmak mı, kökü sökmek mi; ikisine birden ömür yetmez."' },
   koru_derin_s0: { ad: 'Saray nöbet sandığı', catalHak: 'mizrak', akce: 3, not: 'Muhafızların talim defteri: mızrağı duvara saplamak ya da siper almak. İkisini birden öğreten yok.' },
 };
 const Odul = {
@@ -39,7 +41,7 @@ const Odul = {
   },
   /* sandık açma: anlatı satırı + ödül özeti (ekranda; Defter > Görevler'in altında 'Bulunanlar') */
   sandikAc(D, R, sid) {
-    const S = SANDIK[sid], st = D.d.state; if (!S || st.sandik[sid]) return false;
+    const S = SANDIK[sid], st = D.d.state; if (!S || st.sandik[sid] || !Anlati.kosul(S.kosul)) return false;
     st.sandik[sid] = true; R.tuval = null; Sound.sfx('secret'); D.ses('kirildi');
     const L = this.ver(D, S, 'sandik:' + sid);
     D.soyle([['not', `*${S.ad}.* ${S.not || ''}`], ...(L.length ? [['not', 'Aldın: ' + L.join(' · ')]] : [])]);

@@ -22,7 +22,7 @@ class Oda {
     this.nesneler = [];
     for (let ty = 0; ty < this.h; ty++) for (let tx = 0; tx < this.w; tx++) {
       const c = this.grid[ty][tx];
-      if ('#.=^CDGVTR'.includes(c)) continue;
+      if ('#.=^CDGVTRÜ'.includes(c)) continue;
       this.grid[ty][tx] = '.';
       if (c === 'P') this.baslangic = [tx, ty];
       else this.nesneler.push({ tip: c, tx, ty, x: tx * TS + 8, y: ty * TS + TS });   // x: karo ortası, y: ayak hizası
@@ -51,6 +51,7 @@ class Oda {
     if (c === 'V') return Dunya.kapiAcik(this.id + '_V') ? '.' : '#';
     if (c === 'T') return Dunya.kapiAcik(this.id + '_T') ? '.' : '#';
     if (c === 'R') return Dunya.kapiAcik(this.id + '_R') ? '.' : '#';             // kök perdesi (Phase 5.1: Ninni çözülünce)
+    if (c === 'Ü') return typeof Arena === 'object' && Arena.kilitli(this.id) ? '#' : '.';   // dövüş odasının geçidi: dövüş sürerken kapalı
     return c === '#' || c === '=' || c === '^' ? c : '.';
   }
   tile(tx, ty) {
@@ -122,6 +123,7 @@ class Lider {
     if (this.durum === 'tirman') return this.uTirman(D);
     if (this.durum === 'cakil') return this.uCakil(D);
     // kaçış / yetenek
+    if (this.agT > 0) { this.agT--; if (g.vur || g.kac) this.agT = Math.max(0, this.agT - 14); g.kac = false; this.jbuf = 0; }       // ağda: yavaş, zıplayamaz, kaçamaz; X/C ile silkin
     if (g.kac && !this.kilit && D.kacabilir && !D.kacabilir(this)) g.kac = false;
     if (g.kac && this.durum !== 'kac') {
       if (H.yetenek === 'cakil' && !this.onGround) { this.durum = 'cakil'; this.vx = 0; this.vy = 7.5; D.ses && D.ses('dash'); return this.uCakil(D); }
@@ -152,7 +154,7 @@ class Lider {
       this.poz = 'kac'; this.kare = Math.min(3, Math.floor((H.kacSure - this.kacT) / (H.kacSure / 4)));
       if (this.durum === 'kac') return;
     }
-    const yavas = this.landT > 0 && this.agirInis ? H.inisCarpan : 1;
+    const yavas = (this.landT > 0 && this.agirInis ? H.inisCarpan : 1) * (this.agT > 0 ? 0.35 : 1);
     const kilitli = this.durum === 'saldir' && this.onGround;  // yerde saldırırken yürüyüş durur (savas.js küçük bir adım verir)
     if (dir && !kilitli && this.durum !== 'saldir') this.face = dir;
     const top = (this.onGround ? H.yer : H.hava) * yavas, hedef = kilitli ? 0 : dir * top, acc = this.onGround ? H.ivme : H.havaIvme, dec = this.onGround ? H.fren : H.havaFren;
@@ -391,6 +393,8 @@ const Dunya = {
     return false;
   },
   /* oda başlığının üstündeki bölge adı: odanın bolgeAdi'si, köy odalarında Pırıltı Köyü, yoksa Fısıltı Ormanı */
+  /* ağ (Ağ Örümceği): oyuncu 'n' kare yavaş ve zıplayamaz; X ya da C ile silkinir. Meşale tutan ağa takılmaz. */
+  agla(n, yama) { const p = this.p; if (p.kapma && p.kapma.tur === 'mesale') return; if (!yama && !(p.agT > 0)) { this.ses('hisirti'); if (typeof Anlati === 'object') Anlati.olay('aga_takildi'); } p.agT = Math.max(p.agT || 0, n); },
   merhemMax() { return HIS_AYAR.iyilesme.merhemMax + ((this.d && this.d.merhemEk) || 0); },
   /* erişilebilirlik (Ayarlar): sarsıntı ve parlama katsayısı 0 / 0,5 / 1 */
   sarsKat() { return [0, 0.5, 1][UI.opts.sarsinti ?? 2]; },
@@ -539,7 +543,7 @@ const Dunya = {
     Telsiz.update(this);
     if (Sahne.aktif || Sahne.aktorler.length) Sahne.update(this);
     if (p.dokunulmazT > 0) p.dokunulmazT--;
-    if (p.olu > 0) { this.olumAdim(); this.varlikGuncelle(); this.parcalar(); return; }
+    if (p.olu > 0) { if (typeof Arena === 'object' && Arena.aktif) Arena.sifirla(this); this.olumAdim(); this.varlikGuncelle(); this.parcalar(); return; }
     p.update(this, G);
     this.merhemAdim(G);
     Savas.merhamet(this, G);                     // Bitir istemi normal saldırıdan önce
@@ -558,6 +562,7 @@ const Dunya = {
     this.gecis();
     this.etkilesim(G);
     if (typeof Dilim === 'object') Dilim.adim(this, G);
+    if (typeof Arena === 'object') Arena.adim(this);
     this.kameraHedef();
     const k = p.vy > 4 ? 0.3 : 0.13;
     this.cam.x += (this.hx - this.cam.x) * 0.12; this.cam.y += (this.hy - this.cam.y) * k;
@@ -632,7 +637,7 @@ const Dunya = {
     L.forEach(([tur, tx, ty, face], i) => {
       const id = oda.id + '_' + i;
       if (st[id] || this.olenler.has(id) || this.varliklar.some(v => v.id === id)) return;
-      const e = new Dusman(tur, oda.id, tx, ty, id); if (face) e.face = face;
+      const S = typeof DUSMAN_SINIF === 'object' && DUSMAN_SINIF[tur] || Dusman, e = new S(tur, oda.id, tx, ty, id); if (face) e.face = face;
       this.varliklar.push(e);
     });
     if (typeof Cevre === 'object') Cevre.kur(this, oda);                // çevre nesneleri (barut fıçısı, asılı kütük, halat)
@@ -641,7 +646,7 @@ const Dunya = {
       const v = new YerEsya(tur, oda.id, tx * TS + 3, (ty + 1) * TS - 6); v.id = id; v.vy = 0; v.kalici = true; this.varliklar.push(v); });
   },
   komsuKur(oda) { if (!this.d || this.testDusmansiz) return; for (const id of this.komsular(oda)) this.dusmanKur(this.odalar[id]); },
-  dusmanSifirla() { this.varliklar = this.varliklar.filter(v => !(v instanceof Dusman) && !(v instanceof Mermi) && !(v instanceof Zincir) && !(v instanceof Testi) && !(v instanceof BaltaMermi) && !(v instanceof YerEsya && v.kalici) && !(typeof CevreNesne === 'function' && v instanceof CevreNesne)); Savas.baltaUcuyor = false; this.olenler.clear(); this.komsuKur(this.aktif); },
+  dusmanSifirla() { this.varliklar = this.varliklar.filter(v => !(v instanceof Dusman) && !(v instanceof Mermi) && !(v instanceof Zincir) && !(v instanceof Testi) && !(v instanceof BaltaMermi) && !(typeof AgMermi === 'function' && (v instanceof AgMermi || v instanceof AgYama || v instanceof SporBulut)) && !(v instanceof YerEsya && v.kalici) && !(typeof CevreNesne === 'function' && v instanceof CevreNesne)); Savas.baltaUcuyor = false; this.olenler.clear(); this.komsuKur(this.aktif); },
   /* ölüm, bağışlama ve bırakma sayılır (GDD > 6: sayaçlar; köy dünya durumunda değişir: pencere ya da mezar) */
   dusmanOldu(e, nasil) {
     this.taneDusur(e, nasil);
@@ -658,6 +663,7 @@ const Dunya = {
     else if (e.teslimdi) Anlati.olay('muhafiz_infaz', { id: e.id });          // teslim olmuş bir askeri öldürmek (kalıcı iz bırakır)
     if (typeof Dilim === 'object') Dilim.dusmanOldu(this, e, nasil);
     if (typeof Silah === 'object') Silah.dusmanOldu(this, e, nasil);
+    if (typeof Arena === 'object') Arena.dusmanOldu(this, e, nasil);
     this.kaydet();
   },
   /* ardıç tanesi: bağışlanan köylü bırakır; öldürülenden ara sıra (şans + üç öldürmede bir garanti) */
@@ -739,7 +745,7 @@ const Dunya = {
     if (n.tip === 'A') return this.fenerYanik ? (d.adlar.includes('saadet') ? null : 'dinle') : null;
     if (n.tip === 'F') return null;
     if (n.tip === 'E') { const E = this.esyaTanim(this.aktif, n); return d.state.alinan[E.id] ? null : 'al'; }
-    if (n.tip === 'O') return d.state.sandik[n.sid] ? null : 'sandığı aç';
+    if (n.tip === 'O') return d.state.sandik[n.sid] || !Anlati.kosul(SANDIK[n.sid].kosul) ? null : 'sandığı aç';
     if (n.tip === 'B') return d.state.gorulen.eftu_kuzey || !this.arkadasVar('eftu') || this.kisa ? null : 'Eftu\'nun telsizi';
     if (n.tip === 'X') return this.kisa ? 'telsizi aç: dön' : null;
     if (n.tip === 'Y') return d.efsun === this.aktif.efsun ? null : Itibar.sunakAcik(this.aktif.efsun) ? 'sunağa dokun' : 'sönük sunak';
@@ -956,6 +962,8 @@ const Dunya = {
       if (this.golge > 0) g.globalAlpha = 0.4 + ((this.t >> 2) % 2) * 0.1;
       this.figurCiz(g, p.kim, p.poz, p.kare, o.x * TS + p.x - kx, o.y * TS + p.y - ky, p.face, p.silah || undefined, Savas.donma > 0 && p.durum === 'hasar');
       g.globalAlpha = 1;
+      if (p.agT > 0) { const ax = Math.round(o.x * TS + p.x - kx), ay = Math.round(o.y * TS + p.y - ky); g.globalAlpha = 0.7; g.fillStyle = PAL.kemik[0];      // ağa takılmış
+        for (let i = 0; i < 5; i++) g.fillRect(ax - 2 + i * 3, ay + 6 + (i * 7) % 20, 1, 8); for (let i = 0; i < 4; i++) g.fillRect(ax - 3, ay + 8 + i * 6, 16, 1); g.globalAlpha = 1; }
       if (this.d.esya.fener && p.kim === 'goko' && !(p.olu && p.olumTur === 'can')) this.fenerCiz(g, o.x * TS + p.x - kx + p.w / 2 - p.face * 4, o.y * TS + p.y - ky + 20);
     }
     Savas.draw(g, this, kx, ky);

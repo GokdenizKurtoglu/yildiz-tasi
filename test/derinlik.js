@@ -218,6 +218,41 @@ window.derinlikTests = function () {
     { const o = koy('kamp', 10, -1); Dunya.p.kapma = { tur: 'mesale', kalan: 10 }; Object.assign(Dunya.p, { x: 10 * TS + 2, y: 11 * TS - 30, face: -1 }); kare(2); kare(1, { vur: true }); for (let i = 0; i < 30; i++) kare(1);
       R.kapma_mesale_sarmasik_yakar = Dunya.kapiAcik('kamp_V'); }
     R.yerde_mesale = (ORMAN.odalar.kayin_dibi.yerEsya || []).some(y => y[0] === 'mesale');
+
+    /* ---- 4: yeni düşmanlar, türler arası etkileşim, dövüş odası ---- */
+    const yeni = (tur, oda, tx, ty) => { const C = DUSMAN_SINIF[tur], o = Dunya.odalar[oda], x = new C(tur, oda, tx, ty != null ? ty : zemin(o, tx) - 1, 'test_' + tur + tx); Dunya.varliklar.push(x); return x; };
+    R.yeni_turler = ['tilki', 'orumcek', 'mantar', 'ayi'].every(t => DUSMAN[t] && DUSMAN_SINIF[t]);
+    // tilki: sersem sisliyi avlar (köylü tilkiye gider)
+    { koy('kamp', 10); const s0 = dusman('oduncu', 'kamp', 16, false); s0.durumAyarla('sersem'); s0.dt = -400; const t1 = yeni('tilki', 'kamp', 20); t1.fark = 0;
+      const m0 = Dunya.d.state.merhamet.av || 0; for (let i = 0; i < 400 && s0.canli; i++) { kare(1); if (s0.durum !== 'sersem') s0.durumAyarla('sersem'); s0.dt = Math.min(s0.dt, 0); }
+      R.tilki_sersem_sisliyi_avlar = !s0.canli && (Dunya.d.state.merhamet.av || 0) === m0 + 1; Dunya.yazi = null; Dunya.kuyruk = []; }
+    // tilki: canı azalınca kaçar; iki kaçan olunca sürü dağılır
+    { koy('kamp', 10); const L = [18, 20, 22].map(tx => yeni('tilki', 'kamp', tx)); L[0].vurul(2, { denge: 0, yon: 1, itme: 1, tur: 'yan' }); L[1].vurul(2, { denge: 0, yon: 1, itme: 1, tur: 'yan' });
+      R.tilki_kacar_suru_dagilir = L.every(t => t.durum === 'kac'); }
+    // örümcek: ağ atar, tutar; vurulunca düşer
+    { koy('kamp', 14); const o = yeni('orumcek', 'kamp', 20, 3); let agli = false; for (let i = 0; i < 300 && !agli; i++) { kare(1); Dunya.p.can = Dunya.p.canMax; agli = Dunya.p.agT > 0; }
+      R.orumcek_ag_tutar = agli; const x0 = Dunya.p.x; kare(6, { sag: true }); R.ag_yavaslatir = Math.abs(Dunya.p.x - x0) < 6 * HIS_AYAR.hareket.yer * 0.6;
+      o.vurul(1, { denge: 1, yon: 1, itme: 1, tur: 'yan' }); R.orumcek_vurulunca_duser = o.dustu === true; }
+    { koy('kamp', 14); Dunya.p.kapma = { tur: 'mesale', kalan: 10 }; Dunya.agla(80); R.mesale_aga_takilmaz = !(Dunya.p.agT > 0); }
+    // mantar ana: spor bulutu yakındaki düşmanı iyileştirir; fener ışığında spor tutmaz
+    { koy('kamp', 12); const m = yeni('mantar', 'kamp', 18); const t = dusman('oduncu', 'kamp', 19); t.can = 2; m.sporT = 1; for (let i = 0; i < 80; i++) { kare(1); Dunya.p.can = Dunya.p.canMax; }
+      R.mantar_iyilestirir = t.can > 2;
+      koy('kamp', 15); Dunya.d.esya.fener = true; Dunya.d.yag = 100; Object.assign(Dunya.d, { yuvalar: ['fener', null] }); const m2 = yeni('mantar', 'kamp', 18); m2.sporT = 1; const c2 = m2.can;
+      for (let i = 0; i < 60; i++) kare(1, { arac1Basili: true }); R.mantar_isikta_spor_tutmaz = m2.can < c2 && !Dunya.varliklar.some(v => v instanceof SporBulut); }
+    // sisli ayı: duvara hücum edince sersemler; kükreme tilkileri dağıtır; bağışlanabilir
+    { koy('kamp', 15, -1); const a = yeni('ayi', 'kamp', 13); a.fark = 2; a.durumAyarla('hucum'); a.face = -1; a.x = 12 * TS + 2; const c = a.can; for (let i = 0; i < 40 && a.durum === 'hucum'; i++) kare(1);
+      R.ayi_duvara_carpinca_acik = a.durum === 'sendele' && a.can < c;
+      const L = [17, 19].map(tx => yeni('tilki', 'kamp', tx)); a.kukre(Dunya); R.ayi_kukreme_tilkileri_dagitir = L.every(t => t.durum === 'kac');
+      R.ayi_bagislanir = !!DUSMAN.ayi.bagislanir && DUSMAN.ayi.aile === 'sisli'; }
+    // dövüş odası: girince geçit kapanır, dalgalar biter, geçit açılır, sandık açılır
+    { const o = koy('ayi_ini', 12); Dunya.d.silahlar = Silah.SIRA.slice(); Arena.aktif = null; kare(3);
+      R.arena_baslar_gecit_kapanir = !!Arena.aktif && o.solid(15, 15);
+      let tur = 0; for (; tur < 3000 && !Arena.bitti('ayi_ini'); tur++) { kare(1); Dunya.p.can = Dunya.p.canMax; Dunya.p.dokunulmazT = 5; Dunya.yazi = null; Dunya.kuyruk = [];
+        for (const v of Dunya.varliklar) if (v instanceof Dusman && v.canli && v.oda === 'ayi_ini') { if (v.tur === 'ayi') { v.durumAyarla('sersem'); v.bagisla(Dunya); } else v.ol(Dunya, 'bitir'); } }
+      R.arena_dalgalar_biter = Arena.bitti('ayi_ini') && !o.solid(15, 15);
+      R.arena_ayi_bagislaninca_riza = Anlati.oldu('ayi_bagislandi') && Anlati.oldu('yardim_riza');
+      const n = o.nesneler.find(x => x.tip === 'O'), ac = Odul.sandikAc(Dunya, o, n.sid); R.arena_sandik_acilir = ac && !!Dunya.d.catalHak.balta; if (!R.arena_sandik_acilir) window.__dbgArena = JSON.stringify({ ac, s: Dunya.d.state.sandik, hak: Dunya.d.catalHak, c: Dunya.d.catal }); Dunya.yazi = null; Dunya.kuyruk = []; }
+    { const o = koy('ayi_ini', 12); Arena.aktif = null; kare(3); for (let i = 0; i < 5; i++) kare(1); Dunya.p.can = 0; Dunya.olum('can'); kare(3); R.arena_olumde_sifirlanir = !Arena.aktif; Arena.aktif = null; }
   } catch (err) { R.istisna = String(err && err.stack || err).slice(0, 500); }
   finally { Kayit.store = asilStore; Game.save = asilSave; Object.assign(UI.opts, asilOpts); Savas.sifirla(); Dunya.yavas = 0; Secenek.sifirla(); Sahne.sifirla(); Telsiz.sifirla(); }
   return R;

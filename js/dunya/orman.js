@@ -353,7 +353,7 @@ const ORMAN = {
       ],
       dekor: [["mum", 8, 16], ["kokler", 30, 16]],
       efsun: 'kor',
-      dusman: [['oduncu', 11, 16], ['muhafiz', 35, 16]],
+      dusman: [['oduncu', 11, 16], ['muhafiz', 35, 16], ['orumcek', 27, 3]],
       notlar: {
         1: "Taze bir mum. Tarikat öncüleri buradan geçmiş. Mumu söndürmeden bırakmışlar; biri dönecekmiş gibi.",
         H: "Yukarıda, kayanın içinde paslı bir kanca halkası. Zincirle ulaşılır. Şimdilik değil.",

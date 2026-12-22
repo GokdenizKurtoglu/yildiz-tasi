@@ -161,6 +161,19 @@ const DUSMAN = {
   muhafiz: { ad: 'Saray Muhafızı', aile: 'muhafiz', kutle: 1.5, yuzey: 'beden', w: 12, h: 30, can: 7, denge: 6, hiz: 0.5, kovala: 0.85, gorus: 140, alarmR: 240, figur: 'muhafiz', kalkan: true,
     gard: 4, gardAcik: 75, donus: 30, toparlanAcik: true, kapma2: 'mizrak',
     saldiri: { menzil: 38, uyari: 22, akt: 8, top: 40, kutu: [2, 40, 10, 18], hasar: 1, itme: 3.2 }, teslim: true },
+  /* derinlik turu 4: Orman'ın yeni türleri (davranış js/dunya/dusman2.js). Zorluk can değil davranış: sürü, kontrol, destek, mini boss. */
+  tilki: { ad: 'Aç Tilki', aile: 'yaban', kutle: 0.5, yuzey: 'beden', w: 14, h: 10, can: 3, denge: 2, hiz: 1.0, kovala: 1.55, gorus: 140, her: true, alarmR: 110,
+    saldiri: { menzil: 48, uyari: 18, akt: 12, top: 26, kutu: [-2, 14, 0, 10], hasar: 1, itme: 2.0, sicra: true }, rol: 'yan',
+    av: { r: 130, sure: 90 }, kacCan: 1, sizinti: 2 },          // av: sersemlemiş sisliyi yer; kacCan: canı buna inince kaçar; sizinti: iki kaçan olunca sürü dağılır
+  orumcek: { ad: 'Ağ Örümceği', aile: 'yaban', kutle: 0.7, yuzey: 'ahsap', w: 14, h: 10, can: 4, denge: 3, hiz: 0.5, kovala: 0.9, gorus: 160, her: true, alarmR: 0,
+    saldiri: { menzil: 30, uyari: 22, akt: 10, top: 30, kutu: [-2, 14, 0, 10], hasar: 1, itme: 1.6, sicra: true },
+    ag: { menzil: 150, uyari: 26, hiz: 2.6, tutma: 80, yama: 600, ara: 80 }, yanar: 2 },   // ag: ağ atışı (tutma: oyuncu kare boyunca yavaş), yanar: meşale/kor çarpanı
+  mantar: { ad: 'Mantar Ana', aile: 'yaban', kutle: 9, yuzey: 'ahsap', w: 22, h: 20, can: 9, denge: 6, hiz: 0, kovala: 0, gorus: 170, her: true, alarmR: 0, sabit: true,
+    saldiri: { menzil: 0, uyari: 30, akt: 0, top: 0, kutu: [0, 0, 0, 0], hasar: 0, itme: 0 },
+    spor: { r: 78, uyari: 34, ara: 210, sure: 110, iyiles: 1, hasar: 1, gecik: 30 }, yanar: 2 },   // spor bulutu: içindeki düşmanları iyileştirir, oyuncuyu yakar; fener ışığında spor tutmaz
+  ayi: { ad: 'Sisli Ayı', aile: 'sisli', kutle: 3, yuzey: 'sis', w: 30, h: 26, can: 24, denge: 12, hiz: 0.5, kovala: 0.95, gorus: 220, her: true, alarmR: 0, mini: true, figur: 'ayi',
+    saldiri: { menzil: 42, uyari: 26, akt: 8, top: 40, kutu: [0, 42, -4, 26], hasar: 1, itme: 3.6 }, bagislanir: true,
+    hucum: { menzil: 90, uyari: 34, hiz: 4.0, sersem: 100 }, kukreme: { uyari: 30, r: 130, itme: 4.4 }, faz2Hiz: 1.3 },
   /* Phase 5.1: Ninni Ana (Orman boss'u; js/dunya/dilim.js > NinniBoss). Canı bitince ölmez, yıkılır (son karar oyuncunun).
      Uyarılar en az 26 kare; saldırıdan sonra toparlanırken açık (vuruş dengeyi bir fazla düşürür). Yarı canın altında hızlanır. */
   ninni: { ad: 'Ninni Ana', aile: 'sisli', yuzey: 'sis', w: 22, h: 50, can: 30, denge: 9, hiz: 0.5, kovala: 0.8, gorus: 400, her: true, boss: true, alarmR: 0, figur: 'ninni',
