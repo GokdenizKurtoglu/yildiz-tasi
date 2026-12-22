@@ -132,6 +132,30 @@ window.saglamTests = function () {
         for (const e of Dunya.varliklar.slice()) { if (!(e instanceof Dusman) || !e.canli || e.oda !== id || ['gizli', 'uyku', 'tavan'].includes(e.durum)) continue; const k = e.kutu(Dunya), [x, y] = S(k.x0, k.y0), w = (k.x1 - k.x0) * 2, h = (k.y1 - k.y0) * 2;
           if (x < 10 || x + w > 630 || y < 10 || y + h > 350) continue; const v = etki(x, y, w, h, () => { Dunya.varliklar = Dunya.varliklar.filter(q => q !== e); }, () => { Dunya.varliklar.push(e); }); if (v < 8) kotu.push(id + ':' + e.tur + Math.round(v)); } }
       R.magara_secilirlik = kotu.length === 0 || (R['secilmez_' + kotu.slice(0, 6).join('_')] = true, false); }
+
+    /* ---- 4a: 2. perdede her arkadaşla en az iki kamp konuşması ve olaya bağlı telsiz; önceki cevaba göre değişen ---- */
+    { const H = HIKAYE_VERI.tepki, p2 = x => (x.gerek || []).includes('olay:perde2_basladi') || /^p2t?_/.test(x.id);
+      const kamp = k => new Set(H.filter(x => x.kanal === 'kamp' && x.kim === k && p2(x)).map(x => x.grup || x.id)).size;
+      R.p2_kamp_her_arkadas_iki = ['eftu', 'mete', 'esref'].every(k => kamp(k) >= 2);
+      R.p2_telsiz_olaya_bagli = H.filter(x => x.kanal === 'telsiz' && /^p2t_/.test(x.id) && /^(olay|oda):/.test(x.tetik)).length >= 10;
+      R.p2_onceki_cevap_degistirir = H.some(x => x.id === 'p2_mete_otuz_sor' && x.gerek.includes('secim:mete_fisilti=sor')) && H.some(x => x.id === 'p2_eftu_ece' && x.gerek.includes('secim:eftu_sandik=yuzles'));
+      R.p2_satir_sayisi = H.filter(x => p2(x) && ['eftu', 'mete', 'esref'].includes(x.kim || (x.satirlar[0] || [])[0])).reduce((n, x) => n + x.satirlar.length + (x.sor ? x.sor.secenekler.reduce((m, s) => m + (s.satirlar || []).length, 0) : 0), 0) >= 60; }
+
+    { const o = Dunya.testBaslat('magara_kamp', { sifirla: true }); Anlati.olay('dilim_bitti'); Anlati.olay('perde2_basladi'); const k = Dunya.kamp(o);
+      R.p2_kamp_oyunda_cikar = !!k && /^p2_/.test(k.K.id); }
+
+    /* ---- 4b: Mete'nin kısa bölümü (Ölülerin Eşiği) ---- */
+    { const bos = { sag: false, sol: false, asagi: false, zipla: false, ziplaBasili: false, fener: false, yukari: false, yukariBasili: false, vur: false, vurBasili: false, kac: false, arac1: false, arac1Basili: false, arac2: false, arac2Basili: false, efsun: false, karsila: false };
+      const kare = (n, g = {}) => { for (let i = 0; i < n; i++) { if (Dunya.yazi) Dunya.sonrakiYazi(); Dunya.adim({ ...bos, ...g }); } };
+      const o = Dunya.testBaslat('magara_tosun', { sifirla: true }); Anlati.olay('dilim_bitti'); Anlati.olay('perde2_basladi'); Anlati.olay('tosun_anlatti');
+      const r0 = Game.save.rupt.mete || 0; for (let i = 0; i < 1500 && !Dunya.kisa; i++) kare(1); kare(60); const basladi = Dunya.kisa && Dunya.kisa.id === 'mete_esik' && Dunya.p.kim === 'mete' && Dunya.aktif.id === 'magara_mete_esik';
+      Dunya.yerlestir(Dunya.aktif, 34 * TS, 12 * TS - 30); Dunya.p.kim = 'mete'; kare(120); const soru = !!Secenek.aktif;
+      if (soru) { const i = Secenek.aktif.L.findIndex(x => /^Sustur/.test(x.metin)); Secenek.sec(i); } kare(300);
+      R.mete_esik_baslar = !!basladi;
+      R.mete_esik_karar_tarikata_yaklastirir = soru && Anlati.kosul('secim:mete_esik=sustur') && (Game.save.rupt.mete || 0) >= r0 + 10;
+      const X = Dunya.aktif.nesneler.find(n => n.tip === 'X'); if (X) { Dunya.kisaBitir(); kare(200); }
+      R.mete_esik_gokoya_doner = !Dunya.kisa && Dunya.p.kim === 'goko' && Dunya.d.state.gorulen.mete_esik === true;
+      R.mete_esik_goko_sezer = HIKAYE_VERI.tepki.some(x => x.id === 'p2_mete_mum' && x.gerek.includes('secim:mete_esik=sustur')); }
   } catch (x) { R.hata = x.message + ' ' + (x.stack || '').split('\n')[1]; }
   finally { Kayit.store = asilStore; Game.save = asilSave; Sahne.sifirla(); Dunya.yazi = null; }
   return R;
