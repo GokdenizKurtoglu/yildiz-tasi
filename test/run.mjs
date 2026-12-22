@@ -75,6 +75,8 @@ const SUITES = {
       const ozet = Object.entries(r.T || {}).map(([k, v]) => `${k}: ezberci ${v.ezberci.kazandi ? 'YENDİ' : 'yenildi'} ${v.ezberci.sure}sn · dikkatli ${v.dikkatli.kazandi ? 'yendi' : 'YENİLDİ'} ${v.dikkatli.sure}sn −${v.dikkatli.canKaybi} can`).join(' | ');
       return { ok: a.ok, note: a.note + ' · ' + ozet }; } },
   silah: { ad: 'Silah × düşman tablosu (bilgi; yavaş)', file: 'bossbot', info: true, run: `JSON.stringify(silahTablosu())`, check: r => ({ ok: true, note: String(r).slice(0, 4000) }) },
+  kirsim: { ad: 'Kırılma dengesi simülasyonu (Mete, 3. perde; rastgele ~1/3, ihmal ≥%70, emek ≤%10)', file: 'kirilma_sim', run: `kirilmaSim(20000)`,
+    check: r => ({ ok: !!r && r.rastgele >= 0.25 && r.rastgele <= 0.42 && r.ihmal >= 0.7 && r.emek <= 0.1, note: JSON.stringify(r) }) },
   derin: { ad: 'Derinlik turu: karşılama, kıl payı, tepkiler, silahlar, düşmanlar, görevler, kararlar, ilişkiler', file: 'derinlik', run: `derinlikTests()`, check: allTrue },
   his: { ad: 'HİS TURU 1: menzil, muhafız, can ve iyileşme, kahraman tarzları, denemeler', file: 'his', run: `hisTests()`, check: allTrue },
   klavye: { ad: 'Gerçek klavye olayları (CDP keydown/keyup → KEYMAP → eylem → oyun)', cdp: () => klavyeTesti(), check: allTrue },
@@ -306,7 +308,7 @@ function statikTarama() {
   R.kodda_yasak_sozcuk_yok = dosyalar.every(f => !yasak.test(kod(f)));
   return R;
 }
-const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'derin', 'saglam', 'boss', 'klavye', 'oynanis', 'fps', 'shots'];
+const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'derin', 'saglam', 'boss', 'kirsim', 'klavye', 'oynanis', 'fps', 'shots'];
 const ifadeI = process.argv.indexOf('--ifade'), IFADE = ifadeI >= 0 ? process.argv[ifadeI + 1] : null;   // ayıklama: tek ifade değerlendir, sonucu yaz
 let which = IFADE ? ['-'] : process.argv.slice(2);
 if (!which.length) which = DEFAULT;
@@ -364,7 +366,7 @@ rapor.boot = await ev(`({ scene: Game.scene, scripts: document.scripts.length, l
 if (!booted || !rapor.boot || rapor.boot.HATA) { console.error('Oyun açılmadı:', JSON.stringify(rapor.boot), errors); finish(2); await sleep(5000); }
 
 // test betiklerini yükle (varsa)
-const files = ['bot', 'feasible', 'flow', 'memory', 'npc', 'iliski', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'metin', 'his', 'dilim', 'derinlik', 'saglam', 'bossbot'].filter(f => existsSync(`${ROOT}/test/${f}.js`));
+const files = ['bot', 'feasible', 'flow', 'memory', 'npc', 'iliski', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'metin', 'his', 'dilim', 'derinlik', 'saglam', 'bossbot', 'kirilma_sim'].filter(f => existsSync(`${ROOT}/test/${f}.js`));
 for (const f of files) { const r = await ev(readFileSync(`${ROOT}/test/${f}.js`, 'utf8') + ';"ok"'); if (r !== 'ok') rapor.hatalar.push(`test/${f}.js yüklenemedi: ${JSON.stringify(r)}`); }
 await ev(`Sound.muted = true; 1`);
 

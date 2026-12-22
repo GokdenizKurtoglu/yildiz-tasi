@@ -20,12 +20,16 @@ const HIKAYE_AYAR = {
     bagBolen: 5,             // liderle bağın güveni / 5 kadar kırılmayı bastırır (en çok 15)
     bagTavan: 15,
     ihanetEsigi: 70,         // pencerede etkin kırılma bunun üstündeyse ihanet eder
+    baslangic: { mete: 30 }, // sağlamlaştırma 4d: Mete Uzun Kış'ın açlığıyla büyüdü (simülasyonla: rastgele oyuncunun ~1/3'ü 3. perdede ihanet eder)
     ciftAjanEsigi: 50,       // çift ajan: altındaysa oyuncunun lehine, üstündeyse gerçekten taraf değiştirir
     dertCozumu: -45,         // arkadaşın derdini çözmek
     donusBagTavani: 20,      // dönen arkadaşın liderle güveni bu tavanın üstüne çıkamaz (kalıcı)
     sustuguSure: 900,        // esikteki arkadaş telsize cevap vermez; kırık banttaki geç cevap (kare)
     gecCevap: 90,
   },
+  /* kırılma dengesi (sağlamlaştırma 4d; test/kirilma_sim.js): 3. perdenin Mete'ye baskıları ve simülasyonun varsayımları.
+     perde3: penceresi açılmadan önce yaşanan sahnelerin kırılmaya etkisi (Tarikat sofrası, Gece'nin sisi köyü yutmuş). */
+  kirilmaSim: { rastgeleAclik: 0.6, rastgeleDoyurma: 0.2, perde3: [['tarikat_sofrasi', 14], ['sis_koyu_yuttu', 12]] },
   /* grup itibarı (-100..100) ve etkileri (WORLD > 3.1, GDD > 10) */
   itibar: {
     gruplar: ['saray', 'tarikat', 'bekciler', 'meclis', 'iyeler'],

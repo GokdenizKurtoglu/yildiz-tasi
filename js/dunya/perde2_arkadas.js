@@ -115,6 +115,11 @@
   telsiz('p2t_kerim_oldur_eftu', 'olay:secim:kerim', 'eftu', [['eftu', 'Kerim\'i öldürdün. Pıtırcık geri gelmedi. Biliyordun, değil mi?']], { gerek: ['secim:kerim=oldur'] });
   telsiz('p2t_kerim_birak_mete', 'olay:secim:kerim', 'mete', [['mete', 'Bıraktın. Pıtırcık\'ın adını taşıyacak. Ağır bir yük, ama taşıyacak.']], { gerek: ['secim:kerim=birak'] });
   telsiz('p2t_kerim_duman_esref', 'olay:secim:kerim', 'esref', [['esref', 'Kerim tanık olacak. Bir tanık, iki kâğıt. Meclis için yeter.']], { gerek: ['secim:kerim=duman'] });
+  // kırılmanın küçük işaretleri (4d): bant yükseldikçe yalan konum, saklanan eşya, susma
+  telsiz('p2t_mete_yalan', 'oda:magara_gol', 'mete', [['mete', 'Kampa döndüm. Usta\'nın yanındayım, merak etme.'], ['not', 'Madenci Kampı\'ndan geçerken kimse Mete\'yi görmemişti.']], { kosul: ['rupt:mete>=50'], oncelik: 6 });
+  telsiz('p2t_mete_mum_ucu', 'oda:magara_avlu', 'mete', [['not', 'Telsizde Mete\'nin nefesi; arkada bir ilahinin son hecesi.'], ['mete', 'Bir şey yok. Yürüyorum.']], { kosul: ['rupt:mete>=40'], oncelik: 5 });
+  telsiz('p2t_eftu_yalan', 'oda:magara_barut', 'eftu', [['eftu', 'Garnizonun önündeyim. Temiz.'], ['not', 'Garnizonun önünde iki nöbetçi vardı. Eftu orada değildi.']], { kosul: ['rupt:eftu>=50'], oncelik: 6 });
+  telsiz('p2t_esref_sakla', 'olay:kanit:toplu_mezar', 'esref', [['esref', 'Ölçümleri yolladım. Bir kısmını... sonra yollarım.']], { kosul: ['rupt:esref>=45'], oncelik: 5 });
   // kırılmanın küçük işaretleri: düşük güvende geç ve kısa cevap
   telsiz('p2t_eftu_sus', 'oda:magara_garnizon', 'eftu', [['eftu', '...'], ['eftu', 'Buradayım. Bir yere gitmedim.']], { kosul: [alt('eftu-goko', 30)], oncelik: 5 });
   telsiz('p2t_mete_sus', 'oda:magara_sumuk', 'mete', [['not', 'Mete\'nin kanalında uzun bir cızırtı.'], ['mete', 'Pardon. Uyumuşum. Dehlizin girişindeyim.'], ['not', 'Arkasından ilahi gibi bir ses geldi. Dehlizde ilahi söyleyen yok.']], { kosul: [alt('goko-mete', 30)], oncelik: 5 });

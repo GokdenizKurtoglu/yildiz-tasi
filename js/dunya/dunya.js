@@ -382,7 +382,7 @@ const Dunya = {
     for (const k of ['fate', 'fac', 'rupt', 'shards']) if (!obj(s[k])) { if (k in s) notlar.push(k); s[k] = {}; }
     for (const k of H.kahraman) if (!H.akibet.includes(s.fate[k])) { if (k in s.fate) notlar.push('fate.' + k); s.fate[k] = 'ekip'; }
     for (const k of H.grup) { const v = sayi(s.fac[k], -100, 100, 0); if (v !== s.fac[k] && k in s.fac) notlar.push('fac.' + k); s.fac[k] = v; }
-    for (const k of H.kahraman) { const v = sayi(s.rupt[k], 0, 100, 0); if (v !== s.rupt[k] && k in s.rupt) notlar.push('rupt.' + k); s.rupt[k] = v; }
+    for (const k of H.kahraman) { const v = sayi(s.rupt[k], 0, 100, (HIKAYE_AYAR.kirilma.baslangic || {})[k] || 0); if (v !== s.rupt[k] && k in s.rupt) notlar.push('rupt.' + k); s.rupt[k] = v; }
     const sahip = [...H.grup, 'oyuncu', null];
     for (const [k, v0] of Object.entries(H.parca)) if (!(k in s.shards) || !sahip.includes(s.shards[k])) { if (k in s.shards) notlar.push('shards.' + k); s.shards[k] = v0; }
     notlar.push(...Anlati.onar(s));

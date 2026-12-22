@@ -310,7 +310,7 @@ window.dunyaTests = function () {
     const yh = Kayit.yukle(); Dunya.hikayeOnar(yh);
     R.hikaye_alanlari_korunur = yh.fate.mete === 'ayrildi' && yh.fate.goko === 'ekip' && yh.fac.saray === -40 && yh.rupt.eftu === 55 && yh.shards.p1 === 'oyuncu' && yh.shards.p2 === 'saray' && yh.world.state.koy.pencere === 2 && !!yh.world.zaman;
     const bh = { fate: { mete: 'uzayli' }, fac: [], rupt: { eftu: 500, mete: 'x' }, shards: { p1: 'kimse' } }, bn = Dunya.hikayeOnar(bh);
-    R.hikaye_bozuk_onarilir = bh.fate.mete === 'ekip' && bh.fac.tarikat === 0 && bh.rupt.eftu === 100 && bh.rupt.mete === 0 && bh.shards.p1 === 'tarikat' && bn.length >= 4;
+    R.hikaye_bozuk_onarilir = bh.fate.mete === 'ekip' && bh.fac.tarikat === 0 && bh.rupt.eftu === 100 && bh.rupt.mete === ((HIKAYE_AYAR.kirilma.baslangic || {}).mete || 0) && bh.shards.p1 === 'tarikat' && bn.length >= 4;
     R.hikaye_yoksa_kurulur = (() => { const x = {}; Dunya.hikayeOnar(x); return Object.keys(x.fate).length === 4 && Object.keys(x.fac).length === 5 && Object.keys(x.shards).length === 4; })();
     delete Game.save.fate;
 

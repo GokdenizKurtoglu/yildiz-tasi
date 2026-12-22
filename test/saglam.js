@@ -156,6 +156,13 @@ window.saglamTests = function () {
       const X = Dunya.aktif.nesneler.find(n => n.tip === 'X'); if (X) { Dunya.kisaBitir(); kare(200); }
       R.mete_esik_gokoya_doner = !Dunya.kisa && Dunya.p.kim === 'goko' && Dunya.d.state.gorulen.mete_esik === true;
       R.mete_esik_goko_sezer = HIKAYE_VERI.tepki.some(x => x.id === 'p2_mete_mum' && x.gerek.includes('secim:mete_esik=sustur')); }
+
+    /* ---- 4c: ihanet sistemi gerçek oyunda: 2. perde başında baskı, Duman kararı Göko'nun penceresi ---- */
+    { Dunya.testBaslat('kok_yolu', { sifirla: true }); Anlati.olay('dilim_bitti'); const o = Dunya.odalar.magara_kuyu; Dunya.yerlestir(o, 10 * TS, 10 * TS); Dunya.odayaGir(o); Sahne.sifirla(); Dunya.yazi = null;
+      R.perde2_baski_islenir = Anlati.oldu('perde_2') && Anlati.h.perde === 2;
+      Dunya.testBaslat('magara_duman', { sifirla: true }); Anlati.olay('duman_tanisti'); const B = DumanSon.bossKur(Dunya, Dunya.aktif); Anlati.h.kanit.a = true; Anlati.h.kanit.b = true;
+      DumanSon.sonuc(Dunya, B, 'meclis'); Sahne.sifirla(); Dunya.yazi = null;
+      R.duman_karari_pencere = Anlati.kosul('secim:ayartma_goko_duman=ret') && Anlati.oldu('goko_adalet'); }
   } catch (x) { R.hata = x.message + ' ' + (x.stack || '').split('\n')[1]; }
   finally { Kayit.store = asilStore; Game.save = asilSave; Sahne.sifirla(); Dunya.yazi = null; }
   return R;
