@@ -6,7 +6,7 @@
    - Işık yakıtı: yağ sızıntıları (Ş) feneri doldurur, kayıt fenerinde yenilenir. Kristaller soğuk ışık verir; Kristal Kemirgen onları söndürür.
    - Yankı Çanı (araç): sersemletir, kristal duvarı (Q) kırar, yankı haritası (bütün kenarlar bir an parlar); ama bütün düşmanları uyandırır.
    Sayılar MAGARA_AYAR'da (anlatı değil, oynanış; his_ayar'a dokunmadan bu bölgeye özgü). */
-const MAGARA_AYAR = { isik: 58, karanlikTaban: 0.12, karanlikKat: 0.5, sesCarpan: 1.6, kosuSes: 80, kosuAra: 18, sinsiHiz: 0.45, sizinti: 45, yankiSure: 150, kenarAlfa: 0.5, silAlfa: 0.35, dusmanAlfa: 0.4 };
+const MAGARA_AYAR = { isik: 58, karanlikTaban: 0.12, karanlikKat: 0.5, sesCarpan: 1.6, kosuSes: 80, kosuAra: 18, sinsiHiz: 0.45, sizinti: 45, yankiSure: 150, kenarAlfa: 0.5, oyuncuAlfa: 0.85, dusmanAlfa: 0.4 };
 ARAC.can = { ad: 'Yankı Çanı', kisa: 'Çan', tur: 'bas', bekleme: 240, r: 150, sersem: 70 };
 if (!ARAC_SIRA.includes('can')) ARAC_SIRA.push('can');
 
@@ -97,14 +97,15 @@ const Magara = {
     return (R.kenarTuval = P.bitir());
   },
   secilirlik(g, D, kx, ky) {
-    const o = D.aktif; if (!o.magara) return;
-    const A = MAGARA_AYAR, yanki = D.yankiT > 0 ? D.yankiT / A.yankiSure : 0;
-    for (const id of D.komsular(o)) { const R = D.odalar[id]; if (!R.magara) continue; if (!R.tuval) R.kenarTuval = null;
+    const o = D.aktif; if (!o.magara && !(o.fener && (o.ic || o.su))) return;               // Phase 5.3: Fener Burnu'nun iç mekânları ve suyu da aynı seçilirlikle
+    const A = MAGARA_AYAR, dis = o.fener && !o.ic, yanki = D.yankiT > 0 ? D.yankiT / A.yankiSure : 0;
+    for (const id of D.komsular(o)) { const R = D.odalar[id]; if (!R.magara && !R.fener || dis) continue; if (!R.tuval) R.kenarTuval = null;
       g.globalAlpha = Math.max(Math.min(0.85, A.kenarAlfa + Math.max(0, R.karanlik - 0.7)), yanki * 0.9); g.drawImage(this.kenar(R), R.x * TS - kx, R.y * TS - ky); }   // karanlık odada kenar daha belirgin
     g.globalAlpha = 1;
     if (yanki) { g.globalAlpha = yanki * 0.5; g.fillStyle = PAL.kristal[4]; for (const id of D.komsular(o)) { const R = D.odalar[id]; for (const e of R.dekor) if (e[0] === 'kristal' || e[0] === 'kristalDev') g.fillRect((R.x + e[1]) * TS - kx + 6, (R.y + e[2] + 1) * TS - ky - 10, 4, 8); } g.globalAlpha = 1; }
-    const p = D.p; g.globalAlpha = A.silAlfa;                                                                    // oyuncu silüeti (soluk)
-    if (!p.olu && !D.fenerYanik && o.karanlik > 0.6) D.figurCiz(g, p.kim, p.poz, p.kare, o.x * TS + p.x - kx, o.y * TS + p.y - ky, p.face, p.silah || undefined, PAL.sis[4]);
+    // oyuncu: karanlığın üstüne kendi çizimi ve renkleriyle bir kez daha (S-29); fener yanıyorsa zaten ışıkta. Karanlık arttıkça daha belirgin
+    const p = D.p, suda = o.fener && typeof Fener === 'object' && Fener.basSuda(D), kar = suda ? 0.75 : D.fenerYanik ? 0 : Math.min(A.oyuncuAlfa, 0.35 + o.karanlik * 0.6);
+    if (!p.olu && kar > 0 && !(p.dokunulmazT > 0 && (p.dokunulmazT >> 2) % 2) && !(D.golge > 0)) { g.globalAlpha = kar; D.figurCiz(g, p.kim, p.poz, p.kare, o.x * TS + p.x - kx, o.y * TS + p.y - ky, p.face, p.silah || undefined); }
     g.globalAlpha = 1;
     // sağlamlaştırma 3b: düşmanlar karanlıkta da seçilir (soluk bir kopya karanlığın üstüne), gözleri parlar
     for (const v of D.varliklar) if (v instanceof Dusman && v.canli && v.durum !== 'gizli' && D.komsular(o).has(v.oda) && !(typeof DumanBoss === 'function' && v instanceof DumanBoss && !v.gorunur(D))) {

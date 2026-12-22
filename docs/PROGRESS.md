@@ -3,7 +3,7 @@
 Ana yönerge: `docs/YILDIZ_TASI_DIRECTIVE.md`. Her aşamanın sonunda kullanıcı onayı beklenir; onay gelmeden sonraki aşamaya geçilmez.
 Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa durum panosudur.
 
-## SAĞLAMLAŞTIRMA + PHASE 5.3 ÇALIŞMA PLANI (otomatik çalışma, 2026-12-22, dördüncü tur)
+## SAĞLAMLAŞTIRMA + PHASE 5.3 ÇALIŞMA PLANI (otomatik çalışma, 2026-12-22, dördüncü ve beşinci tur)
 
 Kullanıcı talimatı: "2. perdeyi sağlamlaştırma + Phase 5.3 (Fener Burnu)". Bölümler sırayla; her adım: plan → uygula → `node test/run.mjs` → commit → push.
 Aynı talimat yeniden gelirse bu tablodan "bitti" olmayan ilk adımdan devam edilir. 5. bölüme yalnız 1-4 bitip ölçütleri tutunca geçilir; 6. bölüm bitince DUR.
@@ -35,7 +35,8 @@ Kullanıcının cevapları: D-13, D-28, D-40/D-42, D-43 önerildiği gibi kalır
 | 4e | Duman sonrası parça kararı (tut / Bekçiler / Meclis / Tarikat / Saray / yok et); grupların isteği, teklif, tehdit; taşımanın ağırlığı | bitti (`parca_karar.js`) |
 | 4f | Orman parçasının sonuçları aynı ağırlıkta | bitti (elindeyse aynı karar ve aynı ağırlık) |
 | 5 | Phase 5.3 Fener Burnu + Batık Köy (1-4 bitti; alt adımlar aşağıda) | sürüyor |
-| 5a | Oda iskeleti (16 oda: Fener Burnu 12 + Batık Köy 4; üreteç `tools/fener_oda.py`), fırtına görünüşü (yağmur, şimşek, uzakta dönen huzmeli fener), gelgit (yollar açılır/kapanır), yüzme ve nefes, kamyonetle yolculuk, 3. perde başlangıcı | |
+| 0 | Beşinci tur başı: testler, boss'ların ağır silaha cevabı, Kerim döngüsü, Göko'nun karanlıktaki görünüşü | bitti (S-26…S-29) |
+| 5a | Oda iskeleti (16 oda: Fener Burnu 12 + Batık Köy 4; üreteç `tools/fener_oda.py`), fırtına görünüşü (yağmur, şimşek, uzakta dönen huzmeli fener), gelgit (yollar açılır/kapanır), yüzme ve nefes, kamyonetle yolculuk, 3. perde başlangıcı | bitti (`fener*.js`; test `saglam`) |
 | 5b | Düşmanlar (Boğulmuş, Fener Pervanesi, Leş Kargası, Tuzlu Kabuklu), 2 yeni ana silah + 1 kapma silahı; silah × düşman tablosu | |
 | 5c | Kişiler ve hikâye: Gece, Kayıkçı (anı ücreti), Dalgıç Feneri, Eftu'nun kısa bölümü (Gece'nin Kulübesi, paketin yüzleşmesi), Mete'nin penceresi oynanan sahne, Göko'nun ayartılması, fenerin yağı kararı, ≥6 yan görev, önceki kararların izleri | |
 | 5d | Boss'lar: Gece kovalamacası (fırtınada huzmeden kaç), Boğulmuş Muhtar (gelgit yükselir, arena daralır; sahte ad / gerçek ad); botlar | |
@@ -73,6 +74,9 @@ Her satır: karar · neden · geri alma yolu.
 - **S-26** Boss'ların ağır silaha cevabı. *Neden:* ezberci bot baltayla Ayı'yı 5,6, Duman'ı 20 saniyede yeniyordu: zırh hasarı kesiyordu ama ağır silah dengeyi zırhın üstünden kırıyor, sonra tek açıkta canın yarısını alıyordu. *Ne:* (1) kapalı zırha gelen vuruş dengeyi bitiremez, yalnız şarjlı vuruş ve barut bitirir; (2) ağır vuruş zırhta iki kat öfkelendirir (iki vuruşta karşı saldırı); (3) tek açıkta alınabilecek can sınırlı (`zirh.acikSinir`, canın %10-12'si), sınıra gelen boss silkinip karşı saldırır; (4) tepesinde seken oyuncuyu ikinci sekişte yana atar; (5) menzil dışından dürtene Ayı hücumla, Ninni dalgayla cevap verir. Balta hâlâ açıkları en çabuk değerlendiren silah. Kerim: aradaki tek karoluk basamağı çıkamadığı için kilitleniyordu; artık atlar, hafif vuruş kalkanını açmaz, uzun saldırıları uzun toparlanır, can 14 → 18. Kazmanın zayıf yüzeyi sis yerine ahşap. *Ölçüt:* 5 boss × 5 silah × 6 değişik dövüş (eski test tek ve hep aynı dövüşü ölçüyordu): ezberci 0/6, dikkatli en az 4/6. · Geri alma: `T.zirh` içindeki `acikSinir`, `enCok`; `Dusman.silkin`, `tepedenAt`.
 - **S-27** Ara sahnedeki telsiz tuşla ilerler. *Neden:* Sisli Geçit'teki tartışma oyuncuyu 35 saniye hiçbir tuşa cevap vermeden bekletiyordu. · Geri alma: `Telsiz.gec` çağrısı (`dunya.js`).
 - **S-28** Test koşucusu takımları ayrı tarayıcılarda aynı anda koşar (5,5 dk → ~1 dk); 1. perde oynanış testi üç parçaya bölündü, parçalar ara kayıttan başlar ve ara kaydın güncelliği denetlenir. `node test/run.mjs sirali` eski düzende koşar.
+- **S-29** Göko karanlıkta kendi çizimi ve renkleriyle görünür (düz mavi silüet kalktı): karanlığın üstüne kendi karesi bir kez daha, oda karanlığına göre %35-85 saydamlıkla; su altında %75. *Ölçüt:* her karanlık odada bölgesinde en az 8 ayrı renk ve sıcak (ten, kehribar) piksel. · Geri alma: `magara.js > secilirlik` içindeki oyuncu bölümü, `MAGARA_AYAR.oyuncuAlfa`.
+- **S-30** Fener Burnu'nun görünüşü (`fener_kimlik.js`): açık hava arduvaz mavisi ve tuz beyazı (gök, iki bulut katı, köpüklü deniz, oda başına ufuk silüeti, oda yaklaştıkça büyüyen kırmızı-beyaz kule ve dönen huzme); şimşek yalnız göğü aydınlatır, yağmurun çoğu karakterlerin arkasındadır. Dokuz iç mekânın dokuz ayrı arka planı ve ışığı var; su altı karartması 0,35 → 0,1. *Ölçüt:* S-19 seçilirliği bütün 5.3 odalarında iki gelgitle ve su altında; açık hava ortalama parlaklığı ≥ 42 ve mavi; her oda çifti görüntüde ayrılıyor. · Geri alma: dosyayı index'ten çıkarmak yetmez, `fener.js > arkaCiz` onu çağırıyor (git: `d4f4b25`).
+- **S-31** Gelgit: bekleme 40 → 18 saniye (en uzun bekleme, dönüş dahil, 22 sn). Sağ üstte herkese açık su göstergesi (yükseklik, yön, kalan süre; tablo saniyeyi ekler), duvarda yüksek su izi, dönüşten 5 sn önce yanıp söner. Gelgit Kulesi'nin çarkı suyu hemen çevirir ve 90 saniye tutar. · `FENER_AYAR.gelgit`, `carkSure`, `Fener.carkCevir`.
 
 ## OTOMATİK ÇALIŞMA RAPORU (Derinlik turu + Phase 5.2; 2026-12-22, üçüncü tur)
 

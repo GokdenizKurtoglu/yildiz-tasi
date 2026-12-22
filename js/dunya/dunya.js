@@ -834,7 +834,7 @@ const Dunya = {
     else if (n.tip === 'O') Odul.sandikAc(this, o, n.sid);
     else if (n.tip === 'Ö') GorevEk.etkiles(this, o, n);
     else if (n.tip === 'Ş') Magara.etkiles(this, o, n);
-    else if ('ygdkf'.includes(n.tip) && typeof Fener === 'object') Fener.etkiles(this, o, n);
+    else if ('ygdkfc'.includes(n.tip) && typeof Fener === 'object') Fener.etkiles(this, o, n);
     else if ((n.tip === 'ü' || n.tip === 'ı') && typeof MagaraMekanik === 'object') MagaraMekanik.etkiles(this, o, n);
     else if (n.tip === 'npc') Kisi.konus(n.id, this);
     else if (n.tip === 'iz') { this.soyle([['not', n.metin]]); Anlati.olay('iz_' + n.id); this.kaydet(); if (typeof Dilim === 'object') Dilim.izEk(this, n); }

@@ -79,7 +79,7 @@ r = Oda('fener_gelgit', 'Gelgit Kulesi', -340, -34, 22, 32, karanlik=0.6, malzem
 r.oy(1, 1, 20, 30)
 for i, yy in enumerate(range(26, 3, -4)): r.plat(2 + (i % 2) * 9, 10 + (i % 2) * 9, yy)
 r.dol(1, 5, 20, 5).oy(3, 5, 6, 5)
-r.koy(14, 4, 'g')                                     # gelgit tablosu (bilgi aracı)
+r.koy(14, 4, 'g').koy(17, 4, 'c')                     # gelgit tablosu (bilgi aracı), gelgiti çeviren çark
 r.not_(8, 4, 1, 'Duvarda tebeşirle gelgit saatleri; her satırın yanında bir ad. Son satır: "Gece. Tek başına."')
 r.dek('carh', 17, 4).dek('pencere', 10, 14)
 
@@ -199,7 +199,7 @@ for i, a in enumerate(L):
 bas = """'use strict';
 /* Yıldız Taşı: Phase 5.3 Fener Burnu + Batık Köy, oda verisi. ÜRETİLDİ: tools/fener_oda.py (elle düzenleme; değişikliği üreteçte yap).
    Kat düzeni: kıyı şeridi y=-2 (taban satırı 11), kule ve kulübe yukarıda, Batık Köy kıyının altında (taban 27). Giriş Mert'in kamyonetiyle (Tuz Yolu).
-   Yeni nesneler: y kamyonet (yolculuk) · g gelgit tablosu · d Dalgıç Feneri · k paketin ambalajı · f fenerin yağ haznesi. Su: [alçak, yüksek] gelgitte yüzey satırı.
+   Yeni nesneler: y kamyonet (yolculuk) · g gelgit tablosu · d Dalgıç Feneri · k paketin ambalajı · c gelgit çarkı · f fenerin yağ haznesi. Su: [alçak, yüksek] gelgitte yüzey satırı.
    Mantık js/dunya/fener.js. */
 const FENER_ODALAR = {
 """

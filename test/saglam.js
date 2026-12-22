@@ -116,9 +116,15 @@ window.saglamTests = function () {
     { const B = { sag: false, sol: false, asagi: false, zipla: false, ziplaBasili: false, fener: false, yukari: false, yukariBasili: false, vur: false, vurBasili: false, kac: false, arac1: false, arac1Basili: false, arac2: false, arac2Basili: false, efsun: false, karsila: false };
       const c = document.getElementById('game'), g = c.getContext('2d', { willReadFrequently: true }), kotu = [];
       const lum = (x, y, r = 2) => { x = Math.round(x); y = Math.round(y); if (x < r || y < r || x >= 640 - r || y >= 360 - r) return null; const d = g.getImageData(x - r, y - r, r * 2 + 1, r * 2 + 1).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; return s / (d.length / 4); };
-      for (const id of Object.keys(Dunya.odalar).filter(k => Dunya.odalar[k].magara && k !== 'magara_duman')) {
+      // [oda, gelgit (0 alçak, 1 yüksek), oyuncu suyun altında mı]; Fener Burnu'nda (5a) her oda iki gelgitle ve su altında da ölçülür
+      const HAL = Object.keys(Dunya.odalar).filter(k => Dunya.odalar[k].magara && k !== 'magara_duman').map(k => [k, 0, false]);
+      for (const k of Object.keys(Dunya.odalar)) { const q = Dunya.odalar[k]; if (!q.fener || q.gizli) continue; HAL.push([k, 0, false], [k, 1, false]); if (q.su) HAL.push([k, 1, true]); }
+      const renksiz = [], disKaranlik = [], imza = {}, rupt0 = { ...(Game.save.rupt || {}) };
+      for (const [id, gel, sualti] of HAL) {
         const o = Dunya.testBaslat(id, { sifirla: true, dusman: true }); Anlati.olay('dilim_bitti');
-        let tx = Math.floor(o.w / 2), ty = -1; for (let d = 0; d < o.w / 2 && ty < 0; d++) for (const cx of [tx + d, tx - d]) { for (let y = 2; y < o.h - 1; y++) if (o.tile(cx, y) === '#' && o.tile(cx, y - 1) === '.' && o.tile(cx, y - 2) === '.') { tx = cx; ty = y; break; } if (ty >= 0) break; }
+        if (o.fener) { Anlati.olay('perde3_basladi'); Dunya.d.esya.dalgic = true; Dunya.d.state.gelgit = gel ? FENER_AYAR.gelgit.alcak + FENER_AYAR.gelgit.yukselis + 5 : 5; Dunya.d.state.gelgitTut = 9999; Fener.parlak = 0; Fener.simsekT = 9999; }
+        let tx = Math.floor(o.w / 2), ty = -1; for (let d = 0; d < o.w / 2 && ty < 0; d++) for (const cx of [tx + d, tx - d]) { for (let y = 2; y < o.h - 1; y++) if ((o.tile(cx, y) === '#' || o.fener && o.tile(cx, y) === '=') && o.tile(cx, y - 1) === '.' && o.tile(cx, y - 2) === '.') { tx = cx; ty = y; break; } if (ty >= 0) break; }
+        if (sualti) { const yz = Fener.yuzey(Dunya, o) / TS; let b = -1; for (let y = o.h - 2; y > yz + 3 && b < 0; y--) for (let d = 0; d < o.w / 2 && b < 0; d++) for (const cx of [Math.floor(o.w / 2) + d, Math.floor(o.w / 2) - d]) if (o.tile(cx, y) === '#' && o.tile(cx, y - 1) === '.' && o.tile(cx, y - 2) === '.' && Fener.suIcinde(Dunya, o, cx * TS + 8, (y - 3) * TS)) { tx = cx; ty = y; b = y; break; } if (b < 0) continue; }
         Dunya.yerlestir(o, tx * TS + 3, ty * TS - 30); Sahne.sifirla(); for (let k = 0; k < 30; k++) { Dunya.adim({ ...B }); Dunya.yazi = null; Sahne.sifirla(); } Dunya.yazi = null; Dunya.afis.t = 0; Game.d_dunya();
         const kx = Dunya.kgx, ky = Dunya.kgy, S = (gx, gy) => [(gx - kx) * 2, (gy - ky) * 2], m = Savas.oyuncuMerkez(Dunya);
         // tuval iç çözünürlüğü 640x360'ın katı olabilir (getImageData dönüşümü yok sayar)
@@ -127,11 +133,25 @@ window.saglamTests = function () {
         const al = (x, y, w, h) => { if (x < 0 || y < 0 || x + w > 640 || y + h > 360) return null; return g.getImageData(Math.round(x * sc), Math.round(y * sc), Math.round(w * sc), Math.round(h * sc)).data; };
         const etki = (x, y, w, h, gizle, goster) => { const a = al(x, y, w, h); gizle(); Game.d_dunya(); const b = al(x, y, w, h); goster(); Game.d_dunya(); if (!a || !b) return 99;   // varlık çizilince bölge ne kadar değişiyor
           let s = 0; for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return s / (a.length / 4) / 3; };
-        { const [x, y] = S(m.gx - 6, m.gy); const v = etki(x, y, 24, 60, () => { Dunya.p.olu = 4; }, () => { Dunya.p.olu = 0; }); if (v < 8) kotu.push(id + ':oyuncu' + Math.round(v)); }
-        if (!o.nesneler.some(n => n.tip === '^') && o.ham(tx, ty - 1) !== '^') { const [x, y] = S(m.gx - 20, (o.y + ty) * TS); const a = kutu(x, y, 80, 4), b = kutu(x, y - 24, 80, 4); if (fark(a, b) < 3) kotu.push(id + ':zemin' + Math.round(fark(a, b))); }
+        { const [x, y] = S(m.gx - 6, m.gy); const v = etki(x, y, 24, 60, () => { Dunya.p.olu = 4; }, () => { Dunya.p.olu = 0; }); if (v < 8) kotu.push(id + (sualti ? ':su' : '') + ':oyuncu' + Math.round(v));
+          // Göko kendi renkleriyle görünür (S-29): tek renk silüet değil; ten ve kehribar sıcak pikselleri ve en az 8 ayrı renk
+          const p1 = al(x, y, 24, 60); if (p1) { const renk = new Set(); let sicak = 0; for (let i = 0; i < p1.length; i += 4) { renk.add((p1[i] >> 4) + ',' + (p1[i + 1] >> 4) + ',' + (p1[i + 2] >> 4)); if (p1[i] - p1[i + 2] > 18) sicak++; } if (renk.size < 8 || sicak / (p1.length / 4) < 0.04) renksiz.push(id + (sualti ? ':su' : '') + renk.size + '/' + (sicak / (p1.length / 4)).toFixed(2)); } }
+        if (o.fener && !sualti && gel === 0) { const hepsi = al(0, 100, 640, 250); let L = 0, mavi = 0; const kucuk = []; for (let i = 0; i < hepsi.length; i += 4) { const l = 0.3 * hepsi[i] + 0.59 * hepsi[i + 1] + 0.11 * hepsi[i + 2]; L += l; mavi += hepsi[i + 2] - hepsi[i]; } const n = hepsi.length / 4;
+          for (let q = 0; q < 64; q++) { const i = (Math.floor((q >> 3) * 31 + 12) * Math.round(640 * sc) + Math.floor((q & 7) * 80 + 30)) * 4; kucuk.push(hepsi[i] || 0, hepsi[i + 1] || 0, hepsi[i + 2] || 0); } imza[id] = kucuk;
+          if (!o.ic && (L / n < 42 || id !== 'fener_kule_dip' && mavi / n < 6)) disKaranlik.push(id + ':' + Math.round(L / n) + '/' + Math.round(mavi / n)); }
+        if (!sualti && !o.nesneler.some(n => n.tip === '^') && o.ham(tx, ty - 1) !== '^') { const [x, y] = S(m.gx - 20, (o.y + ty) * TS); const a = kutu(x, y, 80, 4), b = kutu(x, y - 24, 80, 4); if (fark(a, b) < 3) kotu.push(id + (gel ? ':yuksek' : '') + ':zemin' + Math.round(fark(a, b))); }
         for (const e of Dunya.varliklar.slice()) { if (!(e instanceof Dusman) || !e.canli || e.oda !== id || ['gizli', 'uyku', 'tavan'].includes(e.durum)) continue; const k = e.kutu(Dunya), [x, y] = S(k.x0, k.y0), w = (k.x1 - k.x0) * 2, h = (k.y1 - k.y0) * 2;
           if (x < 10 || x + w > 630 || y < 10 || y + h > 350) continue; const v = etki(x, y, w, h, () => { Dunya.varliklar = Dunya.varliklar.filter(q => q !== e); }, () => { Dunya.varliklar.push(e); }); if (v < 8) kotu.push(id + ':' + e.tur + Math.round(v)); } }
-      R.magara_secilirlik = kotu.length === 0 || (R['secilmez_' + kotu.slice(0, 6).join('_')] = true, false); }
+      Object.assign(Game.save.rupt || {}, rupt0);                              // odalara girmek perde başı baskılarını biriktirdi: sonraki testleri etkilemesin
+      const kM = kotu.filter(k => !/^(fener|batik)_/.test(k)), kF = kotu.filter(k => /^(fener|batik)_/.test(k));
+      R.magara_secilirlik = kM.length === 0 || (R['secilmez_' + kM.slice(0, 6).join('_')] = true, false);
+      R.fener_secilirlik = kF.length === 0 || (R['secilmez_' + kF.slice(0, 8).join('_')] = true, false);
+      R.goko_kendi_renkleriyle = renksiz.length === 0 || (R['renksiz_' + renksiz.slice(0, 8).join('_')] = true, false);
+      R.fener_acik_hava_aydinlik_mavi = disKaranlik.length === 0 || (R['karanlik_' + disKaranlik.join('_')] = true, false);
+      // odalar birbirinden ayrılır: her oda çiftinin örneklenmiş görüntüsü yeterince farklı; her iç mekânın kendi arka planı ve en az bir ışığı var
+      const I = Object.keys(imza), ayni = []; for (let i = 0; i < I.length; i++) for (let j = i + 1; j < I.length; j++) { const a = imza[I[i]], b = imza[I[j]]; let t = 0; for (let k = 0; k < a.length; k++) t += Math.abs(a[k] - b[k]); if (t / a.length < 8) ayni.push(I[i] + '=' + I[j] + Math.round(t / a.length)); }
+      R.fener_odalar_ayrilir = I.length >= 14 && ayni.length === 0 || (R['ayni_' + ayni.slice(0, 5).join('_')] = true, false);
+      const icler = Object.values(Dunya.odalar).filter(q => q.fener && !q.gizli && q.ic); R.fener_ic_kimlik_tek = new Set(icler.map(q => q.kimlik && q.kimlik.fener)).size === icler.length && icler.every(q => q.dekor.some(e => ['kandil', 'mesale', 'bio', 'ocakTas', 'isikSutun', 'ay', 'lamba'].includes(e[0]))); }
 
     /* ---- 4a: 2. perdede her arkadaşla en az iki kamp konuşması ve olaya bağlı telsiz; önceki cevaba göre değişen ---- */
     { const H = HIKAYE_VERI.tepki, p2 = x => (x.gerek || []).includes('olay:perde2_basladi') || /^p2t?_/.test(x.id);
@@ -152,7 +172,7 @@ window.saglamTests = function () {
       Dunya.yerlestir(Dunya.aktif, 34 * TS, 12 * TS - 30); Dunya.p.kim = 'mete'; kare(120); const soru = !!Secenek.aktif;
       if (soru) { const i = Secenek.aktif.L.findIndex(x => /^Sustur/.test(x.metin)); Secenek.sec(i); } kare(300);
       R.mete_esik_baslar = !!basladi;
-      R.mete_esik_karar_tarikata_yaklastirir = soru && Anlati.kosul('secim:mete_esik=sustur') && (Game.save.rupt.mete || 0) >= r0 + 10;
+      R.mete_esik_karar_tarikata_yaklastirir = soru && Anlati.kosul('secim:mete_esik=sustur') && (Game.save.rupt.mete || 0) >= r0 + 10; if (!R.mete_esik_karar_tarikata_yaklastirir) R['mete_ayrinti_' + [soru, r0, Game.save.rupt.mete, Dunya.kisa && Dunya.kisa.id, Dunya.p.x | 0, !!Dunya.yazi, !!Sahne.aktif].join('_')] = true;
       const X = Dunya.aktif.nesneler.find(n => n.tip === 'X'); if (X) { Dunya.kisaBitir(); kare(200); }
       R.mete_esik_gokoya_doner = !Dunya.kisa && Dunya.p.kim === 'goko' && Dunya.d.state.gorulen.mete_esik === true;
       R.mete_esik_goko_sezer = HIKAYE_VERI.tepki.some(x => x.id === 'p2_mete_mum' && x.gerek.includes('secim:mete_esik=sustur')); }
@@ -207,7 +227,13 @@ window.saglamTests = function () {
       { const o = Dunya.testBaslat('fener_kiyi', { sifirla: true }); Anlati.olay('perde3_basladi'); Sahne.sifirla(); Dunya.yazi = null; Dunya.d.state.gelgit = 0; const s0 = Fener.yuzey(Dunya, o);
         Dunya.d.state.gelgit = FENER_AYAR.gelgit.alcak + FENER_AYAR.gelgit.yukselis + 1; const s1 = Fener.yuzey(Dunya, o);
         const G = Dunya.odalar.fener_gelgit, n = G.nesneler.find(q => q.tip === 'g'); Fener.etkiles(Dunya, G, n);
-        R.gelgit_dongusu_tablo = s1 < s0 - 3 * TS && Dunya.d.esya.gelgit && Fener.periyot() / 60 >= 60 && Fener.periyot() / 60 <= 150; }
+        R.gelgit_dongusu_tablo = s1 < s0 - 3 * TS && Dunya.d.esya.gelgit && Fener.periyot() / 60 <= 60; }
+      // bekleme kısa, dönüş önceden görünür, çark suyu iki yöne de çevirir ve tutar; oyuncu hiçbir hâlde 24 saniyeden uzun beklemez
+      { const o = Dunya.testBaslat('fener_gelgit', { sifirla: true }); Anlati.olay('perde3_basladi'); Sahne.sifirla(); Dunya.yazi = null; const n = o.nesneler.find(q => q.tip === 'c'); let enUzun = 0;
+        for (let t = 0; t < Fener.periyot(); t += 20) { Dunya.d.state.gelgit = t; const G = Fener.gelgitDurum(Dunya); enUzun = Math.max(enUzun, G.kalan); } R.gelgit_bekleme_kisa = enUzun / 60 <= 24;
+        Dunya.d.state.gelgit = 0; const k0 = Fener.gelgitK(Dunya); Fener.etkiles(Dunya, o, n); Dunya.yazi = null; Dunya.kuyruk = []; for (let i = 0; i < 400; i++) { Dunya.adim({ ...bos }); Dunya.yazi = null; } const k1 = Fener.gelgitK(Dunya), tut = Dunya.d.state.gelgitTut > 4000;
+        for (let i = 0; i < 1500; i++) { Dunya.adim({ ...bos }); Dunya.yazi = null; } const k2 = Fener.gelgitK(Dunya); Fener.etkiles(Dunya, o, n); Dunya.yazi = null; Dunya.kuyruk = []; for (let i = 0; i < 300; i++) { Dunya.adim({ ...bos }); Dunya.yazi = null; }
+        R.gelgit_carki = !!n && k0 === 0 && k1 === 1 && tut && k2 === 1 && Fener.gelgitK(Dunya) === 0; }
     }
   } catch (x) { R.hata = x.message + ' ' + (x.stack || '').split('\n')[1]; }
   finally { Kayit.store = asilStore; Game.save = asilSave; Sahne.sifirla(); Dunya.yazi = null; }

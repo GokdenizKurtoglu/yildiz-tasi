@@ -99,9 +99,9 @@ const Sanat = {
             const pas = this.gurultu(gx / 14, gy / 30, 43); if (pas > 0.7 && der[ty][tx] < 3 && (gy + gx) % 3 === 0) col = PAL.pas[pas > 0.82 ? 2 : 1];
             const dam = Math.abs(((gx * 0.7 + gy * 1.3 + this.gurultu(gx / 9, gy / 9, 44) * 30) % 61) - 30); if (dam < 0.8 && der[ty][tx] < 4) col = this.hash(gx, gy, 45) > 0.6 ? PAL.kristal[3] : PAL.kristal[1];
           } else if (kiyi) {                                        // Phase 5.3 kıyı kayası: arduvaz, tuz kabuğu, ıslak koyu dip
-            const n = this.gurultu(gx / 8, gy / 5, 46) * 0.7 + this.gurultu(gx / 2.5, gy / 3, 47) * 0.3, v = 2.1 + n * 1.5 - der[ty][tx] * 0.5;
-            col = this.ton([G[0], PAL.deniz[0], PAL.deniz[1], PAL.deniz[2], PAL.tas[0]], v, x, y);
-            const kat = Math.abs(((gy + Math.floor(this.gurultu(gx / 20, 0, 48) * 6)) % 7) - 3); if (kat < 0.5 && der[ty][tx] < 4) col = G[1];          // katmanlı kaya
+            const n = this.gurultu(gx / 8, gy / 5, 46) * 0.7 + this.gurultu(gx / 2.5, gy / 3, 47) * 0.3, v = 2.3 + n * 1.5 - der[ty][tx] * 0.55;
+            col = this.ton([G[1], PAL.deniz[0], PAL.deniz[1], PAL.deniz[2], PAL.deniz[3]], v, x, y);
+            const kat = Math.abs(((gy + Math.floor(this.gurultu(gx / 20, 0, 48) * 6)) % 7) - 3); if (kat < 0.5 && der[ty][tx] < 4) col = PAL.deniz[0];   // katmanlı kaya
           } else if (odun) {                                        // ağaç içi: dikey lif, halkalar
             const lif = this.gurultu(gx / 2.2, gy / 18, 5), v = 1.2 + lif * 1.6 - der[ty][tx] * 0.35;
             col = this.ton([KAB[0], KAB[1], KAB[2], KAB[3]], v, x, y);
@@ -145,6 +145,7 @@ const Sanat = {
           for (let py = 0; py < 6; py++) {
             if (kal && (py === 0 || py >= 4)) continue;
             let col = py === 0 ? (this.hash(gx, 1, 3) > 0.45 ? KAB[4] : PAL.kemik[0]) : py === 1 ? KAB[4] : py < 3 ? KAB[3] : py < 4 ? KAB[2] : py === 4 ? KAB[1] : G[0];
+            if (kiyi && py < 2) col = py === 0 ? PAL.tuz[1] : this.hash(gx, 3, 3) > 0.4 ? PAL.tuz[0] : KAB[4];      // tuz kabuğu: açık havada da iç mekânda da kenar seçilir
             if (py > 0 && py < 4 && this.hash(gx >> 1, py, 5) > 0.9) col = KAB[1];
             P.set(X0 + px, Y0 + py, col);
           }
@@ -414,11 +415,11 @@ const Sanat = {
   isikCiz(g, isiklar, karanlik) {
     if (!this._isik) { const T = this.tuval(160, 90); this._isik = { ...T, img: T.g.createImageData(160, 90) }; }
     const L = this._isik, D = L.img.data, KR = RGB[PAL.gece[0]], V = this._arka && this._arka.vinyet;
-    const ls = isiklar.map(l => ({ x: l.x, y: l.y, r: l.r, r2: l.r * l.r, g: l.g ?? 1, c: RGB[l.renk || PAL.kehribar[2]], sic: l.sic ?? 0.16, acik: l.acik ?? 0.85 }));   // acik: karanlığın ne kadarını kaldırır (fener ~0,97: renkler gerçek)
-    for (let y = 0; y < 90; y++) for (let x = 0; x < 160; x++) {
+    const ls = isiklar.filter(l => l.x + l.r > 0 && l.x - l.r < VW && l.y + l.r > 0 && l.y - l.r < VH).map(l => ({ x: l.x, y: l.y, r: l.r, r2: l.r * l.r, g: l.g ?? 1, c: RGB[l.renk || PAL.kehribar[2]], sic: l.sic ?? 0.16, acik: l.acik ?? 0.85 }));   // acik: karanlığın ne kadarını kaldırır (fener ~0,97: renkler gerçek)
+    for (let y = 0; y < 90; y++) { const sat = ls.filter(l => Math.abs(y * 2 + 1 - l.y) < l.r); for (let x = 0; x < 160; x++) {      // satıra değmeyen ışık hesaba girmez
       const px = x * 2 + 1, py = y * 2 + 1;
       let I = 0, L0 = null;
-      for (const l of ls) { const dx = px - l.x, dy = py - l.y, d2 = dx * dx + dy * dy; if (d2 < l.r2) { const v = (1 - Math.sqrt(d2) / l.r) * l.g; if (v > I) { I = v; L0 = l; } } }
+      for (const l of sat) { const dx = px - l.x, dy = py - l.y, d2 = dx * dx + dy * dy; if (d2 < l.r2) { const v = (1 - Math.sqrt(d2) / l.r) * l.g; if (v > I) { I = v; L0 = l; } } }
       // ışık seviyeleri bantlı; dithering yalnız iki bandın geçişinin orta %30'unda (kafes görünmesin)
       const v = Math.min(4, I * 4.6), vi = Math.floor(v), vf = v - vi, vf2 = vf < 0.35 ? 0 : vf > 0.65 ? 1 : (vf - 0.35) / 0.3;
       const q = Math.min(4, vi + (vf2 > (BAYER4[y & 3][x & 3] + 0.5) / 16 ? 1 : 0)) / 4;
@@ -426,7 +427,7 @@ const Sanat = {
       if (a <= 0.003) { D[i + 3] = 0; continue; }
       const c = L0 ? L0.c : KR;
       D[i] = (KR[0] * kar + c[0] * sic) / a; D[i + 1] = (KR[1] * kar + c[1] * sic) / a; D[i + 2] = (KR[2] * kar + c[2] * sic) / a; D[i + 3] = Math.min(255, a * 255);
-    }
+    } }
     L.g.putImageData(L.img, 0, 0);
     g.drawImage(L.c, 0, 0, 320, 180);
   },

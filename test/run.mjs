@@ -89,24 +89,24 @@ const ozet = Object.entries(r.T || {}).map(([k, v]) => k + ': ' + Object.entries
     run: `(Game.instant = true, Game.trans = null, simAll())`,
     check: r => ({ ok: true, note: Array.isArray(r) ? `${r.filter(s => s.includes('BİTTİ')).length}/${r.length} bitti` : String(r) }),
   },
-  fps: {
-    ad: 'Kare süresi (update + draw, ms)', info: true,
-    run: `(() => {
+  ...Object.fromEntries([1, 2].map(y => ['fps' + y, {
+    ad: 'Kare süresi (update + draw, ms), odaların ' + y + '. yarısı', info: true,
+    run: `(() => { const YARI = ${y};
       const ms = (n, step) => { const a = []; for (let i = 0; i < n; i++) { const t = performance.now(); step(); a.push(performance.now() - t); }
         a.sort((x, y) => x - y); const avg = a.reduce((s, v) => s + v, 0) / a.length; return { ort: +avg.toFixed(2), p95: +a[Math.floor(a.length * 0.95)].toFixed(2), en: +a[a.length - 1].toFixed(2) }; };
       const out = {};
       Game.instant = true; Game.trans = null;
       for (const id of ['1-1', '2-2', '4-3']) { Game.save.lives = 3; Game.levelId = id; Game.sel = 0; Game.startLevel();
-        Input.down.set('right', 1); out['kisim_' + id] = ms(240, () => { Game.update(); Game.draw(); }); Input.clear(); }
-      if (typeof Dunya === 'object' && Dunya.testBaslat) { for (const oda of Dunya.testOdalari()) { Dunya.testBaslat(oda); Input.down.set('right', 1);
-        out['oda_' + oda] = ms(240, () => { Game.update(); Game.draw(); }); Input.clear(); } }
+        Input.down.set('right', 1); out['kisim_' + id] = ms(160, () => { Game.update(); Game.draw(); }); Input.clear(); }
+      if (typeof Dunya === 'object' && Dunya.testBaslat) { for (const [i, oda] of Dunya.testOdalari().entries()) { if (i % 2 !== YARI - 1) continue; Dunya.testBaslat(oda); Input.down.set('right', 1);
+        out['oda_' + oda] = ms(160, () => { Game.update(); Game.draw(); }); Input.clear(); } }
       Game.toTitle(); return out; })()`,
     check: r => {
       if (!r || typeof r !== 'object') return { ok: false, note: String(r) };
       const worst = Math.max(...Object.values(r).map(v => v.p95));
       return { ok: worst < 16.7, note: Object.entries(r).map(([k, v]) => `${k} ort ${v.ort} p95 ${v.p95}`).join(' · ') + ` (bütçe 16.7; en kötü p95 ${worst})` };
     },
-  },
+  }])),
 };
 /* Gerçek klavye: tarayıcıya CDP ile gerçek keydown/keyup gönderilir (Input.dispatchKeyEvent); sayfadaki dinleyiciler,
    KEYMAP ve oyunun girdi okuması baştan sona sınanır. Girdiyi doğrudan veren testlerin göremediği hatalar için
@@ -341,15 +341,17 @@ function statikTarama() {
   R.kodda_yasak_sozcuk_yok = dosyalar.every(f => !yasak.test(kod(f)));
   return R;
 }
-const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'derin', 'saglam', 'boss', 'kirsim', 'klavye', 'oynanis1', 'oynanis2', 'oynanis3', 'fps', 'shots1', 'shots2'];       // shots1: başlık ve odaların ilk yarısı; shots2: öbür yarısı ve sahneler (shots: ikisi)
+const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'derin', 'saglam', 'boss', 'kirsim', 'klavye', 'oynanis1', 'oynanis2', 'oynanis3', 'fps1', 'fps2', 'shots1', 'shots2'];       // shots1: başlık ve odaların ilk yarısı; shots2: öbür yarısı ve sahneler (shots: ikisi)
 /* argümansız koşu: birbirinden bağımsız takımlar ayrı süreç, ayrı tarayıcı, ayrı port ve çıktı klasöründe aynı anda koşar; sonuç tek raporda birleşir.
    Bütün takımlar aynen koşar. Tek süreçte sırayla koşmak için: node test/run.mjs sirali */
-const GRUPLAR = [['oynanis1'], ['oynanis2'], ['oynanis3', 'klavye'], ['fps'], ['dunya'], ['boss', 'saglam', 'derin'], ['shots1'], ['shots2']]; GRUPLAR.push(DEFAULT.filter(k => !GRUPLAR.flat().includes(k)));
+const GRUPLAR = [['oynanis1'], ['oynanis2'], ['oynanis3', 'klavye'], ['fps1'], ['fps2'], ['dunya'], ['boss', 'derin'], ['saglam'], ['shots1'], ['shots2']]; GRUPLAR.push(DEFAULT.filter(k => !GRUPLAR.flat().includes(k)));
 if (process.argv.length <= 2) {
   const t0 = Date.now(); mkdirSync(OUT, { recursive: true });
-  const L = await Promise.all(GRUPLAR.map((g, i) => new Promise(coz => {
+  // kare süresi ölçümü öbür takımlarla işlemciyi paylaşırsa yanlış çıkar: ikinci aşamada, yalnız başına koşar
+  const kos = G => Promise.all(G.map((g, i) => new Promise(coz => {
     const out = g[0].startsWith('shots') ? OUT : `${OUT}/grup_${g[0]}`, c = spawn(process.execPath, [fileURLToPath(import.meta.url), ...g], { env: { ...process.env, YT_OUT: out, YT_PORT: String(PORT + 500 + i) } });
     let s = ''; c.stdout.on('data', d => s += d); c.stderr.on('data', d => s += d); c.on('close', kod => coz({ g, kod, s, out })); })));
+  const fpsMi = g => g[0].startsWith('fps'), L = [...await kos(GRUPLAR.filter(g => !fpsMi(g))), ...await kos(GRUPLAR.filter(fpsMi))];
   const eksik = DEFAULT.filter(k => !GRUPLAR.some(g => g.includes(k))), gecti = !eksik.length && L.every(x => x.kod === 0);
   const govde = L.map(x => x.s.trim()).join('\n') + (eksik.length ? `\n✗ koşulmayan takım: ${eksik}` : ''), sure = ((Date.now() - t0) / 1000).toFixed(1);
   writeFileSync(OUT + '/rapor.md', `# Test raporu\n\nTarih: ${new Date().toISOString()} · süre ${sure} sn · sonuç: **${gecti ? 'GEÇTİ' : 'KALDI'}**\n\n` + govde.split('\n').map(s => '- ' + s).join('\n') + '\n');

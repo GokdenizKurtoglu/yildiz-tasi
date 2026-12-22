@@ -8,11 +8,11 @@
    - Fırtına: yağmur, şimşek (bir an her şey görünür), uzakta fenerin dönen huzmesi (işaret yapısı).
    Sayılar FENER_AYAR'da (bölgeye özgü oynanış). */
 const FENER_AYAR = {
-  gelgit: { alcak: 2400, yukselis: 300, yuksek: 2400, inis: 300 },
+  gelgit: { alcak: 1080, yukselis: 240, yuksek: 1080, inis: 240 }, carkSure: 5400,
   nefes: 240, dalgicNefes: 900, bogulmaAra: 50,
   yuzme: { kaldirma: 0.27, batma: 0.7, cikis: -2.4, kulac: 2.3, yuksel: 0.16, surtunme: 0.9, yatay: 0.72, yuzeyPay: 6, ziplaCik: 0.92 },
   simsek: { ara: [420, 900], sure: 14 },
-  karanlikSu: 0.35,
+  karanlikSu: 0.1,
 };
 Object.assign(PAL, { deniz: ['#0b131c', '#142230', '#1f3447', '#35556b', '#6f97a6'], tuz: ['#9fa9a2', '#d9dccf'] });
 for (const k of ['deniz', 'tuz']) for (const h of PAL[k]) RGB[h] = [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -34,8 +34,13 @@ const Fener = {
   /* dönüşe kalan kare ve şimdiki yön ('alcak' | 'yukseliyor' | 'yuksek' | 'iniyor') */
   gelgitDurum(D) {
     const G = FENER_AYAR.gelgit, t = ((D.d.state.gelgit || 0) % this.periyot()), s = [G.alcak, G.yukselis, G.yuksek, G.inis], ad = ['alcak', 'yukseliyor', 'yuksek', 'iniyor'];
-    let a = 0; for (let i = 0; i < 4; i++) { if (t < a + s[i]) return { ad: ad[i], kalan: a + s[i] - t }; a += s[i]; }
+    let a = 0; for (let i = 0; i < 4; i++) { if (t < a + s[i]) return { ad: ad[i], kalan: a + s[i] - t + (i % 2 ? 0 : D.d.state.gelgitTut || 0) }; a += s[i]; }
     return { ad: 'alcak', kalan: 0 };
+  },
+  /* Gelgit Kulesi'nin çarkı: suyu hemen öbür yöne çevirir, sonra 'carkSure' kare o yükseklikte tutar (S-30). Su dönerken çark direnir. */
+  carkCevir(D) {
+    const G = FENER_AYAR.gelgit, ad = this.gelgitDurum(D).ad, st = D.d.state; if (ad === 'yukseliyor' || ad === 'iniyor') return false;
+    st.gelgit = ad === 'alcak' ? G.alcak : G.alcak + G.yukselis + G.yuksek; st.gelgitTut = FENER_AYAR.carkSure; D.sarsinti = Math.max(D.sarsinti || 0, 6); D.ses('tok'); D.ses('can', 0.4); Anlati.olay('gelgit_cark'); D.kaydet(); return true;
   },
   /* odanın su yüzeyi (oda içi piksel; su yoksa null). ozel: boss gibi kendi seviyesini yöneten odalar */
   ozel: {},
@@ -72,7 +77,7 @@ const Fener = {
     const o = D.aktif, p = D.p;
     if (!o.fener) { p.suda = false; return; }
     const st = D.d.state, once = this.gelgitDurum(D).ad;
-    st.gelgit = (st.gelgit || 0) + 1;
+    if (st.gelgitTut > 0 && ['alcak', 'yuksek'].includes(once)) st.gelgitTut--; else st.gelgit = (st.gelgit || 0) + 1;       // Gelgit Kulesi'nin çarkı suyu bir süre tutar
     const simdi = this.gelgitDurum(D).ad;
     if (once !== simdi && (simdi === 'yukseliyor' || simdi === 'iniyor')) { D.ses('can', 0.25); Anlati.olay('gelgit_dondu'); if (D.d.esya.gelgit && !Sahne.aktif) D.ipucu && D.ipucu(simdi === 'yukseliyor' ? 'Gelgit yükseliyor.' : 'Gelgit çekiliyor.'); }
     // nefes
@@ -82,7 +87,7 @@ const Fener = {
       if (p.nefes <= 0) { p.nefes = this.nefesMax(D); Anlati.olay('bogulma'); D.olum('tuzak'); }
     } else if (p.nefes != null) p.nefes = Math.min(this.nefesMax(D), p.nefes + 4);
     // şimşek
-    if (o.firtina) { this.simsekT = (this.simsekT || 0) - 1; if (this.simsekT <= 0) { const [a, b] = FENER_AYAR.simsek.ara; this.simsekT = a + Math.floor(Math.random() * (b - a)); this.parlak = FENER_AYAR.simsek.sure; this.gokGurle = 20 + Math.floor(Math.random() * 30); }
+    if (o.firtina) { this.simsekT = (this.simsekT || 0) - 1; if (this.simsekT <= 0) { const [a, b] = FENER_AYAR.simsek.ara; this.simsekT = a + Math.floor(Math.random() * (b - a)); this.parlak = FENER_AYAR.simsek.sure; this.simsekX = Math.random(); this.gokGurle = 20 + Math.floor(Math.random() * 30); }
       if (this.parlak > 0) this.parlak--; if (this.gokGurle > 0 && --this.gokGurle === 0) D.ses('patlama', 0.35); }
     else this.parlak = 0;
   },
@@ -107,6 +112,7 @@ const Fener = {
   istem(D, o, n) {
     if (n.tip === 'y') return !this.yolculukAcik() ? null : o.fener ? 'kamyonet: köye dön' : 'kamyonet: Fener Burnu\'na';
     if (n.tip === 'g') return D.d.esya.gelgit ? null : 'gelgit tablosunu al';
+    if (n.tip === 'c') { const a = this.gelgitDurum(D).ad; return a === 'alcak' ? 'çarkı çevir: suyu yükselt' : a === 'yuksek' ? 'çarkı çevir: suyu indir' : 'çark dönüyor'; }
     if (n.tip === 'd') return D.d.esya.dalgic ? null : 'Dalgıç Feneri\'ni al';
     if (n.tip === 'k' || n.tip === 'f') return typeof FenerHikaye === 'object' ? FenerHikaye.istem(D, o, n) : null;
     return undefined;
@@ -115,6 +121,8 @@ const Fener = {
     if (n.tip === 'y') { if (!this.yolculukAcik()) return true; this.sur(D, o.fener ? 'koy' : 'fener'); return true; }
     if (n.tip === 'g' && !D.d.esya.gelgit) { D.d.esya.gelgit = true; Anlati.olay('gelgit_tablosu'); Sound.sfx('secret'); D.kaydet();
       D.soyle([['not', '*Gelgit Tablosu.* Bekçilerin el yazısıyla, yılın her günü için suyun saati. Gelgitin dönmesine kalan süreyi artık biliyorsun.'], ['not', 'Su yükselince yüksek çıkıntılara yüzerek çık; çekilince kumsalın ve batık evlerin yolu açılır.']]); return true; }
+    if (n.tip === 'c') { const ilk = !Anlati.oldu('gelgit_cark'), yuk = this.gelgitDurum(D).ad === 'alcak'; if (!this.carkCevir(D)) return true;
+      if (ilk) D.soyle([['not', 'Çark önce direndi, sonra bütün kule inledi. Aşağıda deniz, birinin sözünü hatırlamış gibi yön değiştirdi.'], ['not', 'Kapaklar suyu bir buçuk dakika tutar. Sonra deniz yine kendi saatine döner.']]); else D.ipucu && D.ipucu(yuk ? 'Kapaklar açıldı: su yükseliyor.' : 'Kapaklar kapandı: su çekiliyor.'); return true; }
     if (n.tip === 'd' && !D.d.esya.dalgic) { D.d.esya.dalgic = true; Anlati.olay('dalgic_feneri'); Sound.sfx('secret'); D.kaydet(); D.patla(o.x * TS + n.x, o.y * TS + n.y - 8, 16, [PAL.kehribar[3], PAL.deniz[4]], 1.2);
       D.soyle([['not', 'Kemik parmakların arasında pirinç bir fener; camı hâlâ sağlam. Kayışında bir ad: SELİM, BEKÇİ DALGICI.'], ['not', '*Dalgıç Feneri.* Suyun altında daha uzun kalırsın ve önünü görürsün. Batık yollar artık açık.']]); return true; }
     if ((n.tip === 'k' || n.tip === 'f') && typeof FenerHikaye === 'object') return FenerHikaye.etkiles(D, o, n);
@@ -122,65 +130,8 @@ const Fener = {
   },
 
   /* ---------------- çizim ---------------- */
-  _gok: null,
-  gok() {
-    if (this._gok) return this._gok;
-    const c = document.createElement('canvas'); c.width = VW; c.height = VH + 60; const g = c.getContext('2d'), ramp = [PAL.gece[0], PAL.deniz[0], PAL.gece[2], PAL.deniz[1], PAL.deniz[2]];
-    for (let y = 0; y < c.height; y++) for (let x = 0; x < VW; x++) { const v = y / c.height * 2.6 + Sanat.gurultu(x / 40, y / 14, 61) * 0.9; g.fillStyle = Sanat.ton(ramp, v, x, y); g.fillRect(x, y, 1, 1); }
-    return (this._gok = c);
-  },
-  _doku: {},
-  icDoku(tur) {
-    if (this._doku[tur]) return this._doku[tur];
-    const W = 192, H = 96, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-    g.fillStyle = PAL.gece[0]; g.fillRect(0, 0, W, H);
-    for (let y = 0; y < H; y += 2) for (let x = (y >> 1) % 2 * 2; x < W; x += 4) { const n = Sanat.gurultu(x / 30, y / 18, tur === 'odun' ? 64 : 65);
-      if (n > 0.55) { g.fillStyle = tur === 'odun' ? PAL.kabuk[1] : tur === 'deniz' ? PAL.deniz[1] : PAL.gece[2]; g.fillRect(x, y, 2, 1); } }
-    if (tur === 'tas') { g.fillStyle = PAL.gece[1]; for (let y = 0; y < H; y += 12) { g.fillRect(0, y, W, 1); for (let x = ((y / 12) % 2) * 12; x < W; x += 24) g.fillRect(x, y, 1, 12); } }
-    if (tur === 'odun') { g.fillStyle = PAL.kabuk[0]; for (let x = 0; x < W; x += 16) g.fillRect(x, 0, 1, H); }
-    return (this._doku[tur] = c);
-  },
-  _bulut: null,
-  bulut() {
-    if (this._bulut) return this._bulut;
-    const W = 512, H = 90, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const n = Sanat.gurultu(x / 46, y / 11, 62) * 0.65 + Sanat.gurultu(x / 13, y / 5, 63) * 0.35, e = n - y / H * 0.5 - 0.22;
-      if (e > 0.12) { g.fillStyle = e > 0.32 ? PAL.deniz[2] : e > 0.22 ? PAL.deniz[1] : PAL.gece[2]; if (e > 0.18 || (x + y) % 2) g.fillRect(x, y, 1, 1); }
-    }
-    return (this._bulut = c);
-  },
-  /* açık hava: fırtınalı gök, ufukta deniz, dönen huzmeli fener; iç mekân: ıslak taş */
-  arkaCiz(g, D, kx, ky) {
-    const o = D.aktif;
-    if (o.ic) {
-      const tur = o.malzeme === 'odun' ? 'odun' : (o.bolgeAdi === 'Batık Köy' || o.id === 'fener_magara') ? 'deniz' : 'tas', T = this.icDoku(tur), w = T.width, h = T.height;
-      const ox = -(((Math.floor(kx * 0.5)) % w) + w) % w, oy = -(((Math.floor(ky * 0.5)) % h) + h) % h;
-      for (let y = oy; y < VH; y += h) for (let x = ox; x < VW; x += w) g.drawImage(T, x, y);
-      return;
-    }
-    const flas = this.parlak > 0 ? this.parlak / FENER_AYAR.simsek.sure : 0;
-    g.drawImage(this.gok(), 0, -Math.round(Math.min(60, Math.max(0, ky * 0.05 + 20))));
-    const B = this.bulut(), bx = -(((kx * 0.08 + D.t * 0.35) % B.width) + B.width) % B.width;
-    for (let x = bx; x < VW; x += B.width) g.drawImage(B, x, Math.round(4 - ky * 0.03));
-    // ufuk: deniz (odanın zemininden bağımsız, sabit dünya yüksekliğinde)
-    const ufuk = Math.round((8 * TS - ky) * 0.3 + 52);
-    for (let y = Math.max(0, ufuk); y < VH; y++) {
-      const d = y - ufuk; g.fillStyle = d < 1 ? PAL.deniz[3] : d < 4 ? PAL.deniz[2] : d < 16 ? PAL.deniz[1] : PAL.deniz[0]; g.fillRect(0, y, VW, 1);
-      if (d > 2 && d < 40 && d % 3 === 0) { g.fillStyle = d < 14 ? PAL.deniz[2] : PAL.deniz[1]; const ad = 23 + d; for (let x = ((d * 13 + Math.floor(D.t / (8 + d / 2) - kx * 0.2)) % ad + ad) % ad; x < VW; x += ad) g.fillRect(x, y, 3 + (d >> 3), 1); }
-    }
-    // fener kulesi (işaret yapısı): dünyada sabit, parallaks 0.5
-    const FX = -403 * TS, fx = Math.round(VW / 2 + (FX - (kx + VW / 2)) * 0.5), fy = Math.round(ufuk + 2);
-    if (fx > -80 && fx < VW + 80) {
-      g.fillStyle = PAL.gece[1]; g.fillRect(fx - 26, fy - 8, 52, 10);                       // kaya
-      for (let i = 0; i < 70; i++) { const w = 9 - Math.floor(i / 18); g.fillStyle = i % 14 < 7 ? PAL.gece[2] : PAL.gece[1]; g.fillRect(fx - w, fy - 8 - i, w * 2, 1); }
-      g.fillStyle = PAL.gece[0]; g.fillRect(fx - 9, fy - 82, 18, 4); g.fillRect(fx - 5, fy - 92, 10, 10);
-      if (this.fenerYanar()) { g.fillStyle = PAL.kehribar[4]; g.fillRect(fx - 3, fy - 90, 6, 6);
-        const a = D.t / 70, uz = 260, yon = Math.cos(a); g.globalAlpha = 0.10 + 0.08 * Math.abs(yon); g.fillStyle = PAL.kehribar[3];
-        g.beginPath(); g.moveTo(fx, fy - 87); g.lineTo(fx + yon * uz, fy - 87 - 18); g.lineTo(fx + yon * uz, fy - 87 + 18); g.closePath(); g.fill(); g.globalAlpha = 1; }
-    }
-    if (flas) { g.globalAlpha = flas * 0.35; g.fillStyle = PAL.deniz[4]; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
-  },
+  /* gök, deniz, uzak kule ve iç mekân arka planları: js/dunya/fener_kimlik.js */
+  arkaCiz(g, D, kx, ky) { const o = D.aktif; if (o.ic) FenerKimlik.icCiz(g, D, kx, ky, o); else FenerKimlik.acikCiz(g, D, kx, ky, o); },
   fenerYanar() { return !Anlati.oldu('fener_sondu'); },
   /* su ve yağmur: varlıklardan sonra, ışıktan önce */
   onCiz(g, D, kx, ky) {
@@ -188,20 +139,16 @@ const Fener = {
       const s = this.yuzey(D, R); if (s == null || s >= R.h * TS) continue;
       const rx = R.x * TS - kx, ry = R.y * TS - ky, x0 = Math.max(0, Math.round(rx + (R.su[2] != null ? R.su[2] * TS : 0))), x1 = Math.min(VW, Math.round(rx + (R.su[3] != null ? R.su[3] * TS : R.w * TS))), y0 = Math.round(ry + s), y1 = Math.min(VH, Math.round(ry + R.h * TS));
       if (x1 <= x0 || y1 <= 0 || y0 >= VH) continue;
-      g.globalAlpha = 0.5; g.fillStyle = PAL.deniz[1]; g.fillRect(x0, Math.max(0, y0), x1 - x0, y1 - Math.max(0, y0));
+      g.globalAlpha = R.ic ? 0.26 : 0.34; g.fillStyle = PAL.deniz[2]; g.fillRect(x0, Math.max(0, y0), x1 - x0, y1 - Math.max(0, y0));
       g.globalAlpha = 0.25; g.fillStyle = PAL.deniz[3];                  // ışık kırılması (dithering)
       for (let y = Math.max(0, y0 + 3); y < y1; y += 3) for (let x = x0 + ((y + (D.t >> 3)) % 6); x < x1; x += 6) if (Sanat.hash(x + Math.floor(kx), y + Math.floor(ky), (D.t >> 4) % 4) > 0.6) g.fillRect(x, y, 2, 1);
       g.globalAlpha = 1;
+      if (R.su[0] !== R.su[1] && this.ozel[R.id] == null) { const uy = Math.round(ry + Math.min(R.su[0], R.su[1]) * TS), G = this.gelgitDurum(D), acele = G.ad === 'alcak' && G.kalan < 300;      // yüksek su izi: suyun nereye çıkacağı önceden belli; dönüşe yakın parlar
+        if (uy < y0 - 6) { g.globalAlpha = acele ? 0.4 + 0.4 * ((D.t >> 3) % 2) : 0.28; g.fillStyle = PAL.tuz[1]; for (let x = x0 - ((x0 + kx) % 10 + 10) % 10; x < x1; x += 10) g.fillRect(x, uy, 5, 1); g.globalAlpha = 1; } }
       for (let x = x0; x < x1; x++) { const gx = x + kx, dy = Math.round(Math.sin(gx / 9 + D.t / 14) * 1.2 + Math.sin(gx / 3.7 - D.t / 9) * 0.6); g.fillStyle = PAL.deniz[4]; g.fillRect(x, y0 + dy, 1, 1); if ((gx + (D.t >> 2)) % 7 === 0) { g.fillStyle = PAL.tuz[1]; g.fillRect(x, y0 + dy - 1, 1, 1); } }
     }
     const o = D.aktif;
-    if (o.firtina && !o.ic) {                                            // yağmur: rüzgârla eğik
-      g.fillStyle = PAL.deniz[4]; g.globalAlpha = 0.35 + 0.25 * o.firtina;
-      const n = Math.round(70 * o.firtina);
-      for (let i = 0; i < n; i++) { const sx = (Sanat.hash(i, 1, 66) * (VW + 60) + D.t * 2.2 - kx * 0.4) % (VW + 60), sy = (Sanat.hash(i, 2, 67) * VH + D.t * 7 + ky * 0.2) % VH, x = Math.round((sx + VW + 60) % (VW + 60)) - 30, y = Math.round((sy + VH) % VH);
-        g.fillRect(x, y, 1, 3); g.fillRect(x - 1, y + 3, 1, 2); }
-      g.globalAlpha = 1;
-    }
+    if (!o.ic) FenerKimlik.yagmur(g, D, kx, ky, o, 1);
     const p = D.p;                                                       // nefes kabarcıkları
     if (p.nefes != null && p.nefes < this.nefesMax(D) && o.fener) {
       const n = Math.ceil(p.nefes / this.nefesMax(D) * 6), x = Math.round(o.x * TS + p.x + p.w / 2 - kx) - 9, y = Math.round(o.y * TS + p.y - ky) - 8;
@@ -211,11 +158,12 @@ const Fener = {
   karanlik(D, o) {
     let k = (o.ic ? 0.06 + o.karanlik * 0.36 : 0.05 + o.karanlik * 0.4);
     if (this.parlak > 0 && !o.ic) k *= 1 - this.parlak / FENER_AYAR.simsek.sure * 0.7;
-    if (this.basSuda(D) && !D.d.esya.dalgic) k = Math.min(0.92, k + FENER_AYAR.karanlikSu);
+    if (this.basSuda(D) && !D.d.esya.dalgic) k = Math.min(0.6, k + FENER_AYAR.karanlikSu);
     return k;
   },
   isiklar(D, L, R, rx, ry) {
     if (!R.fener) return;
+    FenerKimlik.isiklar(D, L, R, rx, ry);
     for (const [tip, tx, ty] of R.dekor) { const x = rx + tx * TS, y = ry + (ty + 1) * TS;
       if (tip === 'lamba') L.push({ x: x + 4, y: y - 4, r: 60 + (D.t % 17 < 8 ? 2 : 0), g: 0.9, sic: 0.18 });
       else if (tip === 'fenerLamba' && this.fenerYanar()) L.push({ x: x + 8, y: y - 34, r: 150, g: 1, sic: 0.22 });
@@ -227,13 +175,15 @@ const Fener = {
   },
   hud(c, D) {
     const o = D.aktif; if (!o.fener) return;
+    FenerKimlik.gosterge(c, D);
     let y = (D.hudAlt || 70) + 4;
     if (D.d.esya.gelgit) { const G = this.gelgitDurum(D), ad = { alcak: 'gelgit alçak', yukseliyor: 'su yükseliyor', yuksek: 'gelgit yüksek', iniyor: 'su çekiliyor' }[G.ad];
-      text(c, `${ad} · ${Math.ceil(G.kalan / 60)} sn`, 20, y + 8, 10, G.ad === 'yukseliyor' ? PAL.deniz[4] : PAL.sis[4], 'left'); }
+      text(c, `${ad} · ${Math.ceil(G.kalan / 60)} sn` + (D.d.state.gelgitTut > 0 ? ' (çark tutuyor)' : ''), 20, y + 8, 10, G.ad === 'yukseliyor' ? PAL.deniz[4] : PAL.sis[4], 'left'); }
   },
   /* ---------------- dekor ---------------- */
   dekorCiz(D, g, tip, x, y, a, b, R, e) {
     if (!R.fener && tip !== 'kamyonet') return false;
+    if (FenerKimlik.dekorCiz(D, g, tip, x, y, a, R)) return true;
     const t = D.t, G = PAL.gece, K = PAL.kabuk, DZ = PAL.deniz, TZ = PAL.tuz;
     switch (tip) {
       case 'tuzCit': { const w = a * TS; for (let i = 0; i < w; i += 9) { const h = 13 - (i * 7 % 4); g.fillStyle = K[1]; g.fillRect(x + i, y - h, 2, h); g.fillStyle = TZ[0]; g.fillRect(x + i, y - h, 2, 1); }
@@ -286,7 +236,7 @@ const Fener = {
       if (!R._taban) { const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d');
         for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (x >= 8 * TS && x < 12 * TS || y >= h - 3 * TS && x > 2 && x < w - 3) continue;   // iç merdiven ve zemin katı (geçit) boş
           const sira = Math.floor(y / 8), derz = y % 8 === 7 || (x + (sira % 2) * 8) % 16 === 15, k = Sanat.hash(Math.floor((x + (sira % 2) * 8) / 16), sira, 71);
-          q.fillStyle = derz ? PAL.gece[0] : x < 3 || x > w - 4 ? PAL.gece[1] : k > 0.66 ? PAL.tas[0] : k > 0.3 ? PAL.gece[2] : PAL.deniz[1]; q.fillRect(x, y, 1, 1); }
+          const kus = Math.floor(y / 48) % 2 === 1; q.fillStyle = derz ? (kus ? PAL.gece[2] : PAL.tas[0]) : x < 3 || x > w - 4 ? PAL.gece[1] : kus ? (k > 0.5 ? PAL.pas[1] : PAL.tehlike[0]) : k > 0.6 ? PAL.badana[1] : PAL.badana[0]; q.fillRect(x, y, 1, 1); }
         q.fillStyle = PAL.gece[0]; q.fillRect(8 * TS - 2, 0, 2, h - 3 * TS); q.fillRect(12 * TS, 0, 2, h - 3 * TS); q.fillRect(0, h - 3 * TS, w, 2);
         q.fillStyle = PAL.tuz[0]; for (let x = 0; x < w; x += 3) if (Sanat.hash(x, 5, 72) > 0.5) q.fillRect(x, 0, 2, 1);
         R._taban = c; }
