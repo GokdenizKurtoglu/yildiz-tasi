@@ -159,7 +159,7 @@ const DUSMAN = {
   pusucu: { ad: 'Yaprak Pusucu', aile: 'yaban', kutle: 0.6, yuzey: 'ahsap', w: 14, h: 12, can: 3, denge: 2, hiz: 0.9, kovala: 1.25, gorus: 60, her: true, alarmR: 0, gizli: true,
     saldiri: { menzil: 70, uyari: 18, akt: 16, top: 28, kutu: [-2, 16, 0, 12], hasar: 1, itme: 2.2, sicra: true } },
   muhafiz: { ad: 'Saray Muhafızı', aile: 'muhafiz', kutle: 1.5, yuzey: 'beden', w: 12, h: 30, can: 7, denge: 6, hiz: 0.5, kovala: 0.85, gorus: 140, alarmR: 240, figur: 'muhafiz', kalkan: true,
-    gard: 4, gardAcik: 75, donus: 30, toparlanAcik: true,
+    gard: 4, gardAcik: 75, donus: 30, toparlanAcik: true, kapma2: 'mizrak',
     saldiri: { menzil: 38, uyari: 22, akt: 8, top: 40, kutu: [2, 40, 10, 18], hasar: 1, itme: 3.2 }, teslim: true },
   /* Phase 5.1: Ninni Ana (Orman boss'u; js/dunya/dilim.js > NinniBoss). Canı bitince ölmez, yıkılır (son karar oyuncunun).
      Uyarılar en az 26 kare; saldırıdan sonra toparlanırken açık (vuruş dengeyi bir fazla düşürür). Yarı canın altında hızlanır. */

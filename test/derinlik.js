@@ -198,6 +198,26 @@ window.derinlikTests = function () {
     // kapma silahları: mızrak ve meşale
     R.kapma_turleri = Object.keys(KAPMA).length >= 4 && Object.values(KAPMA).every(k => SALDIRI[k.saldiri]);
     { koy('kamp', 16); Dunya.p.kapma = { tur: 'mizrak', kalan: 6 }; kare(1, { vur: true }); R.kapma_mizrak_durter = Savas.s && Savas.s.ad === 'kapmaMizrak'; }
+
+    /* ---- 3b: silahların dünyadaki yeri, sandıklar, kapma ---- */
+    { const o = koy('kamp_depo', 23); const n = o.nesneler.find(x => x.tip === 'O'); R.sandik_nesne_var = !!n && Dunya.istem(n) === 'sandığı aç';
+      Odul.sandikAc(Dunya, o, n.sid); R.sandik_balta_verir = Dunya.d.silahlar.includes('balta') && Dunya.d.state.sandik[n.sid] && Dunya.istem(n) === null;
+      R.sandik_ikinci_kez_acilmaz = !Odul.sandikAc(Dunya, o, n.sid); Dunya.yazi = null; Dunya.kuyruk = []; }
+    { const o = koy('kamp', 22); const m0 = Dunya.merhemMax(), L = o.nesneler.filter(x => x.tip === 'O'); for (const n of L) Odul.sandikAc(Dunya, o, n.sid);
+      R.sandik_merhem_kabi = Dunya.merhemMax() === m0 + 1 && Dunya.d.merhem === m0 + 1;
+      R.sandik_kanit = !!Anlati.h.kanit.sevkiyat_pusulasi; Dunya.yazi = null; Dunya.kuyruk = []; }
+    R.sandiklar_elle = Object.keys(SANDIK).length >= 6 && Object.keys(SANDIK).every(sid => Object.values(Dunya.odalar).some(R2 => R2.nesneler.some(n => n.sid === sid)));
+    // mızrak: Koru Derinliği muhafızı bırakılırsa verir; teslimken öldürülürse kapanır
+    { koy('koru_derin', 20); e = dusman('muhafiz', 'koru_derin', 22); e.id = 'koru_derin_3'; e.durumAyarla('teslim'); e.birak(Dunya);
+      R.mizrak_birakinca_verilir = Dunya.d.silahlar.includes('mizrak'); Dunya.yazi = null; Dunya.kuyruk = [];
+      koy('koru_derin', 20); e = dusman('muhafiz', 'koru_derin', 22); e.id = 'koru_derin_3'; e.durumAyarla('teslim'); e.bitir(Dunya);
+      R.mizrak_infazda_kapanir = !Dunya.d.silahlar.includes('mizrak') && Anlati.oldu('silah_kapandi_mizrak'); Dunya.yazi = null; Dunya.kuyruk = []; }
+    // kapma: teslim olan muhafız mızrağını düşürür; meşale sarmaşığı yakar
+    { koy('kamp', 16); e = dusman('muhafiz', 'kamp', 18); e.can = 3; e.denge = 0; e.kalkan = false; e.vurul(0, { denge: 1, yon: 1, itme: 1, tur: 'yan', arka: true });
+      R.kapma_mizrak_duser = e.durum === 'teslim' && Dunya.varliklar.some(v => v instanceof YerEsya && v.tur === 'mizrak'); }
+    { const o = koy('kamp', 10, -1); Dunya.p.kapma = { tur: 'mesale', kalan: 10 }; Object.assign(Dunya.p, { x: 10 * TS + 2, y: 11 * TS - 30, face: -1 }); kare(2); kare(1, { vur: true }); for (let i = 0; i < 30; i++) kare(1);
+      R.kapma_mesale_sarmasik_yakar = Dunya.kapiAcik('kamp_V'); }
+    R.yerde_mesale = (ORMAN.odalar.kayin_dibi.yerEsya || []).some(y => y[0] === 'mesale');
   } catch (err) { R.istisna = String(err && err.stack || err).slice(0, 500); }
   finally { Kayit.store = asilStore; Game.save = asilSave; Object.assign(UI.opts, asilOpts); Savas.sifirla(); Dunya.yavas = 0; Secenek.sifirla(); Sahne.sifirla(); Telsiz.sifirla(); }
   return R;

@@ -91,6 +91,7 @@ const ORMAN = {
       ],
       dekor: [["kokler", 4, 10], ["kokler", 16, 10], ["mum", 12, 10], ["mum", 15, 10]],
       esya: ['akce', 'testi'], sonra: 'demir',
+      yerEsya: [['mesale', 9, 10]],                              // derinlik turu 3b: Tarikat mumlarının yanında meşale (geçici; ağı ve sarmaşığı yakar)
       dusman: [['pusucu', 10, 10], ['pusucu', 18, 10]],
       notlar: {
         1: "Gövdeye kazınmış dört köşeli bir yıldız, altında dört çentik. Biri üstünü kazımaya başlamış, bitirememiş.",

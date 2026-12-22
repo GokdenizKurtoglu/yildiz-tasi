@@ -403,7 +403,7 @@ Object.assign(ORMAN.odalar, {
       '################################',
       '################################',
     ],
-    dekor: [["mantar", 12, 13], ["kokler", 24, 13]],
+    dekor: [["mantar", 12, 13], ["kokler", 24, 13], ["sandik", 23, 7]],
     esya: ['yagSise'],
     dusman: [['pusucu', 12, 13], ['pusucu', 16, 13], ['pusucu', 26, 13], ['muhafiz', 22, 13]],
     cevre: [['fici', 19, 13]],                                       // 2d: pusu sürüsünün ortasında Saray'ın barut fıçısı

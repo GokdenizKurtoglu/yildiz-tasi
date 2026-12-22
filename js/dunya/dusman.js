@@ -243,7 +243,7 @@ class Dusman {
       if (this.T.bagislanir) {                                                 // sisli sersemler; ağır vuruş önce havaya kaldırır (yere inince sersem)
         const T = TEPKI[o.agirlik] || TEPKI.hafif; if (T.kalk / (this.T.kutle || 1) > 2.4) { this.tepki(o); D.ses('sersem'); return 'kirdi'; }
         this.durumAyarla('sersem'); D.ses('sersem'); return 'kirdi'; }
-      if (this.T.teslim && this.can <= 3) { this.durumAyarla('teslim'); D.ses('sersem'); return 'kirdi'; }
+      if (this.T.teslim && this.can <= 3) { this.durumAyarla('teslim'); D.ses('sersem'); if (this.T.kapma2) D.varliklar.push(new YerEsya(this.T.kapma2, this.oda, this.x + this.face * -8, this.y + 14)); return 'kirdi'; }
       if (!havadaydi) this.durumAyarla('sendele'); this.tepki(o); return 'kirdi';
     }
     if (this.durum === 'uyari' && o.denge >= 3) this.durumAyarla('toparlan');      // ağır vuruş hazırlığı böler

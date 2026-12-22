@@ -585,7 +585,7 @@ class YerEsya {
   update(D) {
     this.t++; if (!this.onGround) { this.vy = Math.min(5, this.vy + GRAV); moveBody(this, D.odalar[this.oda], false); }
     if (this.tur === 'tane') { if (this.t > 20 && this.yakin(D) && D.p.can < D.p.canMax && !D.p.olu) { D.iyiles(HIS_AYAR.iyilesme.taneCan, 'tane'); this.sil = true; } if (this.t > HIS_AYAR.iyilesme.taneOmur) this.sil = true; }
-    else if (this.t > 60 * 60) this.sil = true;
+    else if (this.t > 60 * 60 && !this.kalici) this.sil = true;
   }
   yakin(D) { const R = D.odalar[this.oda], p = D.p, o = D.aktif; return Math.abs(R.x * TS + this.x + 5 - (o.x * TS + p.x + 5)) < 18 && Math.abs(R.y * TS + this.y - (o.y * TS + p.y + 24)) < 20; }
   draw(g, D, kx, ky) {
@@ -597,6 +597,9 @@ class YerEsya {
       if ((D.t >> 3) % 4 === 0) { g.fillStyle = PAL.kehribar[4]; g.fillRect(x + 5, y - 3, 1, 1); }
       return;
     }
+    if (this.tur === 'mizrak') { g.fillStyle = PAL.gece[0]; g.fillRect(x - 6, y + 3, 24, 3); g.fillStyle = PAL.kabuk[3]; g.fillRect(x - 5, y + 4, 19, 1); g.fillStyle = PAL.kemik[0]; g.fillRect(x + 14, y + 3, 4, 2); }
+    if (this.tur === 'mesale') { g.fillStyle = PAL.kabuk[2]; g.fillRect(x + 2, y - 2, 2, 9); g.fillStyle = PAL.kabuk[1]; g.fillRect(x + 1, y - 4, 4, 3); g.fillStyle = (D.t >> 2) % 2 ? PAL.kehribar[4] : PAL.kehribar[3]; g.fillRect(x + 2, y - 7, 2, 3); g.fillStyle = PAL.tehlike[2]; g.fillRect(x + 2, y - 8, 1, 1); }
+    if (this.tur === 'kazma') { g.fillStyle = PAL.kabuk[3]; g.fillRect(x, y + 3, 11, 1); g.fillStyle = PAL.tas[1]; for (let k = -3; k <= 3; k++) g.fillRect(x + 10 + Math.abs(k) * 0, y + 3 + k, 1, 1); }
     if (this.tur === 'balta') { g.fillStyle = PAL.gece[0]; g.fillRect(x - 1, y + 2, 13, 4); g.fillStyle = PAL.kabuk[3]; g.fillRect(x, y + 3, 11, 1); g.fillStyle = PAL.tas[1]; g.fillRect(x + 8, y, 3, 5); g.fillStyle = PAL.kemik[0]; g.fillRect(x + 10, y, 1, 5); }
     if ((D.t >> 4) % 2) { g.fillStyle = PAL.kehribar[3]; g.fillRect(x + 5, y - 4, 1, 1); }
   }

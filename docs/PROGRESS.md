@@ -18,7 +18,7 @@ Kullanıcının cevapları: T-1 G. kalır · T-4 etkiler 6. bölüme göre ağı
 | 2c | Katmanlı vuruş sesi (silah × yüzey: zırh, ahşap, beden, sis); silah başına kısa Bitir animasyonu (vahşetsiz) | bitti |
 | 2d | Çevreyle savaş: barut fıçısı, düşen kütük, kopan halat (en az üç); kalabalıkta sıra ve roller (saldıran, kuşatan, bekleyen) | bitti |
 | 3a | Ana silah altyapısı: Göko'nun silah yuvası, kayıt feneri menüsünde değiştirme, kayıt göçü; her silahın dizisi/şarjı/hava vuruşu/sesi/izi | bitti (beş silah, çatal hamleleri ve kapma tablosu dahil; yerleştirme 3b) |
-| 3b | Dört yeni kalıcı ana silah (Orman 2, Mağara 2 — mağaradakiler 8. bölümde yerleşir), çatallı yükseltme (her silahta iki yön), geçici silahların çoğalması | |
+| 3b | Dört yeni kalıcı ana silah (Orman 2, Mağara 2 — mağaradakiler 8. bölümde yerleşir), çatallı yükseltme (her silahta iki yön), geçici silahların çoğalması | bitti (Orman: balta sandıkta, mızrak merhamette; Mağara silahları 8b'de yerleşir) |
 | 4 | Orman düşmanları: Ağ Örümceği, Aç Tilkiler, Mantar Ana, mini boss Sisli Ayı; türler arası etkileşim; isteğe bağlı ödüllü dövüş odası | |
 | 5a | Görev verisine ödül alanı, ödül ekranı ve Defter; açılan sandıklar (elle yerleştirilmiş içerik); dükkân eşyaları; Pıtırcık'ın düdüğüne işlev | |
 | 5b | Yeni yan görevler (Doğan'ın son konakladığı yer, Pıtırcık'ın son mektupları, üç kişisel görev ve diğerleri) + mevcut 4 görevin derinleşmesi | |
@@ -45,6 +45,9 @@ Her satır: karar · neden · geri alma yolu.
 - **D-13** **Büyük karar (GDD 5.2 değişti):** Göko'nun ana silahı değiştirilebilir; Eftu, Mete, Eşref imza silahında kalır. Beş ana silah: Pervane Palası (orta, hava), Muhafız Mızrağı (uzun; dibini vurmaz), Ustanın Baltası (ağır; kalkan ve sarmaşık), Madenci Kazması (hızlı; kristal), Kırma Çifte (barutlu; iki atım + dolum, dolumda dipçik, havada aşağı ateş kaldırır). Her birinin dizisi, şarjı, hava/yukarı/aşağı vuruşu, sesi, izi ve Bitir'i ayrı. Kayıt feneri menüsünde X ile değiştirilir. Kayıt sürümü world v3 (göç: eski kayıtta yalnız pala). Geri alma: `world.silah = 'pala'` ve `Silah.etkin` null döndürürse eski davranış. · `js/dunya/silah.js`, `SALDIRI` (his_ayar.js).
 - **D-14** Çatallı yükseltme öne alındı (ROADMAP 7.1): her silahta iki yön ve yeni hamle (Pala: Kartal şok dalgası / Girdap · Mızrak: Saplama / Siper · Balta: Fırlat / Kök Sökücü · Kazma: Kıvılcım / Tırmanış · Çifte: Saçma / Tek Kurşun, uzak şalteri vurur). Hak kazanılınca fenerde V ile seçilir; öbürü o oyunda kapanır. · `SILAH.*.catal`, `Silah.catalSec`.
 - **D-15** Uzun silahlarda itme yönü vuruş kutusunun değil oyuncunun merkezine göre (mızrağın ucu düşmanı yanlış yöne itiyordu).
+- **D-16** Silahların yeri (dükkân yok): **Ustanın Baltası** Kütük Deposu'nun dibindeki sandıkta (meydan okuma ödülü) · **Muhafız Mızrağı** Koru Derinliği'nde teslim olan muhafızı bırakırsan (teslimken öldürürsen o oyunda kapanır: merhametin karşılığı) · Mızrağın çatal hakkı Koru Derinliği'ndeki Saray nöbet sandığında · Kazma ve Çifte Mağara'da (8b). · `SANDIK`, `SILAH.*.kazanim`.
+- **D-17** Sandıklar açılır, içleri elle yazıldı (6 sandık: kanıt, merhem kabı, yağ, meşale, balta, çatal hakkı). Ödüller tek yoldan (`Odul.ver`): akçe, yağ, barut, testi, can kabı, **merhem kabı** (yeni: +1 merhem), silah, çatal hakkı, kanıt, araç ve araç yükseltmesi, kapma, kestirme, satıcı, yardım. · `js/dunya/odul.js`.
+- **D-18** Kapma silahları dörde çıktı: balta (oduncu), mızrak (teslim olan muhafız düşürür), meşale (Kayın Dibi'nde ve oduncu sandığında; ağı/sarmaşığı yakar, ışık verir), kazma (Mağara). · `KAPMA`.
 - **D-4** Ara sahnede aktör olarak çizilen kişinin NPC kopyası çizilmez (Pıtırcık iki kez görünüyordu). · `Dunya.kisiCiz`.
 
 ## OTOMATİK ÇALIŞMA RAPORU (Phase 5.1 tamamlama; 2026-12-22, ikinci tur)

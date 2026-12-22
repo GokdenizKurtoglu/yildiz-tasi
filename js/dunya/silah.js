@@ -14,6 +14,8 @@ const SILAH = {
   mizrak: { ad: 'Muhafız Mızrağı', tur: 'uzun', figur: 'mizrak', dizi: ['mizrak1', 'mizrak2', 'mizrak3'], sarj: 'mizrakSarj', hava: 'mizrakHava', yukari: 'mizrakYukari', asagi: 'mizrakHava', atilma: 'mizrakSarj',
     bitir: 'bitir_mizrak', iz: 'cizgi', ustun: 'sürüler ve sıçrayanlar (uzak menzil, yaklaşmadan durdurur)', zayif: 'dibine giren düşman: ucu yakını vurmaz',
     nereden: 'Koru Derinliği\'nde teslim olan muhafızı bırakırsan sana bırakır.',
+    kazanim: { dusman: 'koru_derin_3', nasil: 'birak', satir: [['muhafiz', 'Al. Bununla kimseyi korumadım; belki sen korursun.'], ['not', 'Muhafız mızrağını yere saplayıp sisin içine yürüdü.']],
+      kapanir: [['not', 'Muhafızın mızrağı ikiye bölündü. Saray demiri bile değil; sıradan bir sap.']] },
     catal: { saplama: { ad: 'Saplama', metin: 'Şarjlı dürtüş düşmanı arkasındaki duvara çiviler (uzun süre sabit).' },
              siper: { ad: 'Siper', metin: '↓ + X basılı: mızrağı öne dikip siper alırsın; önden gelen her vuruş karşılanır.' } } },
   balta: { ad: 'Ustanın Baltası', tur: 'agir', figur: 'balta', dizi: ['balta1', 'balta2'], sarj: 'baltaSarj', hava: 'baltaHava', yukari: 'baltaYukari', asagi: 'baltaHava', atilma: 'balta1',
@@ -54,6 +56,12 @@ const Silah = {
     const d = D.d, S = SILAH[id]; if (!S || !S.catal[yon] || d.catal[id] || !d.catalHak[id]) return false;
     d.catal[id] = yon; delete d.catalHak[id]; if (typeof Anlati === 'object') Anlati.olay('catal_' + id + '_' + yon);
     D.soyle([['not', `*${S.ad} · ${S.catal[yon].ad}.* ${S.catal[yon].metin}`], ['not', `Öbür yol (${Object.entries(S.catal).find(([k]) => k !== yon)[1].ad}) bu yolculukta kapandı.`]]); D.kaydet(); return true;
+  },
+  /* düşmanla kazanılan silah (merhametin karşılığı): bırakılırsa verir, teslim olmuşken öldürülürse o oyunda kapanır */
+  dusmanOldu(D, e, nasil) {
+    for (const [id, S] of Object.entries(SILAH)) { const K = S.kazanim; if (!K || K.dusman !== e.id || D.d.silahlar.includes(id)) continue;
+      if (nasil === K.nasil) { D.soyle(K.satir); this.ver(D, id, 'dusman:' + e.id); }
+      else if (!Anlati.oldu('silah_kapandi_' + id)) { Anlati.olay('silah_kapandi_' + id); if (K.kapanir) D.soyle(K.kapanir); } }
   },
   onar(d) {
     if (!Array.isArray(d.silahlar)) d.silahlar = ['pala'];
