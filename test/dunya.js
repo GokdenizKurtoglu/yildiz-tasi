@@ -46,6 +46,19 @@ window.dunyaYorungeler = function () {
   return (window.__yorunge = out);
 };
 
+/* zıplama yörüngesini karoya göre denetim listesine çevirir (yurut ile aynı kural): başlangıç her zaman karonun aynı yerinde olduğundan
+   bakılacak karolar da hep aynı göreli yerdedir; ondalık hesap bir kez yapılır. Ardışık adımlarda aynı karo bir kez sorulur. */
+window.yorungeDerle = function (yol, yon, sx, sy) {
+  const L = []; let py = sy, onceki = new Set(), dikenO = new Set();
+  for (const [dx, dy] of yol) {
+    const nx = sx + dx * yon, ny = sy + dy, ayakOnce = py + 30, ayak = ny + 30, c0 = Math.floor((nx + 0.01) / TS), c1 = Math.floor((nx + 10 - 0.01) / TS);
+    if (ayak > ayakOnce) for (let ty = Math.floor((ayakOnce - 0.01) / TS) + 1; ty * TS <= ayak; ty++) if (ayakOnce <= ty * TS + 0.5) L.push(0, ty, c0, c1, Math.floor((nx + 5) / TS));
+    const simdi = new Set(), diken = new Set();
+    for (let ty = Math.floor(ny / TS); ty <= Math.floor((ny + 30 - 0.01) / TS); ty++) for (let tx = c0; tx <= c1; tx++) { const k = tx * 1000 + ty; simdi.add(k); if (!onceki.has(k)) L.push(1, tx, ty, 0, 0); if (ny + 30 > ty * TS + 7) { diken.add(k); if (!dikenO.has(k)) L.push(2, tx, ty, 0, 0); } }
+    onceki = simdi; dikenO = diken; py = ny;
+  }
+  return Int16Array.from(L);
+};
 window.dunyaErisim = function (durum = {}) {
   Dunya.kur();
   if (!Game.save.world) Game.save.world = Dunya.yeniDurum();
@@ -67,6 +80,9 @@ window.dunyaErisim = function (durum = {}) {
   const K = (gx, gy) => { const x = gx - X0, y = gy - Y0; return x < 0 || y < 0 || x >= GW || y >= GH ? (y >= GH ? '.' : '#') : G[y * GW + x]; };
   const basilir = (gx, gy) => { const t = K(gx, gy); return (t === '#' || t === '=') && K(gx, gy - 1) !== '#' && K(gx, gy - 2) !== '#' && K(gx, gy - 1) !== '^' && K(gx, gy - 2) !== '^'; };
   const Y = dunyaYorungeler();
+  // hız: karolar sayı dizisinde (0 boş, 1 #, 2 =, 3 ^), arama aynı; aynı dünya ve başlangıç için sonuç önbellekten
+  const GK = new Uint8Array(GW * GH); for (let i = 0; i < GK.length; i++) GK[i] = G[i] === '#' ? 1 : G[i] === '=' ? 2 : G[i] === '^' ? 3 : 0;
+  const KN = (gx, gy) => { const x = gx - X0, y = gy - Y0; return x < 0 || y < 0 || x >= GW || y >= GH ? (y >= GH ? 0 : 1) : GK[y * GW + x]; };
   const anahtar = (gx, gy) => gx + ',' + gy, gorulen = new Map(), kuyruk = [];
   const ekle = (gx, gy, from) => { const k = anahtar(gx, gy); if (gorulen.has(k)) return; gorulen.set(k, from); kuyruk.push([gx, gy]); };
   const yurut = (sx, sy, yol, yon) => {            // sx, sy: gövde sol üst (px)
@@ -76,19 +92,29 @@ window.dunyaErisim = function (durum = {}) {
       const c0 = Math.floor((nx + 0.01) / TS), c1 = Math.floor((nx + 10 - 0.01) / TS);
       if (ayak > ayakOnce) {                           // iniş
         for (let ty = Math.floor((ayakOnce - 0.01) / TS) + 1; ty * TS <= ayak; ty++) {
-          for (let tx = c0; tx <= c1; tx++) { const t = K(tx, ty); if ((t === '#' || t === '=') && ayakOnce <= ty * TS + 0.5) {
+          for (let tx = c0; tx <= c1; tx++) { const t = KN(tx, ty); if ((t === 1 || t === 2) && ayakOnce <= ty * TS + 0.5) {
             const orta = Math.floor((nx + 5) / TS); return basilir(orta, ty) ? [orta, ty] : basilir(tx, ty) ? [tx, ty] : null; } }
         }
       }
       const r0 = Math.floor(ny / TS), r1 = Math.floor((ny + 30 - 0.01) / TS);
-      for (let ty = r0; ty <= r1; ty++) for (let tx = c0; tx <= c1; tx++) { const t = K(tx, ty); if (t === '#' || (t === '^' && ny + 30 > ty * TS + 7)) return null; }
+      for (let ty = r0; ty <= r1; ty++) for (let tx = c0; tx <= c1; tx++) { const t = KN(tx, ty); if (t === 1 || (t === 3 && ny + 30 > ty * TS + 7)) return null; }
       px = nx; py = ny;
     }
     return null;
   };
   if (durum.baslar) for (const [x, y] of durum.baslar) ekle(x, y, null);
   else { const [bx, by] = durum.bas || (() => { const o = Dunya.odalar[ORMAN.baslangic], b = o.baslangic; return [o.x + b[0], o.y + b[1] + 1]; })(); ekle(bx, by, null); }
+  const kos = (gx, gy, L) => {
+    for (let i = 0; i < L.length; i += 5) {
+      if (L[i] === 0) { const ty = gy + L[i + 1]; for (let tx = gx + L[i + 2]; tx <= gx + L[i + 3]; tx++) { const t = KN(tx, ty); if (t === 1 || t === 2) { const orta = gx + L[i + 4]; return basilir(orta, ty) ? [orta, ty] : basilir(tx, ty) ? [tx, ty] : null; } } }
+      else if (KN(gx + L[i + 1], gy + L[i + 2]) === (L[i] === 1 ? 1 : 3)) return null;
+    }
+    return null;
+  };
+  const DY = window.__derliY && window.__derliY.Y === Y ? window.__derliY.L : (window.__derliY = { Y, L: Y.map(T => [1, -1].map(yon => yorungeDerle(T.yol, yon, T.kenar ? (yon > 0 ? 16 - 10 - 0.5 : 0.5) : 3, -30))) }).L;
   let islem = 0;
+  const bellek = window.__erisimBellek || (window.__erisimBellek = new Map()), bk = GK.join('') + '|' + X0 + ',' + Y0 + '|' + kuyruk.join(';'), eski = bellek.get(bk);
+  if (eski) { for (const [k, v] of eski) gorulen.set(k, v); kuyruk.length = 0; }
   while (kuyruk.length) {
     const [gx, gy] = kuyruk.shift();
     for (const dir of [-1, 1]) {                     // yürüme
@@ -96,15 +122,13 @@ window.dunyaErisim = function (durum = {}) {
       for (const dy of [-1, 1]) if (basilir(gx + dir, gy + dy) && K(gx + dir, gy + dy - 2) !== '#' && K(gx, gy - 3) !== '#') { /* tek basamak: zıplamayla zaten bulunur */ }
     }
     if (K(gx, gy) === '=') { const r = yurut(gx * TS + 3, gy * TS - 30 + 2, [[0, 3], [0, 8], [0, 14], [0, 22], [0, 32], [0, 44], [0, 58], [0, 74], [0, 92], [0, 112], [0, 134], [0, 160], [0, 190], [0, 230], [0, 280], [0, 340], [0, 420], [0, 520], [0, 640]], 1); if (r) ekle(r[0], r[1], [gx, gy]); }
-    for (const T of Y) for (const yon of [1, -1]) {
-      islem++;
-      let sx;
-      if (T.kenar) { if (basilir(gx + yon, gy)) continue; sx = yon > 0 ? gx * TS + 16 - 10 - 0.5 : gx * TS + 0.5; }
-      else sx = gx * TS + 3;
-      const r = yurut(sx, gy * TS - 30, T.yol, yon);
+    for (let q = 0; q < Y.length; q++) for (let w = 0; w < 2; w++) {
+      islem++; if (Y[q].kenar && basilir(gx + (w ? -1 : 1), gy)) continue;
+      const r = kos(gx, gy, DY[q][w]);
       if (r) ekle(r[0], r[1], [gx, gy]);
     }
   }
+  if (!eski) { if (bellek.size > 24) bellek.clear(); bellek.set(bk, [...gorulen]); }
   Dunya.fenerYanik = eskiF; d.gates = eskiK;
   const dugum = [...gorulen.keys()].map(k => k.split(',').map(Number));
   const odaDugum = {}; for (const [x, y] of dugum) { const r = Dunya.odaBul(x, y - 1) || Dunya.odaBul(x, y); if (r) odaDugum[r.id] = (odaDugum[r.id] || 0) + 1; }

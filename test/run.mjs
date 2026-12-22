@@ -85,7 +85,8 @@ const ozet = Object.entries(r.T || {}).map(([k, v]) => k + ': ' + Object.entries
   fsilah: { ad: 'Phase 5.3: yeni silahlar (zıpkın, nöbet zinciri, kürek)', file: 'fener', run: `fenerSilahTests()`, check: allTrue },
   fdusman: { ad: 'Phase 5.3: düşmanlar ve etkileşimleri, Gelgit Yengeci, Son Nöbet', file: 'fener', run: `fenerDusmanTests()`, check: allTrue },
   klavye: { ad: 'Gerçek klavye olayları (CDP keydown/keyup → KEYMAP → eylem → oyun)', cdp: () => klavyeTesti(), check: allTrue },
-  oynanis1: { ad: 'Oynanış 1. perde, ilk parça: önsözden Fener Kulübesi\'ne (gerçek tuşla konuşma, seçim, dövüş, etkileşim; geçişler erişim aramasıyla doğrulanır)', cdp: () => oynanisTesti(1), check: allTrue },
+  oynanis1: { ad: 'Oynanış 1. perde: önsöz, kule, tören (gerçek tuşla konuşma, seçim, dövüş, etkileşim; geçişler erişim aramasıyla doğrulanır)', cdp: () => oynanisTesti(1), check: allTrue },
+  oynanis1b: { ad: 'Oynanış 1. perde: bahçeden Fener Kulübesi\'ne (ara kayıttan)', cdp: () => oynanisTesti(1.5), check: allTrue },
   oynanis2: { ad: 'Oynanış 1. perde, ikinci parça: Sisli Koru\'dan Ninni Ana\'ya (ara kayıttan)', cdp: () => oynanisTesti(2), check: allTrue },
   oynanis3: { ad: 'Oynanış 1. perde, üçüncü parça: kestirmeden perde sonuna (ara kayıttan)', cdp: () => oynanisTesti(3), check: allTrue },
   sim: {
@@ -129,9 +130,9 @@ const bas = code => tus('rawKeyDown', code), birak = code => tus('keyUp', code);
    - Odalar arası geçiş: önce erişim araması (test/dunya.js > dunyaErisim; liderin gerçek zıplama yörüngeleri) o anki kapılar ve eşyalarla
      hedefe yol olduğunu doğrular, sonra lider oraya konur. Düz yollar (meydan, bahçe → kenar, bahçe → sokak) gerçek ok tuşlarıyla yürünür.
    - Can her karede dolu tutulur (bu test akışı sınar; dövüş dengesi his/savaş takımlarında). */
-/* Bağımsız parçalar, aynı anda koşar: 1 = önsöz..Fener Kulübesi (adım 1-6), 2 = Sisli Koru..Ninni Ana (7-9), 3 = kestirme..perde sonu (10-12).
+/* Bağımsız parçalar, aynı anda koşar: 1 = önsöz..tören, 1.5 (oynanis1b) = orman..Fener Kulübesi (adım 1-6), 2 = Sisli Koru..Ninni Ana (7-9), 3 = kestirme..perde sonu (10-12).
    Her parça bir öncekinin bitirdiği kayıttan başlar (test/veri/oynanis_N.json); N. parça kendi bitirdiği kaydın o dosyayla aynı olduğunu denetler
-   (bayat ara kayıt testi geçiremez). Yenilemek için sırayla: YT_ARA_YAZ=1 node test/run.mjs oynanis1 (sonra oynanis2) */
+   (bayat ara kayıt testi geçiremez). Yenilemek için sırayla: YT_ARA_YAZ=1 node test/run.mjs oynanis1 (sonra oynanis1b, oynanis2) */
 const ARA = n => ROOT + `/test/veri/oynanis_${n}.json`;
 const araOzet = d => { const w = d.save.world, h = d.save.hikaye; return JSON.stringify({ oda: d.oda, esya: Object.keys(w.esya).filter(k => w.esya[k]).sort(), gates: Object.keys(w.gates).filter(k => w.gates[k]).sort(), gorulen: Object.keys(w.state.gorulen || {}).filter(k => !k.startsWith('ip_')).sort(),
   secim: Object.keys(h.olay).filter(k => k.startsWith('secim:')).sort().map(k => k + '=' + h.olay[k].deger), dize: ['pitircik_gordu', 'pitircik_soz'].map(k => !!h.olay[k]) }); };
@@ -200,17 +201,21 @@ async function oynanisTesti(yari) {
       const yeni = araOzet(son1), eski = existsSync(ARA(n)) ? araOzet(JSON.parse(readFileSync(ARA(n), 'utf8'))) : '';
       R.ara_kayit_guncel = yeni === eski; if (yeni !== eski) yollar.push(`\nARA KAYIT FARKI\n yeni ${yeni}\n eski ${eski}\n`);
     };
-    if (yari > 1) {
-      const ara = JSON.parse(readFileSync(ARA(yari - 1), 'utf8'));
+    const ONCEKI = { 1.5: 0, 2: 1, 3: 2 };
+    if (ONCEKI[yari] != null) {
+      const ara = JSON.parse(readFileSync(ARA(ONCEKI[yari]), 'utf8'));
       await ev(`(() => { const A = ${JSON.stringify(ara)}; Object.assign(Game.save, A.save); Dunya.baslat(); Sahne.sifirla(); Secenek.sifirla(); Dunya.yazi = null; Dunya.kuyruk = [];
         const o = Dunya.odalar[A.oda]; Dunya.yerlestir(o, A.x, A.y); Dunya.odayaGir(o); return 1; })()`); await sleep(400); await ilerle();
-      R.ara_kayit_acildi = await ev(`Dunya.aktif.id === ${JSON.stringify(ara.oda)} && Game.save.world.esya.fener === true`);
+      R.ara_kayit_acildi = await ev(`Dunya.aktif.id === ${JSON.stringify(ara.oda)} && (${yari} < 2 || Game.save.world.esya.fener === true)`);
     }
     if (yari === 1) {
     // 1) önsöz: lider seçimi (kilitli seçenekler atlanır), kule, tören
     R.onsoz = await ilerle(['Göko.']) && await ev(`Anlati.kosul('secim:lider=goko') && Dunya.d.state.gorulen.onsoz === true`);
     R.kule = await git('koy_kule', 18, 32) && await git('koy_kule', 9, 5) && (await sleep(300), await ilerle()) && await ev(`Dunya.d.state.gorulen.kule === true`);
     R.toren = await git('koy_meydan', 10, 10) && await yuru('ArrowRight', `!!Sahne.aktif`) && await ilerle() && await ev(`Dunya.d.state.gorulen.toren === true && Kisi.durumu('merve') === 'kayip'`);
+    await araBitir(0);
+    }
+    if (yari === 1.5) {
     // 2) bahçeden ormana gerçek tuşla; açılış
     R.ormana_yuru = await git('koy_bahce', 10, 10) && await yuru('ArrowRight', `Dunya.aktif.id === 'kenar'`) && await ilerle() && await ev(`Dunya.d.state.gorulen.acilis === true`);
     // 3) ilk sisli: X ile sersemlet, kayıt fenerinin ışığında ↑ basılı bağışla
@@ -345,17 +350,17 @@ function statikTarama() {
   R.kodda_yasak_sozcuk_yok = dosyalar.every(f => !yasak.test(kod(f)));
   return R;
 }
-const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'derin', 'saglam', 'boss', 'sdenge', 'kirsim', 'fsilah', 'fdusman', 'klavye', 'oynanis1', 'oynanis2', 'oynanis3', 'fps1', 'fps2', 'shots1', 'shots2'];       // shots1: başlık ve odaların ilk yarısı; shots2: öbür yarısı ve sahneler (shots: ikisi)
+const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'derin', 'saglam', 'boss', 'sdenge', 'kirsim', 'fsilah', 'fdusman', 'klavye', 'oynanis1', 'oynanis1b', 'oynanis2', 'oynanis3', 'fps1', 'fps2', 'shots1', 'shots2'];       // shots1: başlık ve odaların ilk yarısı; shots2: öbür yarısı ve sahneler (shots: ikisi)
 /* argümansız koşu: birbirinden bağımsız takımlar ayrı süreç, ayrı tarayıcı, ayrı port ve çıktı klasöründe aynı anda koşar; sonuç tek raporda birleşir.
    Bütün takımlar aynen koşar. Tek süreçte sırayla koşmak için: node test/run.mjs sirali */
-const GRUPLAR = [['oynanis1'], ['oynanis2'], ['oynanis3', 'klavye'], ['fps1'], ['fps2'], ['dunya'], ['boss', 'derin', 'sdenge'], ['saglam'], ['shots1'], ['shots2']]; GRUPLAR.push(DEFAULT.filter(k => !GRUPLAR.flat().includes(k)));
+const GRUPLAR = [['oynanis1'], ['oynanis1b'], ['oynanis2'], ['oynanis3', 'klavye'], ['fps1'], ['fps2'], ['dunya'], ['boss', 'derin', 'sdenge'], ['saglam'], ['shots1'], ['shots2']]; GRUPLAR.push(DEFAULT.filter(k => !GRUPLAR.flat().includes(k)));
 if (process.argv.length <= 2) {
   const t0 = Date.now(); mkdirSync(OUT, { recursive: true });
-  // kare süresi ölçümü öbür takımlarla işlemciyi paylaşırsa yanlış çıkar: ikinci aşamada, yalnız başına koşar
+  // kare süresi ölçümü öbür takımlarla işlemciyi paylaşırsa yanlış çıkar: ikinci aşamada koşar (dunya'nın içinde de bir süre ölçütü var)
   const kos = G => Promise.all(G.map((g, i) => new Promise(coz => {
     const out = g[0].startsWith('shots') ? OUT : `${OUT}/grup_${g[0]}`, c = spawn(process.execPath, [fileURLToPath(import.meta.url), ...g], { env: { ...process.env, YT_OUT: out, YT_PORT: String(PORT + 500 + i) } });
     let s = ''; c.stdout.on('data', d => s += d); c.stderr.on('data', d => s += d); c.on('close', kod => coz({ g, kod, s, out })); })));
-  const fpsMi = g => g[0].startsWith('fps'), L = [...await kos(GRUPLAR.filter(g => !fpsMi(g))), ...await kos(GRUPLAR.filter(fpsMi))];
+  const fpsMi = g => g[0].startsWith('fps') || g[0] === 'dunya', L = [...await kos(GRUPLAR.filter(g => !fpsMi(g))), ...await kos(GRUPLAR.filter(fpsMi))];
   const eksik = DEFAULT.filter(k => !GRUPLAR.some(g => g.includes(k))), gecti = !eksik.length && L.every(x => x.kod === 0);
   const govde = L.map(x => x.s.trim()).join('\n') + (eksik.length ? `\n✗ koşulmayan takım: ${eksik}` : ''), sure = ((Date.now() - t0) / 1000).toFixed(1);
   writeFileSync(OUT + '/rapor.md', `# Test raporu\n\nTarih: ${new Date().toISOString()} · süre ${sure} sn · sonuç: **${gecti ? 'GEÇTİ' : 'KALDI'}**\n\n` + govde.split('\n').map(s => '- ' + s).join('\n') + '\n');
@@ -465,7 +470,7 @@ if (SH1 || SH2) {
   await sh('03_kisim_2-2', `(Game.instant = true, Game.trans = null, Game.levelId = '2-2', Game.startLevel(), Game.instant = false, 1)`, 1200);
   }
   const odalar = await ev(`typeof Dunya === 'object' ? Dunya.testOdalari() : []`);
-  if (Array.isArray(odalar)) for (const [i, oda] of odalar.entries()) if (i < odalar.length / 2 ? SH1 : SH2) await sh(`1${i}_oda_${oda}`, `(Game.instant = true, Game.trans = null, Dunya.testBaslat(${JSON.stringify(oda)}), 1)`, 900);
+  if (Array.isArray(odalar)) for (const [i, oda] of odalar.entries()) if (i < odalar.length / 2 ? SH1 : SH2) await sh(`1${i}_oda_${oda}`, `(Game.instant = true, Game.trans = null, Dunya.testBaslat(${JSON.stringify(oda)}), 1)`, 400);
   if (SH2 && Array.isArray(odalar) && odalar.length) await sh('20_harita', `(Dunya.testHarita ? Dunya.testHarita() : 0, 1)`, 500);
   if (SH2 && Array.isArray(odalar) && odalar.length) {
     await ev(`(Dunya.harita = false, 1)`);
