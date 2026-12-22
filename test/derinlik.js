@@ -335,6 +335,30 @@ window.derinlikTests = function () {
     // T-5: "Aynı gece." güvene bağlı
     { const T = HIKAYE_VERI.tepki, a = T.find(x => x.id === 'pitircik_eftu'), b = T.find(x => x.id === 'pitircik_eftu_sus');
       R.t5_guvene_bagli = a && b && a.satirlar.some(s => s[1] === 'Aynı gece.') && !b.satirlar.some(s => s[1] === 'Aynı gece.') && a.grup === b.grup; }
+
+    /* ---- 7: ilişkiler ---- */
+    { const kamplar = k => HIKAYE_VERI.tepki.filter(t => t.kanal === 'kamp' && t.kim === k).map(t => t.grup || t.id);
+      R.kamp_her_arkadasa_iki = ['eftu', 'mete', 'esref'].every(k => new Set(kamplar(k)).size >= 2);
+      R.kamp_cevap_sonrakini_degistirir = ['kamp_pitircik_mete_inkar', 'kamp_pitircik_eftu_yuzles', 'kamp_pitircik_esref_sat'].every(id => { const t = HIKAYE_VERI.tepki.find(x => x.id === id); return t && t.gerek.some(g => g.startsWith('secim:')); }); }
+    // yüksek güven: Mete gizli yolu açar; düşük güven: Eftu yalan söyler
+    { koy('kenar', 4); Iliski.degis('bag:goko-mete', { guven: 40 }); Telsiz.sifirla(); Dunya.d.rooms.kenar_tepe = true; Telsiz.tetikle('oda:kenar_tepe'); for (let i = 0; i < 400 && !Anlati.oldu('mete_gizli_yol'); i++) Telsiz.update(Dunya);
+      R.guven_yuksek_gizli_yol = Anlati.oldu('mete_gizli_yol') && Dunya.kapiAcik('kenar_tepe_C'); }
+    { koy('kenar', 4); Iliski.degis('bag:eftu-goko', { guven: -30 }); Telsiz.sifirla(); Dunya.d.rooms.koru_derin = true; Telsiz.tetikle('oda:koru_derin'); for (let i = 0; i < 400 && !Anlati.oldu('eftu_yalan'); i++) Telsiz.update(Dunya);
+      R.guven_dusuk_yalan = Anlati.oldu('eftu_yalan') && !Anlati.oldu('eftu_uyardi'); }
+    { koy('kenar', 4); Iliski.degis('bag:eftu-goko', { guven: 20 }); Telsiz.sifirla(); Dunya.d.rooms.koru_derin = true; Telsiz.tetikle('oda:koru_derin'); for (let i = 0; i < 400 && !Anlati.oldu('eftu_uyardi'); i++) Telsiz.update(Dunya);
+      R.guven_yuksek_uyari = Anlati.oldu('eftu_uyardi'); }
+    // dövüş yardımı: Eşref'in fişeği Ninni Ana'yı sendeletir (güven yüksekse)
+    { Dunya.testBaslat('ninni_yuva', { sifirla: true, dusman: true }); Object.assign(Dunya.p, { x: 30 * TS, y: 13 * TS - 30 }); Iliski.degis('bag:esref-goko', { guven: 30 });
+      Dilim.savasBaslat(); Dunya.yazi = null; Dunya.kuyruk = []; const B = Dilim.boss; let sen = false; for (let i = 0; i < 400 && !Anlati.oldu('yardim_fisek'); i++) { kare(1); Dunya.p.can = Dunya.p.canMax; Dunya.p.dokunulmazT = 5; }
+      R.guven_dovus_yardimi = Anlati.oldu('yardim_fisek'); }
+    // taraf tutma: tartışma odaya girişte açılır; seçim bağları değiştirir
+    { koy('sisli_gecit', 4); Anlati.olay('mete_sofra_dinlendi'); const b0 = Iliski.al('bag:goko-mete').guven, e0 = Iliski.al('bag:eftu-mete').guven; Dunya.odayaGir(Dunya.aktif);
+      let acildi = false; for (let i = 0; i < 2500 && !acildi; i++) { if (Dunya.yazi) Dunya.sonrakiYazi(); kare(1); Telsiz.update(Dunya); acildi = !!Secenek.aktif; }
+      if (Secenek.aktif) Secenek.sec(0); yazBitir();
+      R.taraf_tutma_acilir = acildi && Anlati.kosul('secim:tartisma_ekmek=mete');
+      R.taraf_tutma_baglari_degistirir = Iliski.al('bag:goko-mete').guven > b0 && Iliski.al('bag:eftu-mete').guven < e0; }
+    // köylüler değişir
+    R.koylu_tepkileri = ['melisa', 'merve', 'kova', 'tolga'].every(k => HIKAYE_VERI.tepki.some(t => t.kanal === 'npc' && t.kim === k && (t.gerek || []).length)) && !!KISI_VERI.rifat;
   } catch (err) { R.istisna = String(err && err.stack || err).slice(0, 500); }
   finally { Kayit.store = asilStore; Game.save = asilSave; Object.assign(UI.opts, asilOpts); Savas.sifirla(); Dunya.yavas = 0; Secenek.sifirla(); Sahne.sifirla(); Telsiz.sifirla(); }
   return R;

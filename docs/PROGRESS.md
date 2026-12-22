@@ -23,7 +23,7 @@ Kullanıcının cevapları: T-1 G. kalır · T-4 etkiler 6. bölüme göre ağı
 | 5a | Görev verisine ödül alanı, ödül ekranı ve Defter; açılan sandıklar (elle yerleştirilmiş içerik); dükkân eşyaları; Pıtırcık'ın düdüğüne işlev | bitti (sandıklar 3b'de) |
 | 5b | Yeni yan görevler (Doğan'ın son konakladığı yer, Pıtırcık'ın son mektupları, üç kişisel görev ve diğerleri) + mevcut 4 görevin derinleşmesi | bitti |
 | 6 | Kararların ağırlığı: üç aşamalı sonuç (sahne / bölge / sonraki perde), süreli karar (susmak da cevap; ayardan kapanır), sözler, Pıtırcık kararının iki yolu ve çizmeli Saray adamı, Defter > Seçimler'de yaşanan sonuçlar | bitti (2. perde kancaları 8'de yaşanır) |
-| 7 | İlişkiler: perde başına arkadaş başına iki kamp konuşması (önceki cevaba göre), güvenin somut etkileri, arkadaşlar arası anlar, NPC'lerin değişmesi | |
+| 7 | İlişkiler: perde başına arkadaş başına iki kamp konuşması (önceki cevaba göre), güvenin somut etkileri, arkadaşlar arası anlar, NPC'lerin değişmesi | bitti |
 | 8a | Phase 5.2 Yankı Mağaraları: oda iskeleti (~20 ana + Kristal Galeri), görünüş (gerçek karanlık, kristal, pas), ses mekaniği, ışık yakıtı, Yankı Çanı | |
 | 8b | Mağara düşmanları + mini boss; Tosun Dede, Yankı, Madenci Usta; en az 5 ödüllü yan görev; toplu mezar; 1. perdenin sonuçları | |
 | 8c | Boss Çavuş Duman ve Göko'nun büyük seçimi; arkadaş tepkileri; köye dönüş (köy değişir); iki perdelik oynanış testi; rapor | |
@@ -61,6 +61,10 @@ Her satır: karar · neden · geri alma yolu.
 - **D-29** Süreli kararlar: Pıtırcık kararı (10 sn; süre dolarsa sessiz kalırsın) ve Eftu'nun sandık konuşması (7 sn; susarsan "sustun", Eftu'nun kırılması +3). Ayarlar > Süreli kararlar kapalıysa süre yok. · `Secenek.ac({ sure, sus })`.
 - **D-30** Sözler kaydı (5 söz: Pıtırcık'a "Beraber", mektubun yarısı, Tarikat'a Ninni sözü, Mete'ye yağ, "Susan olursa gelip bulurum"); Defter'de açık/tutuldu/bozuldu; tutulan ve bozulan sözler bölgede karşına çıkar. · `SOZLER`.
 - **D-31** **T-5 uygulandı:** Eftu'nun "Aynı gece."i Göko'ya güvenine bağlı (bağ güveni ≥ 45 söyler; altında telsizde susar). Başlangıç güveni 40: söyletmek için güven kazanmak gerekir. · `HIKAYE_AYAR.karar.eftuAyniGece`.
+- **D-32** İlişkiler (`js/dunya/iliski_ek.js`): her arkadaşla 1. perdede en az iki kamp konuşması (Mete'ye yeni: Ninninin Eşiği'nde "Deli miyim?" — sor / sakla / inkâr); önceki cevaplar Pıtırcık'tan sonraki kampları değiştirir (8 varyant).
+- **D-33** Güvenin somut karşılığı (eşikler `HIKAYE_AYAR.iliskiEk`): Eftu yüksek güvende Koru Derinliği'nde pusuyu haber verir, düşük güvende "Derinlik temiz" diye yalan söyler · Mete yüksek güvende Kenar Meşesi'nin çürük duvarını söyler (gizli yol, Bekçi Zulası barutsuz açılır) · Eşref yüksek güvende mercek bırakır (fener yükseltmesi), Ninni Ana dövüşünde bir kez işaret fişeği atar (boss sendeler); düşük güvende ölçümleri saklar ("gürültü").
+- **D-34** Taraf tutma: telsizde iki tartışma (Mete–Eftu: Tarikat ekmeği; Eşref–Mete: kanıt mı ölüler mi). Taraf tutulan arkadaşla güven +6, öbürüyle −6 ve aralarındaki bağ −6; "ikiniz de" seçeneği ikisini birbirine yaklaştırır, sana uzaklaştırır.
+- **D-35** Köylüler değişir: Melisa (intikam/sessiz, Ninni), Merve (ninniyi söyler ya da çizimini saklar, Doğan'ın planörü), Kova Nine (görev, açılmış mektup), Tolga (yüzleşmeden sonra korkar); yeni NPC kuzen **Rıfat** (kavuşulduysa ve yalnız intikama inmediyse kampta).
 - **D-4** Ara sahnede aktör olarak çizilen kişinin NPC kopyası çizilmez (Pıtırcık iki kez görünüyordu). · `Dunya.kisiCiz`.
 
 ## OTOMATİK ÇALIŞMA RAPORU (Phase 5.1 tamamlama; 2026-12-22, ikinci tur)

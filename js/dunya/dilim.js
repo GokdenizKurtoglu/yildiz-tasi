@@ -532,6 +532,7 @@ class NinniBoss extends Dusman {
     this.dusenler = this.dusenler.filter(b => (b.yerde || 0) < 30);
     if (this.isaretler.length && this.durum !== 'besik_uyari') this.isaretler = [];
     if (!this.savasta || !this.canli || ['yikildi', 'olu', 'cozuldu'].includes(this.durum)) { this.fizik(D, 0); return; }
+    if (typeof IliskiEk === 'object') IliskiEk.bossAdim(D, this);              // derinlik turu 7: güven yüksekse Eşref'in fişeği
     // vuruşlar
     const pb = this.oyuncuKutu(D);
     for (const w of this.dalgalar) if (!w.vurdu && Savas.kutuKes({ x0: w.x - 6, x1: w.x + 6, y0: w.y - A.dalga.boy, y1: w.y }, pb)) w.vurdu = D.oyuncuVur(1, w.x, 2.6, w);
