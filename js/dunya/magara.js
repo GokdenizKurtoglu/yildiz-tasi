@@ -33,6 +33,7 @@ const Magara = {
     else this.kosuT = 0;
     if (D.yankiT > 0) D.yankiT--;
     if (typeof MagaraMekanik === 'object') MagaraMekanik.adim(D, G);
+    if (typeof MeteEsik === 'object') MeteEsik.adim(D);
   },
   sinsi(D, g, dir, p) { return D.aktif && D.aktif.magara && g.asagi && dir && p.onGround; },
   /* Yankı Çanı */

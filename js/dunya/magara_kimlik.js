@@ -104,6 +104,8 @@ const MagaraKimlik = {
     if (tip === 'ay') { const boy = (a || 10) * TS; g.globalAlpha = 0.12 + Math.sin(t / 70) * 0.02; g.fillStyle = PAL.sis[4];
       for (let i = 0; i < boy; i += 2) { const w = 6 + i * 0.12; g.fillRect(Math.round(x - w / 2), y + i - TS, Math.round(w), 2); } g.globalAlpha = 1;
       g.fillStyle = PAL.sis[3]; g.fillRect(x - 3, y - TS, 7, 1); return true; }                         // tavandaki yarıktan sızan ay ışığı
+    if (tip === 'olu') { const k = Math.sin(t / 40 + x) * 0.05; g.globalAlpha = 0.16 + k; g.fillStyle = PAL.sis[4];          // unutulmuş: soluk, kımıldamayan bir gölge
+      g.fillRect(x - 3, y - 28, 7, 6); g.fillRect(x - 4, y - 22, 9, 14); g.fillRect(x - 3, y - 8, 3, 8); g.fillRect(x + 1, y - 8, 3, 8); g.globalAlpha = 1; return true; }
     return false;
   },
   isiklar(D, L, R, rx, ry) {
