@@ -3,6 +3,47 @@
 Ana yönerge: `docs/YILDIZ_TASI_DIRECTIVE.md`. Her aşamanın sonunda kullanıcı onayı beklenir; onay gelmeden sonraki aşamaya geçilmez.
 Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa durum panosudur.
 
+## SAĞLAMLAŞTIRMA + PHASE 5.3 ÇALIŞMA PLANI (otomatik çalışma, 2026-12-22, dördüncü tur)
+
+Kullanıcı talimatı: "2. perdeyi sağlamlaştırma + Phase 5.3 (Fener Burnu)". Bölümler sırayla; her adım: plan → uygula → `node test/run.mjs` → commit → push.
+Aynı talimat yeniden gelirse bu tablodan "bitti" olmayan ilk adımdan devam edilir. 5. bölüme yalnız 1-4 bitip ölçütleri tutunca geçilir; 6. bölüm bitince DUR.
+Kullanıcının cevapları: D-13, D-28, D-40/D-42, D-43 önerildiği gibi kalır · D-37 (mağara karanlığı) kalmaz, 3. bölüme göre değişir · Phase 2-5.2 onay bekliyor.
+
+| Adım | Plan | Durum |
+|---|---|---|
+| 1a | Kesik izi: vuruş anında en güçlü, sonra söner; dolgun, silaha özgü, silahın hareketini izler (2.1 de burada) | bitti (`IZ_YAY`, `IZ_STIL`; test `saglam`) |
+| 1b | Seri sayacı: `Savas.sifirla` seri/seriT'yi sıfırlar; ara sahne, konuşma ve seçimde çizilmez | bitti |
+| 1c | Harita ekranının alt açıklaması iki satıra ve ekrana sığar | bitti |
+| 1d | index.html yeni ton (gece/kehribar), tanıtım metni, tuş satırında V; kayıt ekranında "(prototip)" yok | bitti |
+| 1e | Kenan–Merve çelişkisi (çizimler kuyuya atılır); `docs/ZAMAN_CIZELGESI.md`; metin denetimi (yaş, yıl) ve test | bitti |
+| 2a | Düşman sarsılması (ilk vuruştan geri esneme + itilme); vuruş parlaması birkaç kare ve figürün üstünde ince; uyarı kenar ışığı / silah ucu parıltısı (düz leke yok) | |
+| 2b | Mini boss'lar (Sisli Ayı, Kenan, Kerim): ≥3 saldırı, can azalınca değişen davranış; denge kırılınca açık, Bitir/Bağışla/teslim yalnız can azalınca | |
+| 2c | Çavuş Duman baştan: ≥5 saldırı, üç evrede üç ayrı dövüş, askerlerle birlikte, arena dövüşe katılır, karanlık evre ses/kıvılcım/parıltıyla okunur | |
+| 2d | Ninni Ana aynı ölçütle; beş ana silahın her birinin üstün/zayıf olduğu düşman | |
+| 2e | Test botları "ezberci" ve "dikkatli"; süre ölçütleri; silah × düşman tablosu | |
+| 3a | Fener aç/kapa (A'ya bir bas); dolu fener ≥2-3 dk; Bağışla buna göre | |
+| 3b | Işık: oda ışık kaynakları (kristal, kandil, mangal, kor, ay ışığı), fenersiz de seçilir; fener ışığında gerçek renk | |
+| 3c | Oda kimliği (arka plan, silüet, işaret); aydınlık, kalabalık Garnizon | |
+| 3d | Odaları elden geçir: yükseklik, tehlike/bulmaca, amaç; vagon, sessiz göl, asansör, çöken zemin, kristal yansıtma, çan yolu, patlatılan duvar; Garnizon gizli/baskın + alarm; gereksiz oda birleşir | |
+| 3e | Toplu mezar: fener ilerledikçe otuz kişinin eşyası ve adı; müzik susar | |
+| 3f | Ölçüt testi ve ekran görüntüleri (fenerli/fenersiz seçilirlik, boş kutu oda yok) | |
+| 4a | 2. perdede her arkadaşla ≥2 kamp konuşması + olaya bağlı telsiz | |
+| 4b | Mete'yle kısa bölüm: Tosun Dede'nin Eşiği | |
+| 4c | İhanet sistemi gerçek oyuna bağlı (perde başı baskılar, gerçek sahnelerde pencereler) | |
+| 4d | Kırılma dengesi (gerçek seçim verisiyle simülasyon; ~1/3 rastgele oyuncuda Mete ihanet); kırılma işaretleri | |
+| 4e | Duman sonrası parça kararı (tut / Bekçiler / Meclis / Tarikat / Saray / yok et); grupların isteği, teklif, tehdit; taşımanın ağırlığı | |
+| 4f | Orman parçasının sonuçları aynı ağırlıkta | |
+| 5 | Phase 5.3 Fener Burnu + Batık Köy (alt adımlar 1-4 bitince yazılır) | |
+| 6 | Kontrol: 2. ve 3. perde gerçek tuşla, ihanetli/ihanetsiz; kare süresi; ekran görüntüleri ve diyaloglar; rapor | |
+
+## OTOMATİK KARARLAR (sağlamlaştırma + 5.3)
+
+Her satır: karar · neden · geri alma yolu.
+- **S-1** Kesik izi yeniden yazıldı: ilk etkin karede doğar ve en parlak o andadır; ön ucu silahın etkin kareleri boyunca yayı süpürür, kuyruğu arkadan kapanır, 9 karede söner; oyuncuyla yürür. Silaha özgü kalınlık/renk/uç parçacığı (`IZ_STIL`); mızrak düz şerit. · Neden: eski koşul izi vuruş anında gizliyordu (hata 1.1) ve ince noktalıydı (2.1). · Geri alma: `savas.js > yayCiz` ve `IZ_YAY/IZ_STIL`.
+- **S-2** Seri sayacı ara sahne, konuşma, seçim, harita, menü ve Defter'de çizilmez (`Savas.sessizAn`); `Savas.sifirla` seriyi sıfırlar. · Geri alma: aynı yer.
+- **S-3** index.html gece/kehribar tonunda (düz çerçeve, koyu dokunmatik düğmeler); yazı gölgesi de mordan geceye döndü (`game.js > text`, eski oyunu da etkiler). · Geri alma: dosyanın `<style>` bölümü.
+- **S-4** Zaman çizelgesi (`docs/ZAMAN_CIZELGESI.md`): Kenan 9 yıl önce indirildi, Melisa o sırada hamileydi; Merve 8 yaşında, babasını hiç görmedi, her ay kuyuya çizim atar (Melisa'ya "kuyuya anlat" diyen Kenan'ın mektubu); Kenan çizimleri Kuyu Dibi'nde bulur. Melisa'nın mektubu dokuz yıl Saray'da tutulmuş ("Tutuldu"). Yankı'nın adı ninesi (baskında öldü) ile annesinin (sonradan öldü) arasına kazınmış. Yaşlar: Kova Nine altmışların sonu, Halil yirmilerin sonu, Madenci Usta ellilerin sonu. · Neden: Kenan on yıldır kayıpken cebinde Merve'nin çizimi olamazdı; Yankı (~10) için "annesinin yanına kazıdım" otuz yıllık mezarla çelişiyordu. · Geri alma: `magara_kisi.js`, `gorev_ek.js > MEKTUP.melisa`, `magara_son.js`.
+
 ## OTOMATİK ÇALIŞMA RAPORU (Derinlik turu + Phase 5.2; 2026-12-22, üçüncü tur)
 
 **Durum:** Talimatın 1-8. bölümleri bitti, her adım test edilip `yeniden-tasarim`'a commit ve push edildi. 8. bölümden sonra durdum; **5.3'e geçilmedi.** `main`'e dokunulmadı; pixellab/elevenlabs kullanılmadı; dosya silinmedi.

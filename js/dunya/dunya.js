@@ -240,6 +240,7 @@ class Lider {
   }
 }
 
+const HARITA_ACIKLAMA = 'Gezilmeyen yerler boş · kesik çizgi: harita parçası · kırmızı: kapalı geçit · halka: kanca noktası · kehribar: kayıt feneri · küçük kutu: açılmamış sandık';
 const Dunya = {
   odalar: {}, aktif: null, p: null, cam: { x: 0, y: 0 }, t: 0, fenerYanik: false,
   yazi: null, kuyruk: [], harita: false, durdu: false, dsec: 0, solma: 0, afis: null, parca: [], sarsinti: 0,
@@ -1421,7 +1422,9 @@ const Dunya = {
     }
     const p = this.p, o = this.aktif;
     if ((this.t >> 3) % 2) { c.fillStyle = PAL.kehribar[4]; c.fillRect(X(o.x + (p.x + 5) / TS) - 2, Y(o.y + (p.y + 15) / TS) - 2, 5, 5); }
-    text(c, 'Gezilmeyen yerler boş (harita parçası: kesik çizgi) · kırmızı: kapalı geçit · halka: kanca · kehribar: fener · küçük kutu: açılmamış sandık', 320, 334, 12, PAL.sis[3], 'center');
+    // açıklama: ekrana sığacak biçimde satırlara bölünür (en çok 600 px; sağlamlaştırma 1c)
+    const A = wrap(c, HARITA_ACIKLAMA, 600, 12); this.haritaSatir = A;
+    A.forEach((L, i) => text(c, L, 320, 352 - (A.length - i) * 15, 12, PAL.sis[3], 'center'));
     text(c, 'Tab / Esc: kapat', 320, 352, 12, PAL.sis[3], 'center');
   },
 
@@ -1457,7 +1460,7 @@ const YuvaEkrani = {
   draw(c) {
     c.fillStyle = PAL.gece[0]; c.fillRect(0, 0, 640, 360);
     text(c, 'Kayıt yuvası', 320, 70, 26, PAL.kehribar[3], 'center', 700);
-    text(c, 'Fısıltı Ormanı (prototip) · her yuva ayrı bir yolculuk', 320, 96, 13, PAL.sis[3], 'center');
+    text(c, 'Her yuva ayrı bir yolculuk', 320, 96, 13, PAL.sis[3], 'center');
     for (let i = 0; i < 3; i++) {
       const o = Kayit.ozet(i + 1), on = i === this.sec, y = 122 + i * 62;
       c.fillStyle = on ? 'rgba(138,74,28,0.4)' : 'rgba(43,61,69,0.25)'; c.fillRect(150, y, 340, 52);

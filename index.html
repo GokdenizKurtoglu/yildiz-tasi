@@ -4,43 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Yıldız Taşı</title>
-<meta name="claude:search" content="Yıldız Taşı, piksel grafikli, hikâyeli ve komik bir platform aksiyon oyunu. Dört yakın arkadaştan birini seçip kırık yıldız taşının parçalarını toplamak için sisli ormanlarda koşar, zıplar, terlik ve su tabancası gibi silahlarla savaşır, avokado toplarsın. Tatlı karakterler, telsiz şakaları, dükkân ve klavye ya da dokunmatik kontroller var. Retro 2D platformer, macera oyunu.">
+<meta name="claude:search" content="Yıldız Taşı: karanlık tonlu, hikâyeli bir piksel platform aksiyon oyunu. Taşın kırıldığı gece sisin yuttuğu bir vadide kayıp bir çocuğu ararsın; unutturulmuş bir suçun izini sürer, kimin neyi hatırlayacağına karar verirsin. Ana silahlar, karşılama, fener ışığı, gizem, ihanet ve seçimlerin ağırlığı. Klavye ya da dokunmatik kontroller.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Jersey+10&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#1d1638;--ink:#f3ecff;--dim:#a99cd6;--acc:#ffd23f}
+:root{color-scheme:dark;--bg:#07080c;--ink:#c9c2a8;--dim:#6b8582;--acc:#cf7d2e;--acc2:#f0b85a;--edge:#121b24}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:
-  radial-gradient(1px 1px at 12% 18%,#fff8 50%,#0000 51%),
-  radial-gradient(1px 1px at 72% 12%,#fff9 50%,#0000 51%),
-  radial-gradient(1.5px 1.5px at 40% 30%,#ffd23f99 50%,#0000 51%),
-  radial-gradient(1px 1px at 88% 40%,#fff7 50%,#0000 51%),
-  radial-gradient(1px 1px at 25% 70%,#fff6 50%,#0000 51%),
-  radial-gradient(1.5px 1.5px at 62% 82%,#fff8 50%,#0000 51%),
-  linear-gradient(#16102e,#2a1f52 70%,#3b2c6b);
-  background-attachment:fixed;color:var(--ink);font:16px/1.5 "Pixelify Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#121b24 0%,#0c1118 45%,#07080c 100%);background-attachment:fixed;
+  color:var(--ink);font:16px/1.5 "Pixelify Sans",system-ui,sans-serif;overflow-x:clip}
 main{max-width:1240px;margin:0 auto;padding:14px 16px 24px;display:flex;flex-direction:column;align-items:center;gap:10px}
 header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;justify-content:center;text-align:center}
-h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;font-weight:700;color:var(--acc);text-shadow:3px 3px 0 #6b3fa0}
+h1{margin:0;font-size:clamp(24px,3.4vw,34px);line-height:1.05;font-weight:700;color:var(--acc);letter-spacing:.04em;text-shadow:2px 2px 0 #07080c}
 header p{margin:0;color:var(--dim)}
-#frame{width:min(100%,1280px,calc((100vh - 150px) * 16 / 9));min-width:300px;padding:8px;border-radius:14px;
-  background:linear-gradient(#4b3a86,#2f2560);box-shadow:0 0 0 3px #120c26,0 12px 40px #0008,inset 0 2px 0 #7a68c4}
-canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;border-radius:6px;background:#000;touch-action:none;outline:none}
-canvas:focus-visible{box-shadow:0 0 0 3px var(--acc)}
+#frame{width:min(100%,1280px,calc((100vh - 150px) * 16 / 9));min-width:300px;padding:6px;border-radius:2px;
+  background:#0c1118;box-shadow:0 0 0 1px #393b40,0 0 0 4px #07080c,0 14px 40px #000c}
+canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;border-radius:0;background:#000;touch-action:none;outline:none}
+canvas:focus-visible{box-shadow:0 0 0 2px var(--acc)}
 .keys{margin:0;color:var(--dim);font-size:15px;text-align:center}
 .keys b{color:var(--ink);font-weight:600}
 #touch{display:none;width:min(100%,1280px);justify-content:space-between;gap:12px;user-select:none;-webkit-user-select:none}
 #touch div{display:flex;gap:10px}
-#touch button{width:64px;height:64px;border-radius:50%;border:0;background:#4b3a86;color:var(--ink);font:700 22px "Pixelify Sans",sans-serif;
-  box-shadow:0 4px 0 #120c26;touch-action:none}
-#touch button.big{background:#e8584f}
-#touch button.sk{background:#4fb3ff;color:#16102e}
-#touch button.at{background:#ff8fae;color:#16102e}
+#touch button{width:64px;height:64px;border-radius:50%;border:1px solid #393b40;background:#121b24;color:var(--ink);font:700 22px "Pixelify Sans",sans-serif;
+  box-shadow:0 4px 0 #07080c;touch-action:none}
+#touch button.big{background:#4a2414;border-color:#8a4a1c;color:#f0b85a}
+#touch button.sk{background:#1c2a33;border-color:#44595c;color:#a9c4bc}
+#touch button.at{background:#241a1b;border-color:#5e4231;color:#f0b85a}
 #touch button.sw{width:48px;height:48px;align-self:center;font-size:18px}
 @media (max-width:480px){#touch button{width:54px;height:54px}#touch div{gap:6px}}
-#touch button:active,#touch button.on{transform:translateY(3px);box-shadow:0 1px 0 #120c26}
+#touch button:active,#touch button.on{transform:translateY(3px);box-shadow:0 1px 0 #07080c}
 @media (pointer:coarse){#touch{display:flex}.keys{display:none}}
 #touch[data-mod=dunya] .eski,#touch:not([data-mod=dunya]) .dunya{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -50,7 +43,7 @@ canvas:focus-visible{box-shadow:0 0 0 3px var(--acc)}
 <main>
   <header>
     <h1>Yıldız Taşı</h1>
-    <p>Dört dost, kırık bir yıldız ve sisle kaplı bir vadi</p>
+    <p>Vadi otuz yıldır bir şeyi unutuyor</p>
   </header>
   <div id="frame"><canvas id="game" width="640" height="360" tabindex="0" aria-label="Yıldız Taşı oyun ekranı"></canvas></div>
   <div id="touch" aria-hidden="true">
@@ -58,7 +51,7 @@ canvas:focus-visible{box-shadow:0 0 0 3px var(--acc)}
     <div class="dunya"><button class="sw" data-a="pause">II</button><button class="sw" data-a="harita">▦</button><button class="sw at" data-a="efsun">Q</button><button class="sk" data-a="arac1">A</button><button class="sk" data-a="arac2">S</button><button class="at" data-a="kac">C</button><button class="at sw" data-a="karsila">V</button><button class="at" data-a="vur">X</button><button class="big" data-a="jump">Z</button></div>
     <div class="eski"><button data-a="pause">II</button><button class="sw" data-a="swap">Q</button><button class="sk" data-a="skill">C</button><button class="at sw" data-a="aimup">↑X</button><button class="at" data-a="attack">X</button><button class="big" data-a="jump">▲</button></div>
   </div>
-  <p class="keys"><b>←→</b> yürü · <b>Z</b> zıpla · <b>X</b> vur · <b>C</b> kaç · <b>A</b>/<b>S</b> araçlar · <b>Q</b> efsun · <b>Tab</b> harita · <b>↑</b> incele · <b>Esc</b> menü &nbsp;|&nbsp; alternatif: <b>J</b> vur · <b>K</b> zıpla · <b>L</b> kaç · <b>U</b>/<b>I</b> araçlar · <b>O</b> efsun · <b>M</b> ses · ayrıntı: ana menü &gt; Kontroller</p>
+  <p class="keys"><b>←→</b> yürü · <b>Z</b> zıpla · <b>X</b> vur · <b>C</b> kaç · <b>V</b> karşıla · <b>A</b>/<b>S</b> araçlar · <b>Q</b> efsun · <b>Tab</b> harita · <b>↑</b> incele · <b>Esc</b> menü &nbsp;|&nbsp; alternatif: <b>J</b> vur · <b>K</b> zıpla · <b>L</b> kaç · <b>H</b> karşıla · <b>U</b>/<b>I</b> araçlar · <b>O</b> efsun · <b>M</b> ses · ayrıntı: ana menü &gt; Kontroller</p>
 </main>
 <script src="js/sprites.js"></script>
 <script src="js/sprites2.js"></script>

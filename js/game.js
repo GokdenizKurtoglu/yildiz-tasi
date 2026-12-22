@@ -8,7 +8,7 @@ ctx.imageSmoothingEnabled = false; bg.imageSmoothingEnabled = false;
 /* ---------------- Yazı ve panel yardımcıları ---------------- */
 function text(c, s, x, y, size, col, align = 'left', weight = 600) {
   c.font = `${weight} ${size}px ${FONT}`; c.textAlign = align; c.textBaseline = 'alphabetic';
-  c.fillStyle = 'rgba(29,17,51,0.9)'; c.fillText(s, x + 2, y + 2);
+  c.fillStyle = 'rgba(7,8,12,0.9)'; c.fillText(s, x + 2, y + 2);
   c.fillStyle = col; c.fillText(s, x, y);
 }
 function wrap(c, s, maxW, size) {
