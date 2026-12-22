@@ -34,7 +34,12 @@ Kullanıcının cevapları: D-13, D-28, D-40/D-42, D-43 önerildiği gibi kalır
 | 4d | Kırılma dengesi (gerçek seçim verisiyle simülasyon; ~1/3 rastgele oyuncuda Mete ihanet); kırılma işaretleri | bitti (rastgele %30, ihmal %100, emek %0; `kirsim` takımı) |
 | 4e | Duman sonrası parça kararı (tut / Bekçiler / Meclis / Tarikat / Saray / yok et); grupların isteği, teklif, tehdit; taşımanın ağırlığı | bitti (`parca_karar.js`) |
 | 4f | Orman parçasının sonuçları aynı ağırlıkta | bitti (elindeyse aynı karar ve aynı ağırlık) |
-| 5 | Phase 5.3 Fener Burnu + Batık Köy (alt adımlar 1-4 bitince yazılır) | |
+| 5 | Phase 5.3 Fener Burnu + Batık Köy (1-4 bitti; alt adımlar aşağıda) | sürüyor |
+| 5a | Oda iskeleti (16 oda: Fener Burnu 12 + Batık Köy 4; üreteç `tools/fener_oda.py`), fırtına görünüşü (yağmur, şimşek, uzakta dönen huzmeli fener), gelgit (yollar açılır/kapanır), yüzme ve nefes, kamyonetle yolculuk, 3. perde başlangıcı | |
+| 5b | Düşmanlar (Boğulmuş, Fener Pervanesi, Leş Kargası, Tuzlu Kabuklu), 2 yeni ana silah + 1 kapma silahı; silah × düşman tablosu | |
+| 5c | Kişiler ve hikâye: Gece, Kayıkçı (anı ücreti), Dalgıç Feneri, Eftu'nun kısa bölümü (Gece'nin Kulübesi, paketin yüzleşmesi), Mete'nin penceresi oynanan sahne, Göko'nun ayartılması, fenerin yağı kararı, ≥6 yan görev, önceki kararların izleri | |
+| 5d | Boss'lar: Gece kovalamacası (fırtınada huzmeden kaç), Boğulmuş Muhtar (gelgit yükselir, arena daralır; sahte ad / gerçek ad); botlar | |
+| 5e | Köye dönüş: köyde açlık (yağ kararına ve köyün durumuna göre), 3. perdenin sonu | |
 | 6 | Kontrol: 2. ve 3. perde gerçek tuşla, ihanetli/ihanetsiz; kare süresi; ekran görüntüleri ve diyaloglar; rapor | |
 
 ## OTOMATİK KARARLAR (sağlamlaştırma + 5.3)

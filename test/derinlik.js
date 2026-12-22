@@ -361,7 +361,8 @@ window.derinlikTests = function () {
     R.koylu_tepkileri = ['melisa', 'merve', 'kova', 'tolga'].every(k => HIKAYE_VERI.tepki.some(t => t.kanal === 'npc' && t.kim === k && (t.gerek || []).length)) && !!KISI_VERI.rifat;
 
     /* ---- 8a: Yankı Mağaraları iskeleti ---- */
-    { const M = Object.values(Dunya.odalar).filter(r => r.magara && !r.gizli);   // kısa bölüm odaları (gizli) ızgaraya bağlı değil R.magara_oda_sayisi = M.length >= 18 && M.length <= 24 && M.every(r => Object.keys(r.notlar).length > 0);
+    { const M = Object.values(Dunya.odalar).filter(r => r.magara && !r.gizli);   // kısa bölüm odaları (gizli) ızgaraya bağlı değil
+      R.magara_oda_sayisi = M.length >= 18 && M.length <= 24 && M.every(r => Object.keys(r.notlar).length > 0);
       koy('kok_yolu', 10); const K = Dunya.odalar.kok_yolu; R.perde_kapisi_kapali = K.solid(7, 10); Anlati.olay('dilim_bitti'); K.tuval = null; R.perde_kapisi_acilir = !K.solid(7, 10);
       const S = dunyaErisim({ fener: true, kapilar: { kok_yolu_Ğ: true, magara_tosun_Q: true, magara_kristal_Q: true, ninni_yuva_R: true } }); R.magara_hepsi_erisilir = M.every(r => S.odaDugum[r.id] > 0); }
     { const o = koy('magara_kuyu', 12); R.perde2_baslar = Anlati.h.perde === 2 && Anlati.oldu('perde2_basladi');

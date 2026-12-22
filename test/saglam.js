@@ -176,6 +176,39 @@ window.saglamTests = function () {
       dene('saray'); R.parca_saraya = Game.save.shards.p2 === 'saray' && Itibar.al('saray') > 0;
       dene('yok'); R.parca_yok_et = Game.save.shards.p2 === null && Anlati.oldu('parca_p2_yok');
       dene('meclis', true); const S2 = bekle(); R.orman_parcasi_da_karar = !!S2 && /orman/i.test(S2.soru ? S2.soru[1] : ''); }
+
+    /* ---- 5a: Fener Burnu + Batık Köy iskeleti: oda sayısı, erişim (iki gelgitle), gelgitin yolu değiştirmesi, yüzme, nefes, kamyonet, 3. perde ---- */
+    { const bos = { sag: false, sol: false, asagi: false, zipla: false, ziplaBasili: false, fener: false, yukari: false, yukariBasili: false, vur: false, vurBasili: false, kac: false, arac1: false, arac1Basili: false, arac2: false, arac2Basili: false, efsun: false, karsila: false };
+      const F = Object.values(Dunya.odalar).filter(r => r.fener && !r.gizli);
+      R.fener_oda_sayisi = F.length >= 14 && F.length <= 18 && F.filter(r => r.bolgeAdi === 'Batık Köy').length >= 3 && F.every(r => Object.keys(r.notlar).length > 0 && r.dekor.length > 0);
+      Dunya.testBaslat('fener_yol', { sifirla: true }); Game.save.world.esya.dalgic = true;
+      const Y = Dunya.odalar.fener_yol, bas = [[Y.x + 38, Y.y + 13]], erisim = (k, baslar) => dunyaErisim({ fener: true, su: k, baslar });
+      const tek0 = erisim(0, bas), tek1 = erisim(1, bas);
+      let dugum = bas, oda = {}; for (let i = 0; i < 4; i++) { const S = erisim(i % 2, dugum); dugum = S.dugum; Object.assign(oda, S.odaDugum); }
+      R.fener_hepsi_erisilir = F.every(r => oda[r.id] > 0);
+      R.gelgit_yolu_acar = !(tek0.odaDugum.fener_gelgit > 0) && tek1.odaDugum.fener_gelgit > 0;            // yüksek su Gelgit Kulesi'nin çıkıntısına taşır
+      // gerçek fizik: derin suda Z basılı yükselir, bırakınca batar; yüzeyden zıplayınca sudan çıkar
+      { const o = Dunya.testBaslat('batik_meydan', { sifirla: true }); Anlati.olay('perde3_basladi'); Dunya.d.state.gelgit = 5; Sahne.sifirla(); Dunya.yazi = null;
+        Dunya.yerlestir(o, 15 * TS, 11 * TS); const p = Dunya.p, y0 = p.y;
+        for (let i = 0; i < 90; i++) Dunya.adim({ ...bos, ziplaBasili: true, zipla: i % 20 === 0 }); const yuk = y0 - p.y;
+        const s = Fener.yuzey(Dunya, o); let cikti = false; for (let i = 0; i < 60; i++) { Dunya.adim({ ...bos, zipla: i === 5, ziplaBasili: i < 20 }); if (p.y + p.h < s - 4) cikti = true; }
+        R.yuzme_yukselir_cikar = yuk > 3 * TS && cikti; }
+      // nefes: Dalgıç Feneri olmadan su altında boğulursun; onunla aynı süre güvende
+      { const dene = dalgic => { const o = Dunya.testBaslat('batik_ambar', { sifirla: true }); Anlati.olay('perde3_basladi'); Dunya.d.esya.dalgic = dalgic; Sahne.sifirla(); Dunya.yazi = null;
+          Dunya.yerlestir(o, 30 * TS, 2 * TS); Dunya.p.nefes = null; const c0 = Dunya.p.can; for (let i = 0; i < FENER_AYAR.nefes + 60; i++) Dunya.adim({ ...bos }); return Anlati.oldu('bogulma') || Dunya.p.can < c0 || !!Dunya.p.olu; };
+        R.nefes_biter_bogulur = dene(false); R.dalgic_nefesi_uzatir = !dene(true); }
+      // kamyonet: 2. perde bitmeden yok; bitince Fener Burnu'na götürür, 3. perde başlar (perde başı baskıları), geri getirir
+      { const o = Dunya.testBaslat('koy_meydan', { sifirla: true }); Sahne.sifirla(); Dunya.yazi = null; const n = o.nesneler.find(q => q.tip === 'y');
+        const once = Dunya.istem(n); Anlati.olay('perde2_koy'); const sonra = Dunya.istem(n); const r0 = Kirilma.ham('mete'); Fener.etkiles(Dunya, o, n);
+        const vardi = Dunya.aktif.id === 'fener_yol' && Anlati.oldu('perde3_basladi') && Anlati.h.perde === 3 && Anlati.oldu('perde_3');
+        Dunya.yazi = null; Dunya.kuyruk = []; const n2 = Dunya.aktif.nesneler.find(q => q.tip === 'y'); Fener.etkiles(Dunya, Dunya.aktif, n2);
+        R.kamyonet_yolculuk = !once && !!sonra && n && vardi && Dunya.aktif.id === 'koy_meydan'; }
+      // gelgit döngüsü ve tablosu
+      { const o = Dunya.testBaslat('fener_kiyi', { sifirla: true }); Anlati.olay('perde3_basladi'); Sahne.sifirla(); Dunya.yazi = null; Dunya.d.state.gelgit = 0; const s0 = Fener.yuzey(Dunya, o);
+        Dunya.d.state.gelgit = FENER_AYAR.gelgit.alcak + FENER_AYAR.gelgit.yukselis + 1; const s1 = Fener.yuzey(Dunya, o);
+        const G = Dunya.odalar.fener_gelgit, n = G.nesneler.find(q => q.tip === 'g'); Fener.etkiles(Dunya, G, n);
+        R.gelgit_dongusu_tablo = s1 < s0 - 3 * TS && Dunya.d.esya.gelgit && Fener.periyot() / 60 >= 60 && Fener.periyot() / 60 <= 150; }
+    }
   } catch (x) { R.hata = x.message + ' ' + (x.stack || '').split('\n')[1]; }
   finally { Kayit.store = asilStore; Game.save = asilSave; Sahne.sifirla(); Dunya.yazi = null; }
   return R;

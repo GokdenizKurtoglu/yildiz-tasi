@@ -189,7 +189,7 @@ window.kapiTests = function () {
     R.omurga_karakter_kapisi_uc_yol = OMURGA.kapilar.filter(K => K.yollar.some(Y => Y.arkadas)).every(K => K.yollar.some(Y => Y.lider) && K.yollar.some(Y => Y.arac) && K.yollar.some(Y => Y.miras));
     // Orman (gerçek harita): bütün arkadaşlar yokken, fenerle, grup kapısı zor yoldan açık: bütün odalar ve bütün izler
     yeni('kenar'); Game.save.fate = { goko: 'ekip', eftu: 'olu', mete: 'ayrildi', esref: 'ayrildi' };
-    Dunya.kur(); const O = Object.values(Dunya.odalar).filter(r => !r.gizli && !r.magara);
+    Dunya.kur(); const O = Object.values(Dunya.odalar).filter(r => !r.gizli && !r.magara && !r.fener);
     const S = dunyaErisim({ fener: true, kapilar: { mum_sofrasi_T: true, kamp_V: true, ninni_yuva_R: true, kenar_tepe_C: true } });       // sarmaşık: oduncunun baltası ya da Kor (arkadaşsız)
     R.orman_arkadassiz_butun_odalar = O.every(r => S.odaDugum[r.id] > 0);
     R.orman_arkadassiz_butun_izler = O.every(r => r.nesneler.filter(n => '123456789AHZUSFEY'.includes(n.tip) && n.tip.length === 1).every(n => S.ulasir(r, n)));
@@ -230,7 +230,7 @@ window.akibetTests = function () {
     kare(1, { yukari: true }); sahneBitir();
     R.miras_kapiyi_acar = Dunya.kapiAcik('sisli_gecit_C') && Anlati.oldu('duvar_kendin') && !Anlati.oldu('mete_duvar');
     // her ölüm durumunda (8 alt küme) erişilebilirlik: Orman'ın bütün odaları ve omurganın bütün kapıları
-    Dunya.kur(); const O = Object.values(Dunya.odalar).filter(r => !r.gizli && !r.magara); let erisim = true, kapi = true;
+    Dunya.kur(); const O = Object.values(Dunya.odalar).filter(r => !r.gizli && !r.magara && !r.fener); let erisim = true, kapi = true;
     const ark = ['eftu', 'mete', 'esref'];
     for (let m = 0; m < 8; m++) {
       yeni('kenar'); ark.forEach((k, i) => { if (m & (1 << i)) Akibet.ol(k, 'deneme'); }); yaziBitir();

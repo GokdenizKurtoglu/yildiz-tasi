@@ -57,6 +57,11 @@ window.dunyaErisim = function (durum = {}) {
   const X0 = Math.min(...O.map(r => r.x)) - 2, Y0 = Math.min(...O.map(r => r.y)) - 4, X1 = Math.max(...O.map(r => r.x + r.w)) + 2, Y1 = Math.max(...O.map(r => r.y + r.h)) + 4;
   const GW = X1 - X0, GH = Y1 - Y0, G = new Array(GW * GH).fill('#'), varMi = new Uint8Array(GW * GH);
   for (const r of O) for (let ty = 0; ty < r.h; ty++) for (let tx = 0; tx < r.w; tx++) { const i = (r.y + ty - Y0) * GW + (r.x + tx - X0); G[i] = r.fizik(r.grid[ty][tx]); varMi[i] = 1; }
+  // Phase 5.3: su (durum.su: 0 alçak, 1 yüksek gelgit). Yüzme yaklaşık: yüzey ve altındaki her üçüncü satır geçici '=' (yüzeyde durup zıplanır, su altında yukarı yüzülür)
+  if (durum.su != null && typeof Fener === 'object') for (const r of O) if (r.su) {
+    const s = r.su[0] + (r.su[1] - r.su[0]) * durum.su, x0 = r.su[2] != null ? r.su[2] : 0, x1 = r.su[3] != null ? r.su[3] : r.w;
+    for (let ty = Math.max(0, Math.ceil(s)); ty < r.h; ty += 3) for (let tx = x0; tx < Math.min(r.w, x1); tx++) { const i = (r.y + ty - Y0) * GW + (r.x + tx - X0); if (G[i] === '.') G[i] = '='; }
+  }
   // oda olmayan yer: odanın altıysa boşluk (uçurum), değilse duvar
   for (let x = 0; x < GW; x++) { let alt = false; for (let y = 0; y < GH; y++) { const i = y * GW + x; if (varMi[i]) alt = true; else if (alt) G[i] = '.'; } }
   const K = (gx, gy) => { const x = gx - X0, y = gy - Y0; return x < 0 || y < 0 || x >= GW || y >= GH ? (y >= GH ? '.' : '#') : G[y * GW + x]; };
@@ -81,8 +86,8 @@ window.dunyaErisim = function (durum = {}) {
     }
     return null;
   };
-  const [bx, by] = durum.bas || (() => { const o = Dunya.odalar[ORMAN.baslangic], b = o.baslangic; return [o.x + b[0], o.y + b[1] + 1]; })();
-  ekle(bx, by, null);
+  if (durum.baslar) for (const [x, y] of durum.baslar) ekle(x, y, null);
+  else { const [bx, by] = durum.bas || (() => { const o = Dunya.odalar[ORMAN.baslangic], b = o.baslangic; return [o.x + b[0], o.y + b[1] + 1]; })(); ekle(bx, by, null); }
   let islem = 0;
   while (kuyruk.length) {
     const [gx, gy] = kuyruk.shift();
@@ -122,7 +127,7 @@ window.dunyaTests = function () {
     // 1) veri
     R.veri_boyutlar = O.every(r => ORMAN.odalar[r.id].harita.length === r.h && ORMAN.odalar[r.id].harita.every(s => s.length === r.w));
     R.veri_cakisma_yok = O.every((a, i) => O.every((b, j) => j <= i || !(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h)));
-    R.oda_sayisi_dilim = O.length >= 40 && O.length <= 60;                       // Phase 5.1 + 5.2: köy, orman (27) ve Yankı Mağaraları (20)
+    R.oda_sayisi_dilim = O.length >= 56 && O.length <= 80;                       // Phase 5.1-5.3: köy, orman (27), Yankı Mağaraları (20), Fener Burnu + Batık Köy (16)
     R.ekrandan_kucuk_oda_yok = O.every(r => r.w * TS >= VW && r.h * TS >= VH);
     R.her_odada_anlati_nesnesi = O.every(r => Object.keys(r.notlar).length > 0);              // Phase 5.1: boş geçiş odası yok (WORLD > 5)
     R.tekil_nesneler_tekrarsiz = O.every(r => ['P', 'F', 'L', 'M', 'A', 'H', 'K', 'J', 'I'].every(t => t === 'A' && ORMAN.odalar[r.id].adlar ? r.nesneler.filter(n => n.tip === t).length === ORMAN.odalar[r.id].adlar.length : r.nesneler.filter(n => n.tip === t).length <= 1));
@@ -139,6 +144,7 @@ window.dunyaTests = function () {
     }
     R.yan_aciklik_bosluga_acilmaz = yanAcik.length === 0;
     const bagli = new Set([ORMAN.baslangic]), q = [ORMAN.baslangic];
+    if (bag.koy_meydan && Dunya.odalar.fener_yol) { bag.koy_meydan.add('fener_yol'); (bag.fener_yol = bag.fener_yol || new Set()).add('koy_meydan'); }   // Phase 5.3: Mert'in kamyoneti
     while (q.length) for (const n of bag[q.shift()] || []) if (!bagli.has(n)) { bagli.add(n); q.push(n); }
     R.butun_odalar_bagli = bagli.size === O.length;
     R.her_oda_en_az_iki_baglanti_ya_da_cikmaz = O.every(r => (bag[r.id] || new Set()).size >= 2 || ORMAN.odalar[r.id].cikmaz || (R['cikmaz_isaretsiz_' + r.id] = true, false));   // bilinçli çıkmazlar veride 'cikmaz: true'
@@ -148,7 +154,8 @@ window.dunyaTests = function () {
     R.olcu_tek_zipla_3_4_karo = OL.tekYukseklikKaro >= 3 && OL.tekYukseklikKaro < 4;
     R.olcu_cift_zipla_5_7_karo = OL.ciftYukseklikKaro >= 5 && OL.ciftYukseklikKaro < 7;
 
-    // 4) erişilebilirlik (fenersiz, bütün kapılar kapalı)
+    // 4) erişilebilirlik (fenersiz, bütün kapılar kapalı). Fener Burnu kamyonetle ve suyla gezilir: ayrı ölçülür (test/saglam.js > 5a)
+    const OB = O; { const K = O.filter(r => !r.fener); O.length = 0; O.push(...K); }
     const S0 = dunyaErisim({});
     // grup kapısının ardındaki odalar (4.9: Mum Sofrası) kapı açılınca erişilir; kapı her zaman zor yoldan da açılabilir (test/grup.js)
     const kapiArkasi = r => ORMAN.odalar[r.id].kapiArkasi, butunKapilar = { sisli_gecit_C: true, mum_sofrasi_T: true };

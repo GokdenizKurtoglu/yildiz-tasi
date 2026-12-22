@@ -5,6 +5,7 @@
 //
 // Kullanım (proje kökünden):
 //   node test/run.mjs                 varsayılan takım: flow mem npc rel feas kayit dunya savas ... statik klavye fps shots
+//                                     (takımlar aynı anda, ayrı tarayıcılarda koşar; sirali: tek tarayıcıda sırayla)
 //   node test/run.mjs flow mem        yalnız seçilen takımlar
 //   node test/run.mjs hepsi           varsayılan + sim (bilgi amaçlı bot, yavaş)
 //   node test/run.mjs --ifade "<js>"  ayıklama: test betikleri yüklenir, ifadenin sonucu yazılır (--png <dosya>: PNG veri adresi dönerse dosyaya)
@@ -218,7 +219,7 @@ async function oynanisTesti() {
     // 12) takılma yok: sondan bütün odalar (gizli kısa bölümler hariç) ulaşılır; kapılı olanlar açılmış kapılarla
     R.sonda_her_yer_erisilir = await ev(`(() => { const p = Dunya.p, o = Dunya.aktif, d = Game.save.world, k = { kenar_tepe_C: true, kamp_V: true, mum_sofrasi_T: true }; for (const g in d.gates) if (d.gates[g]) k[g] = true;
       const S = dunyaErisim({ bas: [o.x + Math.floor((p.x + 5) / TS), o.y + Math.floor((p.y + p.h + 1) / TS)], kapilar: k, fener: true });
-      const yok = Object.values(Dunya.odalar).filter(r => !r.gizli && !r.magara && !(S.odaDugum[r.id] > 0)).map(r => r.id); return yok.length ? yok.join() : true; })()`) === true;
+      const yok = Object.values(Dunya.odalar).filter(r => !r.gizli && !r.magara && !r.fener && !(S.odaDugum[r.id] > 0)).map(r => r.id); return yok.length ? yok.join() : true; })()`) === true;
   } catch (e) { R.istisna = e.message; }
   const son = await ev(`JSON.stringify({ oda: Dunya.aktif.id, x: Dunya.p.x | 0, y: Dunya.p.y | 0, yazi: Dunya.yazi && Dunya.yazi.metin, sahne: !!Sahne.aktif, sec: Secenek.aktif && Secenek.aktif.L.map(x => x.metin), kenar1: Dunya.d.state.dusman.kenar_1, merhamet: Dunya.merhametIstem && Dunya.merhametIstem.id })`);
   writeFileSync(OUT + '/oynanis_gunluk.txt', 'Geçişler: ' + yollar.join(' ') + '\nSon durum: ' + son + '\n' + JSON.stringify(R, null, 1));
@@ -309,9 +310,22 @@ function statikTarama() {
   return R;
 }
 const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'derin', 'saglam', 'boss', 'kirsim', 'klavye', 'oynanis', 'fps', 'shots'];
+/* argümansız koşu: birbirinden bağımsız takımlar ayrı süreç, ayrı tarayıcı, ayrı port ve çıktı klasöründe aynı anda koşar; sonuç tek raporda birleşir.
+   Bütün takımlar aynen koşar. Tek süreçte sırayla koşmak için: node test/run.mjs sirali */
+const GRUPLAR = [['oynanis'], ['fps'], ['dunya', 'klavye'], ['shots'], DEFAULT.filter(k => !['oynanis', 'fps', 'dunya', 'klavye', 'shots'].includes(k))];
+if (process.argv.length <= 2) {
+  const t0 = Date.now(); mkdirSync(OUT, { recursive: true });
+  const L = await Promise.all(GRUPLAR.map((g, i) => new Promise(coz => {
+    const out = g.includes('shots') ? OUT : `${OUT}/grup_${g[0]}`, c = spawn(process.execPath, [fileURLToPath(import.meta.url), ...g], { env: { ...process.env, YT_OUT: out, YT_PORT: String(PORT + 500 + i) } });
+    let s = ''; c.stdout.on('data', d => s += d); c.stderr.on('data', d => s += d); c.on('close', kod => coz({ g, kod, s, out })); })));
+  const eksik = DEFAULT.filter(k => !GRUPLAR.some(g => g.includes(k))), gecti = !eksik.length && L.every(x => x.kod === 0);
+  const govde = L.map(x => x.s.trim()).join('\n') + (eksik.length ? `\n✗ koşulmayan takım: ${eksik}` : ''), sure = ((Date.now() - t0) / 1000).toFixed(1);
+  writeFileSync(OUT + '/rapor.md', `# Test raporu\n\nTarih: ${new Date().toISOString()} · süre ${sure} sn · sonuç: **${gecti ? 'GEÇTİ' : 'KALDI'}**\n\n` + govde.split('\n').map(s => '- ' + s).join('\n') + '\n');
+  console.log(govde + `\nTOPLAM: ${sure} sn · Sonuç: ${gecti ? 'GEÇTİ' : 'KALDI'}`); process.exit(gecti ? 0 : 1);
+}
 const ifadeI = process.argv.indexOf('--ifade'), IFADE = ifadeI >= 0 ? process.argv[ifadeI + 1] : null;   // ayıklama: tek ifade değerlendir, sonucu yaz
 let which = IFADE ? ['-'] : process.argv.slice(2);
-if (!which.length) which = DEFAULT;
+if (!which.length || which[0] === 'sirali') which = DEFAULT;
 else if (which.includes('hepsi')) which = [...DEFAULT, 'sim'];
 
 /* ---------------- Tarayıcı ---------------- */

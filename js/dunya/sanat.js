@@ -67,7 +67,7 @@ const Sanat = {
 
   /* ---------------- oda karoları ---------------- */
   odaKarolari(oda, katiMi) {
-    const W = oda.w * TS, H = oda.h * TS, P = this.tampon(W, H), odun = oda.malzeme === 'odun', kaya = oda.malzeme === 'kaya';
+    const W = oda.w * TS, H = oda.h * TS, P = this.tampon(W, H), odun = oda.malzeme === 'odun', kaya = oda.malzeme === 'kaya', kiyi = oda.malzeme === 'kiyi';
     const toprak = (tx, ty) => katiMi(tx, ty) === '#';
     // yüzeye uzaklık (karo): derin iç kısımlar koyulaşır
     const der = [];
@@ -98,6 +98,10 @@ const Sanat = {
             col = this.ton([G[0], G[1], G[2], PAL.tas[0], PAL.tas[1]], v, x, y);
             const pas = this.gurultu(gx / 14, gy / 30, 43); if (pas > 0.7 && der[ty][tx] < 3 && (gy + gx) % 3 === 0) col = PAL.pas[pas > 0.82 ? 2 : 1];
             const dam = Math.abs(((gx * 0.7 + gy * 1.3 + this.gurultu(gx / 9, gy / 9, 44) * 30) % 61) - 30); if (dam < 0.8 && der[ty][tx] < 4) col = this.hash(gx, gy, 45) > 0.6 ? PAL.kristal[3] : PAL.kristal[1];
+          } else if (kiyi) {                                        // Phase 5.3 kıyı kayası: arduvaz, tuz kabuğu, ıslak koyu dip
+            const n = this.gurultu(gx / 8, gy / 5, 46) * 0.7 + this.gurultu(gx / 2.5, gy / 3, 47) * 0.3, v = 2.1 + n * 1.5 - der[ty][tx] * 0.5;
+            col = this.ton([G[0], PAL.deniz[0], PAL.deniz[1], PAL.deniz[2], PAL.tas[0]], v, x, y);
+            const kat = Math.abs(((gy + Math.floor(this.gurultu(gx / 20, 0, 48) * 6)) % 7) - 3); if (kat < 0.5 && der[ty][tx] < 4) col = G[1];          // katmanlı kaya
           } else if (odun) {                                        // ağaç içi: dikey lif, halkalar
             const lif = this.gurultu(gx / 2.2, gy / 18, 5), v = 1.2 + lif * 1.6 - der[ty][tx] * 0.35;
             col = this.ton([KAB[0], KAB[1], KAB[2], KAB[3]], v, x, y);
@@ -111,7 +115,8 @@ const Sanat = {
             }
           }
           if (ust && ch === '#') {                                  // yüzey: yosun ya da kabuk (mağarada açık taş kenar: karanlıkta da seçilir)
-            if (kaya) { if (py === 0) col = PAL.tas[1]; else if (py === 1) col = this.hash(gx, gy, 2) > 0.6 ? PAL.tas[1] : PAL.tas[0]; else if (py === 2 && this.hash(gx, 0, 9) > 0.8) col = PAL.pas[2]; }
+            if (kiyi) { if (py === 0) col = PAL.tuz[this.hash(gx, gy, 2) > 0.4 ? 1 : 0]; else if (py === 1) col = this.hash(gx, gy, 3) > 0.5 ? PAL.tuz[0] : PAL.deniz[3]; else if (py === 2 && this.hash(gx, 0, 9) > 0.7) col = PAL.deniz[3]; }
+            else if (kaya) { if (py === 0) col = PAL.tas[1]; else if (py === 1) col = this.hash(gx, gy, 2) > 0.6 ? PAL.tas[1] : PAL.tas[0]; else if (py === 2 && this.hash(gx, 0, 9) > 0.8) col = PAL.pas[2]; }
             else if (odun) { if (py === 0) col = KAB[3]; else if (py === 1) col = this.hash(gx, gy, 2) > 0.7 ? KAB[4] : KAB[3]; else if (py < 4) col = this.ton([KAB[1], KAB[2]], 1.4 - py * 0.3, x, y); }
             else {
               const yos = 3 + Math.floor(this.gurultu(gx / 5, 0, 4) * 3);
@@ -125,7 +130,7 @@ const Sanat = {
           if (alt && py === TS - 1) col = G[0];
           P.set(x, y, col);
         }
-        if (ust && ch === '#' && !odun && !kaya) for (let px = 0; px < TS; px++) {      // çimen ve ot sapları üst karoya taşar
+        if (ust && ch === '#' && !odun && !kaya && !kiyi) for (let px = 0; px < TS; px++) {      // çimen ve ot sapları üst karoya taşar
           const gx = GX + px, r = this.hash(gx, GY, 7);
           if (r > 0.72) { const h = 1 + Math.floor(this.hash(gx, GY, 8) * (r > 0.93 ? 5 : 3)); for (let k = 1; k <= h; k++) P.set(X0 + px, Y0 - k, k === h ? YAP[4] : YAP[3]); }
         }
