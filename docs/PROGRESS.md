@@ -13,9 +13,9 @@ Kullanıcının cevapları: T-1 G. kalır · T-4 etkiler 6. bölüme göre ağı
 |---|---|---|
 | 1a | Düzeltmeler: meydanın arka evleri zemine oturur (temel + arka çit); Pıtırcık yaralı oturma pozu ve çit, Göko ona döner, sahne sırasında oda başlığı çıkmaz; köy odalarının başlığı "Pırıltı Köyü"; perde kapanışı hikâye diliyle | bitti |
 | 1b | Orman odalarının kimliği: her odaya kendi silüeti (uzak katman biçimi), ışık rengi/ay hâli ve bir işaret nesnesi (veride `kimlik`) | bitti (pafta: `test/cikti/pafta_orman.png`, araç `node test/pafta.mjs`) |
-| 2a | Karşılama (parry), kıl payı kaçış (kısa ağır çekim + güçlü karşı vuruş), Ayarlar: sarsıntı / parlama / ağır çekim azaltma | |
-| 2b | Ağırlığa göre düşman tepkileri (irkilme, savrulma, havaya kalkma, duvara çarpıp sersemleme, dikene/boşluğa itilme), havada süren kombo | |
-| 2c | Katmanlı vuruş sesi (silah × yüzey: zırh, ahşap, beden, sis); silah başına kısa Bitir animasyonu (vahşetsiz) | |
+| 2a | Karşılama (parry), kıl payı kaçış (kısa ağır çekim + güçlü karşı vuruş), Ayarlar: sarsıntı / parlama / ağır çekim azaltma | bitti |
+| 2b | Ağırlığa göre düşman tepkileri (irkilme, savrulma, havaya kalkma, duvara çarpıp sersemleme, dikene/boşluğa itilme), havada süren kombo | bitti |
+| 2c | Katmanlı vuruş sesi (silah × yüzey: zırh, ahşap, beden, sis); silah başına kısa Bitir animasyonu (vahşetsiz) | bitti |
 | 2d | Çevreyle savaş: barut fıçısı, düşen kütük, kopan halat (en az üç); kalabalıkta sıra ve roller (saldıran, kuşatan, bekleyen) | |
 | 3a | Ana silah altyapısı: Göko'nun silah yuvası, kayıt feneri menüsünde değiştirme, kayıt göçü; her silahın dizisi/şarjı/hava vuruşu/sesi/izi | |
 | 3b | Dört yeni kalıcı ana silah (Orman 2, Mağara 2 — mağaradakiler 8. bölümde yerleşir), çatallı yükseltme (her silahta iki yön), geçici silahların çoğalması | |
@@ -34,6 +34,12 @@ Her satır: karar · neden · geri alma yolu.
 - **D-1** Perde kapanışı: geliştirici satırı yerine dört satırlık kapanış (gömülme, Kova Nine'nin beşinci tabağı, Merve'nin çizimi, kuyudan gelen kazma sesi → Mağara'ya köprü); başlık "Birinci perdenin sonu · Unutmayanlar". · `ORMAN.dilim.olum.son`, `Dilim.pitircikOlum`.
 - **D-2** Oda başlığının üstündeki bölge adı odadan gelir (`bolgeAdi`; köy odaları "Pırıltı Köyü"); afişe `ust` alanı. Mağara odaları kendi adını taşıyacak. · `Dunya.bolgeAdi`.
 - **D-3** Orman odalarının kimliği: gök (6 ay hâli), uzak silüet (7 tür), ton, işaret nesnesi (12 tür), iki odada orta plan ağaçsız (manzara). Kodla, önbellekli; kare süresi değişmedi (en kötü p95 4,8 ms). · `koy.js > ODA_KIMLIK` (satırı silmek eski görünüşe döndürür).
+- **D-5** Karşılama tuşu **V** (alternatif **H**; dokunmatikte V düğmesi). Pencere 10 kare, ıska 26 kare savunmasız (kaçış ve vuruş yok), başarı düşmanı 90 kare açar ve o sırada hasarı iki kat. Yalnız önden gelen vuruş; çevre hasarı ve tavandan düşen beşik karşılanmaz. Neden: kolay okunur (zaten var olan kırmızı uyarı), güçlü ama riskli. · `HIS_AYAR.karsila`, `Savas.karsila*`.
+- **D-6** Kıl payı: kaçışın dokunulmaz karelerinde saldırının içinden geçmek; 34 kare ağır çekim (dünya 3 karede bir ilerler), 50 kare içinde ilk vuruş 2 kat hasar/denge, kalkanı söker. · `HIS_AYAR.kilPayi`, `Savas.kilPayi`.
+- **D-7** Ayarlar'a dört satır: Ekran sarsıntısı, Parlama, Ağır çekim (Kapalı/Az/Tam), Süreli kararlar (Açık/Kapalı). Ayarlar ekranındaki eski şakacı örnek satır ciddi bir satırla değişti. · `js/ui.js > AYAR`.
+- **D-8** Tepki tablosu: vuruş ağırlığı (hafif/orta/ağır/kaldır) × düşman kütlesi (pusucu 0,6 · oduncu 1 · muhafız 1,5). ↑+X kaldırır; havadaki düşmana hava kesiği onu ve oyuncuyu asılı tutar (seri sayacı ×N). Savrulan düşman duvara çarparsa 1 can + 50 kare sersem; dikene düşen 2 can; boşluğa düşen ölür (Bitir sayılır). Sisli ağır vuruşla önce havaya kalkar, yere inince sersemler. Düşmanlar kendi isteğiyle dikenli çukura girmez. · `his_ayar.js > TEPKI`, `Dusman.tepki`.
+- **D-9** Katmanlı vuruş sesi: yüzey (zırh/ahşap/beden/sis) + ağırlık katmanı (ağırda derin gümbürtü ve kuyruk). · `Ses.vurus`, `DUSMAN.*.yuzey`.
+- **D-10** Bitir artık anında değil: silah başına kısa hareket (pala yatay, balta ve balyoz tepeden, hançer çift, arbalet nişan); düşman hareketin etkin karesinde, kan yerine sis/kıvılcımla düşer. · `SALDIRI.bitir_*`, `Savas.bitirVurus`.
 - **D-4** Ara sahnede aktör olarak çizilen kişinin NPC kopyası çizilmez (Pıtırcık iki kez görünüyordu). · `Dunya.kisiCiz`.
 
 ## OTOMATİK ÇALIŞMA RAPORU (Phase 5.1 tamamlama; 2026-12-22, ikinci tur)

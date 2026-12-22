@@ -104,6 +104,8 @@ class Lider {
       if (this.hasarT <= 0) this.durum = 'normal';
       return;
     }
+    // karşılama (Savas.karsilaAdim pozu verir): yerinde, kaçış ve yürüyüş yok
+    if (this.durum === 'karsila') { this.vy = Math.min(MAXFALL, this.vy + GRAV); this.vx *= 0.75; moveBody(this, oda, false); if (this.onGround) { this.coyote = 6; this.havaKac = true; } return; }
     // Çeki Zinciri çekerken hız zincirden gelir
     if (this.zincirCek) { moveBody(this, oda, false); this.poz = 'zipla'; this.kare = 1; if (this.onGround && this.vy >= 0) { this.coyote = 6; } return; }
     // tutunma ve tırmanma kendi hareketini yapar
@@ -238,7 +240,7 @@ const Dunya = {
     const say = (a, kod) => (Input.down.get(a) || 0) - (Input.codes.has(kod) ? 1 : 0) > 0;
     return { sag: Input.held('right'), sol: say('left', 'KeyA'), asagi: say('down', 'KeyS'), yukari: Input.tap('up'), yukariBasili: Input.held('up'),
       zipla: Input.tap('jump'), ziplaBasili: Input.held('jump'), vur: Input.tap('vur'), vurBasili: Input.held('vur'), kac: Input.tap('kac'),
-      arac1: Input.tap('arac1'), arac1Basili: Input.held('arac1'), arac2: Input.tap('arac2'), arac2Basili: Input.held('arac2'), efsun: Input.tap('efsun'),
+      arac1: Input.tap('arac1'), arac1Basili: Input.held('arac1'), arac2: Input.tap('arac2'), arac2Basili: Input.held('arac2'), efsun: Input.tap('efsun'), karsila: Input.tap('karsila'),
       fener: false };                              // fener yalnız araç yuvasından (A/S); 'fener' alanını yalnız testler verir
   },
   /* gürültü: kaçış, ağır iniş, vuruş, silah sesi. Düşmanlar yarıçap içindeyse şüphelenir (js/dunya/dusman.js). */
@@ -264,7 +266,7 @@ const Dunya = {
     const { gx, gy } = Savas.oyuncuMerkez(this);
     Savas.efekt.push({ tur: 'halka', gx, gy: gy + 28, r: A.cakilR, t: 14, t0: 14 });
     for (const h of Savas.hedefler(this)) { const k = h.kutu(this), hx = (k.x0 + k.x1) / 2; if (Math.abs(hx - gx) < A.cakilR && Math.abs(k.y1 - (gy + 30)) < 30) {
-      const yon = Math.sign(hx - gx) || p.face, r = h.vurul(A.cakilHasar, { denge: A.cakilDenge, yon, itme: 3, tur: 'cakil', arka: true, yukaridan: true }); Savas.vurusSonucu(this, r, { durak: 5, sars: 6 }, hx, k.y1 - 8, yon); } }
+      const yon = Math.sign(hx - gx) || p.face, r = h.vurul(A.cakilHasar, { denge: A.cakilDenge, yon, itme: 3, tur: 'cakil', arka: true, yukaridan: true }); Savas.vurusSonucu(this, r, { agirlik: 'agir', durak: 5, sars: 6 }, hx, k.y1 - 8, yon); } }
     for (let ty = 0; ty < o.h; ty++) for (let tx = 0; tx < o.w; tx++) if (o.grid[ty][tx] === 'C' && !this.kapiAcik(o.id + '_C') && Math.abs(tx * TS + 8 - cx) < 40 && Math.abs(ty * TS + 8 - cy) < 40) {
       this.duvarOda = o; this.duvarYik('lider'); return;
     }
@@ -366,6 +368,9 @@ const Dunya = {
   kapiAcik(id) { const d = Game.save && Game.save.world; return !!(d && d.gates && d.gates[id]); },
   /* arkadaş ekipte mi (ölmemiş, ayrılmamış)? Akıbet alanı yoksa herkes ekipte. */
   /* oda başlığının üstündeki bölge adı: odanın bolgeAdi'si, köy odalarında Pırıltı Köyü, yoksa Fısıltı Ormanı */
+  /* erişilebilirlik (Ayarlar): sarsıntı ve parlama katsayısı 0 / 0,5 / 1 */
+  sarsKat() { return [0, 0.5, 1][UI.opts.sarsinti ?? 2]; },
+  parlaKat() { return [0, 0.5, 1][UI.opts.parlama ?? 2]; },
   bolgeAdi(o) { return o && (o.bolgeAdi || (o.koy ? 'Pırıltı Köyü' : null)) || ORMAN.ad; },
   arkadasVar(kim) { const f = Game.save && Game.save.fate; return !f || !f[kim] || f[kim] === 'ekip'; },
   telsizSoyle(satirlar) { if (satirlar.every(s => s[0] === 'goko' || s[0] === 'not' || this.arkadasVar(s[0]))) Telsiz.soyle(satirlar); },
@@ -489,6 +494,10 @@ const Dunya = {
     if (this.durdu) { this.uDurdu(); return; }
     if (Input.tap('pause')) { this.durdu = true; this.dsec = 0; Sound.sfx('select'); return; }
     if (Input.tap('harita')) { this.harita = true; Sound.sfx('select'); return; }
+    if (this.yavas > 0) {                            // kıl payı ağır çekimi: dünya her 'yavasOran' karede bir ilerler (Ayarlar > Ağır çekim)
+      this.yavas--; this.yavasSay = ((this.yavasSay || 0) + 1) % (UI.opts.agirCekim === 1 ? 2 : HIS_AYAR.kilPayi.yavasOran);
+      if (this.yavasSay) { this.parcalar(); if (Input.tap('vur')) this.p.saldirTampon = this.p.H.saldirTampon; return; }
+    }
     this.adim();
     if (typeof Ses === 'object' && Ses.tick) Ses.tick(this);           // ortam sesi ve temalar (Phase 5.1)
   },
@@ -537,9 +546,16 @@ const Dunya = {
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (o.tile(tx, ty) === '^' && p.y + p.h > ty * TS + 7) { this.olum('tuzak'); return; }
   },
   /* lider hasar alır. Dokunulmazken (kaçışın başı, hasardan sonraki 70 kare, ara sahne) etkisiz. */
-  oyuncuVur(h, kaynakGx, itme = 2.4) {
+  /* kaynak: vuran düşman ya da mermi (karşılama ve kıl payı için; çevre hasarında yok) */
+  oyuncuVur(h, kaynakGx, itme = 2.4, kaynak) {
     const p = this.p, o = this.aktif;
-    if (p.olu || p.dokunulmaz || p.dokunulmazT > 0 || Sahne.aktif || this.yazi) return false;
+    if (p.olu || Sahne.aktif || this.yazi) return false;
+    if (kaynak && !(p.dokunulmazT > 0)) {
+      const pgx = o.x * TS + p.x + p.w / 2, onde = Math.abs(kaynakGx - pgx) < 8 || Math.sign(kaynakGx - pgx) === p.face;
+      if (onde && Savas.karsilaPencere()) { Savas.karsiladi(this, kaynak, kaynakGx); return 'karsilandi'; }
+      if (p.dokunulmaz) { Savas.kilPayi(this, kaynak, kaynakGx); return 'kacildi'; }
+    }
+    if (p.dokunulmaz || p.dokunulmazT > 0) return false;
     p.can -= h; Savas.donma = Math.max(Savas.donma, 5); this.sarsinti = Math.max(this.sarsinti, 9); this.ses('oyuncu_hasar');
     const yon = Math.sign(o.x * TS + p.x + 5 - kaynakGx) || -p.face;
     this.patla(o.x * TS + p.x + 5, o.y * TS + p.y + 12, 10, [PAL.tehlike[2], PAL.tehlike[1], PAL.kemik[0]], 1.8);
@@ -855,7 +871,7 @@ const Dunya = {
 
   /* ---------------- çizim ---------------- */
   draw() {
-    const g = bg, o = this.aktif, A = Sanat.arka(), kx = this.kgx + (this.sarsinti ? (Math.random() - 0.5) * this.sarsinti * 0.4 | 0 : 0), ky = this.kgy;
+    const g = bg, o = this.aktif, A = Sanat.arka(), kx = this.kgx + (this.sarsinti ? (Math.random() - 0.5) * this.sarsinti * 0.4 * this.sarsKat() | 0 : 0), ky = this.kgy;
     // arka plan
     if (o.ic) g.drawImage(A.ic, 0, 0);
     else {
@@ -1214,7 +1230,7 @@ const Dunya = {
     this.soyle([['not', `Deneme: *${this.AD[kim]}* (${{ goko: 'çift zıplama, süzülme, Pervane Palası', eftu: 'uzun dokunulmaz atılma, hançer, 2 can', mete: 'havada C: yere çakılma, balyoz, 4 can', esref: 'C: geçici platform, arbalet' }[kim]}). Duraklatma menüsünden yeniden değiştirilir.`]]);
   },
   TUSLAR: [['← →', 'yürü'], ['Z', 'zıpla · havada tekrar: çift zıplama · basılı: süzül'], ['X', 'vur (üçlü kesik) · ↑+X yukarı · havada ↓+X pike · basılı: şarjlı yarma'],
-    ['C / Shift', 'kaç (dokunulmaz atılma; içinde X: atılma kesiği)'], ['A', '1. araç (fener: basılı tut)'], ['S', '2. araç'], ['Q', 'efsun'],
+    ['C / Shift', 'kaç (dokunulmaz; içinde X: atılma kesiği; son anda: kıl payı)'], ['V', 'karşıla (vuruş değerken bas; ıskalarsan açıksın)'], ['A', '1. araç (fener: basılı tut)'], ['S', '2. araç'], ['Q', 'efsun'],
     ['↓ basılı', 'merhem sür (dururken; fenerde dolar)'], ['↑', 'incele · konuş · tutunurken tırman'], ['↓ + Z', 'tek yönlü daldan in'], ['Tab', 'harita'], ['Esc / P', 'menü (durdur)']],
   /* kahramanların farkı (kısa bölümler): Tuşlar ekranında ve deneme bölümünün başında */
   TARZ: {
@@ -1224,10 +1240,10 @@ const Dunya = {
   },
   tuslarCiz(c) {
     c.fillStyle = 'rgba(7,8,12,0.94)'; c.fillRect(0, 0, 640, 360);
-    text(c, 'Tuşlar · Fısıltı Ormanı', 320, 44, 22, PAL.kehribar[3], 'center', 700);
-    this.TUSLAR.forEach(([k, a], i) => { const y = 74 + i * 21; text(c, k, 190, y, 14, PAL.kehribar[4], 'right', 700); text(c, a, 206, y, 13, PAL.kemik[0], 'left'); });
+    text(c, 'Tuşlar', 320, 40, 22, PAL.kehribar[3], 'center', 700);
+    this.TUSLAR.forEach(([k, a], i) => { const y = 66 + i * 20; text(c, k, 190, y, 14, PAL.kehribar[4], 'right', 700); text(c, a, 206, y, 13, PAL.kemik[0], 'left'); });
     const kim = this.p && this.p.kim !== 'goko' ? this.p.kim : null;
-    text(c, kim ? this.TARZ[kim] : 'Alternatif: J vur · K zıpla · L kaç · U/I araçlar · O efsun', 320, 340, kim ? 11 : 12, kim ? PAL.kehribar[4] : PAL.sis[4], 'center');
+    text(c, kim ? this.TARZ[kim] : 'Alternatif: J vur · K zıpla · L kaç · H karşıla · U/I araçlar · O efsun', 320, 340, kim ? 11 : 12, kim ? PAL.kehribar[4] : PAL.sis[4], 'center');
     text(c, 'Bitir: sersemlemiş sisliye X · Bağışla: fener ışığını üstünde tut · teslim olan muhafız: ↑ bırak', 320, 354, 11, PAL.sis[3], 'center');
   },
   /* can (küçük kehribar fenerler), yağ, araç yuvaları, efsun, kapma silahı, Bitir/Bağışla istemi */

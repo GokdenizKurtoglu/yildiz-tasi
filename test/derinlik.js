@@ -1,0 +1,119 @@
+// Derinlik turu testleri (aksiyon, silah, düşman, görev, karar, ilişki). Yayına girmez. Sahte kayıt deposu; gerçek localStorage'a dokunmaz.
+window.derinlikTests = function () {
+  const R = {}, asilStore = Kayit.store, asilSave = Game.save, asilOpts = { ...UI.opts };
+  const m = new Map(); Kayit.store = { get: k => m.has(k) ? m.get(k) : null, set: (k, v) => (m.set(k, String(v)), true), keys: () => [...m.keys()] };
+  const bos = { sag: false, sol: false, asagi: false, zipla: false, ziplaBasili: false, fener: false, yukari: false, yukariBasili: false, vur: false, vurBasili: false, kac: false, arac1: false, arac1Basili: false, arac2: false, arac2Basili: false, efsun: false, karsila: false };
+  const kare = (n, g = {}) => { for (let i = 0; i < n; i++) Dunya.adim({ ...bos, ...(typeof g === 'function' ? g(i) : g) }); };
+  const zemin = (o, tx) => { for (let ty = 1; ty < o.h; ty++) if (o.tile(tx, ty) === '#' && o.tile(tx, ty - 1) !== '#') return ty; return o.h; };
+  const koy = (id, tx, face = 1) => { const o = Dunya.testBaslat(id, { sifirla: true }); Object.assign(Dunya.p, { x: tx * TS + 3, y: zemin(o, tx) * TS - 30, vx: 0, vy: 0, face }); kare(3); return o; };
+  const dusman = (tur, oda, tx, donuk = true) => { const o = Dunya.odalar[oda], e = new Dusman(tur, oda, tx, zemin(o, tx) - 1, 'test_' + tur + tx); e.donuk = donuk; Dunya.varliklar.push(e); return e; };
+  const saldirtana = (e, n = 400) => { for (let i = 0; i < n && e.durum !== 'uyari'; i++) kare(1); };     // düşman uyarı pozuna gelene kadar
+  try {
+    Game.save = Kayit.temiz(); Game.instant = true; Game.trans = null; Dunya.kur(); Object.assign(UI.opts, { sarsinti: 2, parlama: 2, agirCekim: 2, sureli: 1 });
+
+    /* ---- 2a: karşılama ---- */
+    koy('kamp', 16); let e = dusman('oduncu', 'kamp', 18, false); e.fark = 2; e.durumAyarla('kovala'); e.face = -1;
+    saldirtana(e); const S = e.T.saldiri; let can0 = Dunya.p.can;
+    for (let i = 0; i < 80 && e.durum === 'uyari'; i++) kare(1, { karsila: e.dt === S.uyari - 4 });
+    for (let i = 0; i < 20 && e.durum === 'saldiri'; i++) kare(1);
+    R.karsila_vurusu_savusturur = Dunya.p.can === can0 && e.vurdu === 'karsilandi';
+    R.karsila_dusmani_acar = e.durum === 'sendele' && e.karsiT > 0 && e.denge === 0;
+    { const c = e.can; e.donuk = true; for (let i = 0; i < 40 && !Savas.kars && Savas.s; i++) kare(1); kare(12); kare(1, { vur: true }); for (let i = 0; i < 30; i++) kare(1);
+      R.karsilanan_cift_hasar_alir = c - e.can === SALDIRI.yan.hasar * HIS_AYAR.karsila.hasarCarpan; }
+    // ıska: düşman yokken V → toparlanmada kaçış ve vuruş yok (risk)
+    koy('kamp', 16); kare(1, { karsila: true }); kare(HIS_AYAR.karsila.pencere + 2);
+    const x0 = Dunya.p.x; kare(1, { kac: true }); kare(1, { vur: true });
+    R.karsila_iska_savunmasiz = Dunya.p.durum === 'karsila' && !Savas.s && Math.abs(Dunya.p.x - x0) < 3;
+    kare(HIS_AYAR.karsila.toparlan + HIS_AYAR.karsila.bekleme + 2); R.karsila_iska_sonra_biter = Dunya.p.durum === 'normal' && !Savas.kars;
+    // arkadan gelen vuruş karşılanmaz
+    koy('kamp', 16, -1); e = dusman('oduncu', 'kamp', 18, false); e.fark = 2; e.durumAyarla('kovala'); e.face = -1;
+    saldirtana(e); can0 = Dunya.p.can;
+    for (let i = 0; i < 80 && e.durum === 'uyari'; i++) kare(1, { karsila: e.dt === S.uyari - 4 });
+    for (let i = 0; i < 20; i++) kare(1);
+    R.karsila_arkadan_olmaz = Dunya.p.can < can0;
+
+    /* ---- 2a: kıl payı kaçış ---- */
+    koy('kamp', 16); e = dusman('oduncu', 'kamp', 18, false); e.fark = 2; e.durumAyarla('kovala'); e.face = -1;
+    saldirtana(e); can0 = Dunya.p.can;
+    for (let i = 0; i < 80 && e.durum === 'uyari'; i++) kare(1, { kac: e.dt === S.uyari - 1 });
+    let yavas = 0; for (let i = 0; i < 12; i++) { kare(1); yavas = Math.max(yavas, Dunya.yavas || 0); }
+    R.kilpayi_hasar_yok = Dunya.p.can === can0;
+    R.kilpayi_agir_cekim = yavas > 0 && Savas.karsiT > 0;
+    { e.donuk = true; e.durumAyarla('kovala'); Object.assign(Dunya.p, { x: e.x - 20, face: 1 }); Dunya.p.durum = 'normal'; const c = e.can; kare(1, { vur: true }); for (let i = 0; i < 30; i++) kare(1);
+      R.kilpayi_karsi_vurus_iki_kat = c - e.can === SALDIRI.yan.hasar * HIS_AYAR.kilPayi.hasarCarpan && Savas.karsiT === 0; }
+    // ayarlar: ağır çekim kapalıysa yavaşlama yok, ama karşı vuruş penceresi var
+    UI.opts.agirCekim = 0; Savas.karsiT = 0; Dunya.yavas = 0; Savas.kilPayi(Dunya, null, 0);
+    R.ayar_agir_cekim_kapali = Dunya.yavas === 0 && Savas.karsiT > 0; UI.opts.agirCekim = 2;
+    UI.opts.sarsinti = 0; R.ayar_sarsinti_kapali = Dunya.sarsKat() === 0; UI.opts.sarsinti = 1; R.ayar_sarsinti_az = Dunya.sarsKat() === 0.5; UI.opts.sarsinti = 2;
+    UI.opts.parlama = 0; R.ayar_parlama_kapali = Dunya.parlaKat() === 0; UI.opts.parlama = 2;
+    R.ayar_satirlari = ['Ekran sarsıntısı', 'Parlama', 'Ağır çekim', 'Süreli kararlar'].every(a => AYAR.some(r => r.name === a));
+    R.tuslar_karsila = Dunya.TUSLAR.some(([k]) => k === 'V') && KEYMAP.KeyV.includes('karsila') && KEYMAP.KeyH.includes('karsila');
+    // boss da karşılanır: Ninni Ana'nın kol savuruşu
+    { Dunya.testBaslat('ninni_yuva', { sifirla: true, dusman: true }); Object.assign(Dunya.p, { x: 30 * TS, y: 13 * TS - 30, face: -1 }); Dunya.kameraAni();
+      Dilim.savasBaslat(); Dunya.yazi = null; Dunya.kuyruk = []; const B = Dilim.boss; Object.assign(B, { x: Dunya.p.x - 30 + (Dunya.aktif.x - B.R.x) * TS, face: 1 }); B.durumAyarla('kol_uyari'); can0 = Dunya.p.can;
+      for (let i = 0; i < 60 && B.durum === 'kol_uyari'; i++) kare(1, { karsila: B.dt === 22 });
+      for (let i = 0; i < 12; i++) kare(1);
+      R.karsila_boss_kolu = Dunya.p.can === can0 && B.durum === 'sendele'; }
+
+    /* ---- 2b: ağırlığa göre tepkiler, havada kombo, duvar, diken, boşluk ---- */
+    const vurdur = (e, ad, ek = {}) => e.vurul(SALDIRI[ad].hasar, { denge: SALDIRI[ad].denge, yon: 1, itme: SALDIRI[ad].itme, tur: ad, agirlik: SALDIRI[ad].agirlik, hava: !!SALDIRI[ad].hava, ...ek });
+    koy('kamp', 14); e = dusman('oduncu', 'kamp', 18, false); e.fark = 2; e.durumAyarla('kovala'); vurdur(e, 'yan');
+    R.tepki_hafif_kalkmaz = e.durum !== 'havada' && !(e.vy < -1);
+    e = dusman('oduncu', 'kamp', 20, false); e.fark = 2; e.durumAyarla('kovala'); vurdur(e, 'agir');
+    R.tepki_agir_havaya_kalkar = e.durum === 'havada' && e.vy < -2 && e.savrulT > 0;
+    e = dusman('muhafiz', 'kamp', 22, false); e.fark = 2; e.durumAyarla('kovala'); e.face = 1; vurdur(e, 'yan3', { arka: true });
+    R.tepki_muhafiz_orta_vurusla_kalkmaz = e.durum !== 'havada';
+    { const p2 = dusman('pusucu', 'kamp', 24, false); p2.durumAyarla('kovala'); vurdur(p2, 'yan3'); R.tepki_hafif_dusman_daha_cok_ucar = p2.vy < -1.5 && Math.abs(p2.itme) > 3; }
+    // havada kombo: ↑+X kaldırır, havadaki her hava vuruşu düşmanı yeniden kaldırır; düşmeden en az üç vuruş
+    koy('kamp', 14); e = dusman('oduncu', 'kamp', 15, false); e.fark = 2; e.durumAyarla('kovala'); e.T = { ...e.T, can: 40 }; e.can = 40; e.face = -1;
+    Object.assign(Dunya.p, { x: e.x - 14, face: 1 });
+    kare(1, { yukariBasili: true, vur: true }); let kalkti = false; for (let i = 0; i < 20; i++) { kare(1, { yukariBasili: true }); kalkti = kalkti || e.durum === 'havada'; }
+    let havaVurus = 0; const c1 = e.can;
+    for (let i = 0; i < 160 && e.durum === 'havada'; i++) {
+      const p = Dunya.p, dx = e.x + (e.R.x - Dunya.aktif.x) * TS - p.x;
+      kare(1, { zipla: p.onGround, ziplaBasili: true, sag: dx > 12, sol: dx < -12, vur: !p.onGround && i % 9 === 0 });
+    }
+    havaVurus = c1 - e.can;
+    R.havada_kombo_kaldirir = kalkti;
+    R.havada_kombo_uc_vurus = havaVurus >= 3;
+    R.havada_seri_sayaci = (Savas.seri || 0) >= 2;
+    // duvar: savrulan düşman duvara çarpınca sersemler, can kaybeder
+    { koy('kamp', 15, -1); e = dusman('muhafiz', 'kamp', 13, false); e.fark = 2; e.durumAyarla('kovala'); e.x = 12 * TS + 1; e.kalkan = false; const c = e.can;
+      e.vurul(3, { denge: 0, yon: -1, itme: 3.6, tur: 'agir', agirlik: 'agir' }); for (let i = 0; i < 30; i++) kare(1);
+      R.duvar_carpinca_sersemler = c - e.can >= 3 + TEPKI.duvar.hasar && e.durum === 'sendele'; }
+    // diken: itilen düşman dikenli çukura düşerse yanar
+    { koy('kenar', 17); e = dusman('oduncu', 'kenar', 20, false); e.fark = 2; e.durumAyarla('kovala'); e.T = { ...e.T, can: 20 }; e.can = 20; e.x = 20 * TS + 6;
+      e.vurul(1, { denge: 0, yon: 1, itme: 3.0, tur: 'yan3', agirlik: 'orta' }); let dik = false; for (let i = 0; i < 60 && !dik; i++) { kare(1); dik = e.dikenT > 0; }
+      R.diken_itilen_yanar = dik && e.can <= 20 - 1 - TEPKI.diken.hasar; }
+    // boşluk: odanın dibinden düşen düşman ölür (kayıtta sayılır)
+    { koy('kamp', 14); e = dusman('oduncu', 'kamp', 18, false); const b0 = Dunya.d.state.merhamet.bitir || 0; e.y = e.R.h * TS + 60; kare(1);
+      R.bosluga_dusen_olur = !e.canli && (Dunya.d.state.merhamet.bitir || 0) === b0 + 1; }
+
+    /* ---- 2c: katmanlı ses ve silah başına Bitir ---- */
+    { const asil = Ses.vurus, L = []; Ses.vurus = (y, a, r) => (L.push([y, a, r]), true);
+      koy('kamp', 16); e = dusman('muhafiz', 'kamp', 18); e.face = -1; kare(1, { vur: true }); for (let i = 0; i < 20; i++) kare(1);
+      e = dusman('oduncu', 'kamp', 19); e.T = { ...e.T, bagislanir: false }; e.face = -1; Object.assign(Dunya.p, { x: 17 * TS + 3 }); kare(14); kare(1, { vur: true }); for (let i = 0; i < 20; i++) kare(1);
+      { const pu = dusman('pusucu', 'kamp', 21); pu.durumAyarla('kovala'); Object.assign(Dunya.p, { x: 19 * TS + 3 }); kare(14); kare(1, { vur: true }); for (let i = 0; i < 20; i++) kare(1); }
+      koy('kamp', 16); e = dusman('oduncu', 'kamp', 18); e.T = { ...e.T, can: 40, bagislanir: false }; e.can = 40; e.face = -1; kare(40, { vurBasili: true }); kare(1); for (let i = 0; i < 30; i++) kare(1);
+      Ses.vurus = asil;
+      R.ses_zirh_kalkanda = L.some(x => x[0] === 'zirh' && x[2] === 'blok');
+      R.ses_sis_sislide = L.some(x => x[0] === 'sis');
+      R.ses_ahsap_pusucuda = L.some(x => x[0] === 'ahsap');
+      R.ses_agir_vurusta_agir = L.some(x => x[1] === 'agir'); }
+    // Bitir: hareket başlar, düşman hareketin etkin karesinde düşer (hemen değil); silaha göre farklı hareket
+    const bitirDene = (kim, kapma) => {
+      koy('kamp', 16); if (kim !== 'goko') Dunya.p = Object.assign(new Lider(Dunya.p.x, Dunya.p.y, kim), { safe: Dunya.p.safe }); if (kapma) Dunya.p.kapma = { tur: 'balta', kalan: 8 };
+      kare(2); const h = dusman('oduncu', 'kamp', 18); h.face = -1; h.durumAyarla('sersem'); kare(1, { vur: true });
+      const ad = Savas.s && Savas.s.ad, hemen = !h.canli; let olu = false; for (let i = 0; i < 40 && !olu; i++) { kare(1); olu = !h.canli; }
+      return { ad, hemen, olu, efekt: Savas.efekt.some(x => x.tur === 'bitir') };
+    };
+    { const P = bitirDene('goko'), B = bitirDene('goko', true), E = bitirDene('eftu'), M = bitirDene('mete');
+      R.bitir_pala_hareketi = P.ad === 'bitir_pala' && !P.hemen && P.olu;
+      R.bitir_balta_hareketi = B.ad === 'bitir_balta' && B.olu;
+      R.bitir_hancer_hareketi = E.ad === 'bitir_hancer' && E.olu;
+      R.bitir_balyoz_hareketi = M.ad === 'bitir_balyoz' && M.olu;
+      R.bitir_efekti = P.efekt && M.efekt; }
+  } catch (err) { R.istisna = String(err && err.stack || err).slice(0, 500); }
+  finally { Kayit.store = asilStore; Game.save = asilSave; Object.assign(UI.opts, asilOpts); Savas.sifirla(); Dunya.yavas = 0; Secenek.sifirla(); Sahne.sifirla(); Telsiz.sifirla(); }
+  return R;
+};

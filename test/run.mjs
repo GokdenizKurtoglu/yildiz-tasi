@@ -8,7 +8,7 @@
 //   node test/run.mjs flow mem        yalnız seçilen takımlar
 //   node test/run.mjs hepsi           varsayılan + sim (bilgi amaçlı bot, yavaş)
 //   node test/run.mjs --ifade "<js>"  ayıklama: test betikleri yüklenir, ifadenin sonucu yazılır (--png <dosya>: PNG veri adresi dönerse dosyaya)
-// Ortam değişkenleri: EDGE (tarayıcı yolu), YT_OUT (çıktı klasörü), YT_PORT (hata ayıklama portu)
+// Ortam değişkenleri: EDGE (tarayıcı yolu), YT_OUT (çıktı klasörü), YT_PORT (hata ayıklama portu), YT_ILERLEME=1 (her takım bitince stderr'e yaz)
 // Çıkış kodu: 0 bütün ölçütler geçti, 1 en az bir ölçüt kaldı ya da konsol hatası var, 2 koşucu hatası.
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync } from 'node:fs';
@@ -69,6 +69,7 @@ const SUITES = {
   kisi: { ad: 'NPC veritabanı (Phase 4.4)', file: 'kisi', run: `Object.assign(kisiTests(), gorevTests(), defterTests())`, check: allTrue },
   anlati: { ad: 'Tepki havuzu, ilişki, telsiz (Phase 4)', file: 'anlati', run: `Object.assign(anlatiTests(), iliskiTests(), sahneTests())`, check: allTrue },
   dilim: { ad: 'Phase 5.1 dikey dilim (önsöz, kuzenler, dizeler, Ninni Ana, kestirme, dönüş)', file: 'dilim', run: `dilimTests()`, check: allTrue },
+  derin: { ad: 'Derinlik turu: karşılama, kıl payı, tepkiler, silahlar, düşmanlar, görevler, kararlar, ilişkiler', file: 'derinlik', run: `derinlikTests()`, check: allTrue },
   his: { ad: 'HİS TURU 1: menzil, muhafız, can ve iyileşme, kahraman tarzları, denemeler', file: 'his', run: `hisTests()`, check: allTrue },
   klavye: { ad: 'Gerçek klavye olayları (CDP keydown/keyup → KEYMAP → eylem → oyun)', cdp: () => klavyeTesti(), check: allTrue },
   oynanis: { ad: 'Baştan sona oynanış: önsözden köye dönüşe (gerçek tuşla konuşma, seçim, dövüş, etkileşim; geçişler erişim aramasıyla doğrulanır)', cdp: () => oynanisTesti(), check: allTrue },
@@ -101,7 +102,7 @@ const SUITES = {
    (ör. bir dosyanın KEYMAP'i sonradan yeniden yazması). */
 const TUS = {
   KeyZ: ['z', 90], KeyX: ['x', 88], KeyC: ['c', 67], KeyV: ['v', 86], KeyA: ['a', 65], KeyS: ['s', 83], KeyD: ['d', 68], KeyW: ['w', 87],
-  KeyQ: ['q', 81], KeyJ: ['j', 74], KeyK: ['k', 75], KeyL: ['l', 76], KeyU: ['u', 85], KeyI: ['i', 73], KeyO: ['o', 79], KeyP: ['p', 80],
+  KeyQ: ['q', 81], KeyJ: ['j', 74], KeyK: ['k', 75], KeyL: ['l', 76], KeyU: ['u', 85], KeyI: ['i', 73], KeyO: ['o', 79], KeyP: ['p', 80], KeyH: ['h', 72],
   Tab: ['Tab', 9], Escape: ['Escape', 27], Enter: ['Enter', 13], Space: [' ', 32], ShiftLeft: ['Shift', 16, 1],
   ArrowUp: ['ArrowUp', 38], ArrowDown: ['ArrowDown', 40], ArrowLeft: ['ArrowLeft', 37], ArrowRight: ['ArrowRight', 39], Digit1: ['1', 49],
 };
@@ -226,7 +227,7 @@ async function klavyeTesti() {
     ['KeyZ', 'g.ziplaBasili'], ['Space', 'g.ziplaBasili'], ['KeyX', 'g.vurBasili'], ['KeyC', "Input.held('kac')"], ['ShiftLeft', "Input.held('kac')"],
     ['KeyA', 'g.arac1Basili && !g.sol'], ['KeyS', 'g.arac2Basili && !g.asagi'], ['KeyQ', "Input.held('efsun')"], ['Tab', "Input.held('harita')"],
     ['ArrowUp', 'g.yukariBasili'], ['ArrowDown', 'g.asagi'], ['ArrowLeft', 'g.sol'], ['ArrowRight', 'g.sag'], ['Escape', "Input.held('pause')"], ['KeyP', "Input.held('pause')"],
-    ['KeyJ', 'g.vurBasili'], ['KeyK', 'g.ziplaBasili'], ['KeyL', "Input.held('kac')"], ['KeyU', 'g.arac1Basili && !g.sol'], ['KeyI', 'g.arac2Basili'], ['KeyO', "Input.held('efsun')"],
+    ['KeyV', "Input.held('karsila')"], ['KeyH', "Input.held('karsila')"], ['KeyJ', 'g.vurBasili'], ['KeyK', 'g.ziplaBasili'], ['KeyL', "Input.held('kac')"], ['KeyU', 'g.arac1Basili && !g.sol'], ['KeyI', 'g.arac2Basili'], ['KeyO', "Input.held('efsun')"],
   ];
   for (const [code, kosul] of DUNYA) {
     await bas(code);
@@ -238,7 +239,7 @@ async function klavyeTesti() {
   // 2) çalışan oyun döngüsü: tuşa basınca dünyanın kendi karesi o girdiyi alır (Dunya.adim'e gelen girdi kaydedilir)
   await ev(`(Dunya.testDondur = false, window.__iz = new Set(), window.__adim = Dunya.adim, Dunya.adim = function (g) { const G = g || this.girdiOku();
     for (const k in G) if (G[k] === true) __iz.add(k); return __adim.call(this, G); }, 1)`);
-  for (const [code, alan] of [['KeyZ', 'zipla'], ['KeyX', 'vur'], ['KeyC', 'kac'], ['KeyA', 'arac1'], ['KeyS', 'arac2'], ['KeyQ', 'efsun'], ['ArrowUp', 'yukari'], ['ArrowRight', 'sag']]) {
+  for (const [code, alan] of [['KeyZ', 'zipla'], ['KeyX', 'vur'], ['KeyC', 'kac'], ['KeyV', 'karsila'], ['KeyA', 'arac1'], ['KeyS', 'arac2'], ['KeyQ', 'efsun'], ['ArrowUp', 'yukari'], ['ArrowRight', 'sag']]) {
     await ev(`(Input.clear(), __iz.clear(), Dunya.harita = Dunya.durdu = Dunya.tuslar = false, Dunya.yazi = null, Dunya.kuyruk = [], 1)`);   // donuk kısımdan kalan tek basışlar (hit) da silinsin
     await bas(code); await sleep(150); await birak(code); await sleep(50);
     R['dongu_' + code + '_' + alan] = await ev(`__iz.has(${JSON.stringify(alan)})`);
@@ -299,7 +300,7 @@ function statikTarama() {
   R.kodda_yasak_sozcuk_yok = dosyalar.every(f => !yasak.test(kod(f)));
   return R;
 }
-const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'klavye', 'oynanis', 'fps', 'shots'];
+const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'derin', 'klavye', 'oynanis', 'fps', 'shots'];
 const ifadeI = process.argv.indexOf('--ifade'), IFADE = ifadeI >= 0 ? process.argv[ifadeI + 1] : null;   // ayıklama: tek ifade değerlendir, sonucu yaz
 let which = IFADE ? ['-'] : process.argv.slice(2);
 if (!which.length) which = DEFAULT;
@@ -357,7 +358,7 @@ rapor.boot = await ev(`({ scene: Game.scene, scripts: document.scripts.length, l
 if (!booted || !rapor.boot || rapor.boot.HATA) { console.error('Oyun açılmadı:', JSON.stringify(rapor.boot), errors); finish(2); await sleep(5000); }
 
 // test betiklerini yükle (varsa)
-const files = ['bot', 'feasible', 'flow', 'memory', 'npc', 'iliski', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'metin', 'his', 'dilim'].filter(f => existsSync(`${ROOT}/test/${f}.js`));
+const files = ['bot', 'feasible', 'flow', 'memory', 'npc', 'iliski', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'metin', 'his', 'dilim', 'derinlik'].filter(f => existsSync(`${ROOT}/test/${f}.js`));
 for (const f of files) { const r = await ev(readFileSync(`${ROOT}/test/${f}.js`, 'utf8') + ';"ok"'); if (r !== 'ok') rapor.hatalar.push(`test/${f}.js yüklenemedi: ${JSON.stringify(r)}`); }
 await ev(`Sound.muted = true; 1`);
 
@@ -365,6 +366,7 @@ const pngI = process.argv.indexOf('--png'), PNG = pngI >= 0 ? process.argv[pngI 
 if (IFADE) { const r = await ev(IFADE); if (PNG && typeof r === 'string' && r.startsWith('data:image/png')) { writeFileSync(PNG, Buffer.from(r.split(',')[1], 'base64')); console.log('yazıldı: ' + PNG); } else console.log(JSON.stringify(r, null, 1).slice(0, 20000)); if (errors.length) console.log('Konsol:', errors); finish(0); await sleep(5000); }
 let fail = 0;
 const satir = [];
+if (process.env.YT_ILERLEME) { const ps = satir.push.bind(satir); satir.push = (...a) => { for (const x of a) process.stderr.write('[ilerleme] ' + x.slice(0, 160) + '\n'); return ps(...a); }; }   // ayıklama: takım bitince hemen yaz
 for (const k of which) {
   if (k === 'shots') continue;
   const S = SUITES[k];

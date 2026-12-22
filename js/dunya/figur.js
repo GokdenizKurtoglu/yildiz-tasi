@@ -10,7 +10,7 @@
 const Figur = {
   W: 48, H: 44, OX: 15, OY: 4,
   KARE: { dur: 4, kos: 8, zipla: 2, dus: 2, in: 2, suz: 2, kac: 4, tutun: 2, tirman: 3, saldir: 4, saldirY: 4, havaKesik: 4, pike: 2,
-    sarj: 2, agir: 4, hasar: 2, olum: 4, atis: 3, firlat: 3, sendele: 2, otur: 2 },
+    sarj: 2, agir: 4, hasar: 2, olum: 4, atis: 3, firlat: 3, sendele: 2, otur: 2, karsila: 2 },
   TIP: {
     goko: { ad: 'Göko', silah: 'pala', gen: 0, boy: 0,
       ceket: [PAL.gece[1], PAL.gece[2], PAL.tas[0]], astar: PAL.kabuk[1], etek: 'uzun',
@@ -254,6 +254,13 @@ const Figur = {
         S.bacak = [[[6, 29], [4, 35]], [[12, 29], [13, 35]]];
         const E = [[[6, 11], [3, 8]], [[13, 11], [16, 9]], [[13, 16], [15, 19]]][k];
         kol('o', E[0], E[1]); kol('a', [7, 17], [8, 21]);
+        break;
+      }
+      case 'karsila': {                   // karşılama: alçak duruş, kılıç önde dik; k=1 savuşturma sonrası geri tepme
+        S.by = 2; S.lean = k ? -2 : 1; S.atki = 2 + k; S.etek = 1;
+        S.bacak = [[[5, 29], [2, 35]], [[13, 29], [15, 35]]];
+        kol('o', [13, 15], [16, 14 + k]); kol('a', [7, 16], [12, 16 + k]);
+        silah(k ? -55 : -80, 0.95);
         break;
       }
       case 'otur': {                      // yaralı oturma: sırtı arkaya (çite) yaslı, bacaklar önde; k=1 baş düşmüş

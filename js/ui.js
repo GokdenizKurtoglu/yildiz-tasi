@@ -13,7 +13,7 @@ cv.width = 640 * UI_SCALE; cv.height = 360 * UI_SCALE;
 
 const UI = {
   KEY: 'yildiz-tasi-ayar',
-  opts: { speed: 1, flow: 0, music: 8, sfx: 8, voices: 1 },
+  opts: { speed: 1, flow: 0, music: 8, sfx: 8, voices: 1, sarsinti: 2, parlama: 2, agirCekim: 2, sureli: 1 },
   SPEEDS: ['Yavaş', 'Normal', 'Hızlı', 'Anında'], RATE: [0.45, 0.9, 1.8, 999],
   load() { try { Object.assign(this.opts, JSON.parse(localStorage.getItem(this.KEY) || '{}')); } catch (_) { } },
   store() { try { localStorage.setItem(this.KEY, JSON.stringify(this.opts)); } catch (_) { } },
@@ -246,6 +246,11 @@ const AYAR = [
   { name: 'Müzik sesi', get: () => '■'.repeat(UI.opts.music) + '□'.repeat(10 - UI.opts.music), step: (d, cyc) => { UI.opts.music = cyc ? (UI.opts.music + 1) % 11 : clamp(UI.opts.music + d, 0, 10); } },
   { name: 'Efekt sesi', get: () => '■'.repeat(UI.opts.sfx) + '□'.repeat(10 - UI.opts.sfx), step: (d, cyc) => { UI.opts.sfx = cyc ? (UI.opts.sfx + 1) % 11 : clamp(UI.opts.sfx + d, 0, 10); Sound.sfx('avo'); } },
   { name: 'Konuşma sesleri', get: () => UI.opts.voices ? 'Açık' : 'Kapalı', step: () => { UI.opts.voices = UI.opts.voices ? 0 : 1; } },
+  // erişilebilirlik (derinlik turu 2a): ekran sarsıntısı, vuruş parlaması, kıl payı ağır çekimi; süreli kararlar (6. bölüm)
+  { name: 'Ekran sarsıntısı', get: () => ['Kapalı', 'Az', 'Tam'][UI.opts.sarsinti], step: (d, cyc) => { UI.opts.sarsinti = cyc ? (UI.opts.sarsinti + 1) % 3 : clamp(UI.opts.sarsinti + d, 0, 2); } },
+  { name: 'Parlama', get: () => ['Kapalı', 'Az', 'Tam'][UI.opts.parlama], step: (d, cyc) => { UI.opts.parlama = cyc ? (UI.opts.parlama + 1) % 3 : clamp(UI.opts.parlama + d, 0, 2); } },
+  { name: 'Ağır çekim', get: () => ['Kapalı', 'Az', 'Tam'][UI.opts.agirCekim], step: (d, cyc) => { UI.opts.agirCekim = cyc ? (UI.opts.agirCekim + 1) % 3 : clamp(UI.opts.agirCekim + d, 0, 2); } },
+  { name: 'Süreli kararlar', get: () => UI.opts.sureli ? 'Açık' : 'Kapalı (süre yok)', step: () => { UI.opts.sureli = UI.opts.sureli ? 0 : 1; } },
   { name: 'Geri dön', back: true },
 ];
 Game.u_ayarlar = function () {
@@ -253,7 +258,7 @@ Game.u_ayarlar = function () {
   if (Input.tap('up')) { this.setSel = (this.setSel + n - 1) % n; Sound.sfx('select'); }
   if (Input.tap('down')) { this.setSel = (this.setSel + 1) % n; Sound.sfx('select'); }
   AYAR.forEach((r, i) => {
-    if (inBox(Input.click, 120, 64 + i * 32, 400, 28)) {
+    if (inBox(Input.click, 120, 58 + i * 21, 400, 20)) {
       this.setSel = i;
       if (r.back) Input.hit.add('ok'); else if (Input.click.x > 470) Input.hit.add('right'); else if (Input.click.x > 300 && Input.click.x < 340) Input.hit.add('left'); else Input.hit.add('right');
     }
@@ -263,7 +268,7 @@ Game.u_ayarlar = function () {
   if (Input.tap('back') || (Input.tap('ok') && A().back)) { UI.store(); Sound.sfx('ok'); this.toTitle(); return; }
   if (Input.tap('ok') && !A().back) { A().step(1, true); UI.store(); Sound.sfx('select'); this.demo = { shown: 0 }; }
   const D = this.demo;
-  if (!D.pages) D.pages = UI.pages('(örnek) Mete: *Yıldız Taşı*\'nı bulmadan eve dönmek yok! Ama önce... bir sandviç. Belki iki. %Kont Pus% bunu duymasın.', 456, 17, 3);
+  if (!D.pages) D.pages = UI.pages('(örnek) Mete: Kanka, köyde ekmek yarına yetmez. *Yıldız Taşı*\'nı kim tutuyorsa sofrayı o kuruyor. %Kont Pus% bunu biliyor.', 456, 17, 3);
   UI.type(D, D.pages[0], 'mete', false);
   if ((D.shown | 0) >= UI.count(D.pages[0])) { D.hold = (D.hold || 0) + 1; if (D.hold > 120) this.demo = { shown: 0, pages: D.pages }; }
 };
@@ -274,13 +279,13 @@ Game.d_ayarlar = function () {
   ctx.fillStyle = 'rgba(20,14,42,0.6)'; ctx.fillRect(0, 0, 640, 360);
   text(ctx, 'Ayarlar', 320, 44, 28, '#ffd23f', 'center', 700);
   AYAR.forEach((r, i) => {
-    const on = i === this.setSel, y = 64 + i * 32;
-    panel(ctx, 120, y, 400, 28, on ? 'rgba(255,210,63,0.92)' : 'rgba(36,27,70,0.9)', on ? '#fff6b0' : '#5a4a99');
-    text(ctx, r.name, 136, y + 20, 16, on ? '#2a1b33' : '#ffffff', 'left', 700);
+    const on = i === this.setSel, y = 58 + i * 21;
+    panel(ctx, 120, y, 400, 20, on ? 'rgba(255,210,63,0.92)' : 'rgba(36,27,70,0.9)', on ? '#fff6b0' : '#5a4a99');
+    text(ctx, r.name, 136, y + 15, 14, on ? '#2a1b33' : '#ffffff', 'left', 700);
     if (!r.back) {
-      text(ctx, '◀', 320, y + 20, 14, on ? '#2a1b33' : '#a99cd6', 'center');
-      text(ctx, r.get(), 412, y + 20, 15, on ? '#2a1b33' : '#d8f7a6', 'center', 600);
-      text(ctx, '▶', 504, y + 20, 14, on ? '#2a1b33' : '#a99cd6', 'center');
+      text(ctx, '◀', 320, y + 15, 13, on ? '#2a1b33' : '#a99cd6', 'center');
+      text(ctx, r.get(), 412, y + 15, 13, on ? '#2a1b33' : '#d8f7a6', 'center', 600);
+      text(ctx, '▶', 504, y + 15, 13, on ? '#2a1b33' : '#a99cd6', 'center');
     }
   });
   const D = this.demo, y0 = 284;
@@ -288,5 +293,5 @@ Game.d_ayarlar = function () {
   UI.plate(ctx, 96, y0 - 10, 'Örnek konuşma', SPEAKERS.mete.color);
   UI.portrait(ctx, SPR.chars.mete.talk[(t >> 4) % 2], 32, y0 + 8, 54, SPEAKERS.mete.color, t, true);
   if (D.pages) UI.draw(ctx, D.pages[0], 100, y0 + 26, 17, 22, D.shown);
-  text(ctx, '↑ ↓ seç · ← → değiştir · Esc geri', 320, 270, 13, '#cfc5ef', 'center');
+  text(ctx, '↑ ↓ seç · ← → değiştir · Esc geri', 320, 278, 12, "#cfc5ef", "center");
 };

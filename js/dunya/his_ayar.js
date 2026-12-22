@@ -45,6 +45,11 @@ const HIS_AYAR = {
     platformSure: 240,         // havada C ya da ↑+C: geçici platform
     icatBekleme: 150,
   },
+  /* karşılama (V; derinlik turu 2a): düşmanın vuruşu sana değmeden önceki 'pencere' karede basılı başlamış olmalısın (önden gelen vuruş).
+     Başarı: vuruş savuşur, düşman 'acik' kare sendeler ve o sırada aldığı hasar 'hasarCarpan' kat. Iska: 'toparlan' kare kaçamaz, vuramazsın (risk). */
+  karsila: { pencere: 10, toparlan: 26, basariToparlan: 6, bekleme: 14, acik: 90, hasarCarpan: 2, durak: 9, sars: 7 },
+  /* kıl payı kaçış: kaçışın dokunulmaz karelerinde bir saldırının içinden geçersen: kısa ağır çekim ve 'pencere' kare içinde güçlenmiş karşı vuruş */
+  kilPayi: { yavas: 34, yavasOran: 3, pencere: 50, hasarCarpan: 2, dengeCarpan: 2, durak: 8 },
   /* can ve iyileşme: fener tam doldurur; merhem sınırlı ama fenerde yenilenir; düşmandan ara sıra ardıç tanesi düşer */
   iyilesme: {
     merhemMax: 3, merhemCan: 2, merhemSure: 40,   // ↓ basılı tut (yerde, dururken): merhem sür
@@ -58,27 +63,33 @@ const HIS_AYAR = {
    HİS TURU 1: bütün menziller ~%40 uzun, kutular daha yüksek; duraklama ve sarsıntı değişmedi (tokluk). */
 const SALDIRI = {
   //            poz         haz akt top hasar denge durak  kutu                     itme  adım
-  yan:      { poz: 'saldir',    haz: 4, akt: 4, top: 10, hasar: 1, denge: 1, durak: 3, kutu: [-4, 42, -10, 28], itme: 1.8, adim: 1.0, ses: 'pala', sars: 2 },
-  yan2:     { poz: 'saldir',    haz: 3, akt: 4, top: 10, hasar: 1, denge: 1, durak: 3, kutu: [-4, 42, -10, 28], itme: 1.8, adim: 1.2, ses: 'pala', sars: 2, ters: true },
-  yan3:     { poz: 'agir',      haz: 5, akt: 5, top: 16, hasar: 2, denge: 3, durak: 5, kutu: [-6, 48, -14, 30], itme: 3.4, adim: 2.0, ses: 'agir', sars: 5, gardKir: 2 },
-  atilma:   { poz: 'saldir',    haz: 1, akt: 6, top: 12, hasar: 1, denge: 2, durak: 3, kutu: [-6, 44, -8, 28], itme: 2.6, adim: 3.4, ses: 'pala', sars: 3 },
-  yukari:   { poz: 'saldirY',   haz: 3, akt: 5, top: 10, hasar: 1, denge: 1, durak: 3, kutu: [-16, 24, -40, 6], itme: 1.2, adim: 0, ses: 'pala', sars: 2 },
-  hava:     { poz: 'havaKesik', haz: 2, akt: 8, top: 6, hasar: 1, denge: 1, durak: 3, kutu: [-26, 34, -18, 34], itme: 1.6, adim: 0, ses: 'pala', sars: 2, hava: true },
-  pike:     { poz: 'pike',      haz: 4, akt: 40, top: 6, hasar: 1, denge: 2, durak: 3, kutu: [-9, 15, 20, 46], itme: 0.8, adim: 0, ses: 'pala', sars: 3, hava: true, pike: true },
-  agir:     { poz: 'agir',      haz: 3, akt: 6, top: 18, hasar: 3, denge: 5, durak: 6, kutu: [-6, 56, -16, 30], itme: 3.6, adim: 2.2, ses: 'agir', sars: 8, gardKir: 9 },
-  balta:    { poz: 'agir',      haz: 9, akt: 5, top: 16, hasar: 3, denge: 4, durak: 5, kutu: [-4, 40, -10, 28], itme: 2.8, adim: 1.4, ses: 'agir', sars: 6, silah: 'balta', gardKir: 2 },
+  yan:      { poz: 'saldir',    haz: 4, akt: 4, top: 10, hasar: 1, denge: 1, durak: 3, kutu: [-4, 42, -10, 28], itme: 1.8, adim: 1.0, ses: 'pala', sars: 2, agirlik: 'hafif' },
+  yan2:     { poz: 'saldir',    haz: 3, akt: 4, top: 10, hasar: 1, denge: 1, durak: 3, kutu: [-4, 42, -10, 28], itme: 1.8, adim: 1.2, ses: 'pala', sars: 2, ters: true, agirlik: 'hafif' },
+  yan3:     { poz: 'agir',      haz: 5, akt: 5, top: 16, hasar: 2, denge: 3, durak: 5, kutu: [-6, 48, -14, 30], itme: 3.4, adim: 2.0, ses: 'agir', sars: 5, gardKir: 2, agirlik: 'orta' },
+  atilma:   { poz: 'saldir',    haz: 1, akt: 6, top: 12, hasar: 1, denge: 2, durak: 3, kutu: [-6, 44, -8, 28], itme: 2.6, adim: 3.4, ses: 'pala', sars: 3, agirlik: 'hafif' },
+  yukari:   { poz: 'saldirY',   haz: 3, akt: 5, top: 10, hasar: 1, denge: 1, durak: 3, kutu: [-16, 24, -40, 6], itme: 1.2, adim: 0, ses: 'pala', sars: 2, agirlik: 'kaldir' },
+  hava:     { poz: 'havaKesik', haz: 2, akt: 8, top: 6, hasar: 1, denge: 1, durak: 3, kutu: [-26, 34, -18, 34], itme: 1.6, adim: 0, ses: 'pala', sars: 2, hava: true, agirlik: 'hafif' },
+  pike:     { poz: 'pike',      haz: 4, akt: 40, top: 6, hasar: 1, denge: 2, durak: 3, kutu: [-9, 15, 20, 46], itme: 0.8, adim: 0, ses: 'pala', sars: 3, hava: true, pike: true, agirlik: 'orta' },
+  agir:     { poz: 'agir',      haz: 3, akt: 6, top: 18, hasar: 3, denge: 5, durak: 6, kutu: [-6, 56, -16, 30], itme: 3.6, adim: 2.2, ses: 'agir', sars: 8, gardKir: 9, agirlik: 'agir' },
+  balta:    { poz: 'agir',      haz: 9, akt: 5, top: 16, hasar: 3, denge: 4, durak: 5, kutu: [-4, 40, -10, 28], itme: 2.8, adim: 1.4, ses: 'agir', sars: 6, silah: 'balta', gardKir: 2, agirlik: 'orta' },
+  // Bitir hareketleri (derinlik turu 2c): her silahın kısa, vahşetsiz bitirişi; düşman etkin karenin başında düşer (savas.js > merhamet)
+  bitir_pala:   { poz: 'agir',   haz: 10, akt: 4, top: 22, hasar: 0, denge: 0, durak: 12, kutu: null, itme: 0, adim: 1.6, ses: 'pala', sars: 6, bitirHareket: 'yatay' },
+  bitir_balta:  { poz: 'agir',   haz: 14, akt: 4, top: 22, hasar: 0, denge: 0, durak: 12, kutu: null, itme: 0, adim: 0.6, ses: 'agir', sars: 9, silah: 'balta', bitirHareket: 'tepe' },
+  bitir_hancer: { poz: 'saldir', haz: 6, akt: 6, top: 16, hasar: 0, denge: 0, durak: 9, kutu: null, itme: 0, adim: 2.4, ses: 'hancer', sars: 4, bitirHareket: 'cift' },
+  bitir_balyoz: { poz: 'agir',   haz: 18, akt: 4, top: 26, hasar: 0, denge: 0, durak: 14, kutu: null, itme: 0, adim: 0.4, ses: 'agir', sars: 12, bitirHareket: 'tepe' },
+  bitir_arbalet:{ poz: 'atis',   haz: 12, akt: 2, top: 20, hasar: 0, denge: 0, durak: 10, kutu: null, itme: 0, adim: 0, ses: 'arbalet', sars: 5, bitirHareket: 'nisan' },
   // kısa bölüm kahramanları
-  hancer:   { poz: 'saldir',    haz: 2, akt: 3, top: 5, hasar: 1, denge: 1, durak: 2, kutu: [-4, 30, -6, 26], itme: 1.0, adim: 0.8, ses: 'hancer', sars: 1 },
-  balyoz:   { poz: 'agir',      haz: 12, akt: 6, top: 20, hasar: 5, denge: 6, durak: 6, kutu: [-6, 48, -14, 32], itme: 4.0, adim: 1.0, ses: 'agir', sars: 9, kalkanKir: true, dalga: true },
-  hucum:    { poz: 'kac',       haz: 2, akt: 14, top: 14, hasar: 1, denge: 3, durak: 3, kutu: [-2, 22, -2, 30], itme: 4.2, adim: 3.6, ses: 'agir', sars: 4, gardKir: 3 },
+  hancer:   { poz: 'saldir',    haz: 2, akt: 3, top: 5, hasar: 1, denge: 1, durak: 2, kutu: [-4, 30, -6, 26], itme: 1.0, adim: 0.8, ses: 'hancer', sars: 1, agirlik: 'hafif' },
+  balyoz:   { poz: 'agir',      haz: 12, akt: 6, top: 20, hasar: 5, denge: 6, durak: 6, kutu: [-6, 48, -14, 32], itme: 4.0, adim: 1.0, ses: 'agir', sars: 9, kalkanKir: true, dalga: true, agirlik: 'agir' },
+  hucum:    { poz: 'kac',       haz: 2, akt: 14, top: 14, hasar: 1, denge: 3, durak: 3, kutu: [-2, 22, -2, 30], itme: 4.2, adim: 3.6, ses: 'agir', sars: 4, gardKir: 3, agirlik: 'agir' },
   arbalet:  { poz: 'atis',      haz: 6, akt: 2, top: 14, hasar: 0, denge: 0, durak: 0, kutu: null, itme: 0, adim: 0, ses: 'arbalet', sars: 0, mermi: 'civata' },
   delici:   { poz: 'atis',      haz: 4, akt: 2, top: 20, hasar: 0, denge: 0, durak: 0, kutu: null, itme: 0, adim: 0, ses: 'arbalet', sars: 3, mermi: 'delici' },
 };
 const SARJ_SURE = 34;
 /* mermiler: hasar, denge, hız; delici kalkanı söker ve iki düşmanı deler */
 const MERMI = {
-  civata: { hasar: 2, denge: 3, hiz: 6.5, omur: 90, itme: 2 },
-  delici: { hasar: 4, denge: 5, hiz: 8, omur: 90, itme: 3, kalkanKir: true, deler: 2 },
+  civata: { hasar: 2, denge: 3, hiz: 6.5, omur: 90, itme: 2, agirlik: 'hafif' },
+  delici: { hasar: 4, denge: 5, hiz: 8, omur: 90, itme: 3, kalkanKir: true, deler: 2, agirlik: 'orta' },
 };
 
 const ARAC = {
@@ -94,18 +105,30 @@ const ARAC = {
    - ağır zırhla yavaş döner: arkasına geçen (kaçış, Gölge Adımı) birkaç vuruşluk zaman kazanır.
    - barut (kuburluk, testi), balyoz ve delici cıvata kalkanı söker; zincir kalkanı çeker; yukarıdan (pike) kalkan tutmaz. */
 const DUSMAN = {
-  oduncu: { ad: 'Sisli Oduncu', aile: 'sisli', w: 12, h: 30, can: 6, denge: 4, hiz: 0.45, kovala: 0.75, gorus: 110, alarmR: 0, figur: 'oduncu',
+  oduncu: { ad: 'Sisli Oduncu', aile: 'sisli', kutle: 1, yuzey: 'sis', w: 12, h: 30, can: 6, denge: 4, hiz: 0.45, kovala: 0.75, gorus: 110, alarmR: 0, figur: 'oduncu',
     saldiri: { menzil: 30, uyari: 24, akt: 6, top: 30, kutu: [0, 30, -6, 30], hasar: 1, itme: 2.8 }, bagislanir: true, kapma: 'balta' },
-  pusucu: { ad: 'Yaprak Pusucu', aile: 'yaban', w: 14, h: 12, can: 3, denge: 2, hiz: 0.9, kovala: 1.25, gorus: 60, her: true, alarmR: 0, gizli: true,
+  pusucu: { ad: 'Yaprak Pusucu', aile: 'yaban', kutle: 0.6, yuzey: 'ahsap', w: 14, h: 12, can: 3, denge: 2, hiz: 0.9, kovala: 1.25, gorus: 60, her: true, alarmR: 0, gizli: true,
     saldiri: { menzil: 70, uyari: 18, akt: 16, top: 28, kutu: [-2, 16, 0, 12], hasar: 1, itme: 2.2, sicra: true } },
-  muhafiz: { ad: 'Saray Muhafızı', aile: 'muhafiz', w: 12, h: 30, can: 7, denge: 6, hiz: 0.5, kovala: 0.85, gorus: 140, alarmR: 240, figur: 'muhafiz', kalkan: true,
+  muhafiz: { ad: 'Saray Muhafızı', aile: 'muhafiz', kutle: 1.5, yuzey: 'beden', w: 12, h: 30, can: 7, denge: 6, hiz: 0.5, kovala: 0.85, gorus: 140, alarmR: 240, figur: 'muhafiz', kalkan: true,
     gard: 4, gardAcik: 75, donus: 30, toparlanAcik: true,
     saldiri: { menzil: 38, uyari: 22, akt: 8, top: 40, kutu: [2, 40, 10, 18], hasar: 1, itme: 3.2 }, teslim: true },
   /* Phase 5.1: Ninni Ana (Orman boss'u; js/dunya/dilim.js > NinniBoss). Canı bitince ölmez, yıkılır (son karar oyuncunun).
      Uyarılar en az 26 kare; saldırıdan sonra toparlanırken açık (vuruş dengeyi bir fazla düşürür). Yarı canın altında hızlanır. */
-  ninni: { ad: 'Ninni Ana', aile: 'sisli', w: 22, h: 50, can: 30, denge: 9, hiz: 0.5, kovala: 0.8, gorus: 400, her: true, boss: true, alarmR: 0, figur: 'ninni',
+  ninni: { ad: 'Ninni Ana', aile: 'sisli', yuzey: 'sis', w: 22, h: 50, can: 30, denge: 9, hiz: 0.5, kovala: 0.8, gorus: 400, her: true, boss: true, alarmR: 0, figur: 'ninni',
     saldiri: { menzil: 50, uyari: 26, akt: 9, top: 46, kutu: [0, 50, -10, 30], hasar: 1, itme: 3.4 },
     saldirilar: { ara: 70, faz2Hiz: 1.3, toparlan: 46, sendele: 100, kol: { uyari: 28, akt: 9, menzil: 50 }, dalga: { uyari: 34, hiz: 2.1, boy: 14 }, besik: { uyari: 46 } } },
 };
 /* sabitlenme ve sersemleme gibi "açık" durumlar: bu durumlarda kalkan tutmaz, Eftu kritik vurur, Eşref'in cıvatası iki kat işler */
-const ACIK_DURUM = new Set(['sendele', 'sersem', 'tuzak', 'teslim']);
+const ACIK_DURUM = new Set(['sendele', 'sersem', 'tuzak', 'teslim', 'havada']);
+/* düşman tepkileri (derinlik turu 2b): vuruşun ağırlığı (SALDIRI/MERMI > agirlik) ve düşmanın kütlesi (DUSMAN > kutle) belirler.
+   hafif: irkilme · orta: savrulma · agir: havaya kalkma + savrulma · kaldir (↑+X): havaya kaldırma (havada kombo).
+   Savrulurken duvara hızla çarpan sersemler ve can kaybeder; dikene itilen yanar; boşluğa düşen ölür. Kalkanlı muhafız önden yalnız ağır vuruşla kalkar. */
+const TEPKI = {
+  hafif:  { itme: 1, kalk: 0, savrul: 0 },
+  orta:   { itme: 1.5, kalk: 1.4, savrul: 14 },
+  agir:   { itme: 2.2, kalk: 3.2, savrul: 26 },
+  kaldir: { itme: 0.3, kalk: 5.2, savrul: 30, havada: true },
+  havaKombo: { yukari: 2.4, oyuncu: 1.8, yercekimi: 0.5, seriPencere: 50 },
+  duvar: { hiz: 2.2, hasar: 1, sersem: 50 },
+  diken: { hasar: 2, sicra: 3.2, bekle: 40 },
+};

@@ -20,6 +20,20 @@ const Ses = {
     s.connect(F); F.connect(g); g.connect(c.destination); s.start(t, Math.random()); s.stop(t + d + 0.05);
   },
   ton(f, d, tip, vol, kay = 0, gecik = 0) { Sound.tone(f, d, tip, vol, kay, gecik); },
+  /* katmanlı vuruş (derinlik turu 2c): yüzey katmanı (zırh: metal çınlaması · ahşap: tok kuru ses · beden: boğuk darbe · sis: hışırtılı soluk)
+     + ağırlık katmanı (orta: alçak gövde · ağır: derin gümbürtü ve kuyruk). Döner: çaldıysa true. */
+  vurus(yuzey, agirlik, r) {
+    const c = Sound.ctx; if (!c || Sound.muted || c.state !== 'running') return false;
+    const kir = r === 'kirdi', blok = r === 'blok';
+    if (yuzey === 'zirh') { this.ton(1240 + Math.random() * 120, blok ? 0.22 : 0.14, 'triangle', 0.06, -70); this.ton(1860, 0.1, 'sine', 0.03, -40); this.gur(0.05, 0.12, 'highpass', 4200, 3000, 1); }
+    else if (yuzey === 'ahsap') { this.gur(0.07, 0.16, 'bandpass', 820, 520, 3); this.ton(210, 0.08, 'triangle', 0.06, -90); }
+    else if (yuzey === 'sis') { this.gur(0.22, 0.1, 'highpass', 2200, 700, 0.8); this.ton(120, 0.12, 'sine', 0.06, -50); }
+    else { this.gur(0.09, 0.2, 'lowpass', 900, 200, 1); this.ton(90, 0.12, 'sine', 0.14, -40); }
+    if (agirlik === 'orta' || kir) this.ton(78, 0.18, 'sine', 0.12, -25);
+    if (agirlik === 'agir') { this.ton(48, 0.42, 'sine', 0.26, -18); this.gur(0.5, 0.16, 'lowpass', 700, 60, 0.7); this.gur(0.9, 0.04, 'lowpass', 400, 80, 0.7, 0.08); }
+    if (kir) this.gur(0.18, 0.12, 'bandpass', 420, 180, 3, 0.03);
+    return true;
+  },
   cal(n) {
     switch (n) {
       case 'pala': this.gur(0.11, 0.09, 'bandpass', 3800, 1400, 2.5); this.ton(1700, 0.05, 'triangle', 0.012, -700); return true;
@@ -51,6 +65,10 @@ const Ses = {
       case 'oyuncu_hasar': this.gur(0.18, 0.2, 'lowpass', 1400, 200, 1); this.ton(150, 0.25, 'sawtooth', 0.05, -80); return true;
       case 'olum_oyuncu': this.ton(196, 0.9, 'triangle', 0.06, -120); this.gur(1.2, 0.05, 'lowpass', 600, 80, 1, 0.2); return true;
       case 'kac': this.gur(0.14, 0.07, 'bandpass', 1200, 2600, 1.5); return true;
+      case 'karsila_hazir': this.gur(0.08, 0.05, 'bandpass', 2400, 3600, 2); return true;
+      case 'karsila': this.ton(1480, 0.5, 'triangle', 0.07, -30); this.ton(2220, 0.35, 'sine', 0.04, -20); this.gur(0.06, 0.2, 'highpass', 5000, 3000, 1); this.ton(70, 0.25, 'sine', 0.12, -20); return true;
+      case 'kilpayi': this.gur(0.5, 0.08, 'bandpass', 3000, 400, 1.2); this.ton(220, 0.5, 'sine', 0.05, -120); return true;
+      case 'karsi': this.gur(0.3, 0.3, 'lowpass', 1400, 120, 1); this.ton(55, 0.4, 'sine', 0.22, -20); this.ton(1100, 0.12, 'triangle', 0.04, -400); return true;
       case 'efsun_yel': this.gur(0.6, 0.12, 'bandpass', 500, 2400, 1.2); return true;
       case 'efsun_kor': this.gur(0.5, 0.18, 'lowpass', 2400, 300, 0.8); this.ton(90, 0.3, 'sawtooth', 0.04, -30); return true;
       case 'efsun_golge': this.ton(220, 0.6, 'sine', 0.04, -110); this.ton(233, 0.6, 'sine', 0.03, -110); return true;

@@ -5,14 +5,14 @@ const TS = 16, VW = 320, VH = 180, GRAV = 0.3, MAXFALL = 6.5;
 /* ---------------- Girdi ---------------- */
 /* Tuş haritası: tek kaynak burası (js/kontrol.js bunu artık yeniden yazmaz). Bir tuş birden çok eylem basar:
    eski oyun (arşiv) left/right/up/down/jump/attack/skill/swap okur; Fısıltı Ormanı vur/kac/arac1/arac2/efsun/harita okur.
-   Yeni düzen: Z zıpla · X vur · C (ya da Shift) kaç · A/S araçlar · Q efsun · Tab harita · ↑ incele · Esc menü.
-   Dünyada A ve S araç tuşudur (yürüme/aşağı sayılmaz; js/dunya/dunya.js > girdiOku). Alternatif: J vur · K zıpla · L kaç · U/I araçlar · O efsun.
+   Yeni düzen: Z zıpla · X vur · C (ya da Shift) kaç · V karşıla · A/S araçlar · Q efsun · Tab harita · ↑ incele · Esc menü.
+   Dünyada A ve S araç tuşudur (yürüme/aşağı sayılmaz; js/dunya/dunya.js > girdiOku). Alternatif: J vur · K zıpla · L kaç · H karşıla · U/I araçlar · O efsun.
    Eski oyunun iki düzeni (js/kontrol.js): A) oklar + Z X C V, B) WASD + J K L U. 1-5 diyalog seçimi js/dialog.js'te eklenir. */
 const KEYMAP = {
   ArrowLeft: ['left'], ArrowRight: ['right'], ArrowUp: ['up'], ArrowDown: ['down'],
-  KeyZ: ['jump', 'ok'], KeyX: ['attack', 'vur'], KeyC: ['skill', 'kac'], KeyV: ['swap'],
+  KeyZ: ['jump', 'ok'], KeyX: ['attack', 'vur'], KeyC: ['skill', 'kac'], KeyV: ['swap', 'karsila'],
   KeyA: ['left', 'arac1'], KeyD: ['right'], KeyW: ['up'], KeyS: ['down', 'arac2'],
-  KeyK: ['jump', 'ok'], KeyJ: ['attack', 'vur'], KeyL: ['skill', 'kac'], KeyU: ['swap', 'arac1'], KeyI: ['swap', 'arac2'], KeyO: ['efsun'],
+  KeyK: ['jump', 'ok'], KeyJ: ['attack', 'vur'], KeyL: ['skill', 'kac'], KeyU: ['swap', 'arac1'], KeyI: ['swap', 'arac2'], KeyO: ['efsun'], KeyH: ['karsila'],
   KeyQ: ['swap', 'efsun'], ShiftLeft: ['kac'], ShiftRight: ['kac'],
   Space: ['jump', 'ok'], Enter: ['ok'], NumpadEnter: ['ok'], Tab: ['swap', 'harita'],
   KeyP: ['pause'], Escape: ['pause', 'back'], Backspace: ['back'], KeyM: ['mute'],

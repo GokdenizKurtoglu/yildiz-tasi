@@ -96,6 +96,8 @@ const Dilim = {
     if (yn && yn.tip === 'S') this.ipucu('kayit', '↑ kayıt feneri: yolculuğu kaydeder; can, merhem ve fener yağı dolar. Ölürsen son yaktığın fenerde uyanırsın.');
     const tehdit = D.varliklar.some(v => v instanceof Dusman && v.canli && v.fark === 2 && v.R === o && v.uzaklik(D) < 150);
     if (tehdit) this.ipucu('savas', 'X vur (üçlü zincir) · basılı tut: ağır yarma. Kırmızı parıltı: saldırı geliyor. C ile kaç ya da geri çekil.');
+    if (this.g('ip_savas') && D.varliklar.some(v => v instanceof Dusman && v.durum === 'uyari' && v.R === o && v.uzaklik(D) < 70)) this.ipucu('karsila', 'V: karşıla. Vuruş sana değerken bas; savuşturursan düşman açılır. Iskalarsan bir an savunmasızsın.');
+    if (Anlati.oldu('kilpayi_ilk')) this.ipucu('kilpayi', 'Kıl payı. Ağır çekim bitmeden X: karşı vuruş iki kat işler.');
     if (D.merhametIstem && D.merhametIstem.durum === 'sersem') this.ipucu('sersem', 'Sersemleyen sisli bir köylü. X ile bitirirsin; ışıkta tutarsan sisten döner. Karar kalıcı.');
     if (!tehdit && p.can <= p.canMax - 2 && D.merhem > 0) this.ipucu('merhem', '↓ basılı tut (dururken): merhem, +2 can. Kayıt fenerinde yeniden dolar.');
     if (Object.keys(d.rooms).length >= 4) this.ipucu('harita', 'Tab: harita. Gezdiğin yerler kendiliğinden çizilir.');
@@ -529,7 +531,7 @@ class NinniBoss extends Dusman {
     if (!this.savasta || !this.canli || ['yikildi', 'olu', 'cozuldu'].includes(this.durum)) { this.fizik(D, 0); return; }
     // vuruşlar
     const pb = this.oyuncuKutu(D);
-    for (const w of this.dalgalar) if (!w.vurdu && Savas.kutuKes({ x0: w.x - 6, x1: w.x + 6, y0: w.y - A.dalga.boy, y1: w.y }, pb)) w.vurdu = D.oyuncuVur(1, w.x, 2.6);
+    for (const w of this.dalgalar) if (!w.vurdu && Savas.kutuKes({ x0: w.x - 6, x1: w.x + 6, y0: w.y - A.dalga.boy, y1: w.y }, pb)) w.vurdu = D.oyuncuVur(1, w.x, 2.6, w);
     for (const b of this.dusenler) if (!b.vurdu && !b.yerde && Savas.kutuKes({ x0: b.x - 7, x1: b.x + 7, y0: b.y - 10, y1: b.y }, pb)) b.vurdu = D.oyuncuVur(1, b.x, 1.6);
     if (this.faz === 1 && this.can <= this.T.can / 2) { this.faz = 2; D.ses('fark'); D.sarsinti = 12; }
     const hiz = this.faz === 2 ? A.faz2Hiz : 1;
@@ -545,9 +547,9 @@ class NinniBoss extends Dusman {
       case 'kol_uyari': { this.face = Math.sign(dx) || this.face; if (this.dt >= Math.max(24, A.kol.uyari / hiz)) { this.durumAyarla('kol'); D.ses('agir'); } break; }
       case 'kol': {
         if (this.dt <= A.kol.akt) { const K = { x0: this.face > 0 ? gx : gx - A.kol.menzil, x1: this.face > 0 ? gx + A.kol.menzil : gx, y0: gy - 22, y1: gy + 26 };
-          if (!this.vurdu && Savas.kutuKes(K, pb)) this.vurdu = D.oyuncuVur(1, gx, 3.4); }
+          if (!this.vurdu && Savas.kutuKes(K, pb)) this.vurdu = D.oyuncuVur(1, gx, 3.4, this); }
         if (this.dt === 1) this.vurdu = false;
-        if (this.dt > A.kol.akt) this.durumAyarla('toparlan');
+        if (this.durum === 'kol' && this.dt > A.kol.akt) this.durumAyarla('toparlan');      // karşılanırsa sendele'de kalır
         break;
       }
       case 'dalga_uyari': { if (this.dt >= Math.max(24, A.dalga.uyari / hiz)) { this.dalgaYolla(D); this.durumAyarla('dalga'); } break; }
@@ -561,6 +563,8 @@ class NinniBoss extends Dusman {
     // gövde teması
     if (!['sendele', 'toparlan', 'uyan'].includes(this.durum) && Savas.kutuKes(this.kutu(D), pb)) D.oyuncuVur(1, gx, 2.8);
   }
+  /* karşılandı: kol savuruşu savuşturuldu; kısa süre sendeler (açık) */
+  karsilandi(D) { this.vurdu = 'karsilandi'; this.durumAyarla('sendele'); this.dt = this.T.saldirilar.sendele - 60; D.ses('denge'); }
   fizik(D, hedefVx) {
     this.vx += (hedefVx - this.vx) * 0.2;
     if (this.itme) { this.vx = this.itme * 0.4; this.itme *= 0.7; if (Math.abs(this.itme) < 0.2) this.itme = 0; }

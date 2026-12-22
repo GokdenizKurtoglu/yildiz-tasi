@@ -38,7 +38,7 @@ window.metinTests = function () {
 window.dokunmatikTests = function () {
   const R = {}, T = document.getElementById('touch');
   const d = [...T.querySelectorAll('.dunya button, button.dunya')].map(b => b.dataset.a);
-  R.dokunmatik_yeni_eylemler = ['jump', 'vur', 'kac', 'arac1', 'arac2', 'efsun', 'up', 'down', 'harita', 'pause'].every(a => d.includes(a));
+  R.dokunmatik_yeni_eylemler = ['jump', 'vur', 'kac', 'karsila', 'arac1', 'arac2', 'efsun', 'up', 'down', 'harita', 'pause'].every(a => d.includes(a));
   Dunya.dokunmatikMod('dunya'); R.dokunmatik_dunya_modu = T.dataset.mod === 'dunya';
   Dunya.dokunmatikMod('title'); R.dokunmatik_eski_mod = T.dataset.mod === 'eski';
   // düğmeye basmak eylemi basar (pointer olayı)
