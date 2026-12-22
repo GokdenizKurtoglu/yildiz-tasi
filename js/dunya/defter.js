@@ -20,7 +20,8 @@ const Defter = {
       }
     } else if (id === 'secim') {
       if (!h.secim.length) L.push(['Henüz bir karar vermedin. Bu da bir karar.', 'soluk']);
-      for (const s of [...h.secim].reverse()) if (s.ozet) L.push([`${s.p}. perde · ${s.ozet}`, 'normal']);
+      if (typeof Karar === 'object') L.push(...Karar.defterSatirlari());
+      else for (const s of [...h.secim].reverse()) if (s.ozet) L.push([`${s.p}. perde · ${s.ozet}`, 'normal']);
     } else if (id === 'ad') {
       L.push([`Unutulanlar Defteri · ${w.adlar.length} / 30 ad`, 'baslik']);
       if (!w.adlar.length) L.push(['Fener yanarken bazı yerlerde biri adını fısıldar. Dinle.', 'soluk']);

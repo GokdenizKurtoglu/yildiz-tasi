@@ -150,13 +150,19 @@ const Secenek = {
   ac(S, bitince) {
     const L = (S.secenekler || []).filter(x => !x.kosul || Anlati.kosul(x.kosul));
     if (!L.length) { if (bitince) bitince(null); return; }
-    this.aktif = { soru: S.soru || null, L, sec: 0, bitince, t: 0 };
+    const sure = S.sure && !(typeof UI === 'object' && UI.opts.sureli === 0) ? S.sure : 0;     // süreli karar (Ayarlar > Süreli kararlar)
+    this.aktif = { soru: S.soru || null, L, sec: 0, bitince, t: 0, sure, kalan: sure, sus: S.sus || null };
   },
   /* testler ve dokunmatik için */
   sec(i) {
     const A = this.aktif; if (!A) return false;
     const x = A.L[Math.max(0, Math.min(A.L.length - 1, i))];
     if (x.kilitli) { Sound.sfx('select'); return false; }                  // kilitli seçenek görünür ama seçilmez (ör. yolu yazılmamış lider)
+    return this.uygula(A, x);
+  },
+  /* süre doldu: 'sus' uygulanır (susmak da bir cevap) */
+  susSec() { const A = this.aktif; if (!A || !A.sus) return false; if (typeof Anlati === 'object') Anlati.olay('sureli_sustun'); return this.uygula(A, A.sus); },
+  uygula(A, x) {
     this.aktif = null;
     if (x.secim) Anlati.secim(x.secim[0], x.secim[1], x.secim[2]);
     if (x.olay) Anlati.olay(x.olay);
@@ -170,6 +176,7 @@ const Secenek = {
   update(D) {
     const A = this.aktif; if (!A) return;
     A.t++;
+    if (A.sure && A.sus && --A.kalan <= 0) { Sound.sfx('select'); this.susSec(); return; }
     if (Input.tap('up')) { A.sec = (A.sec + A.L.length - 1) % A.L.length; Sound.sfx('select'); }
     if (Input.tap('down') && !Input.codes.has('KeyS')) { A.sec = (A.sec + 1) % A.L.length; Sound.sfx('select'); }
     if (A.t > 10 && Input.tap('ok', 'jump')) { Sound.sfx('ok'); this.sec(A.sec); }
@@ -188,5 +195,7 @@ const Secenek = {
       y += 26;
     });
     text(c, '↑ ↓ seç · Enter', 588, y0 + h - 8, 10, PAL.sis[3], 'right');
+    if (A.sure && A.sus) { const k = Math.max(0, A.kalan / A.sure); c.fillStyle = PAL.gece[2]; c.fillRect(52, y0 + h - 6, 400, 2); c.fillStyle = k < 0.25 ? PAL.tehlike[2] : PAL.kehribar[2]; c.fillRect(52, y0 + h - 6, Math.round(400 * k), 2);
+      text(c, 'süre dolarsa susarsın', 52, y0 + h - 10, 9, PAL.sis[3], 'left'); }
   },
 };

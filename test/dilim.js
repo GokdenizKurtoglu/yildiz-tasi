@@ -90,7 +90,7 @@ window.dilimTests = function () {
     R.olum_kavusur = o.basladi && /dördü geldi/.test(o.s) && Anlati.h.kanit.g_mektubu === true && Anlati.h.olay.pitircik_oldu.sonuc === 'kavusur';
     R.olum_npc_kaydi = Kisi.durumu('pitircik') === 'olu_kavusur' && !Kisi.gorunur('pitircik') && Kisi.izler('koy_sokak').some(n => n.id === 'pitircik');
     R.olum_karar_intikam = Anlati.kosul('secim:pitircik_hesap=intikam') && Itibar.al('saray') <= -15;
-    R.olum_telsiz_uclu = ['pitircik_eftu', 'pitircik_mete', 'pitircik_esref'].every(k => Anlati.h.said[k] === 1) && Game.save.rupt.eftu >= 10;
+    R.olum_telsiz_uclu = (Anlati.h.said.pitircik_eftu === 1 || Anlati.h.said.pitircik_eftu_sus === 1) && ['pitircik_mete', 'pitircik_esref'].every(k => Anlati.h.said[k] === 1) && Game.save.rupt.eftu >= 10;   // derinlik turu 6 (T-5): Eftu güvene göre söyler ya da susar
     R.olum_perde_sonu = Anlati.oldu('dilim_bitti') && Game.save.world.state.dudukMiras === true;
     // ölümden sonra kuzenler bitse de geri gelmez; kimse onunla yaşıyormuş gibi konuşmaz
     Anlati.secim('kuzenler', 'kurtuldu', 'sonradan'); Kisi.olayaGore('secim:kuzenler=kurtuldu');

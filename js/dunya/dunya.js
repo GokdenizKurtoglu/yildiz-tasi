@@ -465,6 +465,7 @@ const Dunya = {
     this.solma = ilk ? 24 : 10;
     if (typeof Dilim === 'object') Dilim.odayaGir(this, oda, yeni);
     if (d.state.pitircikDudugu && !d.esya.duduk) { d.esya.duduk = true; this.yuvayaKoy('duduk'); }      // Pıtırcık'ın emaneti: Posta Düdüğü (araç)
+    if (typeof Karar === 'object') Karar.odaGir(this, oda);                                              // kararların bölgedeki sonucu
   },
   /* kayıt feneri başında bekleyen arkadaş (oda haritasında 'K') */
   /* kamp (NARRATIVE > 3.10): kayıt fenerinin başında bir arkadaş bekleyebilir (haritada 'K' ya da fenerin yanı). Konuşma tepki havuzundan.

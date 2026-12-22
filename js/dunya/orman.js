@@ -423,6 +423,7 @@ const ORMAN = {
         ['mete', 'Bulamazsan?'],
         ['goko', 'Bulurum.'],
       ] },
+      { olay: 'goko_susan_soz' },                       // derinlik turu 6: verilen söz (Defter > Seçimler > Sözler)
       { yuru: 'eftu', gx: 700, hiz: 2.6, sil: true, bekle: false },
       { bekle: 30 },
       { yuru: 'esref', gx: 700, hiz: 1.5, sil: true, bekle: false },

@@ -315,6 +315,26 @@ window.derinlikTests = function () {
       koy('kamp', 4); Anlati.olay('ninni_gordu'); Anlati.secim('ninni', 'uyut', 'x'); R.ninni_uyut_odulu = Anlati.oldu('yardim_ninni') && !Dunya.aracYuk('zincir'); }
     // ekmek: merhem bitince ↓ ile yenir
     { koy('kamp', 14); Dunya.d.merhem = 0; Anlati.h.ekmek = 1; Dunya.p.can = 2; kare(HIS_AYAR.iyilesme.merhemSure + 2, { asagi: true }); R.ekmek_yenir = Dunya.p.can === 3 && Anlati.h.ekmek === 0; }
+
+    /* ---- 6: kararların ağırlığı ---- */
+    // Pıtırcık kararı: intikam → köy meydanında Saray'ın cezası + Kerim'in izi (bölge), perde bayrağı bekliyor; Defter'de sonuç
+    { koy('koy_sokak', 10); Anlati.secim('pitircik_hesap', 'intikam', 'yemin'); const M = Dunya.odalar.koy_meydan; Dunya.yerlestir(M, 10 * TS, 11 * TS - 30); Dunya.odayaGir(M); yazBitir();
+      R.karar_bolge_sonucu = Anlati.oldu('saray_cezasi') && Anlati.oldu('cizmeli_adi') && Anlati.oldu('sabri_goturuldu');
+      R.karar_defterde_sonuc = Defter.satirlar('secim').some(([m]) => m.includes('Demirci Sabri'));
+      R.karar_perde_kancasi = Karar.perde('secim:pitircik_hesap=intikam') && Anlati.oldu('intikam_yemini') && !Karar.perde('secim:pitircik_hesap=intikam'); }
+    { koy('koy_sokak', 10); Anlati.olay('pitircik_oldu_kavusur'); Anlati.secim('pitircik_hesap', 'sessiz', 'sus'); const M = Dunya.odalar.koy_meydan; Dunya.yerlestir(M, 10 * TS, 11 * TS - 30); Dunya.odayaGir(M); yazBitir();
+      R.karar_sessiz_katil_serbest = Anlati.oldu('kerim_serbest') && Anlati.oldu('yalniz_intikam') && !Anlati.oldu('saray_cezasi'); }
+    R.karar_uc_asama_kapsami = Object.keys(KARAR_SONUC).length >= 15 && Object.values(KARAR_SONUC).filter(K => K.perde).length >= 10;
+    // süreli karar: süre dolunca susma seçilir; ayardan kapanır
+    { koy('koy_sokak', 10); Secenek.ac(ORMAN.dilim.olum.karar); const sure = Secenek.aktif.sure; for (let i = 0; i < sure + 2 && Secenek.aktif; i++) Secenek.update(Dunya);
+      R.sureli_karar_susar = sure > 0 && !Secenek.aktif && Anlati.kosul('secim:pitircik_hesap=sessiz') && Anlati.oldu('sureli_sustun'); yazBitir();
+      UI.opts.sureli = 0; Secenek.ac(ORMAN.dilim.olum.karar); R.sureli_karar_ayardan_kapanir = Secenek.aktif.sure === 0; Secenek.sifirla(); UI.opts.sureli = 1; }
+    // sözler: verilen, tutulan, bozulan Defter'de
+    { koy('kamp', 10); Anlati.olay('goko_susan_soz'); Anlati.olay('ninni_soz'); Anlati.olay('ninni_soz_bozuldu'); const L = Defter.satirlar('secim').map(x => x[0]).join('|');
+      R.sozler_defterde = L.includes('Susan olursa') && L.includes('· açık') && L.includes('bozuldu'); }
+    // T-5: "Aynı gece." güvene bağlı
+    { const T = HIKAYE_VERI.tepki, a = T.find(x => x.id === 'pitircik_eftu'), b = T.find(x => x.id === 'pitircik_eftu_sus');
+      R.t5_guvene_bagli = a && b && a.satirlar.some(s => s[1] === 'Aynı gece.') && !b.satirlar.some(s => s[1] === 'Aynı gece.') && a.grup === b.grup; }
   } catch (err) { R.istisna = String(err && err.stack || err).slice(0, 500); }
   finally { Kayit.store = asilStore; Game.save = asilSave; Object.assign(UI.opts, asilOpts); Savas.sifirla(); Dunya.yavas = 0; Secenek.sifirla(); Sahne.sifirla(); Telsiz.sifirla(); }
   return R;
