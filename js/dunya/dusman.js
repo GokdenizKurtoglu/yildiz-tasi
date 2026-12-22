@@ -213,7 +213,7 @@ class Dusman {
     if (o.suikast) {
       this.fark = 2; this.parla = 6; this.itme = o.yon * 1.5;
       if (this.T.boss) { this.can -= HIS_AYAR.eftu.suikastBoss; if (this.can <= 0) { this.ol(D, 'bitir'); } else if (this.durum !== 'acil') this.durumAyarla('kovala'); return 'suikast'; }
-      if (this.T.bagislanir) { this.denge = 0; if (this.baltaVar) { this.baltaVar = false; D.varliklar.push(new YerEsya('balta', this.oda, this.x, this.y + 14)); } this.durumAyarla('sersem'); D.ses('sersem'); return 'suikast'; }
+      if (this.T.bagislanir) { this.denge = 0; if (this.baltaVar) { this.baltaVar = false; D.varliklar.push(new YerEsya(this.T.kapma || 'balta', this.oda, this.x, this.y + 14)); } this.durumAyarla('sersem'); D.ses('sersem'); return 'suikast'; }
       this.can = 0; this.ol(D, 'bitir'); return 'suikast';
     }
     if (this.durum === 'gizli') { this.farkEt(D); }
@@ -239,7 +239,7 @@ class Dusman {
     if (this.durum === 'teslim') { this.can = 0; }
     if (this.can <= 0) { this.ol(D, 'bitir'); return 'kirdi'; }
     if (this.denge <= 0) {
-      if (this.baltaVar) { this.baltaVar = false; D.varliklar.push(new YerEsya('balta', this.oda, this.x, this.y + 14)); }
+      if (this.baltaVar) { this.baltaVar = false; D.varliklar.push(new YerEsya(this.T.kapma || 'balta', this.oda, this.x, this.y + 14)); }
       if (this.T.bagislanir) {                                                 // sisli sersemler; ağır vuruş önce havaya kaldırır (yere inince sersem)
         const T = TEPKI[o.agirlik] || TEPKI.hafif; if (T.kalk / (this.T.kutle || 1) > 2.4) { this.tepki(o); D.ses('sersem'); return 'kirdi'; }
         this.durumAyarla('sersem'); D.ses('sersem'); return 'kirdi'; }

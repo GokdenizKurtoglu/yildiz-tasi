@@ -35,7 +35,7 @@ const Magara = {
   sinsi(D, g, dir, p) { return D.aktif && D.aktif.magara && g.asagi && dir && p.onGround; },
   /* Yankı Çanı */
   canCal(D) {
-    const A = ARAC.can, { gx, gy } = Savas.oyuncuMerkez(D); Savas.bekleme.can = A.bekleme;
+    const Y = D.aracYuk('can') && typeof ARAC_YUK === 'object' && ARAC_YUK.can, A = Y ? { ...ARAC.can, ...Y } : ARAC.can, { gx, gy } = Savas.oyuncuMerkez(D); Savas.bekleme.can = A.bekleme;
     D.ses('can'); D.gurultu({ gx, gy }, 340 / (D.aktif.magara ? MAGARA_AYAR.sesCarpan : 1)); D.sarsinti = Math.max(D.sarsinti, 6);
     Savas.efekt.push({ tur: 'halka', gx, gy: gy + 12, r: A.r, t: 24, t0: 24 }); Savas.aracAnim = { poz: 'atis', kare: 3, hiz: 7, t: 0, silah: 'yok' };
     for (const h of Savas.hedefler(D)) if (h instanceof Dusman && !h.T.boss && h.canli) { const m = h.merkez(); if (Math.hypot(m.gx - gx, m.gy - gy - 15) < A.r) { if (h.uyanir) h.uyanir(D); h.durumAyarla('sendele'); h.dt = 60 - A.sersem; h.fark = 2; } }

@@ -374,6 +374,42 @@ window.derinlikTests = function () {
     { const o = koy('magara_tosun', 4, -1); Object.assign(Dunya.d, { silahlar: Silah.SIRA.slice(), silah: 'kazma' }); Dunya.p.x = 1 * TS + 2; Dunya.p.face = -1; Dunya.p.y = 16 * TS - 30; sira(4);
       R.kazma_kristal_duvar = Dunya.kapiAcik('magara_tosun_Q'); }
     R.magara_karanlik = Object.values(Dunya.odalar).filter(r => r.magara).every(r => MAGARA_AYAR.karanlikTaban + r.karanlik * MAGARA_AYAR.karanlikKat >= 0.75);
+
+    /* ---- 8b: mağara düşmanları, kişiler, görevler, 1. perde kancaları ---- */
+    const yeni3 = (tur, oda, tx, ty) => { const C = DUSMAN_SINIF[tur], o = Dunya.odalar[oda], x = new C(tur, oda, tx, ty != null ? ty : zemin(o, tx) - 1, 'test3_' + tur + tx); Dunya.varliklar.push(x); return x; };
+    R.magara_turleri = ['yarasa', 'madenci', 'sarkit', 'kemirgen', 'sumuklu', 'kenan', 'kerim'].every(t => DUSMAN[t] && DUSMAN_SINIF[t]);
+    { koy('magara_ray', 6); const y = yeni3('yarasa', 'magara_ray', 11, 6); kare(5); const uyuyor = y.durum === 'uyku'; kare(40, { sag: true }); kare(30);
+      R.yarasa_sese_uyanir = uyuyor && y.durum !== 'uyku'; }
+    { koy('magara_ray', 6); const m = yeni3('madenci', 'magara_ray', 14); kare(60, { sag: true, asagi: true }); R.kor_madenci_sinsiyi_duymaz = m.fark < 2;
+      koy('magara_ray', 6); const m2 = yeni3('madenci', 'magara_ray', 14); kare(40, { sag: true }); R.kor_madenci_kosuyu_duyar = m2.fark === 2 || m2.durum === 'supheli'; }
+    { koy('magara_damla', 12); const sv = yeni3('sarkit', 'magara_damla', 12, 10); const tavan = sv.durum === 'tavan'; kare(1); kare(40); R.sarkit_duser = tavan && sv.durum !== 'tavan' && sv.durum !== 'titre'; }
+    { koy('magara_kristal', 4); Dunya.d.esya.fener = true; Dunya.d.yag = 80; Dunya.d.yuvalar = ['fener', null]; const k = yeni3('kemirgen', 'magara_kristal', 7); let cal = false;
+      for (let i = 0; i < 200 && !cal; i++) { kare(1, { arac1Basili: true }); cal = Dunya.d.yag < 70; } R.kemirgen_yag_calar = cal; }
+    { koy('magara_sumuk', 4); Dunya.d.esya.fener = true; Dunya.d.yag = 80; Dunya.d.yuvalar = ['fener', null]; const s2 = yeni3('sumuklu', 'magara_sumuk', 5); s2.x = Dunya.p.x + 2;
+      kare(12, { arac1Basili: true }); R.sumuklu_feneri_sondurur = Dunya.fenerKapaliT > 0 && !Dunya.fenerYanik; }
+    // Kenan: bağışlanırsa Madenci Usta kazmayı verir (görev); Merve'nin babası
+    { koy('magara_ocak', 4); Anlati.olay('usta_gordu'); const K = yeni3('kenan', 'magara_ocak', 18); K.durumAyarla('sersem'); K.bagisla(Dunya); yazBitir();
+      R.kenan_bagisla_kazma = Anlati.kosul('secim:kenan=bagisla') && Dunya.d.silahlar.includes('kazma') && Anlati.h.gorev.kenan.bitti && Anlati.oldu('kenan_cizim'); }
+    // Kerim: teslim → üç seçenek; Duman'a götürmek kanıt; yarım mektup tamamlanır
+    { koy('magara_sumuk', 24, -1); Anlati.olay('pitircik_oldu_yarim'); const k = yeni3('kerim', 'magara_sumuk', 21); k.fark = 2; k.can = 3; k.denge = 0; k.kalkan = false; k.vurul(0, { denge: 1, yon: -1, itme: 0, tur: 'yan', arka: true });
+      let sor = false; for (let i = 0; i < 400 && !sor; i++) { if (Dunya.yazi) Dunya.sonrakiYazi(); kare(1); sor = !!Secenek.aktif; }
+      R.kerim_teslim_karar = sor && Secenek.aktif.L.length === 3; if (Secenek.aktif) Secenek.sec(2); yazBitir();
+      R.kerim_duman_tanik = Anlati.kosul('secim:kerim=duman') && Anlati.h.kanit.kerim_tanik && Anlati.oldu('mektup_yarisi_bulundu'); }
+    // Tosun Dede anlatır, mezardan sonra ölür; Unutulan Otuz kanıtla biter
+    { koy('magara_tosun', 4); MagaraKisi.tosunAnlat(); yazBitir(); R.tosun_anlatir = Anlati.oldu('tosun_anlatti') && !!Anlati.h.gorev.otuz;
+      Anlati.olay('mezar_goruldu'); const T2 = Dunya.odalar.magara_tosun; Dunya.odayaGir(T2); yazBitir(); R.tosun_olur = Anlati.oldu('tosun_oldu') && Kisi.kayit('tosun').durum === 'olu';
+      for (const a of ['bekci_rasim', 'bekci_nazli', 'bekci_omer']) Dunya.d.adlar.push(a); Anlati.olay('ad_bekci_rasim'); Anlati.h.yagSise = 2; Ekonomi.kanitYak('magara_mezar'); yazBitir();
+      R.otuz_kanit_biter = Anlati.h.gorev.otuz.bitti && Anlati.h.kanit.toplu_mezar && Anlati.oldu('yardim_tosun'); }
+    // Halil (mektup okunduysa ya da verildiyse), Sabri (intikam yolunda), Çifte sandıkta
+    { koy('magara_garnizon', 4); Anlati.olay('mektup_kova_bitti'); Dunya.odayaGir(Dunya.aktif); MagaraKisi.halilKarar(); let s3 = false; for (let i = 0; i < 300 && !s3; i++) { if (Dunya.yazi) Dunya.sonrakiYazi(); kare(1); s3 = !!Secenek.aktif; } if (Secenek.aktif) Secenek.sec(0); yazBitir();
+      R.halil_kacar = Anlati.kosul('secim:halil=kac') && Anlati.oldu('yardim_halil') && Kisi.kayit('halil').durum === 'kacti';
+      Anlati.olay('sabri_goturuldu'); Dunya.d.testi = 1; MagaraKisi.sabriKurtar(); yazBitir(); R.sabri_kurtulur = Anlati.oldu('sabri_kurtuldu') && Dunya.d.testi === 0; }
+    { const o = koy('magara_barut', 20); const n = o.nesneler.find(x => x.tip === 'O'); Odul.sandikAc(Dunya, o, n.sid); yazBitir(); R.cifte_barut_deposunda = Dunya.d.silahlar.includes('cifte'); }
+    // 1. perdenin sonuçları mağarada: kuzen köprüsü, Rıza kestirmesi, karar kancası
+    { koy('magara_kopru', 4); Anlati.olay('yardim_kuzenler'); Dunya.odayaGir(Dunya.aktif); yazBitir(); R.kuzen_koprusu = Anlati.oldu('kopru_kuruldu') && Dunya.odalar.magara_kopru.tile(18, 14) === '=';
+      koy('magara_ocak', 4); Anlati.olay('yardim_riza'); Dunya.odayaGir(Dunya.aktif); yazBitir(); R.riza_kestirmesi = Dunya.kapiAcik('magara_ocak_D');
+      koy('magara_kuyu', 12); Anlati.secim('orman_parcasi', 'zorla', 'x'); Dunya.odayaGir(Dunya.aktif); yazBitir(); R.perde_kancasi_yasanir = Anlati.oldu('sonuc_perde_secim:orman_parcasi=zorla') && Anlati.oldu('tarikat_dusman'); }
+    R.magara_gorev_sayisi = ['kenan', 'yanki_ad', 'otuz', 'halil', 'sabri', 'yalniz', 'yarim'].filter(id => HIKAYE_VERI.gorev[id]).length >= 7;
   } catch (err) { R.istisna = String(err && err.stack || err).slice(0, 500); }
   finally { Kayit.store = asilStore; Game.save = asilSave; Object.assign(UI.opts, asilOpts); Savas.sifirla(); Dunya.yavas = 0; Secenek.sifirla(); Sahne.sifirla(); Telsiz.sifirla(); }
   return R;

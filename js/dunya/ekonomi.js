@@ -40,6 +40,7 @@ const Ekonomi = {
     const S = HIKAYE_VERI.satici[satici], M = S.stok.find(m => m.esya === esya);
     let f = M.taban * Itibar.fiyatCarpani(S.grup) * this.iliskiCarpani(S.npc);
     if (esya === 'yagSise') f *= this.yagCarpani(S.grup);
+    if (Anlati.oldu('satici_' + satici + '_ucuz')) f *= 0.5;                       // görev ödülü: yarı fiyat (Ninni'nin teslimi, Kenan'ın dönüşü)
     return Math.max(1, Math.round(f));
   },
   /* kalan stok: kayıtta harcanan sayı; yağ stoğu Saray'ın gücüyle, barut Saray'ın düşmanlığıyla azalır */

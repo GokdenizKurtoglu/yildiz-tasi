@@ -468,6 +468,7 @@ const Dunya = {
     if (typeof Dilim === 'object') Dilim.odayaGir(this, oda, yeni);
     if (d.state.pitircikDudugu && !d.esya.duduk) { d.esya.duduk = true; this.yuvayaKoy('duduk'); }      // Pıtırcık'ın emaneti: Posta Düdüğü (araç)
     if (typeof Magara === 'object') Magara.odayaGir(this, oda);
+    if (typeof MagaraKisi === 'object') MagaraKisi.odayaGir(this, oda);
     if (typeof Karar === 'object') Karar.odaGir(this, oda);                                              // kararların bölgedeki sonucu
     if (typeof IliskiEk === 'object') IliskiEk.odaGir(this, oda);                                        // arkadaşlar arası anlar (taraf tutma)
   },
@@ -563,7 +564,8 @@ const Dunya = {
     // fener: araç yuvasından basılı tutulunca (testler girdi.fener ile de yakar)
     const ister = d.esya.fener && (this.fenerIster || G.fener) && !p.olu;
     const once = this.fenerYanik;
-    this.fenerYanik = !!(ister && d.yag > 0);
+    if (this.fenerKapaliT > 0) this.fenerKapaliT--;                                  // Gölge Sümüklü feneri söndürdü
+    this.fenerYanik = !!(ister && d.yag > 0 && !(this.fenerKapaliT > 0));
     if (this.fenerYanik) {
       d.yag = Math.max(0, d.yag - YAG_HIZ * (this.aracYuk('fener') ? ARAC_YUK.fener.yagCarpan : 1)); if (!once) Sound.sfx('lantern');
       if (d.yag === 0) { if (Ekonomi.yedekKullan(d)) { Telsiz.soyle([['not', 'Yedek şişeyi fenere boşalttın.']]); this.kaydet(); } else if (!this.yagUyari) { this.yagUyari = true; this.soyle(ORMAN.metin.yagBitti); } }
@@ -675,6 +677,7 @@ const Dunya = {
     if (typeof Dilim === 'object') Dilim.dusmanOldu(this, e, nasil);
     if (typeof Silah === 'object') Silah.dusmanOldu(this, e, nasil);
     if (typeof Arena === 'object') Arena.dusmanOldu(this, e, nasil);
+    if (typeof MagaraKisi === 'object') MagaraKisi.dusmanOldu(this, e, nasil);
     this.kaydet();
   },
   /* ardıç tanesi: bağışlanan köylü bırakır; öldürülenden ara sıra (şans + üç öldürmede bir garanti) */
