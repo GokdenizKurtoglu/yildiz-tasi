@@ -113,6 +113,32 @@ window.derinlikTests = function () {
       R.bitir_hancer_hareketi = E.ad === 'bitir_hancer' && E.olu;
       R.bitir_balyoz_hareketi = M.ad === 'bitir_balyoz' && M.olu;
       R.bitir_efekti = P.efekt && M.efekt; }
+
+    /* ---- 2d: çevreyle savaş ---- */
+    { const o = koy('kamp', 16); Dunya.olenler.clear(); Cevre.kur(Dunya, o); const F = Dunya.varliklar.find(v => v instanceof Fici);
+      e = dusman('muhafiz', 'kamp', 22); e.face = -1; const c0 = e.can; Object.assign(Dunya.p, { x: 19 * TS + 3, face: 1 }); kare(2);
+      kare(1, { vur: true }); let pat = false; for (let i = 0; i < 90 && !pat; i++) { kare(1); pat = !!F && F.sil; }
+      R.cevre_fici_vurulunca_patlar = pat && e.can < c0 && !e.kalkan;
+      R.cevre_fici_bir_kez = Dunya.olenler.has(F.id) && (Cevre.kur(Dunya, o), !Dunya.varliklar.some(v => v instanceof Fici && !v.sil)); }
+    { const o = koy('kamp_depo', 20); Dunya.olenler.clear(); Cevre.kur(Dunya, o); const K = Dunya.varliklar.find(v => v instanceof AsiliKutuk);
+      e = dusman('oduncu', 'kamp_depo', 24); e.T = { ...e.T, bagislanir: false, can: 9 }; e.can = 9; const c0 = e.can;
+      K.vurul(1, { yon: 1 }); for (let i = 0; i < 90 && K.durum !== 'yerde'; i++) kare(1);
+      R.cevre_kutuk_duser_ezer = K.durum === 'yerde' && e.can <= c0 - CEVRE.kutuk.hasar; }
+    { const o = koy('kamp_yamac', 13); Dunya.olenler.clear(); Cevre.kur(Dunya, o); const H = Dunya.varliklar.find(v => v instanceof Halat);
+      e = dusman('muhafiz', 'kamp_yamac', 19); e.face = -1; const c0 = e.can;
+      H.vurul(1, { yon: 1 }); let vurdu = false; for (let i = 0; i < 200 && !vurdu; i++) { kare(1); vurdu = e.can < c0; }
+      R.cevre_halat_salinir_vurur = vurdu && H.durum === 'salin';
+      for (let i = 0; i < 3000 && H.durum === 'salin'; i++) H.update(Dunya); R.cevre_halat_durur = H.durum === 'durdu'; }
+    R.cevre_uc_tur_yerlesik = ['kamp', 'kamp_depo', 'kamp_yamac', 'koru_derin'].every(id => (ORMAN.odalar[id].cevre || []).length > 0)
+      && new Set(Object.values(ORMAN.odalar).flatMap(o => (o.cevre || []).map(c => c[0]))).size >= 3;
+
+    /* ---- 2d: kalabalık: aynı anda en çok iki saldıran; bekleyenler rolüne göre yer tutar ---- */
+    { koy('kamp', 16); const L = [13, 14.5, 19, 20.5, 22].map(tx => { const x = dusman('oduncu', 'kamp', Math.floor(tx), false); x.T = { ...x.T, can: 99, bagislanir: false }; x.can = 99; x.fark = 2; x.durumAyarla('kovala'); return x; });
+      const pu = dusman('pusucu', 'kamp', 24, false); pu.fark = 2; pu.durumAyarla('kovala'); L.push(pu);
+      let enCok = 0, bekleyen = 0; for (let i = 0; i < 400; i++) { kare(1); Dunya.p.can = Dunya.p.canMax; Dunya.p.dokunulmazT = 0;
+        const n = L.filter(x => x.durum === 'uyari' || x.durum === 'saldiri').length; enCok = Math.max(enCok, n); if (L.some(x => x.bekliyor)) bekleyen++; }
+      R.kalabalik_en_cok_iki_saldiran = enCok <= KALABALIK.bilet && enCok >= 1;
+      R.kalabalik_bekleyen_var = bekleyen > 20; }
   } catch (err) { R.istisna = String(err && err.stack || err).slice(0, 500); }
   finally { Kayit.store = asilStore; Game.save = asilSave; Object.assign(UI.opts, asilOpts); Savas.sifirla(); Dunya.yavas = 0; Secenek.sifirla(); Sahne.sifirla(); Telsiz.sifirla(); }
   return R;

@@ -7,6 +7,7 @@
    Nesneler: B kısa bölüm başlangıcı (telsiz) · X kısa bölüm çıkışı · P başlangıç · S kayıt feneri · F Bekçi Feneri · L kol · M çağrı noktası (Mete, telsizle) · K kampta bekleyen arkadaş · A unutulmuş ad · H kanca noktası
             U grup kapısının başı (etkileşim) · Z kanıt yeri (fenerle uzun yakma) · E eşya (odanın esya listesinden, sırayla) · Y efsun sunağı (odanın efsun'u) · V kalın sarmaşık (balta ya da Kor efsunu keser)
    dusman: [tür, karo x, karo y (ayağın bastığı satırın üstü)]
+   cevre: [tür, karo x, karo y, ...] çevreyle savaş nesneleri (js/dunya/cevre.js): fici · kutuk (genişlik) · halat (bağ x, bağ y, boy, açı)
             1-9 incelenebilir iz (metni notlar'da) */
 const ORMAN = {
   ad: 'Fısıltı Ormanı',
@@ -61,6 +62,7 @@ const ORMAN = {
       dekor: [["kutuk", 13, 10], ["sandik", 25, 10], ["sandik", 27, 10], ["cizim", 5, 5], ["ates", 19, 10]],
       esya: ['can', 'zincir', 'barut'],
       dusman: [['oduncu', 14, 10], ['muhafiz', 23, 10], ['oduncu', 29, 10]],
+      cevre: [['fici', 21, 10]],                                  // derinlik turu 2d: Saray sandıklarının yanında barut fıçısı (muhafızın dibinde)
       notlar: {
         1: "Balta hâlâ kütükte. Kim bırakıp gittiyse acele etmiş; sapta kurumuş, kehribar renkli bir el izi var.",
         2: "Şenlik sandıkları, üstlerinde Saray mührü. Kilitleri kırılmış ama içleri dolu. Kimse yağmalamaya cesaret edememiş.",

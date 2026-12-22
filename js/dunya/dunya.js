@@ -610,9 +610,10 @@ const Dunya = {
       const e = new Dusman(tur, oda.id, tx, ty, id); if (face) e.face = face;
       this.varliklar.push(e);
     });
+    if (typeof Cevre === 'object') Cevre.kur(this, oda);                // çevre nesneleri (barut fıçısı, asılı kütük, halat)
   },
   komsuKur(oda) { if (!this.d || this.testDusmansiz) return; for (const id of this.komsular(oda)) this.dusmanKur(this.odalar[id]); },
-  dusmanSifirla() { this.varliklar = this.varliklar.filter(v => !(v instanceof Dusman) && !(v instanceof Mermi) && !(v instanceof Zincir) && !(v instanceof Testi)); this.olenler.clear(); this.komsuKur(this.aktif); },
+  dusmanSifirla() { this.varliklar = this.varliklar.filter(v => !(v instanceof Dusman) && !(v instanceof Mermi) && !(v instanceof Zincir) && !(v instanceof Testi) && !(typeof CevreNesne === 'function' && v instanceof CevreNesne)); this.olenler.clear(); this.komsuKur(this.aktif); },
   /* ölüm, bağışlama ve bırakma sayılır (GDD > 6: sayaçlar; köy dünya durumunda değişir: pencere ya da mezar) */
   dusmanOldu(e, nasil) {
     this.taneDusur(e, nasil);

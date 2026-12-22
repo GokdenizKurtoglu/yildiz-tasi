@@ -339,6 +339,7 @@ Object.assign(ORMAN.odalar, {
     ],
     dekor: [["kutuk", 7, 11], ["kutuk", 20, 11], ["sandik", 26, 11], ["ates", 17, 11]],
     dusman: [['muhafiz', 19, 11], ['pusucu', 6, 5]],
+    cevre: [['halat', 16, 1, 11, 8.6, 10, -0.6]],                     // 2d: dikmeye bağlı halat, sarkan kütüğü tutar; kesilince devriye yolunu süpürür
     notlar: {
       1: "Ağaç kesim çizelgesi: yedi ad, yedi balta. Her adın yanında bir tik. Son günün satırı boş.",
       2: "Saray mühürlü bir sandık; kilidi sağlam. Yanında çizme izleri: biri burada uzun süre beklemiş, ateş yakmadan.",
@@ -369,6 +370,7 @@ Object.assign(ORMAN.odalar, {
     dekor: [["kutuk", 5, 12], ["sandik", 25, 9]],
     esya: ['yagSise', 'barut'],
     dusman: [['pusucu', 14, 7], ['oduncu', 24, 9]],
+    cevre: [['kutuk', 23, 4, 3]],                                    // 2d: tavana asılı kütük; halatına vurulunca düşer
     notlar: {
       1: "Kütüklerin arasına sürülmüş kazıklar: kampa gelen yabanı durdurmak için. Şimdi yolu kapatıyor. Öbür uçta oduncuların kış zulası.",
     },
@@ -404,6 +406,7 @@ Object.assign(ORMAN.odalar, {
     dekor: [["mantar", 12, 13], ["kokler", 24, 13]],
     esya: ['yagSise'],
     dusman: [['pusucu', 12, 13], ['pusucu', 16, 13], ['pusucu', 26, 13], ['muhafiz', 22, 13]],
+    cevre: [['fici', 19, 13]],                                       // 2d: pusu sürüsünün ortasında Saray'ın barut fıçısı
     notlar: {
       1: "Bir Saray muhafızının pelerini, dala asılı. Altında soğumuş bir ateş. Kayıt defterinde tek satır: \"Ulak kampta. Mühürlü zarf. Emir bekleniyor.\"",
     },

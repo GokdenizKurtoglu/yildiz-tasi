@@ -107,8 +107,15 @@ class Dusman {
         const hx = gor || this.sonGx == null ? o.gx : this.sonGx;      // görmüyorsa son gördüğü yere (Gölge Adımı ile arkasına geçilir)
         this.yonel(Math.sign(hx - gx));
         const dy = Math.abs(o.gy + 15 - this.merkez().gy);
-        if (gor && Math.abs(dx) < S.menzil && dy < 30 && !p.olu && Math.sign(dx) === this.face) { this.durumAyarla('uyari'); D.ses('uyari'); break; }
+        const bilet = this.biletVar(D);
+        if (gor && bilet && Math.abs(dx) < S.menzil && dy < 30 && !p.olu && Math.sign(dx) === this.face) { this.durumAyarla('uyari'); D.ses('uyari'); break; }
         hedefVx = !gor && Math.abs(hx - gx) < 8 ? 0 : this.face * T.kovala;
+        this.bekliyor = gor && !bilet;
+        if (this.bekliyor) {                                            // kalabalık: bileti yoksa rolüne göre bir yer tutar
+          const K = KALABALIK, rol = this.T.rol || K.rol[this.tur] || 'saldiran', yan = Math.sign(gx - o.gx) || 1;
+          const tx = rol === 'yan' ? o.gx - p.face * K.yanMesafe : o.gx + yan * (rol === 'kalkan' ? K.kalkanMesafe : K.mesafe);
+          hedefVx = Math.abs(tx - gx) > 6 ? Math.sign(tx - gx) * T.kovala * K.bekleHiz : 0; this.yonel(Math.sign(dx));
+        }
         // uçurum ve duvar kontrolü
         const onX = Math.floor((this.x + (this.face > 0 ? this.w + 2 : -2)) / TS), ayak = Math.floor((this.y + this.h + 2) / TS);
         const z0 = R.tile(onX, ayak), z1 = R.tile(onX, ayak + 1);                // uçurum, dikenli çukur ve duvar önünde durur (kendi isteğiyle dikene girmez)
@@ -152,6 +159,11 @@ class Dusman {
     if (this.y > R.h * TS + 40) { if (this.canli) { this.bosluk = true; this.ol(D, 'bitir'); } this.sil = true; this.canli = false; }
     // gövde teması (pusucu ve sıçrayan): az hasar
     if (this.canli && this.durum !== 'gizli' && !ACIK_DURUM.has(this.durum) && this.temas(D)) D.oyuncuVur(1, gx);
+  }
+  /* kalabalık bileti: aynı odada saldıran (uyarı/saldırı) düşman sayısı sınırın altındaysa */
+  biletVar(D) {
+    let n = 0; for (const v of D.varliklar) if (v !== this && v instanceof Dusman && v.canli && v.oda === this.oda && (v.durum === 'uyari' || v.durum === 'saldiri')) n++;
+    return n < KALABALIK.bilet;
   }
   temas(D) { const a = this.kutu(D), p = D.p, o = D.aktif, b = { x0: o.x * TS + p.x + 1, x1: o.x * TS + p.x + p.w - 1, y0: o.y * TS + p.y + 2, y1: o.y * TS + p.y + p.h }; return this.tur === 'pusucu' && Savas.kutuKes(a, b); }
   saldiriKontrol(D) {

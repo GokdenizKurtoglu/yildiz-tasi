@@ -119,6 +119,10 @@ const DUSMAN = {
     saldirilar: { ara: 70, faz2Hiz: 1.3, toparlan: 46, sendele: 100, kol: { uyari: 28, akt: 9, menzil: 50 }, dalga: { uyari: 34, hiz: 2.1, boy: 14 }, besik: { uyari: 46 } } },
 };
 /* sabitlenme ve sersemleme gibi "açık" durumlar: bu durumlarda kalkan tutmaz, Eftu kritik vurur, Eşref'in cıvatası iki kat işler */
+/* kalabalık (derinlik turu 2d): aynı odada aynı anda en çok 'bilet' düşman saldırır (uyarı + saldırı). Bileti olmayan rolüne göre bekler:
+   saldiran (oduncu): oyuncunun önünde 'mesafe' uzakta kuşatır · yan (pusucu): arkasına dolanır · kalkan (muhafız): önde, yakın durur, yolu keser.
+   Zorluk can artırmakla değil, sıra ve konumla gelir. */
+const KALABALIK = { bilet: 2, mesafe: 62, yanMesafe: 40, kalkanMesafe: 44, bekleHiz: 0.6, rol: { oduncu: 'saldiran', pusucu: 'yan', muhafiz: 'kalkan' } };
 const ACIK_DURUM = new Set(['sendele', 'sersem', 'tuzak', 'teslim', 'havada']);
 /* düşman tepkileri (derinlik turu 2b): vuruşun ağırlığı (SALDIRI/MERMI > agirlik) ve düşmanın kütlesi (DUSMAN > kutle) belirler.
    hafif: irkilme · orta: savrulma · agir: havaya kalkma + savrulma · kaldir (↑+X): havaya kaldırma (havada kombo).

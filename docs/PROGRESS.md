@@ -16,7 +16,7 @@ Kullanıcının cevapları: T-1 G. kalır · T-4 etkiler 6. bölüme göre ağı
 | 2a | Karşılama (parry), kıl payı kaçış (kısa ağır çekim + güçlü karşı vuruş), Ayarlar: sarsıntı / parlama / ağır çekim azaltma | bitti |
 | 2b | Ağırlığa göre düşman tepkileri (irkilme, savrulma, havaya kalkma, duvara çarpıp sersemleme, dikene/boşluğa itilme), havada süren kombo | bitti |
 | 2c | Katmanlı vuruş sesi (silah × yüzey: zırh, ahşap, beden, sis); silah başına kısa Bitir animasyonu (vahşetsiz) | bitti |
-| 2d | Çevreyle savaş: barut fıçısı, düşen kütük, kopan halat (en az üç); kalabalıkta sıra ve roller (saldıran, kuşatan, bekleyen) | |
+| 2d | Çevreyle savaş: barut fıçısı, düşen kütük, kopan halat (en az üç); kalabalıkta sıra ve roller (saldıran, kuşatan, bekleyen) | bitti |
 | 3a | Ana silah altyapısı: Göko'nun silah yuvası, kayıt feneri menüsünde değiştirme, kayıt göçü; her silahın dizisi/şarjı/hava vuruşu/sesi/izi | |
 | 3b | Dört yeni kalıcı ana silah (Orman 2, Mağara 2 — mağaradakiler 8. bölümde yerleşir), çatallı yükseltme (her silahta iki yön), geçici silahların çoğalması | |
 | 4 | Orman düşmanları: Ağ Örümceği, Aç Tilkiler, Mantar Ana, mini boss Sisli Ayı; türler arası etkileşim; isteğe bağlı ödüllü dövüş odası | |
@@ -40,6 +40,8 @@ Her satır: karar · neden · geri alma yolu.
 - **D-8** Tepki tablosu: vuruş ağırlığı (hafif/orta/ağır/kaldır) × düşman kütlesi (pusucu 0,6 · oduncu 1 · muhafız 1,5). ↑+X kaldırır; havadaki düşmana hava kesiği onu ve oyuncuyu asılı tutar (seri sayacı ×N). Savrulan düşman duvara çarparsa 1 can + 50 kare sersem; dikene düşen 2 can; boşluğa düşen ölür (Bitir sayılır). Sisli ağır vuruşla önce havaya kalkar, yere inince sersemler. Düşmanlar kendi isteğiyle dikenli çukura girmez. · `his_ayar.js > TEPKI`, `Dusman.tepki`.
 - **D-9** Katmanlı vuruş sesi: yüzey (zırh/ahşap/beden/sis) + ağırlık katmanı (ağırda derin gümbürtü ve kuyruk). · `Ses.vurus`, `DUSMAN.*.yuzey`.
 - **D-10** Bitir artık anında değil: silah başına kısa hareket (pala yatay, balta ve balyoz tepeden, hançer çift, arbalet nişan); düşman hareketin etkin karesinde, kan yerine sis/kıvılcımla düşer. · `SALDIRI.bitir_*`, `Savas.bitirVurus`.
+- **D-11** Çevreyle savaş (yeni `js/dunya/cevre.js`): barut fıçısı (Oduncu Kampı, Koru Derinliği; vurulunca fitil, patlama alanı oyuncuyu da yakar, kalkanı söker, zincirleme), asılı kütük (Kütük Deposu; halata vurulunca düşer, ezer), kopan halat (Oduncu Yamacı; sarkan kütük devriye yolunu süpürür). Kullanılan nesne fener/ölüm sıfırlamasında geri gelir. · oda verisinde `cevre`.
+- **D-12** Kalabalık: aynı odada aynı anda en çok 2 düşman saldırır (bilet). Bileti olmayan rolüne göre yer tutar: oduncu önde kuşatır, pusucu arkaya dolanır, muhafız yakında yolu keser. · `his_ayar.js > KALABALIK`.
 - **D-4** Ara sahnede aktör olarak çizilen kişinin NPC kopyası çizilmez (Pıtırcık iki kez görünüyordu). · `Dunya.kisiCiz`.
 
 ## OTOMATİK ÇALIŞMA RAPORU (Phase 5.1 tamamlama; 2026-12-22, ikinci tur)
