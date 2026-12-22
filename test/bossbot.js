@@ -46,7 +46,7 @@ window.BossBot = {
     if (tip === 'ezberci') {                                    // yürü, bas, hiç kaçma
       if (p.durum === 'tutun') { G.asagi = true; return G; }
       if (Math.abs(H.dx) > 22) yonel(H.dx); else if (Math.sign(H.dx) !== p.face) yonel(H.dx);
-      G.vur = t % 4 === 0; return G;
+      G.vur = (t + (hafiza.faz || 0)) % (hafiza.ritim || 4) === 0; return G;
     }
     if (p.durum === 'tutun') { G.asagi = true; return G; }      // kenara tutunduysa bırak (dövüşte duvar kenarında takılma)
     // dikkatli: önce tehlike
@@ -112,7 +112,8 @@ window.BossBot = {
       Game.save = Kayit.temiz(); Game.instant = true; Game.trans = null; Dunya.kur();
       const K = this.KUR[ad](); const D = Dunya; this.oda = D.aktif;
       if (opt.silah) { D.d.silahlar = [...new Set([...D.d.silahlar, opt.silah])]; D.d.silah = opt.silah; Savas.cifteFisek = SILAH[opt.silah].fisek || 0; }
-      const p = D.p, can0 = p.can, sinir = (opt.sn || 300) * 60, hafiza = {};
+      const p = D.p, can0 = p.can, sinir = (opt.sn || 300) * 60, th = opt.tohum || 1, hafiza = { r: (7 + th * 7919) & 0x7fffffff, ritim: 3 + th % 4, faz: th % 3 };   // tohum: zamanlama sapması, basış ritmi (3-6 kare) ve başlangıç yeri değişir
+      p.x += (th * 13) % 40 - 16;
       let t = 0, kazandi = false, oldu = false, enAz = can0;
       for (; t < sinir; t++) {
         if (D.yazi) { if (t % 6 === 0) D.sonrakiYazi(); D.adim({ ...this.BOS }); continue; }
@@ -156,15 +157,23 @@ window.silahTablosu = function () {
   for (const b of B) T[b] = Object.fromEntries(S.map(w => [w, BossBot.kos(b, 'dikkatli', { silah: w })]));
   return T;
 };
+/* Ölçüt (S-26): her boss × her ana silah × 6 farklı dövüş (tohum: zamanlama sapması, basış ritmi, başlangıç yeri).
+     ezberci hiçbirinde kazanamaz (ne yener ne de sonsuza dek ayakta kalır: 300 sn dolması da kalma sayılır) · dikkatli her silahla dövüşlerin en az 2/3'ünü kazanır
+     palayla ortanca süre mini boss 25-60, boss 75-180 sn; öbür silahlarda pay var (×0,55 .. ×1,6) */
+BossBot.MINI = ['ayi', 'kenan', 'kerim']; BossBot.BOSS = ['ninni', 'duman']; BossBot.TOHUM = [1, 2, 3, 4, 5, 6];
 window.bossBotTests = function () {
-  const R = {}, MINI = ['ayi', 'kenan', 'kerim'], BOSS = ['ninni', 'duman'], tablo = {};
-  for (const ad of [...MINI, ...BOSS]) {
-    const ez = BossBot.kos(ad, 'ezberci'), di = BossBot.kos(ad, 'dikkatli', { silah: 'pala' }), mini = MINI.includes(ad), [a, b] = mini ? [25, 60] : [75, 180];
-    tablo[ad] = { ezberci: ez, dikkatli: di };
-    R[ad + '_ezberci_yenemez'] = !ez.hata && !ez.kazandi;
-    R[ad + '_dikkatli_yener'] = !di.hata && di.kazandi;
-    R[ad + '_dikkatli_can_kaybeder'] = di.canKaybi > 0;
-    R[ad + `_dikkatli_${a}_${b}_sn`] = di.kazandi && di.sure >= a && di.sure <= b;
+  const R = {}, tablo = {}, orta = L => L.slice().sort((a, b) => a - b)[L.length >> 1];
+  for (const ad of [...BossBot.MINI, ...BossBot.BOSS]) {
+    const mini = BossBot.MINI.includes(ad), [a, b] = mini ? [25, 60] : [75, 180]; tablo[ad] = {};
+    for (const w of Silah.SIRA) {
+      const ez = BossBot.TOHUM.map(tohum => BossBot.kos(ad, 'ezberci', { silah: w, tohum })), di = BossBot.TOHUM.map(tohum => BossBot.kos(ad, 'dikkatli', { silah: w, tohum }));
+      const yenen = di.filter(x => x.kazandi), sure = yenen.length ? orta(yenen.map(x => x.sure)) : 0, pay = w === 'pala' ? [1, 1] : [0.55, 1.6];
+      tablo[ad][w] = { ezK: ez.filter(x => x.kazandi).length, ezDon: ez.filter(x => !x.kazandi && !x.oldu).length, diK: yenen.length, n: di.length, sure, can: orta(di.map(x => x.canKaybi)) };
+      R[`${ad}_${w}_ezberci_kazanamaz`] = ez.every(x => !x.hata && !x.kazandi && x.oldu);
+      R[`${ad}_${w}_dikkatli_yener`] = di.every(x => !x.hata) && yenen.length >= Math.ceil(di.length * 2 / 3);
+      R[`${ad}_${w}_sure`] = sure >= a * pay[0] && sure <= b * pay[1];
+      if (w === 'pala') R[`${ad}_dikkatli_can_kaybeder`] = di.some(x => x.canKaybi > 0);
+    }
   }
   window.__bossTablo = tablo;
   return R;

@@ -133,7 +133,7 @@ const SILAH_ETKI = {
   pala:   { ahsap: 1.3, zirh: 0.75 },
   mizrak: { kristal: 0.6, beden: 1.2 },
   balta:  { ahsap: 1.5, zirh: 1.1, kristal: 0.75 },
-  kazma:  { kristal: 2, zirh: 1.5, sis: 0.75 },
+  kazma:  { kristal: 2, zirh: 1.5, ahsap: 0.75 },
   cifte:  { sis: 0.45, beden: 1.25, zirh: 0.45 },
 };
 /* kapma silahları (GDD > 5.4; derinlik turu 3b): düşmandan ya da yerden kapılır, 'kalan' isabette kırılır, imza silahının yerine geçer.
@@ -195,7 +195,7 @@ const DUSMAN = {
     hucum: { menzil: 90, uyari: 34, hiz: 4.0, sersem: 80 }, kukreme: { uyari: 30, r: 130, itme: 4.4 }, faz2Hiz: 1.25,
     // sağlamlaştırma 2b: zırh (açık değilken vuruş %25 işler; 50 karede 3 vuruş yerse hemen pençe), can çeyreğin altına inmeden Bitir/Bağışla yok,
     // yarı canda: ikili pençe ve sıçrayış (indiği yer önceden işaretli; şok dalgası)
-    zirh: { carpan: 0.15, denge: 0.2, sabir: 3, pencere: 50, kontraUyari: 14 }, bitirEsik: 0.25, sendele: 44, faz2Esik: 0.5,
+    zirh: { carpan: 0.15, denge: 0.2, sabir: 3, pencere: 80, kontraUyari: 14, enCok: 0.25, acikSinir: 0.12 }, bitirEsik: 0.25, sendele: 44, faz2Esik: 0.5,
     cift: { uyari: 20 }, sicra: { uyari: 36, sure: 34, r: 44, toparlan: 40, hasar: 1 }, toparlan: 14, hucumHasar: 1, dolan: { mesafe: 110, sure: 60, bekle: 40 }, karsila: { acik: 26, carpan: 1 } },
   /* Phase 5.1: Ninni Ana (Orman boss'u; js/dunya/dilim.js > NinniBoss). Canı bitince ölmez, yıkılır (son karar oyuncunun).
      Uyarılar en az 26 kare; saldırıdan sonra toparlanırken açık (vuruş dengeyi bir fazla düşürür). Yarı canın altında hızlanır. */
@@ -204,7 +204,7 @@ const DUSMAN = {
     saldirilar: { ara: 104, faz2Hiz: 1.2, faz3Hiz: 1.35, toparlan: 20, sendele: 60, gecis: 110, kol: { uyari: 28, akt: 9, menzil: 50 }, dalga: { uyari: 34, hiz: 2.1, boy: 14 }, besik: { uyari: 46 },
       ninni: { uyari: 30, sure: 70, r: 150, tutma: 70 }, aglayis: { uyari: 34, ara: 26, sayi: 3 } },
     // sağlamlaştırma 2d: üç evre (ninni ve kol · düşen beşikler · ağlayış), zırh (açık değilken %15), denge kırılınca uzun açık; can bitince yıkılır
-    zirh: { carpan: 0.15, denge: 0.2, sabir: 3, pencere: 50, kontraUyari: 14 }, karsila: { acik: 18, carpan: 1 }, faz2Esik: 0.66, faz3Esik: 0.33 },
+    zirh: { carpan: 0.15, denge: 0.2, sabir: 3, pencere: 80, kontraUyari: 14, enCok: 0.25, acikSinir: 0.1 }, karsila: { acik: 18, carpan: 1 }, faz2Esik: 0.66, faz3Esik: 0.33 },
 };
 /* sabitlenme ve sersemleme gibi "açık" durumlar: bu durumlarda kalkan tutmaz, Eftu kritik vurur, Eşref'in cıvatası iki kat işler */
 /* kalabalık (derinlik turu 2d): aynı odada aynı anda en çok 'bilet' düşman saldırır (uyarı + saldırı). Bileti olmayan rolüne göre bekler:

@@ -23,13 +23,13 @@ Object.assign(DUSMAN, {
   kenan: { ad: 'Kenan', aile: 'sisli', kutle: 2.2, yuzey: 'sis', w: 14, h: 32, can: 20, denge: 14, hiz: 0.5, kovala: 0.85, gorus: 26, her: true, alarmR: 0, figur: 'kenan', kor: true, mini: true,
     saldiri: { menzil: 34, uyari: 24, akt: 8, top: 24, kutu: [0, 38, -10, 32], hasar: 1, itme: 3.6 }, bagislanir: true, yerVur: { uyari: 32, r: 70, top: 22 },
     // sağlamlaştırma 2b: zırh, Bitir eşiği; sese dalış (duvara saplanırsa uzun açık); can azalınca tavan çöküşü ve ikili savuruş
-    zirh: { carpan: 0.15, denge: 0.2, sabir: 3, pencere: 50, kontraUyari: 14 }, bitirEsik: 0.3, sendele: 36, karsila: { acik: 26, carpan: 1 },
+    zirh: { carpan: 0.15, denge: 0.2, sabir: 3, pencere: 80, kontraUyari: 14, enCok: 0.25, acikSinir: 0.12 }, bitirEsik: 0.3, sendele: 36, karsila: { acik: 26, carpan: 1 },
     dalis: { uyari: 26, hiz: 3.4, sure: 46, saplan: 60, top: 20, esik: 70, bekle: 260 }, sesDonus: { r: 56, uyari: 16 }, tas: { uyari: 22, hiz: 3.2, yuk: 3.4, top: 26, esik: 64, bekle: 150, hasar: 1 }, cokus: { uyari: 44, sayi: 3, r: 14, hasar: 1 }, faz2Esik: 0.45 },
-  kerim: { ad: 'Kerim', aile: 'muhafiz', kutle: 1.5, yuzey: 'beden', w: 12, h: 30, can: 14, denge: 10, hiz: 0.6, kovala: 1.0, gorus: 160, alarmR: 0, figur: 'kerim', kalkan: true,
-    gard: 9, gardAcik: 34, donus: 14, toparlanAcik: true, saldiri: { menzil: 40, uyari: 20, akt: 8, top: 12, kutu: [2, 42, 10, 18], hasar: 1, itme: 3.4 }, teslim: true, adli: true,
+  kerim: { ad: 'Kerim', aile: 'muhafiz', kutle: 1.5, yuzey: 'beden', w: 12, h: 30, can: 18, denge: 10, hiz: 0.6, kovala: 1.2, gorus: 160, alarmR: 0, figur: 'kerim', kalkan: true,
+    gard: 9, basamak: true, gardDirenc: 4, gardAcik: 34, donus: 14, toparlanAcik: true, saldiri: { menzil: 40, uyari: 20, akt: 8, top: 12, kutu: [2, 42, 10, 18], hasar: 1, itme: 3.4 }, teslim: true, adli: true,
     // sağlamlaştırma 2b: beş saldırı (dürtüş · üçlü dürtüş · kalkan hamlesi · kalkansızken çizme tekmesi ve uzun hamle); can %40'ın altında kalkanını atar, hızlanır
-    zirh: { carpan: 0.2, denge: 0.25, sabir: 3, pencere: 50, kontraUyari: 14 }, bitirEsik: 0.3, sendele: 44, karsila: { acik: 26, carpan: 1 },
-    uclu: { uyari: 26, ara: 11, akt: 6, adim: 0.5 }, bash: { uyari: 22, hiz: 3.0, sure: 22, sersem: 70, hasar: 2 }, tekme: { uyari: 14, akt: 6, menzil: 26 }, hamle: { uyari: 24, hiz: 3.8, sure: 18 }, kalkanAt: 0.4, siper: 40 },
+    zirh: { carpan: 0.2, denge: 0.25, sabir: 3, pencere: 90, kontraUyari: 14, enCok: 0.25, acikSinir: 0.1 }, bitirEsik: 0.3, sendele: 44, karsila: { acik: 26, carpan: 1 },
+    uclu: { uyari: 26, ara: 11, akt: 6, adim: 0.5, top: 28 }, bash: { uyari: 22, hiz: 3.0, sure: 22, sersem: 70, hasar: 2, top: 30 }, tekme: { uyari: 14, akt: 6, menzil: 26 }, hamle: { uyari: 24, hiz: 3.8, sure: 18 }, kalkanAt: 0.4, siper: 20 },
 });
 Object.assign(Figur.TIP, {
   madenci: { ad: 'Kör Madenci', silah: 'kazma', gen: 1, boy: 0, sisli: true, ceket: [PAL.tas[0], PAL.tas[1], PAL.kemik[0]], astar: PAL.gece[2], etek: 'orta', atki: null,
@@ -270,7 +270,8 @@ class Kerim extends Dusman {
   tehlikeR() { const d = this.durum; return d === 'bash_uyari' || d === 'hamle_uyari' ? 400 : d === 'tekme_uyari' ? this.T.tekme.menzil + 24 : this.T.saldiri.menzil + 28; }
   kacisYonu() { return this.durum === 'bash_uyari' || this.durum === 'hamle_uyari' ? 1 : -1; }
   acikMi() { return super.acikMi() || this.durum === 'sendele'; }
-  /* kalkanla tutulan vuruşlar da sabrını taşırır: üç vuruş üst üste tutarsa kalkanla iter (kısa uyarı) */
+  basamakAtla(vy) { const R = this.R, onX = Math.floor((this.x + (this.face > 0 ? this.w + 4 : -4)) / TS), ayak = Math.floor((this.y + this.h + 2) / TS); if (this.onGround && R.solid(onX, ayak - 1) && !R.solid(onX, ayak - 2) && !R.solid(onX, ayak - 3)) { this.vy = vy; this.onGround = false; } }
+  /* kalkanla tutulan vuruşlar da sabrını taşırır: üç vuruş üst üste tutarsa kalkanla iter (kısa uyarı). Vuran sabit kaldıkça yaklaşır: menzil dışında durup kalkana vurmak döngü olmaz (S-26) */
   vurul(h, o) { const r = super.vurul(h, o); if (r === 'blok' && this.canli) { const Z = this.T.zirh; this.ofke = (this.ofke || []).filter(t => this.t - t < Z.pencere); this.ofke.push(this.t);
       if (this.ofke.length >= Z.sabir && this.kontraHazir()) { this.ofke = []; this.kontra(Dunya); } } return r; }
   kontra(D) { this.yonel(Math.sign(Savas.oyuncuMerkez(D).gx - this.merkez().gx)); this.durumAyarla(this.kalkansiz ? 'tekme_uyari' : 'bash_uyari'); this.dt = Math.max(0, (this.kalkansiz ? this.T.tekme.uyari : this.T.bash.uyari) - 14); D.ses('uyari'); }
@@ -286,14 +287,15 @@ class Kerim extends Dusman {
       let vx = 0; const d = this.durum;
       if (d.endsWith('_uyari')) { this.yonel(Math.sign(dx)); const U = { uclu_uyari: T.uclu.uyari, bash_uyari: T.bash.uyari, tekme_uyari: T.tekme.uyari, hamle_uyari: T.hamle.uyari }[d];
         if (this.dt >= U) { this.durumAyarla(d.replace('_uyari', '')); this.vurdu = false; D.ses(d === 'bash_uyari' ? 'agir' : 'vurus2'); } }
-      else if (d === 'uclu') { const k = this.dt % T.uclu.ara; vx = this.face * T.uclu.adim; if (k === 0) { this.vurdu = false; D.ses('vurus2'); } if (k <= T.uclu.akt) this.saldiriKontrol(D); if (this.dt >= T.uclu.ara * 3) { this.durumAyarla('toparlan'); } }   // her dürtüşte bir adım öne
+      else if (d === 'uclu') { const k = this.dt % T.uclu.ara; vx = this.face * T.uclu.adim; if (k === 0) { this.vurdu = false; D.ses('vurus2'); } if (k <= T.uclu.akt) this.saldiriKontrol(D); if (this.dt >= T.uclu.ara * 3) { this.durumAyarla('toparlan'); this.dt = T.saldiri.top - T.uclu.top; } }   // her dürtüşte bir adım öne
       else if (d === 'bash' || d === 'hamle') {
         const H = d === 'bash' ? T.bash : T.hamle; vx = this.face * H.hiz;
+        this.basamakAtla(-4.4);                                                          // alçak basamağa çarpıp sendelemez, üstünden geçer
         const k = this.kutu(D), p = D.p, ao = D.aktif, B = { x0: ao.x * TS + p.x, x1: ao.x * TS + p.x + p.w, y0: ao.y * TS + p.y, y1: ao.y * TS + p.y + p.h };
         if (!this.vurdu && Savas.kutuKes(k, B)) { this.vurdu = D.oyuncuVur(d === 'bash' ? H.hasar : 1, m.gx, d === 'bash' ? 5 : 3.6, this); if (this.vurdu === true && d === 'bash') { D.p.vy = -2.5; D.p.onGround = false; } }
         if (this.hitWall && this.dt > 3 && this.vurdu !== true) { this.durumAyarla('sendele'); this.dt = 60 - T.bash.sersem; D.ses('tok'); D.sarsinti = Math.max(D.sarsinti, 6); }   // boşa çarptı: sendeler
         else if (this.hitWall && this.dt > 3) this.durumAyarla('toparlan');
-        else if (this.dt > H.sure) this.durumAyarla('toparlan');
+        else if (this.dt > H.sure) { this.durumAyarla('toparlan'); if (H.top && this.vurdu !== true) this.dt = T.saldiri.top - H.top; }   // boşa giden hamle uzun toparlanır
       }
       else if (d === 'tekme') { if (this.dt <= T.tekme.akt) { const f = this.face, K = { x0: f > 0 ? m.gx : m.gx - T.tekme.menzil, x1: f > 0 ? m.gx + T.tekme.menzil : m.gx, y0: m.gy, y1: m.gy + 16 }, p = D.p, ao = D.aktif;
           if (!this.vurdu && Savas.kutuKes(K, { x0: ao.x * TS + p.x, x1: ao.x * TS + p.x + p.w, y0: ao.y * TS + p.y, y1: ao.y * TS + p.y + p.h })) this.vurdu = D.oyuncuVur(1, m.gx, 4.4, this); }

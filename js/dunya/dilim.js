@@ -584,7 +584,9 @@ class NinniBoss extends Dusman {
   uyariToplam() { const A = this.A; return { kol_uyari: A.kol.uyari, dalga_uyari: A.dalga.uyari, besik_uyari: A.besik.uyari, ninni_uyari: A.ninni.uyari, aglayis_uyari: A.aglayis.uyari }[this.durum] || 1; }
   tehlikeR() { return this.durum === 'kol_uyari' ? this.A.kol.menzil + 30 : 0; }
   tehlikeler() { const L = this.dalgalar.map(w => ({ tur: 'dalga', x: w.x, vx: w.vx })); for (const x of this.isaretler) L.push({ tur: 'alan', x0: x - 10, x1: x + 10, kalan: 99 }); for (const b of this.dusenler) if (!b.yerde) L.push({ tur: 'alan', x0: b.x - 10, x1: b.x + 10, kalan: 2 }); return L; }
-  kontra(D) { this.face = Math.sign(Savas.oyuncuMerkez(D).gx - this.merkez().gx) || this.face; this.durumAyarla('kol_uyari'); this.dt = Math.max(0, this.A.kol.uyari - 14); D.ses('uyari'); }
+  kontra(D) { const dx = Savas.oyuncuMerkez(D).gx - this.merkez().gx; this.face = Math.sign(dx) || this.face;
+    if (Math.abs(dx) > this.A.kol.menzil) { this.durumAyarla('dalga_uyari'); this.dt = Math.max(0, this.A.dalga.uyari - 22); D.ses('uyari'); return; }   // kolunun yetişmediği yerden dürtene (mızrak) dalga
+    this.durumAyarla('kol_uyari'); this.dt = Math.max(0, this.A.kol.uyari - 14); D.ses('uyari'); }
   kontraHazir() { return this.canli && this.savasta && this.durum === 'yuz'; }
   acikMi() { return ['toparlan', 'sendele', 'besik', 'aglayis'].includes(this.durum) && !(this.durum === 'aglayis' && this.dt < 70) || this.karsiT > 0; }
   /* karşılandı: kol savuruşu savuşturuldu; kısa süre sendeler (açık) */

@@ -183,7 +183,9 @@ class SisliAyi extends Dusman {
   tehlikeR() { const d = this.durum; return d === 'hucum_uyari' || d === 'hucum' ? 400 : d === 'kukreme_uyari' ? 60 : d.startsWith('sicra') ? 0 : this.T.saldiri.menzil + 28; }
   kacisYonu() { return this.durum === 'hucum_uyari' ? 1 : -1; }           // hücumdan içinden geçerek (kıl payı) kaçılır
   tehlikeler() { return this.isaret ? [{ tur: 'alan', x0: this.isaret - this.T.sicra.r, x1: this.isaret + this.T.sicra.r, kalan: this.durum === 'sicra' ? Math.max(0, this.T.sicra.sure - this.dt) : 99 }] : []; }
-  kontra(D) { this.yonel(Math.sign(Savas.oyuncuMerkez(D).gx - this.merkez().gx)); this.durumAyarla('uyari'); this.dt = Math.max(0, Math.max(18, this.T.saldiri.uyari) - this.T.zirh.kontraUyari); D.ses('uyari'); }
+  kontra(D) { this.yonel(Math.sign(Savas.oyuncuMerkez(D).gx - this.merkez().gx));
+    if (Math.abs(Savas.oyuncuMerkez(D).gx - this.merkez().gx) > this.T.saldiri.menzil + 4) { this.durumAyarla('hucum_uyari'); this.dt = Math.max(0, this.T.hucum.uyari - 20); D.ses('uyari'); return; }   // menzil dışından dürten (mızrak): üstüne hücum
+    this.durumAyarla('uyari'); this.dt = Math.max(0, Math.max(18, this.T.saldiri.uyari) - this.T.zirh.kontraUyari); D.ses('uyari'); }
   update(D) {
     if (this.donuk || !this.canli || ['sersem', 'teslim', 'tuzak', 'havada', 'olu', 'bagislandi', 'devriye', 'supheli', 'tepki'].includes(this.durum)) {
       const once = this.fark; super.update(D); if (once < 2 && this.fark === 2 && !this.tanitti) { this.tanitti = true; D.afis = { ad: this.T.ad, t: 150 }; } return; }

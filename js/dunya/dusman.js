@@ -18,6 +18,7 @@
 
 /* DUSMAN tablosu js/dunya/his_ayar.js'te (tek ayar yeri). */
 
+const SARJLI = new Set(['agir', 'mizrakSarj', 'baltaSarj', 'kazmaSarj', 'cifteSarj', 'balyoz', 'kuburluk', 'testi', 'baltaFirlat', 'cevre']);
 class Dusman {
   constructor(tur, oda, tx, ty, id) {
     const T = this.T = DUSMAN[tur];
@@ -125,6 +126,8 @@ class Dusman {
         }
         // uçurum ve duvar kontrolü
         const onX = Math.floor((this.x + (this.face > 0 ? this.w + 2 : -2)) / TS), ayak = Math.floor((this.y + this.h + 2) / TS);
+        if (T.basamak && gor && this.onGround && hedefVx && R.solid(onX, ayak - 1) && !R.solid(onX, ayak - 3) && !R.solid(onX, ayak - 4)) { this.vy = -4.9; this.onGround = false; this.vx = this.face * 1.6; }   // en çok iki karoluk basamağı atlar
+        if (T.basamak && !this.onGround) { this.vx = this.face * 1.6; hedefVx = this.vx; break; }
         const z0 = R.tile(onX, ayak), z1 = R.tile(onX, ayak + 1);                // uçurum, dikenli çukur ve duvar önünde durur (kendi isteğiyle dikene girmez)
         if (z0 === '^' || z0 === '.' && (z1 === '.' || z1 === '^') || R.tile(onX, ayak - 1) === '^' || R.solid(onX, ayak - 1) && R.solid(onX, ayak - 2)) hedefVx = 0;
         break;
@@ -233,7 +236,8 @@ class Dusman {
       if (o.kalkanCek) { this.kalkan = false; this.durumAyarla('sendele'); this.dt = 20; D.ses('kirildi'); D.patla(m.gx, m.gy, 10, [PAL.tas[0], PAL.kehribar[1]], 2); return 'kirdi'; }
       if (o.kalkanKir) { this.kalkan = false; this.denge = 0; D.ses('kirildi'); D.patla(m.gx, m.gy, 14, [PAL.tas[0], PAL.tas[1], PAL.kehribar[1]], 2.4); }    // kalkan parçalanır
       else {
-        this.gard -= o.gardKir || 1; this.itme = o.yon * 1.2;
+        const dik = this.T.gardDirenc && (o.gardKir || 1) < this.T.gardDirenc;           // Kerim: hafif ve orta vuruş kalkanını açmaz, geriletmez (şarjlı vuruş, barut, karşı vuruş açar)
+        if (!dik) this.gard -= o.gardKir || 1; this.itme = o.yon * (dik ? 0 : 1.2);
         if (this.gard <= 0) {                     // gard açıldı: sendeler, o sırada kalkan tutmaz
           this.gard = this.T.gard || 0; this.durumAyarla('sendele'); this.dt = 60 - (this.T.gardAcik || 60);
           D.ses('denge'); D.patla(m.gx, m.gy, 10, [PAL.kemik[0], PAL.kehribar[4]], 2); return 'kirdi';
@@ -243,8 +247,12 @@ class Dusman {
     }
     if (this.karsiT > 0) h *= this.T.karsila ? this.T.karsila.carpan : HIS_AYAR.karsila.hasarCarpan;   // karşılanmış düşman açıkta (boss'ta daha az)
     const Z = this.T.zirh;                                                  // boss/mini boss (sağlamlaştırma 2b): açık değilken vuruş az işler, sabrı taşarsa karşı saldırır
-    if (Z && !this.acikMi()) { h *= Z.carpan; o = { ...o, denge: (o.denge || 0) * Z.denge, itme: (o.itme || 1) * 0.3 }; this.zirhVurus(D, o); }
+    const acikken = Z ? this.acikMi() : false;
+    if (Z && !acikken) {                                                     // kapalı zırh: hasar az; denge yalnız şarjlı vuruşla kırılır (ezbere vuran boss'u sendeletemez)
+      const ham = h; h = Math.min(h * Z.carpan, Z.enCok || 0.3); o = { ...o, denge: SARJLI.has(o.tur) ? (o.denge || 0) * 0.6 : Math.min((o.denge || 0) * Z.denge, Math.max(0, this.denge - 1)), itme: (o.itme || 1) * 0.3 }; this.zirhVurus(D, o, ham); }
     else if (Z && Z.acikCarpan) { o = { ...o, denge: (o.denge || 0) * Z.acikCarpan }; }
+    if (Z && o.yukaridan) this.tepedenAt(D);                                 // tepesinde sekiyor: ikinci sekişte silker
+    if (Z && acikken && this.fark === 2) { const s = this.acikSinirVurus(D, h); if (s) { h = s.h; o = { ...o, denge: s.bitti ? 0 : o.denge }; } }
     this.can -= h; this.denge -= o.denge; this.parla = 6; this.sarsT = 10; this.sarsYon = o.yon;            // ilk vuruştan itibaren görünür sarsılma (2a)
     this.itme = o.yon * Math.max(this.T.boss || this.T.mini ? 0.5 : 0.9, (o.itme || 1) * (this.tur === 'pusucu' ? 1.5 : 1));
     const havadaydi = this.durum === 'havada';
@@ -345,10 +353,38 @@ class Dusman {
      Zırh (T.zirh): açık değilken vuruş 'carpan' kadar işler; 'pencere' kare içinde 'sabir' vuruş yerse hemen karşı saldırır (kısa uyarılı).
      Böylece ezbere X'e basan oyuncu boss'u eritemez; uyarıyı okuyup açığı bekleyen oyuncu vurur. */
   acikMi() { return ACIK_DURUM.has(this.durum) || this.durum === 'toparlan' || this.karsiT > 0 || this.fark < 2 || !!(this.T.acik && this.T.acik.includes(this.durum)); }
-  zirhVurus(D, o) {
+  zirhVurus(D, o, ham = 1) {
     const Z = this.T.zirh, m = this.merkez(); D.patla(m.gx - (o.yon || 0) * 6, m.gy - 4, 5, [PAL.kehribar[4], PAL.kemik[0]], 1.2);
-    this.ofke = (this.ofke || []).filter(t => this.t - t < Z.pencere); this.ofke.push(this.t);
+    this.ofke = (this.ofke || []).filter(t => this.t - t < Z.pencere); this.ofke.push(this.t); if (ham >= 2.5) this.ofke.push(this.t);   // ağır silah zırhta iki kat öfkelendirir: iki vuruşta karşılık
     if (this.ofke.length >= Z.sabir && this.kontraHazir()) { this.ofke = []; this.kontra(D); }
+  }
+  /* ağır silaha cevap (S-26): tek açıkta alınabilecek can sınırlı (T.zirh.acikSinir × can). Sınıra gelince boss silkinir: sendelemeyi keser,
+     kısa bir süre kapanır (T.zirh.silkin) ve oyuncu hâlâ dibindeyse karşı saldırır. Hafif silah sınıra nadiren gelir; balta iki-üç vuruşta gelir. */
+  acikSinirVurus(D, h) {
+    const Z = this.T.zirh; if (!Z.acikSinir) return null;
+    if (this.acikDurum !== this.acikNo) { this.acikDurum = this.acikNo; this.acikAlinan = 0; }
+    const kalan = Math.max(0, Z.acikSinir * this.T.can - (this.acikAlinan || 0)); this.acikAlinan = (this.acikAlinan || 0) + h;
+    if (h < kalan) return null;
+    this.silkinT = 1; return { h: Math.max(kalan, 0.1), bitti: true };
+  }
+  /* boss'un tepesinde sekerek (pike) vurmak sonsuz güvenli yer olmasın: 90 kare içinde ikinci sekişte üstündekini yana silker ve karşı saldırır */
+  tepedenAt(D) {
+    this.tepe = (this.tepe || []).filter(t => this.t - t < 90); this.tepe.push(this.t); if (this.tepe.length < 2 || ['sersem', 'teslim'].includes(this.durum)) return;
+    this.tepe = []; this.tepeAt = 2;
+  }
+  silkin(D) {
+    if (this.tepeAt > 0 && --this.tepeAt === 0 && this.canli) {
+      const p = D.p, m = this.merkez(), R = this.R, sag = m.gx < (R.x + R.w / 2) * TS ? 1 : -1; p.vx = sag * 5; p.vy = -2.6; p.onGround = false; p.canDouble = false; p.savrulT = 26; D.ses('denge'); D.sarsinti = Math.max(D.sarsinti, 5);
+      D.patla(m.gx, m.gy - this.h / 2, 10, [PAL.kemik[0], PAL.tas[1]], 2); }
+    this.silkinAcik(D);
+  }
+  silkinAcik(D) {                                                                // her kare (Dunya.adim > varlık güncellemesinden önce)
+    if (!this.T.zirh || !this.canli) return; const acik = this.acikMi();
+    if (acik && !this.acikOnce) this.acikNo = (this.acikNo || 0) + 1; this.acikOnce = acik;
+    if (this.silkinT > 0 && --this.silkinT === 0 && acik && !['sersem', 'teslim', 'olu', 'yikildi', 'karar', 'gecis', 'bekle'].includes(this.durum)) {
+      const m = this.merkez(), o = Savas.oyuncuMerkez(D); this.denge = this.T.denge; this.karsiT = 0; this.ofke = [];
+      D.ses('denge'); D.sarsinti = Math.max(D.sarsinti, 5); Savas.efekt.push({ tur: 'halka', gx: m.gx, gy: m.gy, r: 34, t: 12, t0: 12 });
+      if (Math.hypot(o.gx - m.gx, o.gy + 15 - m.gy) < 90) this.kontra(D); else this.durumAyarla(this.durumSerbest || 'kovala'); }
   }
   sonaKadar() { return !!(this.T.bitirEsik && (this.T.bagislanir || this.T.teslim) && this.durum !== 'teslim' && this.durum !== 'sersem'); }     // mini boss: Bitir/Bağışla/teslim görmeden ölmez
   kontraHazir() { return this.canli && ['kovala', 'yuz', 'devriye', 'supheli', 'tepki', 'bekle'].includes(this.durum); }

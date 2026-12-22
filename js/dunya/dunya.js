@@ -424,7 +424,7 @@ const Dunya = {
   },
   varlikGuncelle() {
     const K = this.komsular(this.aktif); let n = 0;
-    for (const v of this.varliklar) if (K.has(v.oda) && !v.sil) { v.update(this); n++; }
+    for (const v of this.varliklar) if (K.has(v.oda) && !v.sil) { if (v.silkin) v.silkin(this); v.update(this); n++; }
     this.varliklar = this.varliklar.filter(v => !v.sil);
     this.sonGuncellenen = n;
   },

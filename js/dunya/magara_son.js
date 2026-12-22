@@ -8,7 +8,7 @@
 DUSMAN.duman = { ad: 'Çavuş Duman', aile: 'muhafiz', kutle: 3, yuzey: 'zirh', w: 14, h: 32, can: 30, denge: 14, hiz: 0.6, kovala: 1.0, gorus: 400, her: true, alarmR: 0, boss: true, figur: 'duman',
   saldiri: { menzil: 44, uyari: 24, akt: 8, top: 22, kutu: [0, 46, -6, 30], hasar: 1, itme: 3.6 },
   // sağlamlaştırma 2c: üç evrede üç ayrı dövüş, dokuz saldırı. Zırh: açık değilken vuruş %15 işler; üç vuruş üst üste yerse karşı kesik.
-  zirh: { carpan: 0.15, denge: 0.2, sabir: 3, pencere: 50, kontraUyari: 14 }, karsila: { acik: 20, carpan: 1 },
+  zirh: { carpan: 0.15, denge: 0.2, sabir: 3, pencere: 80, kontraUyari: 14, enCok: 0.25, acikSinir: 0.12 }, karsila: { acik: 20, carpan: 1 },
   evre: { askerSay: 2, takviye: 2, takviyeAra: 420, dumanEsik: 0.7, hatirlaEsik: 0.35, yikilEsik: 0.15, sesR: 26, gorunme: 50, gecis: 120, ara: 70 },
   ikili: { uyari2: 16 }, emir: { uyari: 30, bekle: 50 }, mangal: { uyari: 30, hiz: 2.4, boy: 10 }, atilim: { uyari: 32, hiz: 4.4, sure: 34, top: 34 },
   yanki: { uyari: 44 }, kivilcim: { uyari: 30, hiz: 2.6, boy: 8 }, sonEmir: { uyari: 22, ara: 16, agirUyari: 30, agirHasar: 2, r: 60, top: 44 }, yemin: { uyari: 46, r: 14 } };

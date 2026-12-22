@@ -73,7 +73,7 @@ const SUITES = {
   saglam: { ad: 'Sağlamlaştırma turu: kesik izi, seri sayacı, harita, index, zaman çizelgesi, dövüş, mağara, ihanet', file: 'saglam', run: `saglamTests()`, check: allTrue },
   boss: { ad: 'Boss ve mini boss botları (ezberci / dikkatli; süre ve can ölçütleri)', file: 'bossbot', run: `(() => { const R = bossBotTests(); return { R, T: window.__bossTablo }; })()`,
     check: r => { if (!r || !r.R) return { ok: false, note: JSON.stringify(r).slice(0, 300) }; const a = allTrue(r.R);
-      const ozet = Object.entries(r.T || {}).map(([k, v]) => `${k}: ezberci ${v.ezberci.kazandi ? 'YENDİ' : 'yenildi'} ${v.ezberci.sure}sn · dikkatli ${v.dikkatli.kazandi ? 'yendi' : 'YENİLDİ'} ${v.dikkatli.sure}sn −${v.dikkatli.canKaybi} can`).join(' | ');
+const ozet = Object.entries(r.T || {}).map(([k, v]) => k + ': ' + Object.entries(v).map(([w, x]) => `${w} ezberci ${x.ezK}/${x.n}${x.ezDon ? ' (' + x.ezDon + ' bitmedi)' : ''} dikkatli ${x.diK}/${x.n} ~${x.sure}sn −${x.can}`).join(', ')).join(' | ');
       return { ok: a.ok, note: a.note + ' · ' + ozet }; } },
   silah: { ad: 'Silah × düşman tablosu (bilgi; yavaş)', file: 'bossbot', info: true, run: `JSON.stringify(silahTablosu())`, check: r => ({ ok: true, note: String(r).slice(0, 4000) }) },
   kirsim: { ad: 'Kırılma dengesi simülasyonu (Mete, 3. perde; rastgele ~1/3, ihmal ≥%70, emek ≤%10)', file: 'kirilma_sim', run: `kirilmaSim(20000)`,
@@ -344,7 +344,7 @@ function statikTarama() {
 const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'derin', 'saglam', 'boss', 'kirsim', 'klavye', 'oynanis1', 'oynanis2', 'oynanis3', 'fps', 'shots1', 'shots2'];       // shots1: başlık ve odaların ilk yarısı; shots2: öbür yarısı ve sahneler (shots: ikisi)
 /* argümansız koşu: birbirinden bağımsız takımlar ayrı süreç, ayrı tarayıcı, ayrı port ve çıktı klasöründe aynı anda koşar; sonuç tek raporda birleşir.
    Bütün takımlar aynen koşar. Tek süreçte sırayla koşmak için: node test/run.mjs sirali */
-const GRUPLAR = [['oynanis1'], ['oynanis2'], ['oynanis3', 'klavye'], ['fps'], ['dunya'], ['shots1'], ['shots2']]; GRUPLAR.push(DEFAULT.filter(k => !GRUPLAR.flat().includes(k)));
+const GRUPLAR = [['oynanis1'], ['oynanis2'], ['oynanis3', 'klavye'], ['fps'], ['dunya'], ['boss', 'saglam', 'derin'], ['shots1'], ['shots2']]; GRUPLAR.push(DEFAULT.filter(k => !GRUPLAR.flat().includes(k)));
 if (process.argv.length <= 2) {
   const t0 = Date.now(); mkdirSync(OUT, { recursive: true });
   const L = await Promise.all(GRUPLAR.map((g, i) => new Promise(coz => {
