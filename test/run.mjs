@@ -341,14 +341,14 @@ function statikTarama() {
   R.kodda_yasak_sozcuk_yok = dosyalar.every(f => !yasak.test(kod(f)));
   return R;
 }
-const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'derin', 'saglam', 'boss', 'kirsim', 'klavye', 'oynanis1', 'oynanis2', 'oynanis3', 'fps', 'shots'];
+const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'derin', 'saglam', 'boss', 'kirsim', 'klavye', 'oynanis1', 'oynanis2', 'oynanis3', 'fps', 'shots1', 'shots2'];       // shots1: başlık ve odaların ilk yarısı; shots2: öbür yarısı ve sahneler (shots: ikisi)
 /* argümansız koşu: birbirinden bağımsız takımlar ayrı süreç, ayrı tarayıcı, ayrı port ve çıktı klasöründe aynı anda koşar; sonuç tek raporda birleşir.
    Bütün takımlar aynen koşar. Tek süreçte sırayla koşmak için: node test/run.mjs sirali */
-const GRUPLAR = [['oynanis1'], ['oynanis2'], ['oynanis3'], ['fps'], ['dunya', 'klavye'], ['shots'], DEFAULT.filter(k => !['oynanis1', 'oynanis2', 'oynanis3', 'fps', 'dunya', 'klavye', 'shots'].includes(k))];
+const GRUPLAR = [['oynanis1'], ['oynanis2'], ['oynanis3', 'klavye'], ['fps'], ['dunya'], ['shots1'], ['shots2']]; GRUPLAR.push(DEFAULT.filter(k => !GRUPLAR.flat().includes(k)));
 if (process.argv.length <= 2) {
   const t0 = Date.now(); mkdirSync(OUT, { recursive: true });
   const L = await Promise.all(GRUPLAR.map((g, i) => new Promise(coz => {
-    const out = g.includes('shots') ? OUT : `${OUT}/grup_${g[0]}`, c = spawn(process.execPath, [fileURLToPath(import.meta.url), ...g], { env: { ...process.env, YT_OUT: out, YT_PORT: String(PORT + 500 + i) } });
+    const out = g[0].startsWith('shots') ? OUT : `${OUT}/grup_${g[0]}`, c = spawn(process.execPath, [fileURLToPath(import.meta.url), ...g], { env: { ...process.env, YT_OUT: out, YT_PORT: String(PORT + 500 + i) } });
     let s = ''; c.stdout.on('data', d => s += d); c.stderr.on('data', d => s += d); c.on('close', kod => coz({ g, kod, s, out })); })));
   const eksik = DEFAULT.filter(k => !GRUPLAR.some(g => g.includes(k))), gecti = !eksik.length && L.every(x => x.kod === 0);
   const govde = L.map(x => x.s.trim()).join('\n') + (eksik.length ? `\n✗ koşulmayan takım: ${eksik}` : ''), sure = ((Date.now() - t0) / 1000).toFixed(1);
@@ -422,7 +422,7 @@ let fail = 0;
 const satir = [];
 if (process.env.YT_ILERLEME) { const ps = satir.push.bind(satir); satir.push = (...a) => { for (const x of a) process.stderr.write('[ilerleme] ' + x.slice(0, 160) + '\n'); return ps(...a); }; }   // ayıklama: takım bitince hemen yaz
 for (const k of which) {
-  if (k === 'shots') continue;
+  if (k.startsWith('shots')) continue;
   const S = SUITES[k];
   if (!S) { satir.push(`?  ${k}: bilinmeyen takım`); fail++; continue; }
   if (S.file && !files.includes(S.file)) { satir.push(`-  ${k}: test/${S.file}.js yok, atlandı`); continue; }
@@ -448,17 +448,20 @@ for (const k of which) {
   satir.push(`${S.info ? 'i ' : c.ok ? '✓ ' : '✗ '} ${k.padEnd(6)} ${S.ad} (${rapor.sureler[k]} ms): ${c.note}`);
 }
 
-if (which.includes('shots')) {
+const SH1 = which.includes('shots') || which.includes('shots1'), SH2 = which.includes('shots') || which.includes('shots2');
+if (SH1 || SH2) {
   const sh = async (name, expr, wait = 700) => { const r = await ev(expr); if (r && r.HATA) { rapor.hatalar.push(`${name}: ${r.HATA.split('\n')[0]}`); return; } await sleep(wait); const f = await canvasShot(name); if (f) rapor.goruntuler.push(f); };
+  if (SH1) {
   await sh('01_baslik', `(Game.instant = false, Game.trans = null, Game.toTitle(), 1)`);
   await sh('01b_baslik_eski_kayit_notu', `(Game.save.eskiKayit = { arsiv: 'test', goruldu: false }, 1)`, 300);
   await ev(`(delete Game.save.eskiKayit, 1)`);
   await sh('02_kisim_1-1', `(Game.instant = true, Game.trans = null, Game.save.lives = 3, Game.levelId = '1-1', Game.sel = 0, Game.startLevel(), Game.instant = false, 1)`, 1200);
   await sh('03_kisim_2-2', `(Game.instant = true, Game.trans = null, Game.levelId = '2-2', Game.startLevel(), Game.instant = false, 1)`, 1200);
+  }
   const odalar = await ev(`typeof Dunya === 'object' ? Dunya.testOdalari() : []`);
-  if (Array.isArray(odalar)) for (const [i, oda] of odalar.entries()) await sh(`1${i}_oda_${oda}`, `(Game.instant = true, Game.trans = null, Dunya.testBaslat(${JSON.stringify(oda)}), 1)`, 900);
-  if (Array.isArray(odalar) && odalar.length) await sh('20_harita', `(Dunya.testHarita ? Dunya.testHarita() : 0, 1)`, 500);
-  if (Array.isArray(odalar) && odalar.length) {
+  if (Array.isArray(odalar)) for (const [i, oda] of odalar.entries()) if (i < odalar.length / 2 ? SH1 : SH2) await sh(`1${i}_oda_${oda}`, `(Game.instant = true, Game.trans = null, Dunya.testBaslat(${JSON.stringify(oda)}), 1)`, 900);
+  if (SH2 && Array.isArray(odalar) && odalar.length) await sh('20_harita', `(Dunya.testHarita ? Dunya.testHarita() : 0, 1)`, 500);
+  if (SH2 && Array.isArray(odalar) && odalar.length) {
     await ev(`(Dunya.harita = false, 1)`);
     await sh('21_fener_sisli_gecit', `(Dunya.testBaslat('sisli_gecit', { fener: true }), Object.assign(Dunya.p, { x: 8 * TS, y: 14 * TS - 30 }), Dunya.p.face = 1, Dunya.kameraAni(), Input.down.set('skill', 1), 1)`, 900);
     await ev(`(Input.clear(), 1)`);
@@ -523,14 +526,15 @@ if (which.includes('shots')) {
 
 rapor.hatalar.push(...errors); rapor.loglar = logs.slice(0, 50);
 rapor.sure_ms = Date.now() - t0; rapor.gecti = fail === 0 && errors.length === 0;
-writeFileSync(`${OUT}/rapor.json`, JSON.stringify(rapor, null, 1));
+const EK = SH1 !== SH2 ? '_' + which[0] : '';
+writeFileSync(`${OUT}/rapor${EK}.json`, JSON.stringify(rapor, null, 1));
 const md = [`# Test raporu`, ``, `Tarih: ${rapor.tarih} · süre ${(rapor.sure_ms / 1000).toFixed(1)} sn · sonuç: **${rapor.gecti ? 'GEÇTİ' : 'KALDI'}**`, ``,
   `Açılış: ${JSON.stringify(rapor.boot)}`, ``, ...satir.map(s => '- ' + s), ``,
   `Konsol hataları: ${errors.length ? '\n' + errors.map(e => '  - ' + e.split('\n')[0]).join('\n') : 'yok'}`, ``,
   `Ekran görüntüleri: ${rapor.goruntuler.join(', ') || 'yok'}`, ``].join('\n');
-writeFileSync(`${OUT}/rapor.md`, md);
+writeFileSync(`${OUT}/rapor${EK}.md`, md);
 console.log(satir.join('\n'));
 console.log(`Konsol hatası: ${errors.length}${errors.length ? '\n  ' + errors.slice(0, 5).map(e => e.split('\n')[0]).join('\n  ') : ''}`);
 if (rapor.hatalar.length > errors.length) console.log('Koşucu notları:\n  ' + rapor.hatalar.slice(0, rapor.hatalar.length - errors.length).join('\n  '));
-console.log(`Görüntüler: ${rapor.goruntuler.length} · Rapor: ${OUT}/rapor.md · Sonuç: ${rapor.gecti ? 'GEÇTİ' : 'KALDI'}`);
+console.log(`Görüntüler: ${rapor.goruntuler.length} · Rapor: ${OUT}/rapor${EK}.md · Sonuç: ${rapor.gecti ? 'GEÇTİ' : 'KALDI'}`);
 finish(rapor.gecti ? 0 : 1);
