@@ -472,9 +472,10 @@ cv.addEventListener('pointerdown', e => {
   const STEP = 1000 / 60;
   const loop = now => {
     acc += Math.min(100, now - last); last = now;
-    while (acc >= STEP) { Game.update(); acc -= STEP; }
-    Game.draw();
-    requestAnimationFrame(loop);
+    requestAnimationFrame(loop);                     // önce sıraya gir: bir karedeki hata oyunu sonsuza dek dondurmasın
+    try { while (acc >= STEP) { acc -= STEP; Game.update(); } Game.draw(); }
+    catch (e) { const ad = String(e && e.message || e); acc = 0; Input.endFrame(); if (Game.sonHata !== ad) { Game.sonHata = ad; console.error(e && e.stack || ad); } Game.hataT = 600; }
+    if (Game.hataT > 0) { Game.hataT--; ctx.fillStyle = 'rgba(7,8,12,0.9)'; ctx.fillRect(0, 344, 640, 16); text(ctx, ('Beklenmeyen hata (oyun sürüyor): ' + Game.sonHata).slice(0, 110), 8, 356, 10, '#d86a5a', 'left'); }
   };
   const go = () => { Game.start(); requestAnimationFrame(t => { last = t; loop(t); }); };
   const fonts = document.fonts ? Promise.race([document.fonts.load(`600 16px ${FONT}`, 'ŞşĞğİıÇçÖöÜü'), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve();

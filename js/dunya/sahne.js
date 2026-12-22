@@ -160,7 +160,7 @@ const Secenek = {
   sec(i) {
     const A = this.aktif; if (!A) return false;
     const x = A.L[Math.max(0, Math.min(A.L.length - 1, i))];
-    if (x.kilitli) { Sound.sfx('select'); return false; }                  // kilitli seçenek görünür ama seçilmez (ör. yolu yazılmamış lider)
+    if (x.kilitli) { Sound.sfx('select'); A.uyariT = 180; return false; }                  // kilitli seçenek görünür ama seçilmez (ör. yolu yazılmamış lider)
     return this.uygula(A, x);
   },
   /* süre doldu: 'sus' uygulanır (susmak da bir cevap) */
@@ -182,6 +182,9 @@ const Secenek = {
     if (A.sure && A.sus && --A.kalan <= 0) { Sound.sfx('select'); this.susSec(); return; }
     if (Input.tap('up')) { A.sec = (A.sec + A.L.length - 1) % A.L.length; Sound.sfx('select'); }
     if (Input.tap('down') && !Input.codes.has('KeyS')) { A.sec = (A.sec + 1) % A.L.length; Sound.sfx('select'); }
+    if (A.uyariT > 0) A.uyariT--;
+    // fare ve dokunma: satıra basınca o seçenek seçilir (kutular çizimde yazılır)
+    if (Input.click && A.t > 10 && A.kutu) { const i = A.kutu.findIndex(k => inBox(Input.click, k[0], k[1], k[2], k[3])); if (i >= 0) { A.sec = i; Sound.sfx('ok'); this.sec(i); return; } }
     if (A.t > 10 && Input.tap('ok', 'jump')) { Sound.sfx('ok'); this.sec(A.sec); }
   },
   draw(c) {
@@ -192,13 +195,15 @@ const Secenek = {
     c.fillStyle = PAL.kehribar[1]; c.fillRect(40, y0, 560, 1); c.fillRect(40, y0 + h - 1, 560, 1);
     let y = y0 + 24;
     if (A.soru) { const K = ORMAN.konusmaci[A.soru[0]] || ['', PAL.kemik[0]]; text(c, (K[0] ? K[0] + ': ' : '') + A.soru[1], 58, y, 14, K[0] ? K[1] : PAL.kemik[0], 'left', 700); y += 26; }
+    A.kutu = A.L.map((_, i) => [52, y - 17 + i * 26, 536, 25]);
     A.L.forEach((x, i) => {
       const on = i === A.sec;
       if (on) { c.fillStyle = 'rgba(138,74,28,0.45)'; c.fillRect(52, y - 17, 536, 23); c.fillStyle = PAL.kehribar[2]; c.fillRect(52, y - 17, 2, 23); }
       text(c, x.metin + (x.kilitli ? '  · kilitli' : ''), 64, y, 14, x.kilitli ? PAL.tas[1] : on ? PAL.kehribar[4] : PAL.kemik[0], 'left', on ? 700 : 400);
       y += 26;
     });
-    text(c, '↑ ↓ seç · Enter', 588, y0 + h - 8, 10, PAL.sis[3], 'right');
+    if (A.uyariT > 0) text(c, 'Bu yol henüz yazılmadı. Kilitli olmayan bir satırı seç.', 64, y0 + h - 8, 11, PAL.tehlike[2], 'left');
+    text(c, '↑ ↓ seç · Enter ya da dokun', 588, y0 + h - 8, 10, PAL.sis[3], 'right');
     if (A.sure && A.sus) { const k = Math.max(0, A.kalan / A.sure); c.fillStyle = PAL.gece[2]; c.fillRect(52, y0 + h - 6, 400, 2); c.fillStyle = k < 0.25 ? PAL.tehlike[2] : PAL.kehribar[2]; c.fillRect(52, y0 + h - 6, Math.round(400 * k), 2);
       text(c, 'süre dolarsa susarsın', 52, y0 + h - 10, 9, PAL.sis[3], 'left'); }
   },

@@ -450,6 +450,15 @@ async function yuvaTesti() {
     await sleep(300); await fare(320, 268); await sleep(100); R.fare_siler = (await ham(2)) === null && ayni(uc, await hepsi(), [K(2)]);
     await dokunus(300, 294); R.dokunma_geri_alir = ayni(uc, await hepsi()); await dokunus(300, 70); R.dokunma_menu = (await S()).menu === 0; await dokunus(320, 259); R.dokunma_vazgec = (await S()).menu === null && ayni(uc, await hepsi());
     await cmd('Input.dispatchMouseEvent', { type: 'mouseWheel', ...P(300, 150), deltaX: 0, deltaY: 100 }); await sleep(120); R.tekerlek = await ev(`YuvaEkrani.sec === 1`);
+    // yalnız fareyle: yeni yolculuk, önsözün konuşmaları ve ilk seçim (kilitli isim açıklama verir, Göko seçilir); sonra oyuncu serbest
+    await fare(300, 240); await sleep(400); const secKutu = i => ev(`(() => { const k = Secenek.aktif && Secenek.aktif.kutu; return k ? [k[${i}][0] + 60, k[${i}][1] + 12] : null; })()`);
+    for (let i = 0; i < 80 && !(await ev(`!!Secenek.aktif`)); i++) { await fare(320, 300); await sleep(70); } await sleep(300);
+    await fare(...((await secKutu(1)) || [0, 0])); await sleep(90); R.kilitli_secenek_aciklar = await ev(`!!Secenek.aktif && Secenek.aktif.uyariT > 0`); await goruntu('12_lider_secimi');
+    await fare(...((await secKutu(0)) || [0, 0])); await sleep(120); R.fareyle_secim = await ev(`Anlati.kosul('secim:lider=goko') && !Secenek.aktif`);
+    for (let i = 0; i < 40 && await ev(`!!(Dunya.yazi || Sahne.aktif)`); i++) { await fare(320, 300); await sleep(70); } const px = await ev(`Dunya.p.x`); await bas('ArrowRight'); await sleep(400); await birak('ArrowRight'); R.fareyle_onsoz_biter = await ev(`Dunya.p.x > ${px} + 10`);
+    // bir karede hata çıkarsa oyun donmaz, ekranda yazar
+    { const e0 = errors.length; await ev(`(() => { const a = Dunya.adim; Dunya.adim = function () { Dunya.adim = a; throw new Error('deneme hatası'); }; return 1; })()`); await sleep(200); const t1 = await ev(`Dunya.t`); await sleep(200); R.hata_dondurmaz = await ev(`Dunya.t > ${t1} && Game.sonHata === 'deneme hatası' && Game.hataT > 0`) && errors.length === e0 + 1; errors.length = e0; }
+    await ev(`(Kayit.kilit = null, YuvaEkrani.yenile(), 1)`);
     // yazılar tuvalden taşmaz: en uzun yer adlarıyla her satır ve kutu
     R.yazi_tasmaz = await ev(`(() => { const L = [], as = window.text; window.text = (c, s, x, y, size, col, al = 'left', w = 600) => { c.font = w + ' ' + size + 'px ' + FONT; const g = c.measureText(s).width, a = al === 'center' ? x - g / 2 : al === 'right' ? x - g : x; if (a < 4 || a + g > 636 || y > 356) L.push(s); };
       const oz = YuvaEkrani.ozet; try { for (const id in Dunya.odalar) { const o = { bos: false, dunya: true, oda: id, perde: 3, zaman: '2026-12-22 18:40', sure: 359940, sureEksik: true, fate: null }; YuvaEkrani.ozet = Array(8).fill(o); YuvaEkrani.silinen = { yuva: 8, ozet: o }; YuvaEkrani.draw(ctx); YuvaEkrani.onay = OnayKutusu.yap(YuvaEkrani.soru(8, 'baştan başlasın mı?', 'Baştan başla', () => 1, o)); YuvaEkrani.draw(ctx); YuvaEkrani.onay = null; } } finally { window.text = as; YuvaEkrani.yenile(); } window.__tasan = L; return L.length === 0; })()`);
