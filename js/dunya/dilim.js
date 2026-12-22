@@ -316,7 +316,7 @@ const Dilim = {
       return true;
     }
     if (tip === 'ev') {                              // köy evi: dolu çatı, saçak, baca, kapı; pencereler köyün sayacıyla yanar
-      const w = a * TS, n = b, h = 58, st = this.d.state.koy, yanik = this.g('toren') ? Math.max(0, st.pencere + (st.yagVerildi || 0) - ((e && e[5]) || 0)) : 99;
+      const w = a * TS, n = b, h = 58, st = this.d.state.koy, acP = typeof Aclik === 'object' ? Aclik.pencere() : null, yanik = acP != null ? Math.max(0, acP - ((e && e[5]) || 0)) : this.g('toren') ? Math.max(0, st.pencere + (st.yagVerildi || 0) - ((e && e[5]) || 0)) : 99;
       this.evCiz(g, x, y, w, h, n, yanik, t, 1);
       return true;
     }
@@ -328,10 +328,11 @@ const Dilim = {
       g.fillStyle = PAL.kabuk[1]; g.fillRect(x + w - 6, y - 9, 6, 1);        // kırık kuşak ucu
       return true;
     }
-    if (tip === 'evArka') {                          // meydanın arkasındaki evler: koyu silüet, birkaç pencere
+    if (tip === 'evArka') {                          // meydanın arkasındaki evler: koyu silüet, birkaç pencere (3. perdeden sonra köyün hâli: js/dunya/aclik.js)
+      const acH = typeof Aclik === 'object' && Aclik.pencere() != null ? Aclik.hal : null;
       const kar = this.g('toren');
       for (let i = 0; i < a; i++) { const ex = x + i * 74 + (i * 37 % 19), ew = 50 + (i * 13 % 18), eh = 38 + (i * 7 % 14);
-        this.evCiz(g, ex, y - 10, ew, eh, 2, kar ? (i % 3 === 0 ? 1 : 0) : 2, t + i * 17, 0);
+        this.evCiz(g, ex, y - 10, ew, eh, 2, acH ? { tok: 2, tarikat: 2, kit: i % 3 === 0 ? 1 : 0, ac: 0 }[acH] : kar ? (i % 3 === 0 ? 1 : 0) : 2, t + i * 17, 0);
         g.fillStyle = PAL.gece[1]; g.fillRect(ex - 1, y - 10, ew + 2, 10);                     // taş temel: ev zemine oturur
         g.fillStyle = PAL.tas[0]; for (let k = 0; k < ew; k += 6) g.fillRect(ex + k + (k % 12 ? 0 : 2), y - 7 + (k % 12 ? 0 : 3), 4, 2); }
       g.fillStyle = PAL.gece[1]; for (let k = 0; k < a * 74; k += 5) g.fillRect(x + k, y - 6 - (k % 3), 2, 6 + (k % 3));   // evlerin önünde alçak çit

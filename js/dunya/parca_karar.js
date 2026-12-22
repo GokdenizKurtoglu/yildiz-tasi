@@ -17,7 +17,7 @@ const ParcaKarar = {
     if (Game.save.shards[p] !== 'oyuncu' || Anlati.oldu('parca_karar_' + p)) { if (bitince) bitince(D); return; }
     Anlati.olay('parca_karar_' + p);
     const duman = Anlati.kosul('secim:duman_karar=oldur') ? 'oldur' : Anlati.kosul('secim:duman_karar=meclis') ? 'meclis' : 'bagisla';
-    const L = [['not', `Meydanda herkes ${PARCA_AD[p]}na bakıyor. Avucunda soğuk, ağır; ışığı içine çekiyor.`],
+    const Z = this.ozel && this.ozel[p], L = Z ? Z.giris() : [['not', `Meydanda herkes ${PARCA_AD[p]}na bakıyor. Avucunda soğuk, ağır; ışığı içine çekiyor.`],
       ['melisa', 'Meclis\'in kasasında dursun. Köyün malı olsun; kimse tek başına tutmasın.'],
       ['mumbaci', 'Tapınağa ver. Nur Ana onunla sesleri susturur, ambarları doldurur. Kış geliyor.'],
       ['not', 'Çizmeli bir Saray kâtibi kalabalığın kenarında, mührünü gösteriyor.'],
@@ -25,8 +25,8 @@ const ParcaKarar = {
       ['not', 'Kuyunun dibinden bırakılmış bir not: "Kırın onu. Kimse tutmasın. G."']];
     const fikir = { eftu: ['eftu', 'Saray bir kapı açar, Göko. Ece için. Bunu düşün; sonra yap ne yapacaksan.'], mete: ['mete', 'Köy aç. Kim doyuracaksa ona. Ama Tarikat\'ın ekmeği bedava değil.'],
       esref: ['esref', 'Yakma. Önce anlamam lazım; bende kalsın demiyorum, sende kalsın.'] };
-    for (const k of ['eftu', 'mete', 'esref']) if (Dunya.arkadasVar(k)) L.push(fikir[k]);
-    const S = (metin, yol) => ({ metin, secim: ['parca_' + p + '_karar', yol, this.ozet(p, yol)], fn: () => this.uygula(D, p, yol) });
+    for (const k of ['eftu', 'mete', 'esref']) if (Dunya.arkadasVar(k)) L.push(Z ? Z.fikir[k]() : fikir[k]);
+    const S = (metin, yol) => ({ metin: Z && Z.ad[yol] || metin, kosul: Z ? Z.secenek(yol) : undefined, secim: ['parca_' + p + '_karar', yol, this.ozet(p, yol)], fn: () => this.uygula(D, p, yol) });
     Sahne.baslat([{ soyle: L }, { sor: { soru: ['goko', `${PARCA_AD[p][0].toUpperCase() + PARCA_AD[p].slice(1)}. Kimde kalacak?`], secenekler: [
       S('Bende kalsın.', 'tut'), S('Meclis\'e. Köyün kasasına.', 'meclis'), S('Tarikat\'a. Köy doysun.', 'tarikat'), S('Saray\'a. Köy yanmasın.', 'saray'),
       S('Bekçilere götüreceğim.', 'bekciler'), S('Fenerde yakacağım.', 'yok'),
@@ -41,9 +41,10 @@ const ParcaKarar = {
       D.soyle([['not', 'Parçayı göğsüne, gömleğinin altına koydun. Kalbinin yanında ikinci, daha yavaş bir atış.'], ['not', '*Kut\'un ağırlığı:* bir can fazla. Fısıltılar. Arkadaşların sana farklı bakıyor.']]);
     } else if (yol === 'yok') { Parca.yokEt(p); D.patla(D.aktif.x * TS + D.p.x + 5, D.aktif.y * TS + D.p.y + 10, 24, [PAL.kemik[0], PAL.kehribar[4], PAL.kristal[3]], 2.6); D.ses('kirildi'); D.sarsinti = 10;
       D.soyle([['not', 'Fenerin camını açtın, parçayı aleve tuttun. Önce sustu; sonra bütün meydanın fenerleri bir an söndü ve yeniden yandı.']]); }
+    else if (yol === 'bekciler' && this.ozel && this.ozel[p]) { S.shards[p] = 'bekciler'; Anlati.secim('parca_' + p, 'bekciler', 'Bir parçayı fenerin kasasına kilitledin.'); D.soyle(this.ozel[p].bekciSoz); }
     else if (yol === 'bekciler') { S.shards[p] = 'bekciler'; Anlati.secim('parca_' + p, 'bekciler', 'Bir parçayı Bekçilere verdin.'); Anlati.olay('bekci_iskele_acik');
       D.soyle([['not', 'Parçayı Bekçi işaretli bir kutuya koydun. Kutuyu sabaha kadar biri kuyudan aldı. Geride bir anahtar: deniz kokuyor.']]); }
-    else { Parca.ver(p, yol); D.soyle([{ meclis: ['melisa', 'Kasada. Anahtarı bende, biri sende. Köy bunu unutmayacak.'], tarikat: ['mumbaci', 'Işık seninle. Yarın ambarlar dolacak. Bedeli sonra konuşuruz.'], saray: ['katip', 'Akıllıca. Nöbetçiler bu gece çekilir. Kont teşekkür etmez; hatırlar.'] }[yol]]); }
+    else { Parca.ver(p, yol); D.soyle([this.ozel && this.ozel[p] ? this.ozel[p].soz[yol] : { meclis: ['melisa', 'Kasada. Anahtarı bende, biri sende. Köy bunu unutmayacak.'], tarikat: ['mumbaci', 'Işık seninle. Yarın ambarlar dolacak. Bedeli sonra konuşuruz.'], saray: ['katip', 'Akıllıca. Nöbetçiler bu gece çekilir. Kont teşekkür etmez; hatırlar.'] }[yol]]); }
     if (Y) { for (const [g, n] of Object.entries(Y.fac || {})) Itibar.degis(g, n); for (const [k, n] of Object.entries(Y.rupt || {})) Kirilma.degis(k, n, 'parca_' + yol); }
     Anlati.olay('parca_' + p + '_' + yol); D.kaydet();
   },

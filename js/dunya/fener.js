@@ -81,6 +81,7 @@ const Fener = {
     if (typeof FenerGorev === 'object') FenerGorev.adim(D);
     if (typeof MuhtarSon === 'object') MuhtarSon.adim(D);
     if (typeof Kovala === 'object') Kovala.adim(D);
+    if (typeof Aclik === 'object') Aclik.adim(D);
     if (!o.fener) { p.suda = false; return; }
     this.magaraSuyu(D);
     const st = D.d.state, once = this.gelgitDurum(D).ad;
@@ -123,6 +124,7 @@ const Fener = {
   sur(D, hedef) {
     const R = D.odalar[hedef === 'fener' ? 'fener_yol' : 'koy_meydan'], [tx, ty] = hedef === 'fener' ? [38, 12] : [34, 10];
     D.solma = 40; D.yerlestir(R, tx * TS, ty * TS + TS - D.p.h); D.odayaGir(R); D.ses('kac');
+    if (hedef !== 'fener' && Anlati.oldu('perde3_donus') && !Anlati.oldu('perde3_koy')) return;                          // 3. perdenin sonu: köye dönüş sahnesi (js/dunya/aclik.js)
     D.soyle([['not', hedef === 'fener' ? 'Mert\'in kamyoneti tuzlu yolda öksürerek durdu. Mert motoru kapatmadı: "Gelgite dikkat. Burada su yalan söylemez ama acele de etmez."' : 'Kamyonet köyün meydanına girdi. Kimse karşılamaya çıkmadı.']]);
   },
   istem(D, o, n) {
@@ -206,8 +208,9 @@ const Fener = {
   },
   /* ---------------- dekor ---------------- */
   dekorCiz(D, g, tip, x, y, a, b, R, e) {
+    if (tip === 'sofra' && R.koy && typeof Aclik === 'object' && Aclik.hal) return true;                                   // şenlik sofrası kalktı
     if (typeof Kovala === 'object' && Kovala.dekorCiz(D, g, tip, x, y, a)) return true;
-    if (tip.startsWith('p3')) return typeof FenerGorev === 'object' && FenerGorev.izCiz(D, g, tip, x, y, a) || typeof MeteIhanet === 'object' && MeteIhanet.dekorCiz(D, g, tip, x, y);
+    if (tip.startsWith('p3')) return typeof FenerGorev === 'object' && FenerGorev.izCiz(D, g, tip, x, y, a) || typeof Aclik === 'object' && Aclik.dekorCiz(D, g, tip, x, y, a) || typeof MeteIhanet === 'object' && MeteIhanet.dekorCiz(D, g, tip, x, y);
     if (!R.fener && tip !== 'kamyonet') return false;
     if (FenerKimlik.dekorCiz(D, g, tip, x, y, a, R) || typeof MeteIhanet === 'object' && MeteIhanet.dekorCiz(D, g, tip, x, y)) return true;
     const t = D.t, G = PAL.gece, K = PAL.kabuk, DZ = PAL.deniz, TZ = PAL.tuz;

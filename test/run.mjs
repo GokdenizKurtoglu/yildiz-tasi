@@ -89,6 +89,7 @@ const ozet = Object.entries(r.T || {}).map(([k, v]) => k + ': ' + Object.entries
   fmete: { ad: 'Phase 5.3: Mete\'nin penceresi (oynanan ihanet, parçaya göre bedel, sadakat nedeni, yokluğu)', file: 'fener', run: `fenerMeteTests()`, check: allTrue },
   fgorev: { ad: 'Phase 5.3: altı yan görev (iki yoldan), kamp, telsiz, satılan anı, önceki kararların izleri', file: 'fener', run: `fenerGorevTests()`, check: allTrue },
   fmuhtar: { ad: 'Phase 5.3: Boğulmuş Muhtar (üç yol, unutma, yükselen su) ve Gece kovalamacası (huzme, kayıp, yardımlar)', file: 'fener', run: `fenerMuhtarTests()`, check: allTrue },
+  faclik: { ad: 'Phase 5.3: köye dönüş ve açlık (dört hâl, kim yaşar, dükkânlar, fener parçasının kararı, kapanış)', file: 'fener', run: `fenerAclikTests()`, check: allTrue },
   klavye: { ad: 'Gerçek klavye olayları (CDP keydown/keyup → KEYMAP → eylem → oyun)', cdp: () => klavyeTesti(), check: allTrue },
   oynanis1: { ad: 'Oynanış 1. perde: önsöz, kule, tören (gerçek tuşla konuşma, seçim, dövüş, etkileşim; geçişler erişim aramasıyla doğrulanır)', cdp: () => oynanisTesti(1), check: allTrue },
   oynanis1b: { ad: 'Oynanış 1. perde: bahçeden Fener Kulübesi\'ne (ara kayıttan)', cdp: () => oynanisTesti(1.5), check: allTrue },
@@ -358,7 +359,7 @@ function statikTarama() {
   R.kodda_yasak_sozcuk_yok = dosyalar.every(f => !yasak.test(kod(f)));
   return R;
 }
-const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'derin', 'saglam', 'boss', 'sdenge', 'kirsim', 'fsilah', 'fdusman', 'feftu', 'fhikaye', 'fmete', 'fgorev', 'fmuhtar', 'klavye', 'oynanis1', 'oynanis1b', 'oynanis2', 'oynanis3', 'fps1', 'fps2', 'shots1', 'shots2'];       // shots1: başlık ve odaların ilk yarısı; shots2: öbür yarısı ve sahneler (shots: ikisi)
+const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'derin', 'saglam', 'boss', 'sdenge', 'kirsim', 'fsilah', 'fdusman', 'feftu', 'fhikaye', 'fmete', 'fgorev', 'fmuhtar', 'faclik', 'klavye', 'oynanis1', 'oynanis1b', 'oynanis2', 'oynanis3', 'fps1', 'fps2', 'shots1', 'shots2'];       // shots1: başlık ve odaların ilk yarısı; shots2: öbür yarısı ve sahneler (shots: ikisi)
 /* argümansız koşu: birbirinden bağımsız takımlar ayrı süreç, ayrı tarayıcı, ayrı port ve çıktı klasöründe aynı anda koşar; sonuç tek raporda birleşir.
    Bütün takımlar aynen koşar. Tek süreçte sırayla koşmak için: node test/run.mjs sirali */
 const GRUPLAR = [['oynanis1'], ['oynanis1b'], ['oynanis2'], ['oynanis3', 'klavye'], ['fps1'], ['fps2'], ['dunya'], ['boss', 'derin', 'sdenge'], ['saglam'], ['shots1'], ['shots2']]; GRUPLAR.push(DEFAULT.filter(k => !GRUPLAR.flat().includes(k)));
