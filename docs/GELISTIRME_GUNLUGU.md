@@ -698,3 +698,10 @@ sarsıntısı, Eşref sapan çekme pozu), hayvan ve özel karakterlerin yeni dı
 3. Aşama 4: itme-çekme mekaniği (Kontroller menüsünde görünmeli, mevcut tuşlarla çakışmamalı).
 4. Aşama 5: her bölüm en az 4 dakika (yeni düşmanlar biraz uzattı; ölçüm yapılmalı).
 5. Aşama 7: Tolga Hoca ödülleri (kostüm, başarımlar, dev avokadoların gerçek kullanımı); Tolga'nın "ilerlemeyi takip" etmesi.
+
+## Oturum 19 (2026-12-22, gözetimsiz): sağlamlaştırma turu, 1-2. bölümler bitti, 3. bölüm başladı
+
+- **Bitti ve push edildi:** 1. bölüm (kesik izi, seri sayacı, harita, index.html, zaman çizelgesi `docs/ZAMAN_CIZELGESI.md`; commit 2efbb4b, 0efee41) · 2. bölüm (dövüş ve boss'lar, test botları; commit 0b34752). Ölçümler `docs/OLCUMLER.md`, kararlar PROGRESS > S-1…S-13.
+- **Diskte, commit edilmedi (test edilmedi):** 3a fener aç/kapa (`savas.js > araclar`, `YAG_HIZ` 0,0111 ≈ 2,5 dk), 3b ışık (mağara karanlığı azaldı, fener ışığında gerçek renk `acik` parametresi, karanlıkta düşman silüeti), `test/magara_pafta.mjs` (fenerli/fenersiz mağara paftası).
+- **Bilinen:** HUD ve ipucunda hâlâ "Fener basılı tut" yazıyor; Garnizon paftada simsiyah (oyuncu yerleşimi ya da oda içi incelenmeli); mağara kayası ve arka planı karanlıkta ayrışmıyor (3c'de ele alınacak).
+- **Sıradaki adım:** `node test/run.mjs` ile 3a/3b'yi doğrula, kalan "basılı tut" metinlerini düzelt, commit. Sonra PROGRESS'teki 3. bölüm oda planı (3c kimlik, 3d odalar, 3e toplu mezar, 3f ölçüt testi), ardından 4. bölüm. 5.3'e 1-4 bitmeden geçilmez.
