@@ -6,7 +6,7 @@
    - Işık yakıtı: yağ sızıntıları (Ş) feneri doldurur, kayıt fenerinde yenilenir. Kristaller soğuk ışık verir; Kristal Kemirgen onları söndürür.
    - Yankı Çanı (araç): sersemletir, kristal duvarı (Q) kırar, yankı haritası (bütün kenarlar bir an parlar); ama bütün düşmanları uyandırır.
    Sayılar MAGARA_AYAR'da (anlatı değil, oynanış; his_ayar'a dokunmadan bu bölgeye özgü). */
-const MAGARA_AYAR = { isik: 36, karanlikTaban: 0.22, karanlikKat: 0.68, sesCarpan: 1.6, kosuSes: 80, kosuAra: 18, sinsiHiz: 0.45, sizinti: 45, yankiSure: 150, kenarAlfa: 0.3, silAlfa: 0.2 };
+const MAGARA_AYAR = { isik: 58, karanlikTaban: 0.12, karanlikKat: 0.5, sesCarpan: 1.6, kosuSes: 80, kosuAra: 18, sinsiHiz: 0.45, sizinti: 45, yankiSure: 150, kenarAlfa: 0.5, silAlfa: 0.35, dusmanAlfa: 0.4 };
 ARAC.can = { ad: 'Yankı Çanı', kisa: 'Çan', tur: 'bas', bekleme: 240, r: 150, sersem: 70 };
 if (!ARAC_SIRA.includes('can')) ARAC_SIRA.push('can');
 
@@ -21,6 +21,7 @@ const Magara = {
     return null;
   },
   odayaGir(D, oda) {
+    if (typeof MagaraMekanik === 'object') MagaraMekanik.odayaGir(D, oda);
     if (!oda.magara) return;
     const h = Anlati.h;
     if (!Anlati.oldu('perde2_basladi')) { Anlati.olay('perde2_basladi'); h.perde = Math.max(h.perde, 2); D.afis = { ust: 'İkinci Perde', ad: 'Yankı Mağaraları', t: 150 }; D.kaydet(); }
@@ -31,6 +32,7 @@ const Magara = {
     if (p.onGround && Math.abs(p.vx) > p.H.yer * 0.8 && !G.asagi) { this.kosuT = (this.kosuT || 0) + 1; if (this.kosuT % MAGARA_AYAR.kosuAra === 0) D.gurultu(p, MAGARA_AYAR.kosuSes / MAGARA_AYAR.sesCarpan); }
     else this.kosuT = 0;
     if (D.yankiT > 0) D.yankiT--;
+    if (typeof MagaraMekanik === 'object') MagaraMekanik.adim(D, G);
   },
   sinsi(D, g, dir, p) { return D.aktif && D.aktif.magara && g.asagi && dir && p.onGround; },
   /* Yankı Çanı */
@@ -77,6 +79,7 @@ const Magara = {
     return (this._arka = { gok: P.bitir(), sarkit: Q.bitir() });
   },
   arkaCiz(g, D, kx, ky) {
+    if (typeof MagaraKimlik === 'object' && MagaraKimlik.arkaCiz(g, D, kx, ky, D.aktif)) return;      // oda kimliği (sağlamlaştırma 3c)
     const A = this.arka(); g.drawImage(A.gok, 0, 0);
     const w = 640, x = -(((kx * 0.25) % w) + w) % w; for (let xx = x; xx < VW; xx += w) g.drawImage(A.sarkit, xx, Math.round(-ky * 0.1 % 40) - 10);
   },
@@ -100,17 +103,21 @@ const Magara = {
     g.globalAlpha = 1;
     if (yanki) { g.globalAlpha = yanki * 0.5; g.fillStyle = PAL.kristal[4]; for (const id of D.komsular(o)) { const R = D.odalar[id]; for (const e of R.dekor) if (e[0] === 'kristal' || e[0] === 'kristalDev') g.fillRect((R.x + e[1]) * TS - kx + 6, (R.y + e[2] + 1) * TS - ky - 10, 4, 8); } g.globalAlpha = 1; }
     const p = D.p; g.globalAlpha = A.silAlfa;                                                                    // oyuncu silüeti (soluk)
-    if (!p.olu && !D.fenerYanik) D.figurCiz(g, p.kim, p.poz, p.kare, o.x * TS + p.x - kx, o.y * TS + p.y - ky, p.face, p.silah || undefined, PAL.sis[4]);
+    if (!p.olu && !D.fenerYanik && o.karanlik > 0.6) D.figurCiz(g, p.kim, p.poz, p.kare, o.x * TS + p.x - kx, o.y * TS + p.y - ky, p.face, p.silah || undefined, PAL.sis[4]);
     g.globalAlpha = 1;
+    // sağlamlaştırma 3b: düşmanlar karanlıkta da seçilir (soluk bir kopya karanlığın üstüne), gözleri parlar
+    for (const v of D.varliklar) if (v instanceof Dusman && v.canli && v.durum !== 'gizli' && D.komsular(o).has(v.oda) && !(typeof DumanBoss === 'function' && v instanceof DumanBoss && !v.gorunur(D))) {
+      const m = v.merkez(); if (m.gx - kx < -60 || m.gx - kx > VW + 60) continue; g.globalAlpha = A.dusmanAlfa; v.draw(g, D, kx, ky); g.globalAlpha = 1; }
     for (const v of D.varliklar) if (v instanceof Dusman && v.canli && D.komsular(o).has(v.oda)) {              // düşman gözleri
       const m = v.merkez(), ex = Math.round(m.gx - kx + v.face * (v.w / 3)), ey = Math.round(v.kutu(D).y0 - ky + Math.min(8, v.h / 4));
-      if (ex < -4 || ex > VW + 4) continue; g.fillStyle = v.durum === 'uyari' ? PAL.tehlike[2] : v.T.aile === 'sisli' ? PAL.kemik[0] : PAL.kristal[4];
+      if (ex < -4 || ex > VW + 4) continue; g.fillStyle = v.uyariKalan && v.uyariKalan() >= 0 ? PAL.tehlike[2] : v.T.aile === 'sisli' ? PAL.kemik[0] : PAL.kristal[4];
       g.fillRect(ex, ey, 1, 1); g.fillRect(ex + v.face * 2, ey, 1, 1);
     }
   },
   /* dekor */
   yendi(R, e) { return Anlati.oldu('kristal_yendi_' + R.id + '_' + e[1]); },
   dekorCiz(D, g, tip, x, y, a, b, R, e) {
+    if (typeof MagaraKimlik === 'object' && MagaraKimlik.dekorCiz(D, g, tip, x, y, a)) return true;
     const t = D.t, K = PAL.kristal, G = PAL.gece;
     if (tip === 'kristal' || tip === 'kristalDev') { const s = tip === 'kristalDev' ? 2 : 1, sol = e && this.yendi(R, e) ? 1 : 0;
       for (let i = 0; i < 3; i++) { const hh = (8 + i * 3 - (i === 1 ? 0 : 3)) * s, xx = x - 4 * s + i * 4 * s; g.fillStyle = sol ? G[2] : K[1]; g.fillRect(xx, y - hh, 3 * s, hh); g.fillStyle = sol ? G[1] : K[3]; g.fillRect(xx, y - hh, s, hh); if (!sol) { g.fillStyle = K[4]; g.fillRect(xx + s, y - hh, s, 2 * s); } }
@@ -137,6 +144,7 @@ const Magara = {
   isiklar(D, L, R, rx, ry) {
     if (!R.magara) return;
     if (typeof DumanSon === 'object') DumanSon.isik(D, L, R, rx, ry);
+    if (typeof MagaraKimlik === 'object') MagaraKimlik.isiklar(D, L, R, rx, ry);
     for (const e of R.dekor) { const x = rx + e[1] * TS + 8, y = ry + (e[2] + 1) * TS;
       if ((e[0] === 'kristal' || e[0] === 'kristalDev') && !this.yendi(R, e))
         L.push({ x, y: y - 10, r: e[0] === 'kristalDev' ? 74 : 46, g: 0.8, renk: PAL.kristal[4], sic: 0.12 });

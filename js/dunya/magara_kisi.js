@@ -40,7 +40,7 @@ Object.assign(KISI_VERI, {
     eylemler: [{ metin: 'Aletlere bak.', dukkan: 'usta', kosul: ['!olay:usta_kapali'] }] },
   yanki: { ad: 'Yankı', figur: 'yanki', konusmaci: 'yanki', grup: 'bekciler', tur: 'konus',
     gorunus: 'On yaşlarında; boynunda camgöbeği bir atkı. Gözleri açık, konuşmuyor; söylenen son sözü tekrar ediyor.', kisilik: 'Madenci Usta\'nın yanında büyümüş. Adını mağara almış.',
-    yer: { oda: 'magara_kamp', tx: 26, ty: 11 }, iliski: { guven: 0, korku: 0, borc: 0 },
+    yer: { oda: 'magara_kamp', tx: 26, ty: 10 }, iliski: { guven: 0, korku: 0, borc: 0 },
     diyalog: { genel: [['yanki', '...konuşmuyor...'], ['yanki', '...yürü...']] } },
   tosun: { ad: 'Tosun Dede', figur: 'tosun', konusmaci: 'tosun', grup: 'bekciler', tur: 'konus',
     gorunus: 'Doksanını geçmiş; ateşin başında, yeşil bir atkı. Mete\'nin atkısının aynısı.', kisilik: 'Fener baskınını gören son kişi. Otuz yıldır her gece otuz çentiği sayar.',

@@ -21,9 +21,9 @@ Object.assign(DUSMAN, {
   sumuklu: { ad: 'Gölge Sümüklü', aile: 'yaban', kutle: 2, yuzey: 'beden', w: 18, h: 10, can: 5, denge: 6, hiz: 0.15, kovala: 0.25, gorus: 90, her: true, alarmR: 0,
     saldiri: { menzil: 0, uyari: 20, akt: 0, top: 0, kutu: [0, 0, 0, 0], hasar: 1, itme: 1.2 }, sondur: 150, yanar: 3 },
   kenan: { ad: 'Kenan', aile: 'sisli', kutle: 2.2, yuzey: 'sis', w: 14, h: 32, can: 20, denge: 14, hiz: 0.5, kovala: 0.85, gorus: 26, her: true, alarmR: 0, figur: 'kenan', kor: true, mini: true,
-    saldiri: { menzil: 34, uyari: 24, akt: 8, top: 28, kutu: [0, 38, -10, 32], hasar: 1, itme: 3.6 }, bagislanir: true, yerVur: { uyari: 32, r: 70, top: 22 },
+    saldiri: { menzil: 34, uyari: 24, akt: 8, top: 24, kutu: [0, 38, -10, 32], hasar: 1, itme: 3.6 }, bagislanir: true, yerVur: { uyari: 32, r: 70, top: 22 },
     // sağlamlaştırma 2b: zırh, Bitir eşiği; sese dalış (duvara saplanırsa uzun açık); can azalınca tavan çöküşü ve ikili savuruş
-    zirh: { carpan: 0.15, denge: 0.2, sabir: 3, pencere: 50, kontraUyari: 14 }, bitirEsik: 0.3, sendele: 44, karsila: { acik: 26, carpan: 1 },
+    zirh: { carpan: 0.15, denge: 0.2, sabir: 3, pencere: 50, kontraUyari: 14 }, bitirEsik: 0.3, sendele: 36, karsila: { acik: 26, carpan: 1 },
     dalis: { uyari: 26, hiz: 3.4, sure: 46, saplan: 60, top: 20, esik: 70, bekle: 260 }, sesDonus: { r: 56, uyari: 16 }, tas: { uyari: 22, hiz: 3.2, yuk: 3.4, top: 26, esik: 64, bekle: 150, hasar: 1 }, cokus: { uyari: 44, sayi: 3, r: 14, hasar: 1 }, faz2Esik: 0.45 },
   kerim: { ad: 'Kerim', aile: 'muhafiz', kutle: 1.5, yuzey: 'beden', w: 12, h: 30, can: 14, denge: 10, hiz: 0.6, kovala: 1.0, gorus: 160, alarmR: 0, figur: 'kerim', kalkan: true,
     gard: 9, gardAcik: 34, donus: 14, toparlanAcik: true, saldiri: { menzil: 40, uyari: 20, akt: 8, top: 12, kutu: [2, 42, 10, 18], hasar: 1, itme: 3.4 }, teslim: true, adli: true,
@@ -139,7 +139,7 @@ class Kenan extends KorMadenci {
       if (++this.vurusSay % 3 === 0) { this.durumAyarla('yer_uyari'); D.ses('uyari'); return; }
       if (this.faz === 2 && ++this.ozelSay % 3 === 0) { this.durumAyarla('cokus_uyari'); D.ses('uyari'); this.taslar = this.cokusYerleri(D); return; }
     }
-    if (this.durum === 'saldiri' && this.dt === T.saldiri.akt && (this.faz === 2 || this.vurusSay % 2 === 0) && this.vurdu !== 'karsilandi') { super.update(D); this.yonel(Math.sign(Savas.oyuncuMerkez(D).gx - this.merkez().gx)); this.durumAyarla('uyari2'); D.ses('uyari'); return; }   // ikili savuruş (her ikinci; can azalınca hep)
+    if (this.durum === 'saldiri' && this.dt === T.saldiri.akt && (this.faz === 2 || this.vurusSay % 3 === 1) && this.vurdu !== 'karsilandi') { super.update(D); this.yonel(Math.sign(Savas.oyuncuMerkez(D).gx - this.merkez().gx)); this.durumAyarla('uyari2'); D.ses('uyari'); return; }   // ikili savuruş (her ikinci; can azalınca hep)
     const topOnce = this.durum === 'toparlan' && this.dt > 8 && !this.sesDondu;
     super.update(D);
     if (this.durum === 'toparlan' && this.dt === 1) { this.sesDondu = false; if (this.vurdu === true) this.dt = Math.round(T.saldiri.top * 0.4); }   // isabet ettiyse çabuk toparlanır

@@ -238,7 +238,7 @@ window.derinlikTests = function () {
     { koy('kamp', 12); const m = yeni('mantar', 'kamp', 18); const t = dusman('oduncu', 'kamp', 19); t.can = 2; m.sporT = 1; for (let i = 0; i < 80; i++) { kare(1); Dunya.p.can = Dunya.p.canMax; }
       R.mantar_iyilestirir = t.can > 2;
       koy('kamp', 15); Dunya.d.esya.fener = true; Dunya.d.yag = 100; Object.assign(Dunya.d, { yuvalar: ['fener', null] }); const m2 = yeni('mantar', 'kamp', 18); m2.sporT = 1; const c2 = m2.can;
-      for (let i = 0; i < 60; i++) kare(1, { arac1Basili: true }); R.mantar_isikta_spor_tutmaz = m2.can < c2 && !Dunya.varliklar.some(v => v instanceof SporBulut); }
+      kare(1, { arac1: true, arac1Basili: true }); for (let i = 0; i < 60; i++) kare(1); R.mantar_isikta_spor_tutmaz = m2.can < c2 && !Dunya.varliklar.some(v => v instanceof SporBulut); }
     // sisli ayı: duvara hücum edince sersemler; kükreme tilkileri dağıtır; bağışlanabilir
     { koy('kamp', 15, -1); const a = yeni('ayi', 'kamp', 13); a.fark = 2; a.durumAyarla('hucum'); a.face = -1; a.x = 12 * TS + 2; const c = a.can; for (let i = 0; i < 40 && a.durum === 'hucum'; i++) kare(1);
       R.ayi_duvara_carpinca_acik = a.durum === 'sendele' && a.can < c;
@@ -373,7 +373,7 @@ window.derinlikTests = function () {
       kare(1, { arac1: true }); kare(2); R.can_kristal_kirar = Dunya.kapiAcik('magara_kristal_Q') && !o.solid(29, 13); R.can_sersemletir = e2.durum === 'sendele'; R.can_yanki_haritasi = Dunya.yankiT > 0; }
     { const o = koy('magara_tosun', 4, -1); Object.assign(Dunya.d, { silahlar: Silah.SIRA.slice(), silah: 'kazma' }); Dunya.p.x = 1 * TS + 2; Dunya.p.face = -1; Dunya.p.y = 16 * TS - 30; sira(4);
       R.kazma_kristal_duvar = Dunya.kapiAcik('magara_tosun_Q'); }
-    R.magara_karanlik = Object.values(Dunya.odalar).filter(r => r.magara).every(r => MAGARA_AYAR.karanlikTaban + r.karanlik * MAGARA_AYAR.karanlikKat >= 0.75);
+    R.magara_karanlik = Object.values(Dunya.odalar).filter(r => r.magara).every(r => { const k = MAGARA_AYAR.karanlikTaban + r.karanlik * MAGARA_AYAR.karanlikKat, g = r.kimlik && r.kimlik.magara === 'garnizon'; return k <= 0.7 && (g ? k < 0.45 : k >= 0.4); });   // garnizon aydınlık   // sağlamlaştırma 3b: karanlık ama görülür
 
     /* ---- 8b: mağara düşmanları, kişiler, görevler, 1. perde kancaları ---- */
     const yeni3 = (tur, oda, tx, ty) => { const C = DUSMAN_SINIF[tur], o = Dunya.odalar[oda], x = new C(tur, oda, tx, ty != null ? ty : zemin(o, tx) - 1, 'test3_' + tur + tx); Dunya.varliklar.push(x); return x; };
@@ -384,7 +384,7 @@ window.derinlikTests = function () {
       koy('magara_ray', 6); const m2 = yeni3('madenci', 'magara_ray', 14); kare(40, { sag: true }); R.kor_madenci_kosuyu_duyar = m2.fark === 2 || m2.durum === 'supheli'; }
     { koy('magara_damla', 12); const sv = yeni3('sarkit', 'magara_damla', 12, 10); const tavan = sv.durum === 'tavan'; kare(1); kare(40); R.sarkit_duser = tavan && sv.durum !== 'tavan' && sv.durum !== 'titre'; }
     { koy('magara_kristal', 4); Dunya.d.esya.fener = true; Dunya.d.yag = 80; Dunya.d.yuvalar = ['fener', null]; const k = yeni3('kemirgen', 'magara_kristal', 7); let cal = false;
-      for (let i = 0; i < 200 && !cal; i++) { kare(1, { arac1Basili: true }); cal = Dunya.d.yag < 70; } R.kemirgen_yag_calar = cal; }
+      kare(1, { arac1: true, arac1Basili: true }); for (let i = 0; i < 200 && !cal; i++) { kare(1); cal = Dunya.d.yag < 70; } R.kemirgen_yag_calar = cal; }
     { koy('magara_sumuk', 4); Dunya.d.esya.fener = true; Dunya.d.yag = 80; Dunya.d.yuvalar = ['fener', null]; const s2 = yeni3('sumuklu', 'magara_sumuk', 5); s2.x = Dunya.p.x + 2;
       kare(12, { arac1Basili: true }); R.sumuklu_feneri_sondurur = Dunya.fenerKapaliT > 0 && !Dunya.fenerYanik; }
     // Kenan: bağışlanırsa Madenci Usta kazmayı verir (görev); Merve'nin babası

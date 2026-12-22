@@ -69,6 +69,39 @@ window.saglamTests = function () {
       R.vurus_parlamasi_cizimi_ortmez = vurus.n >= Math.min(6, normal.n - 1);
       R.uyari_kenar_isigi_cizim_gorunur = uyari.kirmizi > 20 && uyari.n >= normal.n;
       R.uyari_parilti_buyur = (() => { e.durumAyarla('uyari'); e.dt = 1; const k1 = e.kenarSiddet(); e.dt = e.T.saldiri.uyari - 8; return e.kenarSiddet() > k1 && e.uyariKalan() === 8; })(); }
+
+    /* ---- 3a: fener bir bas yanar, bir daha bas söner; dolu fener 2-3 dk ---- */
+    { Dunya.testBaslat('kamp', { sifirla: true }); Dunya.d.esya.fener = true; Dunya.d.yuvalar = ['fener', null]; Dunya.d.yag = YAG_MAX;
+      const B = { sag: false, sol: false, asagi: false, zipla: false, ziplaBasili: false, fener: false, yukari: false, yukariBasili: false, vur: false, vurBasili: false, kac: false, arac1: false, arac1Basili: false, arac2: false, arac2Basili: false, efsun: false, karsila: false };
+      Dunya.adim({ ...B, arac1: true, arac1Basili: true }); for (let i = 0; i < 30; i++) Dunya.adim({ ...B }); const yandi = Dunya.fenerYanik;
+      Dunya.adim({ ...B, arac1: true, arac1Basili: true }); Dunya.adim({ ...B });
+      R.fener_bas_yanar_bas_soner = yandi && !Dunya.fenerYanik;
+      R.fener_dolu_2_3_dk = YAG_MAX / YAG_HIZ / 3600 >= 2 && YAG_MAX / YAG_HIZ / 3600 <= 3; }
+
+    /* ---- 3d: mağaranın mekanikleri ve odaları ---- */
+    { const B = { sag: false, sol: false, asagi: false, zipla: false, ziplaBasili: false, fener: false, yukari: false, yukariBasili: false, vur: false, vurBasili: false, kac: false, arac1: false, arac1Basili: false, arac2: false, arac2Basili: false, efsun: false, karsila: false };
+      const kare = (n, g = {}) => { for (let i = 0; i < n; i++) { Dunya.adim({ ...B, ...g }); Dunya.yazi = null; Dunya.kuyruk = []; } };
+      const git = (id, tx, ty) => { const o = Dunya.testBaslat(id, { sifirla: true }); Anlati.olay('dilim_bitti'); Dunya.yerlestir(o, tx * TS + 3, ty * TS - 30); Sahne.sifirla(); Dunya.yazi = null; return o; };
+      // çöken zemin
+      { const o = git('magara_damla', 16, 14); kare(4); const once = o.tile(16, 14); kare(40); R.coken_zemin_coker = once === '#' && o.tile(16, 14) === '.'; }
+      // vagon barikatı kırar
+      { const o = git('magara_ray', 6, 12); kare(2); const V = Dunya.varliklar.find(v => v instanceof Vagon); const kapali = o.tile(37, 11) === '#';
+        if (V) { V.vurul(1, { yon: 1 }); kare(200); } R.vagon_barikati_kirar = !!V && kapali && o.tile(37, 11) === '.'; }
+      // ışık kristalleri kristal duvarı açar
+      { const o = git('magara_kristal', 4, 16); Dunya.d.esya.fener = true; Dunya.d.yag = 100; const K = o.nesneler.filter(n => n.tip === 'ı');
+        for (const n of K) { Dunya.yerlestir(o, n.x - 5, n.y - 30); kare(3, { fener: true }); } R.isik_kristalleri_duvari_acar = K.length === 3 && Dunya.kapiAcik('magara_kristal_Q'); }
+      // asansör: takoz, sonra yukarı
+      { const o = git('magara_asansor', 14, 14); const n = o.nesneler.find(x => x.tip === 'ü'); MagaraMekanik.etkiles(Dunya, o, n); const y0 = Dunya.p.y; MagaraMekanik.etkiles(Dunya, o, n); kare(200);
+        R.asansor_calisir = !!n && Dunya.d.state.asansorAcik && Dunya.p.y < y0 - 100 && !Dunya.p.kilit; }
+      // sessiz göl: ses sarkıtı düşürür; sessiz yürüyüş düşürmez
+      { const o = git('magara_gol', 11, 14); kare(2); const S = MagaraMekanik.sarkitlar; kare(60, { sag: true, asagi: true }); const sessiz = S && S.every(k => k.dur === 'tavan');
+        Dunya.gurultu({ gx: S[2].x, gy: S[2].y + 100 }, 80); kare(60); R.sessiz_gol_sese_duser = sessiz && S[2].dur !== 'tavan'; }
+      // garnizon alarmı takviye getirir
+      { const o = git('magara_garnizon', 8, 13); Dunya.testDusmansiz = false; Dunya.dusmanKur(o); const M = Dunya.varliklar.find(v => v instanceof Dusman && v.tur === 'muhafiz'); const n0 = Dunya.varliklar.filter(v => v instanceof Dusman).length;
+        if (M) { M.fark = 0; M.farkEt(Dunya); } kare(160); R.garnizon_alarmi_takviye = !!M && Dunya.varliklar.filter(v => v instanceof Dusman).length >= n0 + 2; }
+      // hiçbir ana oda düz zeminli kutu değil: zemin yüksekliği en az iki farklı değer
+      { const duz = Object.values(Dunya.odalar).filter(r => r.magara && r.id !== 'magara_mezar').filter(r => { const Z = new Set(); for (let tx = 3; tx < r.w - 3; tx++) { for (let y = Math.max(1, r.h - 8); y < r.h; y++) if (r.ham(tx, y) === '#' || r.ham(tx, y) === '^') { Z.add(y); break; } } return Z.size < 2; }).map(r => r.id);
+        R.magara_duz_oda_yok = duz.length === 0 || (R['duz_' + duz.join('_')] = true, false); } }
   } catch (x) { R.hata = x.message + ' ' + (x.stack || '').split('\n')[1]; }
   finally { Kayit.store = asilStore; Game.save = asilSave; Sahne.sifirla(); Dunya.yazi = null; }
   return R;

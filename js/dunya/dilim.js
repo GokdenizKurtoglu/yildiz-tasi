@@ -101,7 +101,7 @@ const Dilim = {
     if (D.merhametIstem && D.merhametIstem.durum === 'sersem') this.ipucu('sersem', 'Sersemleyen sisli bir köylü. X ile bitirirsin; ışıkta tutarsan sisten döner. Karar kalıcı.');
     if (!tehdit && p.can <= p.canMax - 2 && D.merhem > 0) this.ipucu('merhem', '↓ basılı tut (dururken): merhem, +2 can. Kayıt fenerinde yeniden dolar.');
     if (Object.keys(d.rooms).length >= 4) this.ipucu('harita', 'Tab: harita. Gezdiğin yerler kendiliğinden çizilir.');
-    if (d.esya.fener && o.ic) this.ipucu('fener', 'A basılı: fener. Işığı unutulanı gösterir: yazılar, adlar, platformlar. Yağ sınırlı.');
+    if (d.esya.fener && o.ic) this.ipucu('fener', 'A: fener yanar, bir daha bas söner. Işığı unutulanı gösterir: yazılar, adlar, platformlar. Yanarken yağ azalır.');
   },
   /* ---------------- önsöz: taş kırılır ---------------- */
   tasKir(D) {

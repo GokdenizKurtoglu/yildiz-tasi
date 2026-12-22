@@ -363,7 +363,7 @@ const ORMAN = {
   },
   /* olay metinleri (yalnız Göko ve notlar; arkadaşlar telsizden konuşur) */
   metin: {
-    fener: [['goko', 'Bekçi Feneri. Babamınkinin aynısı. Ama babamınki değil.'], ['goko', 'Camına bir şey kazınmış: "Işık neyi gösterirse, onu sen taşırsın."'], ['not', '*A basılı tut:* fener yanar (araç yuvası). Yağ sınırlı; kayıt fenerlerinde dolar. Işıkta görünenler başka yerlerde de var; sersemlemiş bir sisliyi ışıkta tutarsan onu bağışlarsın.']],
+    fener: [['goko', 'Bekçi Feneri. Babamınkinin aynısı. Ama babamınki değil.'], ['goko', 'Camına bir şey kazınmış: "Işık neyi gösterirse, onu sen taşırsın."'], ['not', '*A:* fener yanar; bir daha bas, söner (araç yuvası). Yağ yanarken azalır; kayıt fenerlerinde dolar. Işıkta görünenler başka yerlerde de var; sersemlemiş bir sisliyi ışıkta tutarsan onu bağışlarsın.']],
     kolAc: [['not', 'Kol gıcırdayarak indi. Kapak açıldı: oduncu kampına inen kısa yol artık açık.']],
     ad: [['ad', 'Adım Saadet\'ti. Kampa ekmek getirirdim. Sonra biri adımı istedi; ben de verdim.'], ['not', '*Saadet.* Adını Unutulanlar Defteri\'ne yazdın.']],
     kayit: [['not', 'Fener yandı. Yolculuk kaydedildi; fener yağı doldu.']],

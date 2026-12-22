@@ -94,8 +94,8 @@ const Sanat = {
             const cr = Math.abs(((gy * 3 + Math.floor(this.gurultu(gx / 5, gy / 9, 3) * 9)) % 23) - (gx % 23));
             if (cr < 1) col = G[0];
           } else if (kaya) {                                        // mağara kayası: kömür grisi, pas lekeleri, ince kristal damarı
-            const n = this.gurultu(gx / 7, gy / 6, 41) * 0.7 + this.gurultu(gx / 2.5, gy / 2.5, 42) * 0.3, v = 1.5 + n * 1.4 - der[ty][tx] * 0.4;
-            col = this.ton([G[0], G[1], G[2], PAL.tas[0]], v, x, y);
+            const n = this.gurultu(gx / 7, gy / 6, 41) * 0.7 + this.gurultu(gx / 2.5, gy / 2.5, 42) * 0.3, v = 2.0 + n * 1.5 - der[ty][tx] * 0.45;     // sağlamlaştırma 3b: yüzeye yakın kaya bir ton açık (karanlıkta biçim seçilsin)
+            col = this.ton([G[0], G[1], G[2], PAL.tas[0], PAL.tas[1]], v, x, y);
             const pas = this.gurultu(gx / 14, gy / 30, 43); if (pas > 0.7 && der[ty][tx] < 3 && (gy + gx) % 3 === 0) col = PAL.pas[pas > 0.82 ? 2 : 1];
             const dam = Math.abs(((gx * 0.7 + gy * 1.3 + this.gurultu(gx / 9, gy / 9, 44) * 30) % 61) - 30); if (dam < 0.8 && der[ty][tx] < 4) col = this.hash(gx, gy, 45) > 0.6 ? PAL.kristal[3] : PAL.kristal[1];
           } else if (odun) {                                        // ağaç içi: dikey lif, halkalar
@@ -409,7 +409,7 @@ const Sanat = {
   isikCiz(g, isiklar, karanlik) {
     if (!this._isik) { const T = this.tuval(160, 90); this._isik = { ...T, img: T.g.createImageData(160, 90) }; }
     const L = this._isik, D = L.img.data, KR = RGB[PAL.gece[0]], V = this._arka && this._arka.vinyet;
-    const ls = isiklar.map(l => ({ x: l.x, y: l.y, r: l.r, r2: l.r * l.r, g: l.g ?? 1, c: RGB[l.renk || PAL.kehribar[2]], sic: l.sic ?? 0.16 }));
+    const ls = isiklar.map(l => ({ x: l.x, y: l.y, r: l.r, r2: l.r * l.r, g: l.g ?? 1, c: RGB[l.renk || PAL.kehribar[2]], sic: l.sic ?? 0.16, acik: l.acik ?? 0.85 }));   // acik: karanlığın ne kadarını kaldırır (fener ~0,97: renkler gerçek)
     for (let y = 0; y < 90; y++) for (let x = 0; x < 160; x++) {
       const px = x * 2 + 1, py = y * 2 + 1;
       let I = 0, L0 = null;
@@ -417,7 +417,7 @@ const Sanat = {
       // ışık seviyeleri bantlı; dithering yalnız iki bandın geçişinin orta %30'unda (kafes görünmesin)
       const v = Math.min(4, I * 4.6), vi = Math.floor(v), vf = v - vi, vf2 = vf < 0.35 ? 0 : vf > 0.65 ? 1 : (vf - 0.35) / 0.3;
       const q = Math.min(4, vi + (vf2 > (BAYER4[y & 3][x & 3] + 0.5) / 16 ? 1 : 0)) / 4;
-      const kar = (karanlik + (V ? V[y * 160 + x] : 0)) * (1 - q * 0.85), sic = L0 ? L0.sic * q : 0, a = kar + sic, i = (y * 160 + x) * 4;
+      const kar = (karanlik + (V ? V[y * 160 + x] : 0)) * (1 - q * (L0 ? L0.acik : 0.85)), sic = L0 ? L0.sic * q : 0, a = kar + sic, i = (y * 160 + x) * 4;
       if (a <= 0.003) { D[i + 3] = 0; continue; }
       const c = L0 ? L0.c : KR;
       D[i] = (KR[0] * kar + c[0] * sic) / a; D[i + 1] = (KR[1] * kar + c[1] * sic) / a; D[i + 2] = (KR[2] * kar + c[2] * sic) / a; D[i + 3] = Math.min(255, a * 255);

@@ -108,7 +108,7 @@ window.ekonomiTests = function () {
 
     // yağın üç kullanımı
     // 1) kendin için: fener boşalınca yedek şişe boşaltılır
-    yeni('kenar'); Game.save.world.esya.fener = true; Anlati.h.yagSise = 1; Game.save.world.yag = 0.1;
+    yeni('kenar'); Game.save.world.esya.fener = true; Anlati.h.yagSise = 1; Game.save.world.yag = 0.02;
     kare(3, { fener: true });
     R.yag_kendine = Anlati.h.yagSise === 0 && Game.save.world.yag > 40 && Anlati.oldu('yag_kendine');
     // 2) köye: Kova Nine; söz verildiyse tutulmuş sayılır; üç şişede köye döner (taşınma + iz)

@@ -236,7 +236,7 @@ window.dunyaTests = function () {
     R.fener_yokken_yanmaz = !Dunya.fenerYanik;
     Dunya.d.esya.fener = true; const y0 = Dunya.d.yag;
     kare(100, { fener: true });
-    R.fener_yag_harcar = Dunya.fenerYanik && Dunya.d.yag < y0 - 10;
+    R.fener_yag_harcar = Dunya.fenerYanik && Dunya.d.yag < y0 - 0.5 && Dunya.d.yag > y0 - 2;      // sağlamlaştırma 3a: dolu fener ~2,5 dk (100 karede ~1,1)
     kare(1);
     R.fener_birakinca_soner = !Dunya.fenerYanik;
     const S = Dunya.aktif.nesneler.find(n => n.tip === 'S');

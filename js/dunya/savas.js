@@ -310,7 +310,7 @@ const Savas = {
     for (let i = 0; i < 2; i++) {
       const ad = Y[i]; if (!ad || !d.esya[ad]) continue;
       const bas = i === 0 ? G.arac1 : G.arac2, basili = i === 0 ? G.arac1Basili : G.arac2Basili;
-      if (ad === 'fener') { if (basili) D.fenerIster = true; continue; }
+      if (ad === 'fener') { if (bas && !p.olu) { D.fenerAcik = !D.fenerAcik && D.d.yag > 0; D.ses(D.fenerAcik ? 'lantern' : 'tok', 0.5); } if (D.fenerAcik) D.fenerIster = true; continue; }   // sağlamlaştırma 3a: bir bas yanar, bir daha bas söner
       if (!bas || this.s || this.aracAnim || p.durum === 'kac' || p.durum === 'tutun') continue;
       if (ad === 'zincir' && !this.bekleme.zincir) this.zincirAt(D, G);
       else if (ad === 'kuburluk') this.kuburlukAt(D);

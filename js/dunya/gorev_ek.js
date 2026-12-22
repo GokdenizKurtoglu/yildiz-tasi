@@ -227,7 +227,7 @@ const GorevEk = {
     D.kaydet(); return true;
   },
   olcum(D, id) {
-    if (!D.fenerYanik) { D.soyle([['not', 'Taşa kazınmış küçük bir işaret: Eşref\'in. Ölçüm için fener yanmalı (A basılı).']]); return true; }
+    if (!D.fenerYanik) { D.soyle([['not', 'Taşa kazınmış küçük bir işaret: Eşref\'in. Ölçüm için fener yanmalı (A).']]); return true; }
     Anlati.olay(id); Sound.sfx('secret');
     const n = ['olcum_1', 'olcum_2', 'olcum_3'].filter(x => Anlati.oldu(x)).length;
     D.soyle([['not', `Ölçer titredi; ibre doğuyu, yukarıyı gösterdi. Ölçüm ${n}/3.`]]);
