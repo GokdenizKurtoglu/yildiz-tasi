@@ -260,3 +260,10 @@ Object.assign(GorevEk.EK, {
       else { D.d.yag = Math.min(YAG_MAX, D.d.yag + 20); D.ses('dolum'); D.soyle([['not', 'Ölü bir madencinin lambası. İçinde biraz yağ kalmış; fenerine boşalttın.']]); }
       D.kaydet(); return true; } },
 });
+/* Garnizon Kapısı'nın verisi (Phase 5.3 > 6: gerçek tuş testinde kapının istemi hiç çıkmıyordu; oda Galeri tarafından dolaşılarak bulunuyordu). WORLD > 3.1: en az iki yol */
+HIKAYE_VERI.grupKapi.magara_garnizon_kapi_T = { grup: 'saray', ad: 'Garnizon Kapısı', oda: 'magara_garnizon_kapi', bas: 'magara_garnizon_kapi',
+  metin: [['not', 'Demir kuşaklı bir kapı, üstünde Saray\'ın mührü. Gözetleme deliğinin arkasında bir göz.'], ['muhafiz', 'Parola.']],
+  yollar: { itibar: 'Saray\'ın işi. Aç.', rusvet: 'Parola niyetine akçe uzat', golge: 'Gölge Efsunu\'yla kapının altından süzül', zorla: 'Menteşeleri kır' },
+  itibarSatir: [['muhafiz', '...Geç. Yüzünü görmedim.']], rusvetSatir: [['muhafiz', 'Parola doğru. Bu ayki maaştan da fazla.']],
+  golgeSatir: [['not', 'Kapının altındaki aralık bir gölgeye yetti. Göz seni aramayı sürdürdü.']], zorlaSatir: [['not', 'Kapı içeri devrildi. Bütün garnizon bu sesi duydu.']],
+  ek: [{ metin: 'Koru\'da bıraktığın muhafıza bak.', kosul: ['olay:silah_mizrak'], yol: 'mizrak', satirlar: [['not', 'Muhafız başını çevirdi. Sürgü içeriden, sessizce çekildi.']] }] };
