@@ -217,12 +217,13 @@ const Savas = {
         else if (arka || ACIK_DURUM.has(h.durum)) { hasar *= HIS_AYAR.eftu.kritikCarpan; denge *= 2; ozel = 'kritik'; }
       } else if (D.golge > 0 && arka) { hasar *= 2; denge *= 2; }            // Gölge efsunu: arkadan vuruş iki kat, vurunca görünürsün
       const wid = Silah.id(p), cat = wid && Silah.catal(wid);
-      if (h.T && h.T.yuzey === 'kristal' && (T.kristalKir || wid === 'kazma')) hasar *= 2;                  // kazma kristal kabuğa iki kat
+      if (h.T && h.T.yuzey === 'kristal' && T.kristalKir && wid !== 'kazma') hasar *= 2;                     // kristal kıran vuruş (kapma kazma) kristal kabuğa iki kat
+      { const e = this.silahEtki(wid, h); hasar *= e; denge *= e; }                                          // silah × yüzey (SILAH_ETKI)
       if (S.ad === 'kazma4' && cat === 'kivilcim') { if (h.T && h.T.aile === 'sisli') hasar += 1; D.gecIsik.push({ gx: (hk.x0 + hk.x1) / 2, gy: hk.y0 + 10, r: 60, t: 90 });
         D.patla((hk.x0 + hk.x1) / 2, hk.y0 + 10, 14, [PAL.kehribar[4], PAL.kehribar[3], PAL.kemik[0]], 2.6); }
       if (S.ad === 'mizrakSarj' && cat === 'saplama') h.saplaT = 30;
       const karsi = this.karsiT > 0 && ozel !== 'suikast';
-      if (karsi) { hasar *= HIS_AYAR.kilPayi.hasarCarpan; denge *= HIS_AYAR.kilPayi.dengeCarpan; }
+      if (karsi) { const zr = h.T && h.T.zirh ? 0.5 : 1; hasar *= 1 + (HIS_AYAR.kilPayi.hasarCarpan - 1) * zr; denge *= HIS_AYAR.kilPayi.dengeCarpan; }   // boss/mini boss: karşı vuruş daha az işler
       const r = h.vurul(hasar, { denge, yon, itme: T.itme * (karsi ? 1.6 : 1), tur: S.ad, arka, yukaridan: S.ad === 'pike', gardKir: karsi ? 9 : T.gardKir, kalkanKir: T.kalkanKir || karsi, suikast: ozel === 'suikast',
         agirlik: karsi ? 'agir' : T.agirlik, hava: !!T.hava && !T.pike });
       if (r !== 'yok' && r !== 'blok' && T.hava && !T.pike && !p.onGround && h.durum === 'havada') { p.vy = Math.min(p.vy, -TEPKI.havaKombo.oyuncu); p.canDouble = true; }   // havada kombo: ikisi de asılı kalır
@@ -277,7 +278,7 @@ const Savas = {
     L.sort((a, b) => a[0] - b[0]);
     for (const [u, h, hx, hy] of A.deler ? L.slice(0, A.deler) : L) {
       const yakin = u < A.menzil * 0.45 ? 1.5 : 1, yon = dx || Math.sign(hx - ox) || p.face, ag = A.iki ? 'agir' : 'orta';
-      const r = h.vurul(Math.round(A.hasar * yakin), { denge: A.denge * yakin * (c === 'sacma' ? 1.6 : 1), yon, itme: A.itme, tur: 'cifte', arka: h.face === yon, kalkanKir: A.kalkanKir, agirlik: ag });
+      const etki = this.silahEtki('cifte', h), r = h.vurul(Math.round(A.hasar * yakin * etki * 2) / 2, { denge: A.denge * yakin * etki * (c === 'sacma' ? 1.6 : 1), yon, itme: A.itme, tur: 'cifte', arka: h.face === yon, kalkanKir: A.kalkanKir, agirlik: ag });
       this.vurusSonucu(D, r, { durak: A.iki ? 7 : 4, sars: A.iki ? 8 : 4, agirlik: ag }, hx, hy, yon, null, h);
     }
     if (c === 'tekkursun' && !dy) D.uzakSalter(ox, oy, p.face, A.menzil);
@@ -399,6 +400,7 @@ const Savas = {
   },
   sersemHedef(D) { let en = null, eu = 1e9; for (const h of this.hedefler(D)) if (h.durum === 'sersem' || h.durum === 'teslim') { const u = h.uzaklik(D); if (u < 70 && u < eu) { en = h; eu = u; } } return en; },
 
+  silahEtki(wid, h) { const E = wid && SILAH_ETKI[wid], y = h && h.T && h.T.yuzey; return E && y && E[y] || 1; },
   /* ara sahne, konuşma, seçim ve menüde savaş göstergeleri (seri sayacı) çizilmez */
   sessizAn(D) { return !!(D.yazi || (typeof Sahne === 'object' && Sahne.aktif) || (typeof Secenek === 'object' && Secenek.aktif) || D.harita || D.durdu || D.aracMenu || (typeof Defter === 'object' && Defter.acik)); },
   /* -------- çizim -------- */

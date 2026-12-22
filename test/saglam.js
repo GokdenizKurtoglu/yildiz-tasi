@@ -56,6 +56,19 @@ window.saglamTests = function () {
       R.zaman_melisa_mektubu_dokuz_yil = /dokuz yıldır görmedim/.test(metin) && /Tutuldu/.test(metin);
       R.zaman_elif_annesi_sonradan = !/Adını annesinin yanına kazıdım/.test(metin);
       R.zaman_cocuk_yaslari = /Sekiz yaşında/.test(metin) && /Ece, on dört yaşında/.test(metin); }
+
+    /* ---- 2a: sarsılma, vuruş parlaması ve uyarı çizimi örtmez ---- */
+    { Dunya.testBaslat('kamp', { sifirla: true }); const e = new Dusman('oduncu', 'kamp', 18, 10, 'sars'); e.fark = 2; e.durumAyarla('kovala'); Dunya.varliklar.push(e);
+      const x0 = e.x, r = e.vurul(1, { denge: 1, yon: 1, itme: 1, agirlik: 'hafif' });
+      R.ilk_vurusta_sarsilir = r === 'vurdu' && e.sarsT > 0 && Math.abs(e.itme) >= 0.9;
+      const renkSay = (hazirla) => { const c = document.createElement('canvas'); c.width = 60; c.height = 60; const g = c.getContext('2d'); hazirla(); const R0 = e.R; e.x = 20 - R0.x * TS; e.y = 14 - R0.y * TS; e.draw(g, Dunya, 0, 0);
+        const d = g.getImageData(0, 0, 60, 60).data, S = new Set(); let kirmizi = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { S.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]); if (d[i] > 180 && d[i + 1] < 110) kirmizi++; } return { n: S.size, kirmizi }; };
+      const normal = renkSay(() => { e.durumAyarla('kovala'); e.parla = 0; e.sarsT = 0; });
+      const vurus = renkSay(() => { e.parla = 6; e.sarsT = 9; });
+      const uyari = renkSay(() => { e.parla = 0; e.sarsT = 0; e.durumAyarla('uyari'); e.dt = e.T.saldiri.uyari - 3; });
+      R.vurus_parlamasi_cizimi_ortmez = vurus.n >= Math.min(6, normal.n - 1);
+      R.uyari_kenar_isigi_cizim_gorunur = uyari.kirmizi > 20 && uyari.n >= normal.n;
+      R.uyari_parilti_buyur = (() => { e.durumAyarla('uyari'); e.dt = 1; const k1 = e.kenarSiddet(); e.dt = e.T.saldiri.uyari - 8; return e.kenarSiddet() > k1 && e.uyariKalan() === 8; })(); }
   } catch (x) { R.hata = x.message + ' ' + (x.stack || '').split('\n')[1]; }
   finally { Kayit.store = asilStore; Game.save = asilSave; Sahne.sifirla(); Dunya.yazi = null; }
   return R;

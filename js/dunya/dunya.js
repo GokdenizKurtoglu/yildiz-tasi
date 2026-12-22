@@ -441,7 +441,7 @@ const Dunya = {
     const oda = this.odalar[k ? k.oda : ORMAN.baslangic], bas = oda.baslangic || oda.giris;
     this.yerlestir(oda, k ? k.x : bas[0] * TS + 3, k ? k.y : (bas[1] + 1) * TS - 30);
     this.yazi = null; this.kuyruk = []; this.harita = false; this.durdu = false; this.parca = []; this.t = 0;
-    Telsiz.sifirla(); Sahne.sifirla(); Secenek.sifirla(); Savas.sifirla(); Defter.acik = false; Efsun.sifirla(); this.gecici.clear(); this.sesler = []; this.varliklar = []; this.olenler = new Set(); this.aracMenu = null;
+    Telsiz.sifirla(); Sahne.sifirla(); Secenek.sifirla(); Savas.sifirla(); Defter.acik = false; this.yavas = 0; this.yavasSay = 0; Efsun.sifirla(); this.gecici.clear(); this.sesler = []; this.varliklar = []; this.olenler = new Set(); this.aracMenu = null;   // ağır çekim yeni başlangıca taşınmaz
     this.komsuKur(oda);
     Game.scene = 'dunya'; Game.play = null; Game.paused = false;
     Music.play('sessiz');
@@ -1021,9 +1021,13 @@ const Dunya = {
     }
   },
   /* kahraman çizimi: x, y gövdenin (10x30) sol üstü. beyaz: vuruş parlaması */
+  /* beyaz: true (oyuncu vurulunca: açık bir örtü) · renk (eski: kenar ışığı) · { parla: 0..1 örtü oranı, renk, kenar: renk, kenarA: 0..1 }.
+     Sağlamlaştırma 2a: vuruş ve uyarı çizimi düz bir lekeye çevirmez; örtü yarı saydam, uyarı yalnız silüetin kenarında. */
   figurCiz(g, tip, poz, kare, x, y, face, silah, beyaz) {
-    let img = Figur.al(tip, poz, kare, silah);
-    if (beyaz) img = Figur.beyaz(img, beyaz === true ? PAL.kemik[0] : beyaz);
+    let img = Figur.al(tip, poz, kare, silah), ust = null, kenar = null;
+    if (beyaz === true) ust = [Figur.beyaz(img, PAL.kemik[0]), 0.6];
+    else if (typeof beyaz === 'string') kenar = [Figur.beyaz(img, beyaz), 1];
+    else if (beyaz && typeof beyaz === 'object') { if (beyaz.parla > 0) ust = [Figur.beyaz(img, beyaz.renk || PAL.kemik[0]), beyaz.parla]; if (beyaz.kenar && beyaz.kenarA > 0) kenar = [Figur.beyaz(img, beyaz.kenar), beyaz.kenarA]; }
     const T = Figur.TIP[tip];
     if (T && T.cocuk && typeof Dilim === 'object') {  // çocuk (Merve): ayrı, aynı piksel ölçeğinde çizim (12x24); ayak hizası gövdeyle aynı
       const im = Dilim.merveKare(poz === 'kos' ? 'kos' : 'dur', kare), ax = Math.round(x + 5 - 6), ay = Math.round(y + 30 - 24);
@@ -1031,8 +1035,10 @@ const Dunya = {
       return;
     }
     const sx = Math.round(x + 5 - (Figur.OX + 9)), sy = Math.round(y + 29 - (Figur.OY + 34));
-    if (face >= 0) g.drawImage(img, sx, sy);
-    else { g.save(); g.translate(sx + Figur.W, sy); g.scale(-1, 1); g.drawImage(img, 0, 0); g.restore(); }
+    const ciz = (im, dx = 0, dy = 0) => { if (face >= 0) g.drawImage(im, sx + dx, sy + dy); else { g.save(); g.translate(sx + Figur.W - dx, sy + dy); g.scale(-1, 1); g.drawImage(im, 0, 0); g.restore(); } };
+    if (kenar) { const a = g.globalAlpha; g.globalAlpha = a * kenar[1]; ciz(kenar[0], -1, 0); ciz(kenar[0], 1, 0); ciz(kenar[0], 0, -1); ciz(kenar[0], 0, 1); g.globalAlpha = a; }
+    ciz(img);
+    if (ust) { const a = g.globalAlpha; g.globalAlpha = a * ust[1]; ciz(ust[0]); g.globalAlpha = a; }
   },
   fenerCiz(g, x, y) {
     x = Math.round(x); y = Math.round(y);

@@ -125,6 +125,17 @@ const SALDIRI = {
   delici:   { poz: 'atis',      haz: 4, akt: 2, top: 20, hasar: 0, denge: 0, durak: 0, kutu: null, itme: 0, adim: 0, ses: 'arbalet', sars: 3, mermi: 'delici' },
 };
 const SARJ_SURE = 34;
+/* silah × yüzey (sağlamlaştırma 2d): her ana silahın üstün ve zayıf olduğu düşman. Çarpan vuruşun hasarına uygulanır (denge de aynı).
+   Yüzeyler DUSMAN > yuzey: sis (sisliler, Ayı, Kenan, Ninni) · ahsap (pusucu, örümcek, Mantar Ana) · beden (insan ve hayvan) · kristal · zirh (Duman).
+   pala: ahşabı biçer, zırhta kayar · mızrak: kristalde kayar (menzili ve dürtüşü sürülere ve tavandakilere üstün) · balta: ahşap ve zırhı yarar (yavaş: hızlılara geç kalır)
+   kazma: kristali ve zırhı deler, sisin içinde boşa iner · çifte: saçma etten ve kemikten durdurur, sisin içinden geçer, zırhta seker */
+const SILAH_ETKI = {
+  pala:   { ahsap: 1.3, zirh: 0.75 },
+  mizrak: { kristal: 0.6, beden: 1.2 },
+  balta:  { ahsap: 1.5, zirh: 1.1, kristal: 0.75 },
+  kazma:  { kristal: 2, zirh: 1.5, sis: 0.75 },
+  cifte:  { sis: 0.45, beden: 1.25, zirh: 0.45 },
+};
 /* kapma silahları (GDD > 5.4; derinlik turu 3b): düşmandan ya da yerden kapılır, 'kalan' isabette kırılır, imza silahının yerine geçer.
    balta: Sisli Oduncu · mizrak: teslim olan ya da kalkanı kırılan Saray Muhafızı · mesale: Tarikat mumlarının yanında (ağ ve sarmaşık yakar, ışık verir) · kazma: Kör Madenci (Mağara) */
 const KAPMA = {
@@ -179,14 +190,21 @@ const DUSMAN = {
   mantar: { ad: 'Mantar Ana', aile: 'yaban', kutle: 9, yuzey: 'ahsap', w: 22, h: 20, can: 9, denge: 6, hiz: 0, kovala: 0, gorus: 170, her: true, alarmR: 0, sabit: true,
     saldiri: { menzil: 0, uyari: 30, akt: 0, top: 0, kutu: [0, 0, 0, 0], hasar: 0, itme: 0 },
     spor: { r: 78, uyari: 34, ara: 210, sure: 110, iyiles: 1, hasar: 1, gecik: 30 }, yanar: 2 },   // spor bulutu: içindeki düşmanları iyileştirir, oyuncuyu yakar; fener ışığında spor tutmaz
-  ayi: { ad: 'Sisli Ayı', aile: 'sisli', kutle: 3, yuzey: 'sis', w: 30, h: 26, can: 24, denge: 12, hiz: 0.5, kovala: 0.95, gorus: 220, her: true, alarmR: 0, mini: true, figur: 'ayi',
+  ayi: { ad: 'Sisli Ayı', aile: 'sisli', kutle: 3, yuzey: 'sis', w: 30, h: 26, can: 24, denge: 16, hiz: 0.5, kovala: 0.95, gorus: 220, her: true, alarmR: 0, mini: true, figur: 'ayi',
     saldiri: { menzil: 42, uyari: 26, akt: 8, top: 40, kutu: [0, 42, -4, 26], hasar: 1, itme: 3.6 }, bagislanir: true,
-    hucum: { menzil: 90, uyari: 34, hiz: 4.0, sersem: 100 }, kukreme: { uyari: 30, r: 130, itme: 4.4 }, faz2Hiz: 1.3 },
+    hucum: { menzil: 90, uyari: 34, hiz: 4.0, sersem: 80 }, kukreme: { uyari: 30, r: 130, itme: 4.4 }, faz2Hiz: 1.25,
+    // sağlamlaştırma 2b: zırh (açık değilken vuruş %25 işler; 50 karede 3 vuruş yerse hemen pençe), can çeyreğin altına inmeden Bitir/Bağışla yok,
+    // yarı canda: ikili pençe ve sıçrayış (indiği yer önceden işaretli; şok dalgası)
+    zirh: { carpan: 0.15, denge: 0.2, sabir: 3, pencere: 50, kontraUyari: 14 }, bitirEsik: 0.25, sendele: 44, faz2Esik: 0.5,
+    cift: { uyari: 20 }, sicra: { uyari: 36, sure: 34, r: 44, toparlan: 40, hasar: 1 }, toparlan: 14, hucumHasar: 1, dolan: { mesafe: 110, sure: 60, bekle: 40 }, karsila: { acik: 26, carpan: 1 } },
   /* Phase 5.1: Ninni Ana (Orman boss'u; js/dunya/dilim.js > NinniBoss). Canı bitince ölmez, yıkılır (son karar oyuncunun).
      Uyarılar en az 26 kare; saldırıdan sonra toparlanırken açık (vuruş dengeyi bir fazla düşürür). Yarı canın altında hızlanır. */
   ninni: { ad: 'Ninni Ana', aile: 'sisli', yuzey: 'sis', w: 22, h: 50, can: 30, denge: 9, hiz: 0.5, kovala: 0.8, gorus: 400, her: true, boss: true, alarmR: 0, figur: 'ninni',
     saldiri: { menzil: 50, uyari: 26, akt: 9, top: 46, kutu: [0, 50, -10, 30], hasar: 1, itme: 3.4 },
-    saldirilar: { ara: 70, faz2Hiz: 1.3, toparlan: 46, sendele: 100, kol: { uyari: 28, akt: 9, menzil: 50 }, dalga: { uyari: 34, hiz: 2.1, boy: 14 }, besik: { uyari: 46 } } },
+    saldirilar: { ara: 104, faz2Hiz: 1.2, faz3Hiz: 1.35, toparlan: 20, sendele: 60, gecis: 110, kol: { uyari: 28, akt: 9, menzil: 50 }, dalga: { uyari: 34, hiz: 2.1, boy: 14 }, besik: { uyari: 46 },
+      ninni: { uyari: 30, sure: 70, r: 150, tutma: 70 }, aglayis: { uyari: 34, ara: 26, sayi: 3 } },
+    // sağlamlaştırma 2d: üç evre (ninni ve kol · düşen beşikler · ağlayış), zırh (açık değilken %15), denge kırılınca uzun açık; can bitince yıkılır
+    zirh: { carpan: 0.15, denge: 0.2, sabir: 3, pencere: 50, kontraUyari: 14 }, karsila: { acik: 18, carpan: 1 }, faz2Esik: 0.66, faz3Esik: 0.33 },
 };
 /* sabitlenme ve sersemleme gibi "açık" durumlar: bu durumlarda kalkan tutmaz, Eftu kritik vurur, Eşref'in cıvatası iki kat işler */
 /* kalabalık (derinlik turu 2d): aynı odada aynı anda en çok 'bilet' düşman saldırır (uyarı + saldırı). Bileti olmayan rolüne göre bekler:

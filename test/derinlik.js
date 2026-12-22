@@ -414,11 +414,14 @@ window.derinlikTests = function () {
     const metinSec = m => { const i = Secenek.aktif.L.findIndex(x => x.metin.startsWith(m)); if (i >= 0) Secenek.sec(i); return i >= 0; };
     { koy('magara_duman', 6); Dunya.odayaGir(Dunya.aktif); const s = secBekle(); const B = Dunya.varliklar.find(v => v instanceof DumanBoss);
       R.duman_karsilasir = s && !!B && Anlati.oldu('duman_tanisti'); metinSec('Kılıcını'); yazBitir(); kare(2);
-      const askerler = Dunya.varliklar.filter(v => v.dumanAskeri); R.duman_evre1_askerler = B.evreNo === 1 && askerler.length === 2 && B.vurul(5, { yon: 1, denge: 1, itme: 0 }) === 'blok';
-      for (const a of askerler) { a.can = 0; a.canli = false; a.durumAyarla('olu'); } kare(2); yazBitir();
-      R.duman_evre2_karanlik = B.evreNo === 2 && Dunya.dumanT > 0 && !B.gorunur(Dunya) === !(B.sesT > 0 || Dunya.yankiT > 0 || DumanSon.fisekT > 0);
-      for (let i = 0; i < 20 && B.evreNo === 2; i++) { B.vurul(4, { yon: 1, denge: 0, itme: 0, tur: 'yan' }); kare(1); }
-      R.duman_olmez_yikilir = B.evreNo === 3 && B.can > 0 && Dunya.dumanT === 0; const s2 = secBekle();
+      const askerler = Dunya.varliklar.filter(v => v.dumanAskeri); { const c0 = B.can; B.durumAyarla('kovala'); B.vurul(5, { yon: 1, denge: 1, itme: 0 });
+        R.duman_evre1_askerler = B.evreNo === 1 && askerler.length === 2 && c0 - B.can <= 5 * B.T.zirh.carpan + 0.01 && c0 - B.can > 0; }      // sağlamlaştırma: evre 1'de vurulur ama zırhlı
+      for (const a of askerler) { a.can = 0; a.canli = false; a.durumAyarla('olu'); } B.can = B.T.can * 0.69; kare(2); yazBitir(); kare(B.T.evre.gecis + 4); B.sesT = 0; Dunya.yankiT = 0; DumanSon.fisekT = 0;
+      R.duman_evre2_karanlik = B.evreNo === 2 && Dunya.dumanT > 0 && (B.durum === 'kovala' || B.durum.endsWith('_uyari') ? !B.gorunur(Dunya) : true);
+      for (let i = 0; i < 60 && B.evreNo === 2; i++) { B.durumAyarla('toparlan'); B.vurul(4, { yon: 1, denge: 0, itme: 0, tur: 'yan' }); kare(1); }
+      const e3 = B.evreNo === 3 && Dunya.dumanT === 0;
+      for (let i = 0; i < 400 && B.durum !== 'yikildi' && B.durum !== 'karar'; i++) { if (B.durum !== 'gecis') B.durumAyarla('toparlan'); B.vurul(4, { yon: 1, denge: 0, itme: 0, tur: 'yan' }); kare(1); }
+      R.duman_olmez_yikilir = e3 && B.can > 0 && ['yikildi', 'karar'].includes(B.durum); const s2 = secBekle();
       R.buyuk_secim_kanitsiz_iki = s2 && Secenek.aktif.L.length === 2; metinSec('Bağışla'); yazBitir(); for (let i = 0; i < 200 && (Dunya.yazi || Sahne.aktif || Dunya.kuyruk.length); i++) { if (Dunya.yazi) Dunya.sonrakiYazi(); kare(1); }
       R.koye_donus_perde_sonu = Anlati.kosul('secim:duman_karar=bagisla') && Anlati.oldu('perde2_koy') && Dunya.aktif.id === 'koy_meydan' && Dunya.afis && Dunya.afis.ust === 'İkinci perdenin sonu';
       R.duman_tanik_kanit = !!Anlati.h.kanit.duman_tanik && Anlati.h.gorev.duman && Anlati.h.gorev.duman.bitti;
@@ -435,7 +438,7 @@ window.derinlikTests = function () {
       const perde2 = indi && Anlati.oldu('perde2_basladi') && Anlati.h.perde >= 2;
       koy('magara_duman', 6); Anlati.olay('dilim_bitti'); Anlati.olay('perde2_basladi'); Anlati.h.perde = 2; secBekle(); metinSec('Kılıcını'); yazBitir(); kare(2);
       for (const v of Dunya.varliklar) if (v.dumanAskeri) { v.can = 0; v.canli = false; v.durumAyarla('olu'); } kare(2); yazBitir(); const B = Dunya.varliklar.find(v => v instanceof DumanBoss);
-      for (let i = 0; i < 20 && B.evreNo === 2; i++) { B.vurul(4, { yon: 1, denge: 0, itme: 0, tur: 'yan' }); kare(1); } secBekle(); metinSec('Bağışla');
+      for (let i = 0; i < 900 && !['yikildi', 'karar'].includes(B.durum); i++) { if (B.durum !== 'gecis') B.durumAyarla('toparlan'); B.vurul(4, { yon: 1, denge: 0, itme: 0, tur: 'yan' }); if (Dunya.yazi) Dunya.sonrakiYazi(); kare(1); } secBekle(); metinSec('Bağışla');   // üç evreyi geç, yıkılana dek
       for (let i = 0; i < 300 && (Dunya.yazi || Sahne.aktif || Dunya.kuyruk.length); i++) { if (Dunya.yazi) Dunya.sonrakiYazi(); kare(1); }
       R.iki_perde_akisi = perde2 && Anlati.oldu('perde2_koy') && Dunya.aktif.id === 'koy_meydan'; }
     // üç arkadaş ayrı tepki verir (her yol için üç farklı satır)

@@ -512,7 +512,7 @@ class NinniBoss extends Dusman {
     if (typeof Ses === 'object' && Ses.tema) Ses.tema('ninni');
   }
   update(D) {
-    this.t++; this.dt++; this.anim++; if (this.parla > 0) this.parla--;
+    this.t++; this.dt++; this.anim++; if (this.parla > 0) this.parla--; if (this.sarsT > 0) this.sarsT--; if (this.karsiT > 0) this.karsiT--;
     const A = this.A, { gx, gy } = this.merkez(), o = Savas.oyuncuMerkez(D), dx = o.gx - gx, R = this.R;
     // çözüldüyse (konuşarak ya da yıkılınca): yok olur ya da ölür; Merve uyanır
     if (Dilim.cozuldu() && this.durum !== 'olu' && !this.cozumGordu) {
@@ -537,15 +537,21 @@ class NinniBoss extends Dusman {
     const pb = this.oyuncuKutu(D);
     for (const w of this.dalgalar) if (!w.vurdu && Savas.kutuKes({ x0: w.x - 6, x1: w.x + 6, y0: w.y - A.dalga.boy, y1: w.y }, pb)) w.vurdu = D.oyuncuVur(1, w.x, 2.6, w);
     for (const b of this.dusenler) if (!b.vurdu && !b.yerde && Savas.kutuKes({ x0: b.x - 7, x1: b.x + 7, y0: b.y - 10, y1: b.y }, pb)) b.vurdu = D.oyuncuVur(1, b.x, 1.6);
-    if (this.faz === 1 && this.can <= this.T.can / 2) { this.faz = 2; D.ses('fark'); D.sarsinti = 12; }
-    const hiz = this.faz === 2 ? A.faz2Hiz : 1;
+    if (this.faz === 1 && this.can <= this.T.can * this.T.faz2Esik) { this.faz = 2; this.gecis(D, '...Beşikler. Hepsi boş. Hepsi benim.'); }
+    if (this.faz === 2 && this.can <= this.T.can * this.T.faz3Esik) { this.faz = 3; this.gecis(D, 'Ayaz! Ayaz, neredesin?'); }
+    const hiz = this.faz === 3 ? A.faz3Hiz : this.faz === 2 ? A.faz2Hiz : 1;
+    if (this.halka) { this.halka.t++; const r = A.ninni.r * Math.min(1, this.halka.t / A.ninni.sure), o2 = Savas.oyuncuMerkez(D), du = Math.hypot(o2.gx - gx, o2.gy + 15 - gy);
+      if (Math.abs(du - r) < 10 && !this.halka.tuttu && !D.p.dokunulmaz && D.p.onGround) { this.halka.tuttu = true; D.p.agT = Math.max(D.p.agT || 0, A.ninni.tutma); D.ses('sersem'); }   // ninniye kapıldın: yavaşlarsın, zıplayamazsın
+      if (this.halka.t > A.ninni.sure) this.halka = null; }
     let hedefVx = 0;
     switch (this.durum) {
+      case 'gecis': { hedefVx = Math.sign(this.merkezX - gx) * 0.6; if (this.dt > A.gecis) this.durumAyarla('yuz'); break; }   // evre geçişi: odanın ortasına süzülür, söylenir (vurulmaz)
       case 'uyan': { this.face = Math.sign(dx) || -1; if (this.dt > 60) this.durumAyarla('yuz'); break; }
       case 'yuz': {
         this.face = Math.sign(dx) || this.face;
         if (Math.abs(dx) > 46) hedefVx = this.face * this.T.kovala * hiz;
-        if (this.dt > A.ara / hiz) { const s = ['kol', 'dalga', 'kol', 'besik'][this.sira++ % 4]; this.durumAyarla(s + '_uyari'); D.ses('uyari'); if (s === 'besik') this.besikIsaretle(D); }
+        if (this.dt > A.ara / hiz) { const L = this.faz === 1 ? ['kol', 'dalga', 'ninni', 'kol'] : this.faz === 2 ? ['kol', 'besik', 'dalga', 'kol', 'ninni'] : ['kol', 'aglayis', 'kol', 'besik'];
+          const s = L[this.sira++ % L.length]; this.durumAyarla(s + '_uyari'); D.ses('uyari'); if (s === 'besik') this.besikIsaretle(D); }
         break;
       }
       case 'kol_uyari': { this.face = Math.sign(dx) || this.face; if (this.dt >= Math.max(24, A.kol.uyari / hiz)) { this.durumAyarla('kol'); D.ses('agir'); } break; }
@@ -560,6 +566,10 @@ class NinniBoss extends Dusman {
       case 'dalga': { if (this.faz === 2 && this.dt === 34) this.dalgaYolla(D); if (this.dt > (this.faz === 2 ? 60 : 30)) this.durumAyarla('toparlan'); break; }
       case 'besik_uyari': { if (this.dt >= Math.max(24, A.besik.uyari / hiz)) { this.besikDusur(D); this.durumAyarla('besik'); } break; }
       case 'besik': { if (this.dt > 50) this.durumAyarla('toparlan'); break; }
+      case 'ninni_uyari': { if (this.dt >= A.ninni.uyari / hiz) { this.durumAyarla('ninni'); this.halka = { t: 0 }; D.ses('wind'); } break; }
+      case 'ninni': { if (this.dt > A.ninni.sure * 0.6) { this.durumAyarla('kol_uyari'); this.dt = Math.max(0, A.kol.uyari - 18); D.ses('uyari'); } break; }      // ninniden sonra kol: kısa ama okunur (18 kare)      // ninniden sonra kol (yavaşlayanı yakalar)
+      case 'aglayis_uyari': { if (this.dt >= A.aglayis.uyari / hiz) { this.durumAyarla('aglayis'); D.ses('wind'); } break; }
+      case 'aglayis': { if (this.dt % A.aglayis.ara === 1 && this.dt < A.aglayis.ara * A.aglayis.sayi) this.dalgaYolla(D); if (this.dt > A.aglayis.ara * A.aglayis.sayi + 20) this.durumAyarla('toparlan'); break; }
       case 'toparlan': { if (this.dt > A.toparlan) this.durumAyarla('yuz'); break; }
       case 'sendele': { if (this.dt > A.sendele) { this.denge = this.T.denge; this.durumAyarla('yuz'); } break; }
     }
@@ -567,8 +577,18 @@ class NinniBoss extends Dusman {
     // gövde teması
     if (!['sendele', 'toparlan', 'uyan'].includes(this.durum) && Savas.kutuKes(this.kutu(D), pb)) D.oyuncuVur(1, gx, 2.8);
   }
+  gecis(D, satir) { this.durumAyarla('gecis'); this.dalgalar = []; this.isaretler = []; this.halka = null; D.ses('fark'); D.sarsinti = 12; Telsiz.soyle([['ninni', satir]]);
+    const R = this.R; this.merkezX = (R.x + R.w / 2) * TS; }
+  /* uyarı ve tehlikeler (parıltı, kenar ışığı ve test botu) */
+  uyariKalan() { const A = this.A, hiz = this.faz === 3 ? A.faz3Hiz : this.faz === 2 ? A.faz2Hiz : 1, U = { kol_uyari: Math.max(24, A.kol.uyari / hiz), dalga_uyari: Math.max(24, A.dalga.uyari / hiz), besik_uyari: Math.max(24, A.besik.uyari / hiz), ninni_uyari: A.ninni.uyari / hiz, aglayis_uyari: A.aglayis.uyari / hiz }[this.durum]; return U == null ? -1 : Math.max(0, Math.round(U - this.dt)); }
+  uyariToplam() { const A = this.A; return { kol_uyari: A.kol.uyari, dalga_uyari: A.dalga.uyari, besik_uyari: A.besik.uyari, ninni_uyari: A.ninni.uyari, aglayis_uyari: A.aglayis.uyari }[this.durum] || 1; }
+  tehlikeR() { return this.durum === 'kol_uyari' ? this.A.kol.menzil + 30 : 0; }
+  tehlikeler() { const L = this.dalgalar.map(w => ({ tur: 'dalga', x: w.x, vx: w.vx })); for (const x of this.isaretler) L.push({ tur: 'alan', x0: x - 10, x1: x + 10, kalan: 99 }); for (const b of this.dusenler) if (!b.yerde) L.push({ tur: 'alan', x0: b.x - 10, x1: b.x + 10, kalan: 2 }); return L; }
+  kontra(D) { this.face = Math.sign(Savas.oyuncuMerkez(D).gx - this.merkez().gx) || this.face; this.durumAyarla('kol_uyari'); this.dt = Math.max(0, this.A.kol.uyari - 14); D.ses('uyari'); }
+  kontraHazir() { return this.canli && this.savasta && this.durum === 'yuz'; }
+  acikMi() { return ['toparlan', 'sendele', 'besik', 'aglayis'].includes(this.durum) && !(this.durum === 'aglayis' && this.dt < 70) || this.karsiT > 0; }
   /* karşılandı: kol savuruşu savuşturuldu; kısa süre sendeler (açık) */
-  karsilandi(D) { this.vurdu = 'karsilandi'; this.durumAyarla('sendele'); this.dt = this.T.saldirilar.sendele - 60; D.ses('denge'); }
+  karsilandi(D) { this.vurdu = 'karsilandi'; this.karsiT = this.T.karsila.acik; this.durumAyarla('sendele'); this.dt = this.T.saldirilar.sendele - this.T.karsila.acik; D.ses('denge'); }
   fizik(D, hedefVx) {
     this.vx += (hedefVx - this.vx) * 0.2;
     if (this.itme) { this.vx = this.itme * 0.4; this.itme *= 0.7; if (Math.abs(this.itme) < 0.2) this.itme = 0; }
@@ -590,6 +610,7 @@ class NinniBoss extends Dusman {
   }
   vurul(h, o) {
     if (['yikildi', 'olu', 'cozuldu', 'uyan'].includes(this.durum) || Dilim.cozuldu()) return 'yok';
+    if (this.durum === 'gecis') return 'blok';
     if (!this.savasta) { this.savasBaslat(Dunya); return 'yok'; }
     if (this.durum === 'toparlan') o = { ...o, denge: (o.denge || 1) + 1 };           // toparlanırken açık: denge daha çok düşer
     return super.vurul(h, o);
@@ -629,15 +650,21 @@ class NinniBoss extends Dusman {
   }
   tonS(S, v, x, y) { return Sanat.ton(S, v, x, y); }
   draw(g, D, kx, ky) {
-    const R = this.R, x = R.x * TS + this.x - kx, y = R.y * TS + this.y - ky;
+    const R = this.R; let x = R.x * TS + this.x - kx; const y = R.y * TS + this.y - ky;
     if (x < -80 || x > VW + 80) return;
     const poz = this.durum === 'bekle' ? 'bekle' : this.durum === 'kol' ? 'kol' : this.durum === 'kol_uyari' ? 'uyari' : this.durum === 'yikildi' ? 'yikildi' : 'dur';
-    let img = NinniBoss.kare(poz, (this.anim >> 4) % 4);
-    if (this.parla > 0) img = Figur.beyaz(img, PAL.kemik[0]);
-    else if (this.durum.endsWith('_uyari') && (this.dt >> 2) % 2) img = Figur.beyaz(img, PAL.tehlike[2]);
+    const img = NinniBoss.kare(poz, (this.anim >> 4) % 4), pk = this.parlaK(D), uy = this.durum.endsWith('_uyari');
+    const sars = this.sarsT > 0 ? [0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 0][this.sarsT] || 0 : 0; x += sars * (this.sarsYon || 0);
     if (this.durum === 'olu' || this.durum === 'cozuldu') g.globalAlpha = Math.max(0, 1 - this.dt / (this.durum === 'olu' ? 80 : 60));
     const sx = Math.round(x + this.w / 2 - 22), sy = Math.round(y + this.h - 64 + Math.sin(this.anim / 30) * 1.5);
-    if (this.face >= 0) g.drawImage(img, sx, sy); else { g.save(); g.translate(sx + 48, sy); g.scale(-1, 1); g.drawImage(img, 4, 0); g.restore(); }
+    const ciz = (im, dx = 0, dy = 0) => { if (this.face >= 0) g.drawImage(im, sx + dx, sy + dy); else { g.save(); g.translate(sx + 48 - dx, sy + dy); g.scale(-1, 1); g.drawImage(im, 4, 0); g.restore(); } };
+    const a0 = g.globalAlpha;
+    if (uy) { const kn = Figur.beyaz(img, PAL.tehlike[2]); g.globalAlpha = (this.dt >> 2) % 2 ? a0 : a0 * 0.6; ciz(kn, -1, 0); ciz(kn, 1, 0); ciz(kn, 0, -1); g.globalAlpha = a0; }   // uyarı: kenar ışığı
+    ciz(img);
+    if (pk > 0) { g.globalAlpha = a0 * pk; ciz(Figur.beyaz(img, PAL.kemik[0])); g.globalAlpha = a0; }                                       // vuruş: yarı saydam örtü
+    if (this.halka) { const r = this.A.ninni.r * Math.min(1, this.halka.t / this.A.ninni.sure), cx = Math.round(x + this.w / 2), cy = Math.round(y + this.h / 2);   // ninni: genişleyen soluk halka, üstünde notalar
+      g.globalAlpha = 0.55 * (1 - this.halka.t / this.A.ninni.sure * 0.6); g.strokeStyle = PAL.sis[4]; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
+      g.fillStyle = PAL.kemik[0]; for (let i = 0; i < 8; i++) { const a = i * 0.785 + this.halka.t * 0.02; g.fillRect(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r) - 2, 1, 3); g.fillRect(Math.round(cx + Math.cos(a) * r) - 1, Math.round(cy + Math.sin(a) * r) + 1, 2, 1); } g.globalAlpha = 1; }
     g.globalAlpha = 1;
     // ayak sisi
     for (let i = 0; i < 10; i++) { g.fillStyle = i % 2 ? PAL.sis[4] : PAL.sis[3]; g.globalAlpha = 0.5; g.fillRect(Math.round(x + Sanat.hash(i, this.anim >> 3, 7) * this.w), Math.round(y + this.h - 1 - Sanat.hash(i, this.anim >> 3, 8) * 6), 1, 1); }

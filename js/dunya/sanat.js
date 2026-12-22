@@ -24,6 +24,15 @@ const RGB = {};
 for (const k in PAL) for (const h of PAL[k]) RGB[h] = [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 
 const Sanat = {
+  /* iki rengi karıştır (k: 0 → a, 1 → b); vuruş parlaması çizimi örtmesin diye (sağlamlaştırma 2a). Önbellekli. */
+  _karis: new Map(),
+  karis(a, b, k) {
+    if (!(k > 0)) return a; if (k >= 1) return b;
+    const q = Math.round(k * 8) / 8, key = a + b + q; let r = this._karis.get(key); if (r) return r;
+    const h = c => /^#[0-9a-f]{6}$/i.test(c) ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) : null, A = h(a), B = h(b);
+    r = A && B ? '#' + A.map((v, i) => Math.round(v + (B[i] - v) * q).toString(16).padStart(2, '0')).join('') : b;
+    this._karis.set(key, r); return r;
+  },
   hash(x, y, s = 0) {
     let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 1442695041);
     h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;

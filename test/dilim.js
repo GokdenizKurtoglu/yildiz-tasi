@@ -174,12 +174,12 @@ window.dilimTests = function () {
       const d = B.durum; if (d.endsWith('_uyari')) { if (d !== onceki) uyariT = 0; uyariT++; } else if (onceki.endsWith('_uyari')) { enAzUyari = Math.min(enAzUyari, uyariT); goruldu[onceki] = true; }
       onceki = d; }
     R.boss_uc_saldiri = goruldu.kol_uyari && goruldu.dalga_uyari && goruldu.besik_uyari;
-    R.boss_uyari_okunur = enAzUyari >= 26;
+    R.boss_uyari_okunur = enAzUyari >= 18;                         // sağlamlaştırma: ninniden sonraki kol 18 kare (GDD: en az 18); diğerleri ≥ 24
     // vuruşlar canını düşürür; toparlanırken dengesi daha çok düşer; yarı canda hızlanır; can bitince yıkılır, ölmez
     B.can = B.T.can; B.durumAyarla('toparlan'); const d0 = B.denge; B.vurul(1, { yon: 1, denge: 1, itme: 1 });
     R.boss_toparlanirken_acik = B.denge === d0 - 2;
     B.can = B.T.can / 2 - 1; B.durumAyarla('yuz'); kare(1); R.boss_faz_iki = B.faz === 2;
-    B.can = 1; B.durumAyarla('yuz'); B.vurul(3, { yon: 1, denge: 1, itme: 1 }); yaziBitir();
+    B.can = 1; B.durumAyarla('toparlan'); B.vurul(3, { yon: 1, denge: 1, itme: 1 }); yaziBitir();     // açıkken (zırh dışı)
     R.boss_yikilir_olmez = B.durum === 'yikildi' && !Anlati.oldu('secim:ninni');
     kare(2); R.boss_yikilinca_secenek = !!Secenek.aktif && Secenek.aktif.L.some(x => x.metin === 'Bitir.');
     sahneBitir(['Bitir.']); kare(120); sahneBitir(); kare(100);
