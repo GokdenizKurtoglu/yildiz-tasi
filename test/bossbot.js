@@ -23,6 +23,8 @@ window.BossBot = {
     kerim() { const o = Dunya.testBaslat('magara_sumuk', { sifirla: true, dusman: true }); const B = Dunya.varliklar.find(v => v.tur === 'kerim');
       Dunya.varliklar = Dunya.varliklar.filter(v => !(v instanceof Dusman) || v === B); B.fark = 2; B.tanitti = true; B.durumAyarla('kovala');
       BossBot.oyuncuKoy(o, Math.max(3, Math.round(B.x / TS) - 9)); return { B, kazandi: () => !B.canli || B.durum === 'teslim' }; },
+    yengec() { const o = Dunya.testBaslat('fener_magara', { sifirla: true, dusman: true }); Anlati.olay('perde3_basladi'); const B = Dunya.varliklar.find(v => v.tur === 'yengec');
+      Dunya.varliklar = Dunya.varliklar.filter(v => !(v instanceof Dusman) || v === B); B.fark = 2; B.durumAyarla('kovala'); BossBot.oyuncuKoy(o, 7); Dunya.p.y = 13 * TS - 30; return { B, kazandi: () => !B.canli }; },
     ninni() { const o = Dunya.testBaslat('ninni_yuva', { sifirla: true, dusman: true }); const B = Dunya.varliklar.find(v => v instanceof NinniBoss);
       Dunya.varliklar = Dunya.varliklar.filter(v => !(v instanceof Dusman) || v === B); BossBot.oyuncuKoy(o, Math.max(3, Math.round(B.x / TS) - 10)); B.savasBaslat(Dunya);
       return { B, kazandi: () => ['yikildi', 'olu', 'cozuldu'].includes(B.durum) }; },
@@ -133,7 +135,7 @@ window.BossBot = {
   },
 };
 /* sıradan düşman: düz bir odada tek düşman, ezberci oyuncu (sıradan düşmana karşı doğal oyun): öldürme süresi ve can kaybı */
-BossBot.normal = function (tur, silah) {
+BossBot.normal = function (tur, silah, grup) {
   const asilStore = Kayit.store, asilSave = Game.save, m = new Map();
   Kayit.store = { get: k => m.has(k) ? m.get(k) : null, set: (k, v) => (m.set(k, String(v)), true), keys: () => [...m.keys()] };
   try {
@@ -143,16 +145,18 @@ BossBot.normal = function (tur, silah) {
     let tx0 = 6; for (let tx = 4; tx < o.w - 20; tx++) { let ok = true; const z = this.zemin(o, tx); for (let k = 0; k < 14; k++) if (this.zemin(o, tx + k) !== z) ok = false; if (ok) { tx0 = tx; break; } }
     this.oyuncuKoy(o, tx0); const C = (typeof DUSMAN_SINIF === 'object' && DUSMAN_SINIF[tur]) || Dusman, z = this.zemin(o, tx0 + 7);
     const e = new C(tur, o.id, tx0 + 7, z - 1, 'tablo_' + tur); e.fark = 2; if (e.durum === 'devriye' || e.durum === 'gizli') e.durumAyarla('kovala'); if (e.T.tavan) e.durumAyarla('kovala'); D.varliklar.push(e);
+    // grup: [[tür, oyuncuya göre karo], ...] ek düşmanlar (iki yandan kuşatma, sürü)
+    const ekL = (grup || []).map(([t, d], i) => { const C2 = DUSMAN_SINIF[t] || Dusman, tx = Math.max(1, tx0 + d), q = new C2(t, o.id, tx, this.zemin(o, tx) - 1, 'tablo_ek' + i); q.fark = 2; if (['devriye', 'gizli', 'tunek'].includes(q.durum)) q.durumAyarla(q.T.ucan ? 'uc' : 'kovala'); D.varliklar.push(q); return q; }), bitti = q => !q.canli || ['sersem', 'teslim', 'kac'].includes(q.durum);
     const p = D.p, can0 = p.can, h = {}; let t = 0;
     for (; t < 60 * 60; t++) { if (D.yazi) { D.sonrakiYazi(); D.adim({ ...this.BOS }); continue; } if (Secenek.aktif) break; D.adim(this.girdi('ezberci', e, t, h));
-      if (p.olu || p.can <= 0 || !e.canli || ['sersem', 'teslim'].includes(e.durum)) break; }
-    return { sure: Math.round(t / 6) / 10, can: can0 - Math.max(0, p.can), olu: p.olu || p.can <= 0, bitti: !e.canli || ['sersem', 'teslim'].includes(e.durum) };
+      if (p.olu || p.can <= 0 || bitti(e) && ekL.every(bitti)) break; }
+    return { sure: Math.round(t / 6) / 10, can: can0 - Math.max(0, p.can), olu: p.olu || p.can <= 0, bitti: bitti(e) && ekL.every(bitti) };
   } catch (x) { return { hata: x.message }; }
   finally { Kayit.store = asilStore; Game.save = asilSave; Sahne.sifirla(); Secenek.sifirla(); Dunya.yazi = null; Dunya.kuyruk = []; }
 };
 /* silah × düşman tablosu (bilgi): sıradan düşmanlar ezberciyle, mini boss ve boss'lar dikkatli botla; her silahın en iyi ve en kötü olduğu düşman */
 window.silahTablosu = function () {
-  const S = Silah.SIRA, N = ['oduncu', 'pusucu', 'muhafiz', 'tilki', 'orumcek', 'mantar', 'madenci', 'sarkit', 'kemirgen', 'sumuklu', 'yarasa'], B = ['ayi', 'kenan', 'kerim', 'ninni', 'duman'], T = {};
+  const S = Silah.SIRA, N = ['oduncu', 'pusucu', 'muhafiz', 'tilki', 'orumcek', 'mantar', 'madenci', 'sarkit', 'kemirgen', 'sumuklu', 'yarasa', 'bogulmus', 'karga', 'kabuklu', 'pervane'], B = ['ayi', 'kenan', 'kerim', 'yengec', 'ninni', 'duman'], T = {};
   for (const n of N) T[n] = Object.fromEntries(S.map(w => [w, BossBot.normal(n, w)]));
   for (const b of B) T[b] = Object.fromEntries(S.map(w => [w, BossBot.kos(b, 'dikkatli', { silah: w })]));
   return T;
@@ -160,7 +164,7 @@ window.silahTablosu = function () {
 /* Ölçüt (S-26): her boss × her ana silah × 6 farklı dövüş (tohum: zamanlama sapması, basış ritmi, başlangıç yeri).
      ezberci hiçbirinde kazanamaz (ne yener ne de sonsuza dek ayakta kalır: 300 sn dolması da kalma sayılır) · dikkatli her silahla dövüşlerin en az 2/3'ünü kazanır
      palayla ortanca süre mini boss 25-60, boss 75-180 sn; öbür silahlarda pay var (×0,55 .. ×1,6) */
-BossBot.MINI = ['ayi', 'kenan', 'kerim']; BossBot.BOSS = ['ninni', 'duman']; BossBot.TOHUM = [1, 2, 3, 4, 5, 6];
+BossBot.MINI = ['ayi', 'kenan', 'kerim', 'yengec']; BossBot.BOSS = ['ninni', 'duman']; BossBot.TOHUM = [1, 2, 3, 4, 5, 6];
 window.bossBotTests = function () {
   const R = {}, tablo = {}, orta = L => L.slice().sort((a, b) => a - b)[L.length >> 1];
   for (const ad of [...BossBot.MINI, ...BossBot.BOSS]) {
@@ -177,4 +181,15 @@ window.bossBotTests = function () {
   }
   window.__bossTablo = tablo;
   return R;
+};
+/* silah × durum tablosu ölçütü (5b): hiçbir silah her yerde en iyi değil; her silahın öne çıktığı ve geride kaldığı bir durum var.
+   Puan: bitirme süresi + yenen her can için 2 sn; bitmeyen ya da ölen dövüş 60. */
+BossBot.DURUM = { oduncu: [], pusucu: [], muhafiz: [], tilki: [], orumcek: [], mantar: [], madenci: [], sarkit: [], kemirgen: [], sumuklu: [], bogulmus: [], karga: [], kabuklu: [], pervane: [],
+  'oduncu+iki_yan': [['oduncu', -4], ['oduncu', 9]], 'tilki+suru': [['tilki', -4], ['tilki', 8], ['tilki', 10]], 'pervane+suru': [['pervane', -3], ['pervane', 5], ['pervane', 9]], 'bogulmus+iki_yan': [['bogulmus', -4]], 'madenci+iki_yan': [['madenci', -4], ['madenci', 4]] };
+window.silahDengeTests = function () {
+  const R = {}, ilk = {}, ilk2 = {}, son2 = {}, T = {}, W = Silah.SIRA, D = Object.keys(BossBot.DURUM);
+  for (const d of D) { const p = W.map(w => { const r = BossBot.normal(d.split('+')[0], w, BossBot.DURUM[d]); return [w, r.hata ? 99 : r.bitti && !r.olu ? r.sure + r.can * 2 : 60]; }).sort((a, b) => a[1] - b[1]); T[d] = p.map(x => x[0] + ' ' + Math.round(x[1] * 10) / 10).join(', ');
+    ilk[p[0][0]] = (ilk[p[0][0]] || 0) + 1; for (const x of p.slice(0, 2)) ilk2[x[0]] = (ilk2[x[0]] || 0) + 1; for (const x of p.slice(-2)) son2[x[0]] = (son2[x[0]] || 0) + 1; }
+  R.hicbiri_her_yerde_en_iyi_degil = Math.max(...Object.values(ilk)) <= D.length * 0.4; R.her_silah_bir_yerde_one_cikar = W.every(w => ilk2[w] >= 2); R.her_silah_bir_yerde_geride = W.every(w => son2[w] >= 2);
+  window.__silahTablo = { T, ilk, ilk2, son2 }; return R;
 };

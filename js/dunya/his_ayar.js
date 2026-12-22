@@ -101,6 +101,23 @@ const SALDIRI = {
   cifteHava:   { poz: 'atis',      haz: 2, akt: 2, top: 10, hasar: 0, denge: 0, durak: 0, kutu: null, itme: 0, adim: 0, ses: 'cifte', sars: 6, silah: 'cifte', hava: true, atis: { menzil: 70, koni: 0.4, hasar: 2, denge: 4, itme: 3.0, asagi: true } },
   cifteYukari: { poz: 'atis',      haz: 4, akt: 2, top: 12, hasar: 0, denge: 0, durak: 0, kutu: null, itme: 0, adim: 0, ses: 'cifte', sars: 6, silah: 'cifte', atis: { menzil: 84, koni: 0.32, hasar: 2, denge: 4, itme: 2.0, yukari: true } },
   dipcik:      { poz: 'saldir',    haz: 4, akt: 4, top: 12, hasar: 1, denge: 2, durak: 3, kutu: [-2, 28, -8, 24], itme: 2.2, adim: 0.8, ses: 'kazma', sars: 2, agirlik: 'orta', silah: 'cifte' },
+  // Bekçi Zıpkını (Phase 5.3): ikinci vuruşu düşmanı kendine çeker (itme eksi); şarjlısı ipli atış (atis2: js/dunya/fener_silah.js > ZipkinMermi)
+  zipkin1:     { poz: 'durt',      haz: 4, akt: 4, top: 11, hasar: 1, denge: 1, durak: 3, kutu: [6, 56, 4, 15], itme: 1.0, adim: 0.8, ses: 'zipkin', sars: 2, agirlik: 'hafif', silah: 'zipkin' },
+  zipkin2:     { poz: 'saldir',    haz: 4, akt: 4, top: 11, hasar: 1, denge: 2, durak: 3, kutu: [-4, 50, -10, 28], itme: -2.2, adim: 0.4, ses: 'zipkin', sars: 2, agirlik: 'hafif', silah: 'zipkin' },
+  zipkin3:     { poz: 'agir',      haz: 6, akt: 5, top: 16, hasar: 2, denge: 3, durak: 5, kutu: [-6, 48, -14, 30], itme: 3.0, adim: 1.6, ses: 'agir', sars: 5, agirlik: 'orta', silah: 'zipkin', gardKir: 2 },
+  zipkinAt:    { poz: 'firlat',    haz: 5, akt: 2, top: 16, hasar: 0, denge: 0, durak: 0, kutu: null, itme: 0, adim: 0, ses: 'firlat', sars: 2, silah: 'yok', mermi: 'zipkin', atis2: { hiz: 8, menzil: 156, hasar: 2, denge: 3, acik: 44 } },
+  zipkinHava:  { poz: 'durtA',     haz: 3, akt: 7, top: 8, hasar: 1, denge: 2, durak: 3, kutu: [2, 46, 4, 42], itme: 0.6, adim: 0, ses: 'zipkin', sars: 2, agirlik: 'orta', silah: 'zipkin', hava: true, capraz: true },
+  zipkinYukari:{ poz: 'saldirY',   haz: 4, akt: 5, top: 10, hasar: 1, denge: 2, durak: 3, kutu: [-10, 20, -58, 2], itme: 0.6, adim: 0, ses: 'zipkin', sars: 2, agirlik: 'kaldir', silah: 'zipkin' },
+  // Nöbet Zinciri: kutusu iki yana açık; ilk savuruş geç gelir
+  nobet1:      { poz: 'havaKesik', haz: 5, akt: 8, top: 10, hasar: 1.5, denge: 4, durak: 3, kutu: [-40, 44, -46, 30], itme: 1.6, adim: 0.4, ses: 'nobet', sars: 3, agirlik: 'orta', silah: 'nobet' },
+  nobet2:      { poz: 'havaKesik', haz: 5, akt: 8, top: 10, hasar: 1.5, denge: 4, durak: 3, kutu: [-40, 44, -46, 30], itme: 1.6, adim: 0.6, ses: 'nobet', sars: 3, agirlik: 'orta', silah: 'nobet', ters: true },
+  nobet3:      { poz: 'havaKesik', haz: 6, akt: 9, top: 20, hasar: 3, denge: 5, durak: 5, kutu: [-46, 50, -52, 32], itme: 2.8, adim: 1.0, ses: 'nobet', sars: 6, agirlik: 'agir', silah: 'nobet', gardKir: 2 },
+  nobetSarj:   { poz: 'havaKesik', haz: 6, akt: 30, top: 20, hasar: 1, denge: 2, durak: 2, kutu: [-58, 62, -24, 34], itme: 1.2, adim: 0.3, ses: 'nobet', sars: 4, agirlik: 'orta', silah: 'nobet', coklu: 10 },
+  nobetHava:   { poz: 'havaKesik', haz: 4, akt: 10, top: 8, hasar: 1.5, denge: 1, durak: 3, kutu: [-36, 40, -26, 38], itme: 1.8, adim: 0, ses: 'nobet', sars: 3, agirlik: 'hafif', silah: 'nobet', hava: true },
+  nobetYukari: { poz: 'saldirY',   haz: 5, akt: 8, top: 12, hasar: 1, denge: 2, durak: 3, kutu: [-30, 34, -56, 2], itme: 1.0, adim: 0, ses: 'nobet', sars: 3, agirlik: 'kaldir', silah: 'nobet' },
+  bitir_zipkin:{ poz: 'durt',  haz: 9, akt: 4, top: 20, hasar: 0, denge: 0, durak: 11, kutu: null, itme: 0, adim: 1.6, ses: 'mizrak', sars: 6, silah: 'zipkin', bitirHareket: 'yatay' },
+  bitir_nobet: { poz: 'agir',  haz: 12, akt: 4, top: 22, hasar: 0, denge: 0, durak: 12, kutu: null, itme: 0, adim: 0.8, ses: 'agir', sars: 9, silah: 'nobet', bitirHareket: 'tepe' },
+  kurek:       { poz: 'agir',   haz: 8, akt: 6, top: 14, hasar: 1.5, denge: 3, durak: 5, kutu: [-6, 50, -10, 30], itme: 5.4, adim: 1.0, ses: 'balta', sars: 5, agirlik: 'agir', silah: 'kurek', kapma: true, gardKir: 2 },
   // çatallı yükseltmelerin açtığı hamleler
   girdap:      { poz: 'havaKesik', haz: 3, akt: 30, top: 8, hasar: 1, denge: 2, durak: 2, kutu: [-34, 40, -24, 40], itme: -1.2, adim: 0, ses: 'pala', sars: 3, agirlik: 'hafif', hava: true, coklu: 10 },
   siper:       { poz: 'karsila',   haz: 2, akt: 999, top: 8, hasar: 0, denge: 0, durak: 0, kutu: null, itme: 0, adim: 0, ses: 'mizrak', sars: 0, silah: 'mizrak', siper: true },
@@ -128,13 +145,16 @@ const SARJ_SURE = 34;
 /* silah × yüzey (sağlamlaştırma 2d): her ana silahın üstün ve zayıf olduğu düşman. Çarpan vuruşun hasarına uygulanır (denge de aynı).
    Yüzeyler DUSMAN > yuzey: sis (sisliler, Ayı, Kenan, Ninni) · ahsap (pusucu, örümcek, Mantar Ana) · beden (insan ve hayvan) · kristal · zirh (Duman).
    pala: ahşabı biçer, zırhta kayar · mızrak: kristalde kayar (menzili ve dürtüşü sürülere ve tavandakilere üstün) · balta: ahşap ve zırhı yarar (yavaş: hızlılara geç kalır)
-   kazma: kristali ve zırhı deler, sisin içinde boşa iner · çifte: saçma etten ve kemikten durdurur, sisin içinden geçer, zırhta seker */
+   kazma: kristali ve zırhı deler, sisin içinde boşa iner · çifte: saçma etten ve kemikten durdurur, sisin içinden geçer, zırhta seker
+   Phase 5.3: kabuk (Tuzlu Kabuklu, Gelgit Yengeci: kazma ve balta kırar, zincir ve pala kayar) · zıpkın: ete saplanır · nöbet zinciri: sisi dağıtır, zırhta ve kabukta kayar */
 const SILAH_ETKI = {
-  pala:   { ahsap: 1.3, zirh: 0.75 },
-  mizrak: { kristal: 0.6, beden: 1.2 },
-  balta:  { ahsap: 1.5, zirh: 1.1, kristal: 0.75 },
-  kazma:  { kristal: 2, zirh: 1.5, ahsap: 0.75 },
-  cifte:  { sis: 0.45, beden: 1.25, zirh: 0.45 },
+  pala:   { ahsap: 1.3, zirh: 0.75, kabuk: 0.8 },
+  mizrak: { kristal: 0.6, beden: 1.2, kabuk: 0.85 },
+  balta:  { ahsap: 1.2, sis: 0.8, beden: 0.85, zirh: 1.1, kristal: 0.75, kabuk: 1.1 },
+  kazma:  { kristal: 2, zirh: 1.5, ahsap: 0.75, kabuk: 1.3 },
+  cifte:  { sis: 0.45, beden: 1.25, zirh: 0.45, kabuk: 0.8 },
+  zipkin: { beden: 1.35, sis: 0.9, zirh: 0.9, kabuk: 0.8 },
+  nobet:  { ahsap: 1.2, zirh: 0.85, kabuk: 0.75, kristal: 0.8 },
 };
 /* kapma silahları (GDD > 5.4; derinlik turu 3b): düşmandan ya da yerden kapılır, 'kalan' isabette kırılır, imza silahının yerine geçer.
    balta: Sisli Oduncu · mizrak: teslim olan ya da kalkanı kırılan Saray Muhafızı · mesale: Tarikat mumlarının yanında (ağ ve sarmaşık yakar, ışık verir) · kazma: Kör Madenci (Mağara) */
@@ -143,9 +163,10 @@ const KAPMA = {
   mizrak: { ad: 'Muhafız mızrağı', saldiri: 'kapmaMizrak', kalan: 6 },
   mesale: { ad: 'Meşale', saldiri: 'mesale', kalan: 10, isik: 40 },
   kazma:  { ad: 'Paslı kazma', saldiri: 'kapmaKazma', kalan: 10 },
+  kurek:  { ad: 'Kürek', saldiri: 'kurek', kalan: 7 },
 };
 /* silahın dizi penceresi (kare): kazma hızlı, balta ağır (Göko'nun komboPencere'si palanın değeri) */
-const DIZI_PENCERE = { pala: 14, mizrak: 14, balta: 18, kazma: 10, cifte: 12 };
+const DIZI_PENCERE = { pala: 14, mizrak: 14, balta: 18, kazma: 10, cifte: 12, zipkin: 14, nobet: 16 };
 /* mermiler: hasar, denge, hız; delici kalkanı söker ve iki düşmanı deler */
 const MERMI = {
   civata: { hasar: 2, denge: 3, hiz: 6.5, omur: 90, itme: 2, agirlik: 'hafif' },

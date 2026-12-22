@@ -90,7 +90,7 @@ const Figur = {
     if (silah === 'yok') S.silah = null;
     if (silah === 'kalkansiz') { S.kalkanYok = true; S.silah = S.silah || { a: 100, l: 1 }; T.silah = T0.silah; }
     else if (silah && !S.silah && poz !== 'firlat') S.silah = { a: poz === 'atis' ? 0 : ({ mizrak: -75, balta: 115, kazma: 120, cifte: 60, mesale: -60 }[silah] ?? 100), l: 1 };
-    if (!silah && !S.silah && (T.silah === 'mizrak' || T.silah === 'balta') && poz !== 'olum') S.silah = { a: T.silah === 'mizrak' ? -75 : 115, l: 1 };
+    if (!silah && !S.silah && (T.silah === 'mizrak' || T.silah === 'balta' || T.silah === 'kurek') && poz !== 'olum') S.silah = { a: T.silah === 'mizrak' || T.silah === 'kurek' ? -75 : 115, l: 1 };
     return (this._c[key] = this.ciz(T, S, tip));
   },
   /* test ve belge için: bütün pozların sayfası (her poz bir satır) */
@@ -432,6 +432,15 @@ const Figur = {
     } else if (tur === 'mesale') {                 // meşale: sap, yağlı bez, titrek alev
       cizgi(ex - ca * 2, ey - sa * 2, ex + ca * 8, ey + sa * 8, PAL.kabuk[2]); r(ex + ca * 8 - 1, ey + sa * 8 - 1, 3, 3, PAL.kabuk[1]);
       s(ex + ca * 10, ey + sa * 10 - 1, PAL.kehribar[4]); s(ex + ca * 10, ey + sa * 10 - 2, PAL.kehribar[3]); s(ex + ca * 9 + 1, ey + sa * 9 - 3, PAL.tehlike[2]);
+    } else if (tur === 'zipkin') {                 // Bekçi Zıpkını: uzun sap, kancalı demir uç, sarılı ip
+      cizgi(ex - ca * 8, ey - sa * 8, ex + ca * 14, ey + sa * 14, PAL.kabuk[4]); const nx = -sa, ny = ca;
+      for (let i = 14; i <= 19; i++) s(ex + ca * i, ey + sa * i, i > 17 ? PAL.kemik[0] : PAL.tas[1]); for (const k of [-1, 1]) { s(ex + ca * 16 + nx * 2 * k, ey + sa * 16 + ny * 2 * k, PAL.tas[1]); s(ex + ca * 15 + nx * 3 * k, ey + sa * 15 + ny * 3 * k, PAL.kemik[0]); }
+      for (let i = -3; i <= 2; i++) s(ex + ca * i + nx, ey + sa * i + ny, i % 2 ? PAL.kemik[0] : PAL.kabuk[2]);
+    } else if (tur === 'nobet') {                  // Nöbet Zinciri: halkalar, ucunda kurşun fener kabı
+      const L = 14 * S.l; for (let i = 1; i <= L; i++) s(ex + ca * i, ey + sa * i + Math.sin(i / L * 3.1) * 2, i % 2 ? PAL.tas[1] : PAL.tas[0]);
+      const hx = ex + ca * L, hy = ey + sa * L; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (Math.abs(i) + Math.abs(j) < 4) s(hx + i, hy + j, Math.abs(i) + Math.abs(j) > 2 ? PAL.tas[0] : PAL.pas[2]); s(hx, hy, PAL.kehribar[3]);
+    } else if (tur === 'kurek') {                  // tekne küreği
+      cizgi(ex - ca * 7, ey - sa * 7, ex + ca * 11, ey + sa * 11, PAL.kabuk[4]); const nx = -sa, ny = ca; for (let i = 11; i <= 18; i++) for (let j = -1; j <= 1; j++) s(ex + ca * i + nx * j, ey + sa * i + ny * j, j ? PAL.kabuk[3] : PAL.kabuk[4]);
     } else if (tur === 'balta') {
       cizgi(ex - ca * 2, ey - sa * 2, ex + ca * 11, ey + sa * 11, PAL.kabuk[3]);
       const hx = ex + ca * 10, hy = ey + sa * 10, nx = -sa, ny = ca;

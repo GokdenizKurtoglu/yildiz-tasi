@@ -293,7 +293,8 @@ class Kerim extends Dusman {
         this.basamakAtla(-4.4);                                                          // alçak basamağa çarpıp sendelemez, üstünden geçer
         const k = this.kutu(D), p = D.p, ao = D.aktif, B = { x0: ao.x * TS + p.x, x1: ao.x * TS + p.x + p.w, y0: ao.y * TS + p.y, y1: ao.y * TS + p.y + p.h };
         if (!this.vurdu && Savas.kutuKes(k, B)) { this.vurdu = D.oyuncuVur(d === 'bash' ? H.hasar : 1, m.gx, d === 'bash' ? 5 : 3.6, this); if (this.vurdu === true && d === 'bash') { D.p.vy = -2.5; D.p.onGround = false; } }
-        if (this.hitWall && this.dt > 3 && this.vurdu !== true) { this.durumAyarla('sendele'); this.dt = 60 - T.bash.sersem; D.ses('tok'); D.sarsinti = Math.max(D.sarsinti, 6); }   // boşa çarptı: sendeler
+        if (this.hitWall && !this.R.solid(Math.floor((this.x + (this.face > 0 ? this.w + 4 : -4)) / TS), Math.floor((this.y + 6) / TS))) { this.vy = Math.min(this.vy, -3.2); this.onGround = false; }   // önündeki yalnız basamak: tırmanır, sendelemez
+        else if (this.hitWall && this.dt > 3 && this.vurdu !== true) { this.durumAyarla('sendele'); this.dt = 60 - T.bash.sersem; D.ses('tok'); D.sarsinti = Math.max(D.sarsinti, 6); }   // boşa çarptı: sendeler
         else if (this.hitWall && this.dt > 3) this.durumAyarla('toparlan');
         else if (this.dt > H.sure) { this.durumAyarla('toparlan'); if (H.top && this.vurdu !== true) this.dt = T.saldiri.top - H.top; }   // boşa giden hamle uzun toparlanır
       }

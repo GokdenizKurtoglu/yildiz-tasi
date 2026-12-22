@@ -1,0 +1,67 @@
+// Yıldız Taşı Phase 5.3 testleri (Fener Burnu + Batık Köy). Yayına girmez. Sahte kayıt deposu; gerçek localStorage'a dokunmaz.
+window.fenerKorumali = function (govde) {
+  const asilStore = Kayit.store, asilSave = Game.save, m = new Map(), R = {};
+  Kayit.store = { get: k => m.has(k) ? m.get(k) : null, set: (k, v) => (m.set(k, String(v)), true), keys: () => [...m.keys()] };
+  const BOS = { sag: false, sol: false, asagi: false, zipla: false, ziplaBasili: false, fener: false, yukari: false, yukariBasili: false, vur: false, vurBasili: false, kac: false, arac1: false, arac1Basili: false, arac2: false, arac2Basili: false, efsun: false, karsila: false };
+  const Y = { R, BOS,
+    kare(n, g = {}) { for (let i = 0; i < n; i++) { if (Dunya.yazi) { Dunya.yazi = null; Dunya.kuyruk = []; } Dunya.adim({ ...BOS, ...(typeof g === 'function' ? g(i) : g) }); } },
+    /* odayı temiz kur: tx sütununun zeminine koy */
+    koy(id, tx, opt = {}) { const o = Dunya.testBaslat(id, { sifirla: true, dusman: !!opt.dusman }); for (const x of ['dilim_bitti', 'perde2_basladi', 'perde2_koy', 'perde3_basladi']) Anlati.olay(x); Fener.simsekT = 1e9;
+      Dunya.d.state.gelgit = opt.yuksek ? FENER_AYAR.gelgit.alcak + FENER_AYAR.gelgit.yukselis + 5 : 5; Dunya.d.state.gelgitTut = 1e6; if (opt.silah) { Dunya.d.silahlar = Silah.SIRA.slice(); Dunya.d.silah = opt.silah; if (opt.catal) Dunya.d.catal = { [opt.silah]: opt.catal }; }
+      let ty = o.h - 2; const ust = opt.ust || 1; for (let y = ust; y < o.h; y++) if (o.tile(tx, y) === '#' && o.tile(tx, y - 1) !== '#') { ty = y; break; } Dunya.yerlestir(o, tx * TS + 3, ty * TS - 30); Object.assign(Dunya.p, { vx: 0, vy: 0, face: 1, nefes: null }); Sahne.sifirla(); Secenek.sifirla(); Dunya.yazi = null; Dunya.kuyruk = []; return o; },
+    dusman(tur, id, tx, ek = {}) { const o = Dunya.odalar[id]; let ty = o.h - 2; for (let y = ek.ust || 1; y < o.h; y++) if (o.tile(tx, y) === '#' && o.tile(tx, y - 1) !== '#') { ty = y; break; } const C = DUSMAN_SINIF[tur] || Dusman, e = new C(tur, id, tx, ek.ty != null ? ek.ty : ty - 1, 'test_' + tur + tx); Object.assign(e, { fark: 2 }, ek.alan || {}); Dunya.varliklar.push(e); return e; },
+    temizle() { Dunya.varliklar = Dunya.varliklar.filter(v => !(v instanceof Dusman)); } };
+  try { Game.save = Kayit.temiz(); Game.instant = true; Game.trans = null; Dunya.kur(); govde(Y, R); }
+  catch (x) { R.hata = x.message + ' ' + (x.stack || '').split('\n').slice(1, 3).join(' | '); }
+  finally { Kayit.store = asilStore; Game.save = asilSave; Sahne.sifirla(); Secenek.sifirla(); if (typeof Arena === 'object') Arena.aktif = null; Dunya.yazi = null; Dunya.kuyruk = []; }
+  return R;
+};
+window.fenerSilahTests = () => fenerKorumali(({ R, kare, koy, dusman, temizle }) => {
+  const at = n => { kare(36, { vurBasili: true }); kare(1, {}); kare(n); };            // şarjlı atış: bas, dolunca bırak
+  R.yedi_silah = Silah.SIRA.length === 7 && Silah.SIRA.every(k => SILAH[k].dizi.every(a => SALDIRI[a]) && SALDIRI[SILAH[k].sarj] && SALDIRI[SILAH[k].bitir] && Object.keys(SILAH[k].catal).length === 2 && DIZI_PENCERE[k] && SILAH_ETKI[k]);
+  // zıpkın: hafif düşman ayağına gelir ve açık kalır
+  { koy('fener_yol', 32, { silah: 'zipkin' }); temizle(); Dunya.p.face = -1; const e = dusman('muhafiz', 'fener_yol', 24), d0 = Math.abs(e.merkez().gx - Savas.oyuncuMerkez(Dunya).gx), can0 = e.can; e.donukSinir = true; at(52); const d1 = Math.abs(e.merkez().gx - Savas.oyuncuMerkez(Dunya).gx);
+    R.zipkin_ceker = d0 > 90 && d1 < 40 && e.can < can0 && !e.kalkan; if (!R.zipkin_ceker) R['dbg_' + [d0 | 0, d1 | 0, e.can, e.durum, e.kalkan].join('_')] = true; }
+  // ağır düşman gelmez: oyuncu ona gider
+  { koy('ayi_ini', 5, { silah: 'zipkin' }); Anlati.olay('arena_ayi_ini_bitti'); temizle(); const e = dusman('ayi', 'ayi_ini', 13); e.donuk = true; const x0 = e.x, p0 = Savas.oyuncuMerkez(Dunya).gx; at(60); R.zipkin_agira_goturur = Math.abs(e.x - x0) < 6 && Savas.oyuncuMerkez(Dunya).gx > p0 + 40; }
+  { koy('fener_yol', 32, { silah: 'zipkin', catal: 'capa' }); temizle(); Dunya.p.face = -1; const e = dusman('tilki', 'fener_yol', 25); e.T = { ...e.T, can: 20 }; e.can = 20; e.donuk = true; kare(1); at(34); R.catal_capa_baglar = e.durum === 'tuzak' && e.tuzakT > 60; }
+  { koy('fener_yol', 32, { silah: 'zipkin', catal: 'makara' }); temizle(); Dunya.p.face = -1; const e = dusman('muhafiz', 'fener_yol', 24), b = dusman('oduncu', 'fener_yol', 33); b.donuk = true; const c0 = b.can; at(56); R.catal_makara_sarsar = b.can < c0; }
+  // nöbet zinciri: tek savuruş iki yandaki düşmanı birden vurur; pala vurmaz
+  { const iki = w => { koy('fener_yol', 34, { silah: w }); temizle(); const a = dusman('oduncu', 'fener_yol', 36), b = dusman('oduncu', 'fener_yol', 32); a.donuk = b.donuk = true; const c = a.can; kare(1, { vur: true, vurBasili: true }); kare(24); return [a.can < c, b.can < c]; };
+    const n = iki('nobet'), p = iki('pala'); R.nobet_iki_yani_vurur = n[0] && n[1] && p[0] && !p[1]; }
+  { koy('fener_yol', 34, { silah: 'nobet', catal: 'dolama' }); temizle(); const e = dusman('oduncu', 'fener_yol', 36); e.can = 30; e.T = { ...e.T, can: 30, denge: 30, bagislanir: false }; e.denge = 30; at(14); R.catal_dolama_baglar = e.durum === 'tuzak'; }
+  { koy('fener_yol', 34, { silah: 'nobet', catal: 'kor' }); temizle(); Dunya.d.esya.fener = true; Dunya.d.yag = 50; const e = dusman('oduncu', 'fener_yol', 36); e.donuk = true; e.can = 30; kare(1, { vur: true, vurBasili: true }); kare(14); R.catal_kor_isik = Dunya.gecIsik.length > 0; }
+  // kürek (kapma): baltadan çok iter
+  { const it = tur => { koy('fener_yol', 34); temizle(); Dunya.p.kapma = { tur, kalan: 7 }; const e = dusman('muhafiz', 'fener_yol', 36); e.kalkan = false; const x0 = e.x; kare(1, { vur: true, vurBasili: true }); kare(40); return e.x - x0; };
+    const k = it('kurek'), b = it('balta'); R.kurek_cok_iter = k > b * 1.25 && k > 28; if (!R.kurek_cok_iter) R['dbg_kurek_' + (k | 0) + '_' + (b | 0)] = true; }
+  R.zipkin_figur = !!Figur.al('goko', 'saldir', 1, 'zipkin') && !!Figur.al('goko', 'saldir', 1, 'nobet') && !!Figur.al('goko', 'saldir', 1, 'kurek');
+});
+window.fenerDusmanTests = () => fenerKorumali(({ R, kare, koy, dusman, temizle }) => {
+  const dbg = (k, ...v) => { if (R[k] !== true) R['dbg_' + k + '_' + v.map(x => typeof x === 'number' ? Math.round(x * 10) / 10 : x).join('_')] = true; };
+  R.turler_kayitli = ['bogulmus', 'pervane', 'karga', 'kabuklu', 'yengec'].every(t => DUSMAN[t] && DUSMAN_SINIF[t]) && Object.values(Dunya.odalar).filter(r => r.fener && (ORMAN.odalar[r.id].dusman || []).length).length >= 11;
+  // düşmanlar zeminde başlar (duvarın içinde ya da boşlukta değil)
+  { const kotu = []; for (const [id, O] of Object.entries(ORMAN.odalar)) if (O.fener) for (const [tur, tx, ty] of O.dusman || []) { const R2 = Dunya.odalar[id]; if (R2.solid(tx, ty) || !DUSMAN[tur].ucan && !['#', '='].includes(R2.tile(tx, ty + 1))) kotu.push(id + ':' + tur + tx); } R.dusman_yerleri_dogru = !kotu.length || (R['yer_' + kotu.join('_')] = true, false); }
+  // Boğulmuş: su kıyısında tutar ve suya çeker; silkinince bırakır
+  { koy('fener_kiyi', 31, { yuksek: false }); temizle(); const e = dusman('bogulmus', 'fener_kiyi', 29); e.durumAyarla('kovala'); let tuttu = false, x0 = null, cekti = false; for (let i = 0; i < 260; i++) { kare(1); if (Dunya.p.agT > 0 && e.durum === 'kavra') { if (!tuttu) x0 = Dunya.p.x; tuttu = true; if (Math.abs(Dunya.p.x - x0) > 14) cekti = true; } }
+    R.bogulmus_kavrar_ceker = tuttu && cekti; dbg('bogulmus_kavrar_ceker', tuttu, e.durum, e.x, Dunya.p.x); }
+  { koy('fener_yol', 36); temizle(); const e = dusman('bogulmus', 'fener_yol', 22); e.fark = 0; e.durumAyarla('devriye'); e.T = { ...e.T, gorus: 0 }; for (let i = 0; i < 250; i++) kare(1); const kuru = e.kuru > e.T.kuruT && e.denge <= e.T.denge / 2; const c = e.can; e.vurul(1, { denge: 0, yon: 1 }); R.bogulmus_kuruyunca_zayif = kuru && c - e.can > 1.1; }
+  // Pervane: fener sönükken umursamaz; yanınca gelir, söndürür, yağ içer
+  { const dene = yan => { const o = koy('fener_depo', 6); temizle(); Dunya.d.esya.fener = true; Dunya.yuvayaKoy('fener'); Dunya.d.yag = 100; Dunya.d.fenerAcik = false; const e = dusman('pervane', 'fener_depo', 12, { ty: 11 }); if (yan) kare(1, { arac1: true, arac1Basili: true, fener: true }); let sondu = false; const y0 = Dunya.d.yag; for (let i = 0; i < 400; i++) { kare(1, { fener: false }); if (Dunya.fenerKapaliT > 0) sondu = true; } return { sondu, yag: y0 - Dunya.d.yag, d: e.uzaklik(Dunya) }; };
+    const a = dene(true), b = dene(false); R.pervane_feneri_sondurur = a.sondu && a.yag >= 5 && !b.sondu; dbg('pervane_feneri_sondurur', a.sondu, a.yag, a.d, b.sondu); }
+  // Karga: ıskalarsa saplanır (açık); leş ve pervane dikkatini çeker; patlama ürkütür
+  { koy('fener_yol', 33); temizle(); const e = dusman('karga', 'fener_yol', 30, { ty: 6 }); e.durumAyarla('uc'); let pike = false, acik = false; for (let i = 0; i < 600 && !acik; i++) { kare(1, e.uyariKalan() >= 0 && e.uyariKalan() < 3 || e.durum === 'pike' ? { sol: true, kac: e.durum === 'pike' && e.dt === 1 } : { sag: i % 40 < 20, sol: i % 40 >= 20 }); if (e.durum === 'pike') pike = true; if (e.durum === 'toparlan') acik = e.acikMi(); } R.karga_pike_iska_acik = pike && acik; }
+  { koy('fener_yol', 33); temizle(); const k = dusman('karga', 'fener_yol', 26, { ty: 7 }), q = dusman('pervane', 'fener_yol', 24, { ty: 9 }); k.durumAyarla('uc'); for (let i = 0; i < 300 && q.canli; i++) kare(1); R.karga_pervane_yer = !q.canli && Anlati.oldu('karga_pervane'); }
+  { koy('fener_yol', 33); temizle(); FenerDusman.lesler = []; const o = dusman('oduncu', 'fener_yol', 30), k = dusman('karga', 'fener_yol', 26, { ty: 7 }); k.durumAyarla('uc'); o.ol(Dunya, 'bitir'); let les = false; for (let i = 0; i < 200; i++) { kare(1); if (k.durum === 'les') les = true; } k.durumAyarla('uc'); Dunya.gurultu({ gx: k.merkez().gx, gy: k.merkez().gy }, 220); kare(2); R.karga_lese_gider_patlamadan_kacar = les && k.durum === 'kac2'; }
+  // Kabuklu: önden tutar; alttan vuruş ve duvara çarpan hücum ters çevirir; terste karnı açık; kazma çatlatır
+  { koy('fener_yol', 34, { silah: 'pala' }); temizle(); const e = dusman('kabuklu', 'fener_yol', 36); e.donuk = false; e.face = -1; e.durumAyarla('toparlan'); const c = e.can, r = e.vurul(1, { denge: 1, yon: 1, arka: false }), once = e.can; e.vurul(1, { denge: 1, yon: 1, agirlik: 'kaldir' }); const ters = e.durum === 'ters', c2 = e.can; e.vurul(1, { denge: 0, yon: 1 });
+    R.kabuklu_onden_tutar_ters_acilir = r === 'blok' && once === c && ters && c2 - e.can >= 2; }
+  { koy('fener_yol', 34, { silah: 'kazma' }); temizle(); const e = dusman('kabuklu', 'fener_yol', 36); e.face = -1; for (let i = 0; i < 4; i++) e.vurul(1, { denge: 1, yon: 1, arka: false }); R.kabuklu_kazma_catlatir = e.durum === 'ters'; }
+  { koy('fener_kiyi', 4); temizle(); const e = dusman('kabuklu', 'fener_kiyi', 8); e.face = 1; e.durumAyarla('saldiri'); e.vurdu = false; for (let i = 0; i < 60 && e.durum !== 'ters'; i++) kare(1); R.kabuklu_duvara_carpar = e.durum === 'ters'; dbg('kabuklu_duvara_carpar', e.durum, e.x); }
+  // suda dövüş: yüzerken vurulabilir, düşman da vurur
+  { const o = koy('batik_giris', 14, { yuksek: true, ust: 9 }); temizle(); Dunya.d.esya.dalgic = true; const e = dusman('bogulmus', 'batik_giris', 16, { ust: 9 }); e.donuk = true; const c = e.can; let suda = false; for (let i = 0; i < 90; i++) { kare(1, { vur: i % 18 === 0, vurBasili: i % 18 === 0, asagi: true }); if (Dunya.p.suda) suda = true; } R.suda_dovus = suda && e.can < c; dbg('suda_dovus', suda, e.can, Dunya.p.x, e.x, Dunya.p.y, e.y); }
+  // Gelgit Yengeci: su bilekte kalır, dört+ saldırı, ölünce su döner
+  { const o = koy('fener_magara', 6, { dusman: true, yuksek: true, ust: 6 }); const e = Dunya.varliklar.find(v => v.tur === 'yengec'); e.fark = 2; e.durumAyarla('kovala'); const gor = new Set(); let suUst = 99; for (let i = 0; i < 2400; i++) { Dunya.p.can = Dunya.p.canMax; if (i === 1100) e.can = e.T.can * 0.45; kare(1, i % 200 < 100 ? { sag: Dunya.p.x < 300 } : { sol: Dunya.p.x > 40 }); gor.add(e.durum); if (i > 5) suUst = Math.min(suUst, Fener.yuzey(Dunya, o) / TS); }
+    R.yengec_saldiri_cesidi = ['saldiri', 'hucum', 'kukreme', 'sicra', 'saldiri2'].filter(d => gor.has(d)).length >= 4; R.yengec_su_bilekte = suUst > 12; dbg('yengec_saldiri_cesidi', ...gor); e.can = 0.1; e.durumAyarla('toparlan'); e.vurul(5, { denge: 0, yon: 1 }); for (let i = 0; i < 600; i++) { Dunya.p.can = Dunya.p.canMax; Dunya.p.nefes = 200; kare(1, { ziplaBasili: true }); } R.yengec_olunce_su_doner = !e.canli && Fener.yuzey(Dunya, o) / TS < 6; }
+  // Son Nöbet: fener yakılınca başlar, dört dalga, ödül Nöbet Zinciri
+  { const o = koy('fener_burun', 20), n = o.nesneler.find(q => q.tip === 'n'); temizle(); kare(30); const once = !Arena.aktif; Fener.etkiles(Dunya, o, n); let dalga = 0; for (let i = 0; i < 1500 && !Arena.bitti('fener_burun'); i++) { Dunya.p.can = Dunya.p.canMax; kare(1); if (Arena.aktif) { dalga = Math.max(dalga, Arena.aktif.dalga + 1); if (i % 20 === 0) for (const v of Dunya.varliklar) if (v instanceof Dusman && v.canli) { v.canli = false; v.sil = true; } } } R.son_nobet_dort_dalga = once && dalga === 4 && Dunya.d.silahlar.includes('nobet'); dbg('son_nobet_dort_dalga', once, dalga); }
+});

@@ -150,11 +150,11 @@ window.derinlikTests = function () {
       return L; };
     for (const id of Silah.SIRA) { silahli(id); const L = sira(SILAH[id].dizi.length); R['silah_' + id + '_dizi'] = id === 'cifte' ? L[0] === 'cifte1' && L[1] === 'cifte2' : L.join() === SILAH[id].dizi.join(); }
     { const Z = {}; for (const id of Silah.SIRA) { silahli(id); kare(40, { vurBasili: true }); kare(1); Z[id] = Savas.s && Savas.s.ad; }
-      R.silah_sarjlar_farkli = Silah.SIRA.every(id => Z[id] === SILAH[id].sarj) && new Set(Object.values(Z)).size === 5; }
+      R.silah_sarjlar_farkli = Silah.SIRA.every(id => Z[id] === SILAH[id].sarj) && new Set(Object.values(Z)).size === Silah.SIRA.length; }
     { const H = {}; for (const id of Silah.SIRA) { silahli(id); Dunya.p.y -= 30; Dunya.p.onGround = false; kare(1, { vur: true }); H[id] = Savas.s && Savas.s.ad; }
-      R.silah_hava_vuruslari_farkli = new Set(Object.values(H)).size === 5; }
-    R.silah_sesleri_farkli = new Set(Silah.SIRA.map(id => SALDIRI[SILAH[id].dizi[0]].ses)).size === 5;
-    R.silah_bitirleri_farkli = new Set(Silah.SIRA.map(id => SILAH[id].bitir)).size === 5 && Silah.SIRA.every(id => SALDIRI[SILAH[id].bitir]);
+      R.silah_hava_vuruslari_farkli = new Set(Object.values(H)).size === Silah.SIRA.length; }
+    R.silah_sesleri_farkli = new Set(Silah.SIRA.map(id => SALDIRI[SILAH[id].dizi[0]].ses)).size === Silah.SIRA.length;
+    R.silah_bitirleri_farkli = new Set(Silah.SIRA.map(id => SILAH[id].bitir)).size === Silah.SIRA.length && Silah.SIRA.every(id => SALDIRI[SILAH[id].bitir]);
     R.silah_turleri = ['hizli', 'uzun', 'agir', 'barut'].every(t => Silah.SIRA.some(id => SILAH[id].tur === t));
     // mızrak: uzak düşmanı vurur (pala yetişmez), dibindekini vurmaz
     const tekVur = (id, dx) => { silahli(id); const h = dusman('oduncu', 'kamp', 18); h.T = { ...h.T, bagislanir: false }; h.x = Dunya.p.x + dx; const c = h.can; kare(1, { vur: true }); for (let i = 0; i < 30; i++) kare(1); return c - h.can; };

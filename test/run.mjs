@@ -75,11 +75,15 @@ const SUITES = {
     check: r => { if (!r || !r.R) return { ok: false, note: JSON.stringify(r).slice(0, 300) }; const a = allTrue(r.R);
 const ozet = Object.entries(r.T || {}).map(([k, v]) => k + ': ' + Object.entries(v).map(([w, x]) => `${w} ezberci ${x.ezK}/${x.n}${x.ezDon ? ' (' + x.ezDon + ' bitmedi)' : ''} dikkatli ${x.diK}/${x.n} ~${x.sure}sn −${x.can}`).join(', ')).join(' | ');
       return { ok: a.ok, note: a.note + ' · ' + ozet }; } },
+  sdenge: { ad: 'Silah dengesi (7 silah × 19 durum: hiçbiri her yerde en iyi değil)', file: 'bossbot', run: `(() => { const R = silahDengeTests(); return { R, S: window.__silahTablo }; })()`,
+    check: r => { if (!r || !r.R) return { ok: false, note: JSON.stringify(r).slice(0, 300) }; const a = allTrue(r.R); return { ok: a.ok, note: a.note + ' · birinci olduğu durum: ' + JSON.stringify(r.S.ilk) + ' · son iki: ' + JSON.stringify(r.S.son2) }; } },
   silah: { ad: 'Silah × düşman tablosu (bilgi; yavaş)', file: 'bossbot', info: true, run: `JSON.stringify(silahTablosu())`, check: r => ({ ok: true, note: String(r).slice(0, 4000) }) },
   kirsim: { ad: 'Kırılma dengesi simülasyonu (Mete, 3. perde; rastgele ~1/3, ihmal ≥%70, emek ≤%10)', file: 'kirilma_sim', run: `kirilmaSim(20000)`,
     check: r => ({ ok: !!r && r.rastgele >= 0.25 && r.rastgele <= 0.42 && r.ihmal >= 0.7 && r.emek <= 0.1, note: JSON.stringify(r) }) },
   derin: { ad: 'Derinlik turu: karşılama, kıl payı, tepkiler, silahlar, düşmanlar, görevler, kararlar, ilişkiler', file: 'derinlik', run: `derinlikTests()`, check: allTrue },
   his: { ad: 'HİS TURU 1: menzil, muhafız, can ve iyileşme, kahraman tarzları, denemeler', file: 'his', run: `hisTests()`, check: allTrue },
+  fsilah: { ad: 'Phase 5.3: yeni silahlar (zıpkın, nöbet zinciri, kürek)', file: 'fener', run: `fenerSilahTests()`, check: allTrue },
+  fdusman: { ad: 'Phase 5.3: düşmanlar ve etkileşimleri, Gelgit Yengeci, Son Nöbet', file: 'fener', run: `fenerDusmanTests()`, check: allTrue },
   klavye: { ad: 'Gerçek klavye olayları (CDP keydown/keyup → KEYMAP → eylem → oyun)', cdp: () => klavyeTesti(), check: allTrue },
   oynanis1: { ad: 'Oynanış 1. perde, ilk parça: önsözden Fener Kulübesi\'ne (gerçek tuşla konuşma, seçim, dövüş, etkileşim; geçişler erişim aramasıyla doğrulanır)', cdp: () => oynanisTesti(1), check: allTrue },
   oynanis2: { ad: 'Oynanış 1. perde, ikinci parça: Sisli Koru\'dan Ninni Ana\'ya (ara kayıttan)', cdp: () => oynanisTesti(2), check: allTrue },
@@ -341,10 +345,10 @@ function statikTarama() {
   R.kodda_yasak_sozcuk_yok = dosyalar.every(f => !yasak.test(kod(f)));
   return R;
 }
-const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'derin', 'saglam', 'boss', 'kirsim', 'klavye', 'oynanis1', 'oynanis2', 'oynanis3', 'fps1', 'fps2', 'shots1', 'shots2'];       // shots1: başlık ve odaların ilk yarısı; shots2: öbür yarısı ve sahneler (shots: ikisi)
+const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'derin', 'saglam', 'boss', 'sdenge', 'kirsim', 'fsilah', 'fdusman', 'klavye', 'oynanis1', 'oynanis2', 'oynanis3', 'fps1', 'fps2', 'shots1', 'shots2'];       // shots1: başlık ve odaların ilk yarısı; shots2: öbür yarısı ve sahneler (shots: ikisi)
 /* argümansız koşu: birbirinden bağımsız takımlar ayrı süreç, ayrı tarayıcı, ayrı port ve çıktı klasöründe aynı anda koşar; sonuç tek raporda birleşir.
    Bütün takımlar aynen koşar. Tek süreçte sırayla koşmak için: node test/run.mjs sirali */
-const GRUPLAR = [['oynanis1'], ['oynanis2'], ['oynanis3', 'klavye'], ['fps1'], ['fps2'], ['dunya'], ['boss', 'derin'], ['saglam'], ['shots1'], ['shots2']]; GRUPLAR.push(DEFAULT.filter(k => !GRUPLAR.flat().includes(k)));
+const GRUPLAR = [['oynanis1'], ['oynanis2'], ['oynanis3', 'klavye'], ['fps1'], ['fps2'], ['dunya'], ['boss', 'derin', 'sdenge'], ['saglam'], ['shots1'], ['shots2']]; GRUPLAR.push(DEFAULT.filter(k => !GRUPLAR.flat().includes(k)));
 if (process.argv.length <= 2) {
   const t0 = Date.now(); mkdirSync(OUT, { recursive: true });
   // kare süresi ölçümü öbür takımlarla işlemciyi paylaşırsa yanlış çıkar: ikinci aşamada, yalnız başına koşar
@@ -414,7 +418,7 @@ rapor.boot = await ev(`({ scene: Game.scene, scripts: document.scripts.length, l
 if (!booted || !rapor.boot || rapor.boot.HATA) { console.error('Oyun açılmadı:', JSON.stringify(rapor.boot), errors); finish(2); await sleep(5000); }
 
 // test betiklerini yükle (varsa)
-const files = ['bot', 'feasible', 'flow', 'memory', 'npc', 'iliski', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'metin', 'his', 'dilim', 'derinlik', 'saglam', 'bossbot', 'kirilma_sim'].filter(f => existsSync(`${ROOT}/test/${f}.js`));
+const files = ['bot', 'feasible', 'flow', 'memory', 'npc', 'iliski', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'metin', 'his', 'dilim', 'derinlik', 'saglam', 'bossbot', 'kirilma_sim', 'fener'].filter(f => existsSync(`${ROOT}/test/${f}.js`));
 for (const f of files) { const r = await ev(readFileSync(`${ROOT}/test/${f}.js`, 'utf8') + ';"ok"'); if (r !== 'ok') rapor.hatalar.push(`test/${f}.js yüklenemedi: ${JSON.stringify(r)}`); }
 await ev(`Sound.muted = true; 1`);
 

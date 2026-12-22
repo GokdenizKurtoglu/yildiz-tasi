@@ -126,14 +126,16 @@ r.dek('fenerLamba', 15, 10).dek('korkuluk', 0, 7, 30)
 # 11 Burun Ucu (Bekçi mezarları; manzara; meydan okuma)
 r = Oda('fener_burun', 'Burun Ucu', -458, -2, 36, 16, karanlik=0.46, malzeme='kiyi', sis=0.4, giris=[33, 12], su=None, firtina=1.0, cikmaz=True)
 r.oy(1, 0, 35, 12).dol(1, 9, 5, 12).plat(9, 13, 8).plat(17, 21, 5).dol(24, 10, 26, 12)
+r.koy(22, 12, 'n').oy(34, 9, 34, 12, 'Ü')              # Son Nöbet: nöbet feneri; geçit dövüş sürerken kapanır
 r.not_(14, 12, 1, 'Dört köşeli yıldızlı taşlar. Adları kazınmış, ama taşların arkasına biri yeniden yazmış: küçük, düzgün harflerle.')
 r.not_(3, 8, 2, 'Burnun ucundan aşağıda, suyun altında çatılar seçiliyor. Bir köy. Haritalarda yok.')
 r.dek('mezarYildiz', 10, 12).dek('mezarYildiz', 13, 12).dek('mezarYildiz', 16, 12).dek('mezarYildiz', 19, 12).dek('kargaTunek', 25, 9)
 
 # 12 Deniz Mağarası (Dalgıç Feneri; Yankı Mağaraları'na kapalı geçit)
-r = Oda('fener_magara', 'Deniz Mağarası', -302, 14, 40, 16, karanlik=0.85, malzeme='kiyi', sis=0.05, ic=True, giris=[9, 3], su=[9.2, 4.2])
-r.oy(1, 1, 38, 12).oy(8, 0, 10, 0).dol(1, 4, 6, 4).dol(14, 8, 20, 12).dol(24, 1, 24, 9).dol(28, 4, 37, 4).oy(29, 1, 37, 3)
+r = Oda('fener_magara', 'Deniz Mağarası', -302, 14, 40, 16, karanlik=0.85, malzeme='kiyi', sis=0.05, ic=True, giris=[9, 3], su=[12.4, 4.2])
+r.oy(1, 1, 38, 12).oy(8, 0, 10, 0).dol(1, 4, 6, 4).plat(12, 17, 8).dol(24, 1, 24, 9).dol(28, 4, 37, 4).oy(29, 1, 37, 3)
 for yy in (2,): r.plat(8, 10, yy)
+r.oy(1, 9, 1, 12, 'Ü').oy(24, 10, 24, 12, 'Ü')        # yengeç dövüşünde iki yan geçit su perdesiyle kapanır (yukarıdaki baca açık kalır)
 r.koy(33, 3, 'd')                                     # Dalgıç Feneri (boğulmuş bir dalgıcın elinde)
 r.koy(38, 10, 'Q').koy(38, 11, 'Q')
 r.not_(34, 12, 1, 'Duvarın arkasından soğuk bir hava ve uzak bir çan sesi. Yankı Mağaraları buradan geçiyor olmalı; ama kristal duvar kapalı.')
@@ -163,6 +165,23 @@ r = Oda('batik_muhtar', 'Muhtarın Evi', -440, 14, 46, 18, karanlik=0.7, malzeme
 r.oy(1, 1, 44, 14).oy(45, 9, 45, 12).plat(6, 12, 11).plat(32, 38, 11).plat(18, 26, 8).plat(3, 7, 5).plat(38, 42, 5).plat(19, 25, 3)
 r.not_(28, 14, 1, 'Muhtarın masası. Defter açık; son sayfada köylülerin adları, hepsinin üstü çizilmiş. Altında boş bir satır.')
 r.dek('masa', 27, 14).dek('batikEv', 2, 14, 0)
+
+# ---------------- düşmanlar (tür, karo x, karo y [, yön]) ----------------
+DUSMAN = {
+    'fener_yol': [('karga', 8, 8), ('kabuklu', 22, 12), ('karga', 24, 7)],
+    'fener_kayalik': [('karga', 20, 8), ('karga', 9, 14), ('kabuklu', 14, 28), ('karga', 34, 12)],
+    'fener_kiyi': [('bogulmus', 19, 13), ('bogulmus', 28, 13), ('kabuklu', 6, 12)],
+    'fener_gelgit': [('pervane', 5, 24), ('pervane', 14, 18), ('pervane', 6, 14), ('pervane', 14, 10)],
+    'fener_iskele': [('bogulmus', 18, 14), ('bogulmus', 25, 14), ('pervane', 28, 8), ('pervane', 31, 8), ('karga', 5, 2)],
+    'fener_depo': [('pervane', 11, 7), ('pervane', 13, 7), ('pervane', 16, 6), ('kabuklu', 14, 12)],
+    'fener_kule_dip': [('bogulmus', 31, 12), ('kabuklu', 20, 12), ('karga', 5, 12)],
+    'fener_kule': [('pervane', 5, 26), ('pervane', 15, 20), ('pervane', 6, 14), ('kabuklu', 14, 38)],
+    'fener_magara': [('yengec', 18, 12)],
+    'batik_giris': [('bogulmus', 14, 12), ('kabuklu', 34, 12), ('bogulmus', 21, 6)],
+    'batik_meydan': [('bogulmus', 15, 12), ('bogulmus', 27, 12), ('kabuklu', 42, 12)],
+    'batik_ambar': [('bogulmus', 12, 11), ('kabuklu', 24, 11), ('bogulmus', 34, 11)],
+}
+for k, L in DUSMAN.items(): ODALAR[k].dusman += [list(e) for e in L]
 
 # ---------------- kapılar ----------------
 kapi_yan('fener_yol', 'fener_kayalik', 7, 10)
@@ -199,7 +218,7 @@ for i, a in enumerate(L):
 bas = """'use strict';
 /* Yıldız Taşı: Phase 5.3 Fener Burnu + Batık Köy, oda verisi. ÜRETİLDİ: tools/fener_oda.py (elle düzenleme; değişikliği üreteçte yap).
    Kat düzeni: kıyı şeridi y=-2 (taban satırı 11), kule ve kulübe yukarıda, Batık Köy kıyının altında (taban 27). Giriş Mert'in kamyonetiyle (Tuz Yolu).
-   Yeni nesneler: y kamyonet (yolculuk) · g gelgit tablosu · d Dalgıç Feneri · k paketin ambalajı · c gelgit çarkı · f fenerin yağ haznesi. Su: [alçak, yüksek] gelgitte yüzey satırı.
+   Yeni nesneler: y kamyonet (yolculuk) · g gelgit tablosu · d Dalgıç Feneri · k paketin ambalajı · c gelgit çarkı · n nöbet feneri (Son Nöbet) · f fenerin yağ haznesi. Su: [alçak, yüksek] gelgitte yüzey satırı.
    Mantık js/dunya/fener.js. */
 const FENER_ODALAR = {
 """

@@ -14,6 +14,19 @@ const ARENA = {
     giris: [['not', 'Kemirilmiş kütükler, taze izler. Arkandaki delikten sis yükseliyor; geri dönüş yok.']],
     bitis: [['not', 'İn sustu. Köşedeki sandığın kilidini biri çoktan kırmış; kapağı yalnız ağır.']],
   },
+  /* Son Nöbet (Phase 5.3, Burun Ucu): mezarların başındaki nöbet fenerini yakan nöbeti devralır; dört dalga. Ödül: Nöbet Zinciri */
+  fener_burun: {
+    ad: 'Son Nöbet', tetik: 'son_nobet_yakildi',
+    dalgalar: [
+      [['karga', 10, 6], ['karga', 26, 6], ['pervane', 18, 8], ['pervane', 20, 8]],
+      [['bogulmus', 8, 12], ['bogulmus', 30, 12], ['karga', 18, 5]],
+      [['kabuklu', 8, 12], ['bogulmus', 30, 12], ['karga', 12, 5], ['karga', 24, 5]],
+      [['kabuklu', 7, 12], ['kabuklu', 31, 12], ['bogulmus', 12, 12], ['bogulmus', 28, 12], ['karga', 18, 4]],
+    ],
+    giris: [['not', 'Fitil tutuştu. Denizin sesi kesildi; sonra kumda ayak sesleri. Nöbet başladı.']],
+    bitis: [['not', 'Fener hâlâ yanıyor. Otuz yıl sonra bu burunda bir nöbet sonuna kadar tutuldu.']],
+    odul: { silah: 'nobet' },
+  },
 };
 const Arena = {
   aktif: null,                                                   // { id, dalga, bekle, ids }
@@ -24,7 +37,7 @@ const Arena = {
     if (this.aktif && (this.aktif.id !== o.id || D.p.olu)) { this.sifirla(D); return; }
     if (!A || D.kisa || this.bitti(o.id)) return;
     if (!this.aktif) {
-      if (D.p.y + D.p.h <= A.baslaY * TS && D.p.onGround) { this.aktif = { id: o.id, dalga: -1, bekle: 30, ids: [] }; o.tuval = null; D.ses('kirildi'); D.sarsinti = 8; D.soyle(A.giris); Anlati.olay('arena_' + o.id + '_basladi'); }
+      if (A.tetik ? Anlati.oldu(A.tetik) && this.istendi === o.id : D.p.y + D.p.h <= A.baslaY * TS && D.p.onGround) { this.istendi = null; this.aktif = { id: o.id, dalga: -1, bekle: 30, ids: [] }; o.tuval = null; D.ses('kirildi'); D.sarsinti = 8; D.soyle(A.giris); Anlati.olay('arena_' + o.id + '_basladi'); }
       return;
     }
     const S = this.aktif;
@@ -37,7 +50,8 @@ const Arena = {
     A.dalgalar[S.dalga].forEach(([tur, tx, ty], i) => { const id = o.id + '_a' + S.dalga + '_' + i, C = (typeof DUSMAN_SINIF === 'object' && DUSMAN_SINIF[tur]) || Dusman, e = new C(tur, o.id, tx, ty, id);
       e.fark = 2; if (e.durum === 'devriye') e.durumAyarla('kovala'); D.varliklar.push(e); S.ids.push(id); D.patla((o.x + tx) * TS + 8, (o.y + ty + 1) * TS - 8, 10, [PAL.kemik[0], PAL.tas[1]], 1.4); });
   },
-  bitir(D, o, A) { this.aktif = null; o.tuval = null; Anlati.olay('arena_' + o.id + '_bitti'); D.ses('gate'); D.soyle(A.bitis); D.kaydet(); },
+  bitir(D, o, A) { this.aktif = null; o.tuval = null; Anlati.olay('arena_' + o.id + '_bitti'); D.ses('gate'); D.soyle(A.bitis);
+    if (A.odul) { const L = Odul.ver(D, { ...A.odul, ad: A.ad }, 'arena:' + o.id); if (L.length) D.soyle([['not', 'Aldın: ' + L.join(' · ')]]); } D.kaydet(); },
   sifirla(D) { const S = this.aktif; this.aktif = null; if (S && D.odalar[S.id]) D.odalar[S.id].tuval = null; if (S) D.varliklar = D.varliklar.filter(v => !(v.id && String(v.id).startsWith(S.id + '_a'))); },
   /* ayının akıbeti: merhamet ve acımasızlık farklı kazandırır */
   dusmanOldu(D, e, nasil) {

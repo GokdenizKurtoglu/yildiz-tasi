@@ -369,7 +369,7 @@ class Dusman {
   }
   /* boss'un tepesinde sekerek (pike) vurmak sonsuz güvenli yer olmasın: 90 kare içinde ikinci sekişte üstündekini yana silker ve karşı saldırır */
   tepedenAt(D) {
-    this.tepe = (this.tepe || []).filter(t => this.t - t < 90); this.tepe.push(this.t); if (this.tepe.length < 2 || ['sersem', 'teslim'].includes(this.durum)) return;
+    this.tepe = (this.tepe || []).filter(t => this.t - t < 90); this.tepe.push(this.t); if (this.tepe.length < (this.durum === 'hucum' ? 1 : 2) || ['sersem', 'teslim'].includes(this.durum)) return;
     this.tepe = []; this.tepeAt = 2;
   }
   silkin(D) {

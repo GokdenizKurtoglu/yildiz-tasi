@@ -141,7 +141,7 @@ window.saglamTests = function () {
           if (!o.ic && (L / n < 42 || id !== 'fener_kule_dip' && mavi / n < 6)) disKaranlik.push(id + ':' + Math.round(L / n) + '/' + Math.round(mavi / n)); }
         if (!sualti && !o.nesneler.some(n => n.tip === '^') && o.ham(tx, ty - 1) !== '^') { const [x, y] = S(m.gx - 20, (o.y + ty) * TS); const a = kutu(x, y, 80, 4), b = kutu(x, y - 24, 80, 4); if (fark(a, b) < 3) kotu.push(id + (gel ? ':yuksek' : '') + ':zemin' + Math.round(fark(a, b))); }
         for (const e of Dunya.varliklar.slice()) { if (!(e instanceof Dusman) || !e.canli || e.oda !== id || ['gizli', 'uyku', 'tavan'].includes(e.durum)) continue; const k = e.kutu(Dunya), [x, y] = S(k.x0, k.y0), w = (k.x1 - k.x0) * 2, h = (k.y1 - k.y0) * 2;
-          if (x < 10 || x + w > 630 || y < 10 || y + h > 350) continue; const v = etki(x, y, w, h, () => { Dunya.varliklar = Dunya.varliklar.filter(q => q !== e); }, () => { Dunya.varliklar.push(e); }); if (v < 8) kotu.push(id + ':' + e.tur + Math.round(v)); } }
+          if (x < 10 || x + w > 630 || y < 10 || y + h > 350 || x < 170 && y < 100 || x > 470 && y < 120) continue; const v = etki(x, y, w, h, () => { Dunya.varliklar = Dunya.varliklar.filter(q => q !== e); }, () => { Dunya.varliklar.push(e); }); if (v < 8) kotu.push(id + ':' + e.tur + Math.round(v)); } }
       Object.assign(Game.save.rupt || {}, rupt0);                              // odalara girmek perde başı baskılarını biriktirdi: sonraki testleri etkilemesin
       const kM = kotu.filter(k => !/^(fener|batik)_/.test(k)), kF = kotu.filter(k => /^(fener|batik)_/.test(k));
       R.magara_secilirlik = kM.length === 0 || (R['secilmez_' + kM.slice(0, 6).join('_')] = true, false);

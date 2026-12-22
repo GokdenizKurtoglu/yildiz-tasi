@@ -19,6 +19,8 @@ const IZ_YAY = { yan: [10, 20, -80, 70, 22], yan2: [10, 20, -80, 70, 22], yan3: 
   mizrak3: [12, 18, -85, 80, 31], mizrakYukari: [2, -2, -115, -65, 34], balta1: [12, 18, -95, 70, 25], balta2: [12, 18, -95, 70, 25], baltaSarj: [14, 16, -115, 80, 33], baltaHava: [0, 34, 50, 130, 13],
   baltaYukari: [2, -2, -170, -10, 25], kazma1: [8, 16, -55, 50, 17], kazma2: [8, 16, -55, 50, 17], kazma3: [8, 16, -55, 50, 17], kazma4: [10, 18, -85, 60, 21],
   kazmaSarj: [8, 16, -45, 45, 17], kazmaHava: [4, 14, -180, 180, 18], kazmaYukari: [2, -2, -150, -30, 17], dipcik: [8, 16, -45, 40, 15], mesale: [10, 16, -75, 60, 19], girdap: [4, 14, -180, 180, 30],
+  nobet1: [2, 16, -180, 180, 42], nobet2: [2, 16, -180, 180, 44], nobet3: [2, 14, -180, 180, 50], nobetSarj: [2, 14, -180, 180, 54], nobetHava: [2, 12, -180, 180, 34], nobetYukari: [2, -4, -175, -5, 40], bitir_nobet: [10, 8, -110, 60, 32],
+  zipkin2: [10, 18, 70, -70, 30], zipkin3: [12, 18, -95, 80, 30], zipkinYukari: [2, -2, -130, -50, 32], bitir_zipkin: [10, 18, -60, 60, 28], kurek: [12, 18, -90, 75, 28],
   kapmaKazma: [8, 16, -55, 50, 17], bitir_pala: [10, 18, -60, 60, 28], bitir_balta: [8, 8, -100, 60, 26], bitir_hancer: [8, 16, -50, 45, 18], bitir_balyoz: [10, 8, -110, 60, 28], bitir_kazma: [8, 16, -55, 50, 18] };
 /* silaha özgü iz: kalınlık (px), kuyruk boyu (yayın oranı), renkler [dış kenar, çekirdek, iç kenar], uç parçacığı */
 const IZ_STIL = {
@@ -27,6 +29,9 @@ const IZ_STIL = {
   balta:  { kalin: 10, boy: 0.6, renk: [PAL.kemik[0], PAL.tas[1], PAL.kabuk[2]] },
   kazma:  { kalin: 4, boy: 0.55, renk: [PAL.kehribar[4], PAL.tas[1], PAL.tas[0]], uc: PAL.kehribar[4] },
   cifte:  { kalin: 5, boy: 0.6, renk: [PAL.kemik[0], PAL.kabuk[4], PAL.kabuk[2]] },
+  zipkin: { kalin: 4, boy: 0.8, renk: [PAL.kemik[0], PAL.sis[4], PAL.sis[2]] },
+  nobet:  { kalin: 6, boy: 0.45, renk: [PAL.kemik[0], PAL.tas[1], PAL.tas[0]], uc: PAL.kehribar[3] },
+  kurek:  { kalin: 9, boy: 0.6, renk: [PAL.kemik[0], PAL.kabuk[4], PAL.kabuk[2]] },
   mesale: { kalin: 7, boy: 0.9, renk: [PAL.kehribar[4], PAL.kehribar[3], PAL.tehlike[1]], uc: PAL.kehribar[4] },
   hancer: { kalin: 3, boy: 0.7, renk: [PAL.kemik[0], PAL.sis[4], PAL.sis[2]] },
   balyoz: { kalin: 12, boy: 0.65, renk: [PAL.kemik[0], PAL.tas[1], PAL.tas[0]], uc: PAL.kemik[1] || PAL.kemik[0] },
@@ -169,6 +174,7 @@ const Savas = {
       D.ses(T.ses); D.gurultu(p, T.atis ? 200 : 60);
       if (T.atis) this.cifteAt(D, T);
       else if (T.mermi === 'balta') this.baltaAt(D);
+      else if (T.mermi === 'zipkin') FenerSilah.zipkinAt(D);
       else if (T.mermi) this.mermiAt(D, T.mermi);
       else this.izEkle(D, S.ad, p.face, S.kombo);
     }
@@ -226,6 +232,7 @@ const Savas = {
       if (karsi) { const zr = h.T && h.T.zirh ? 0.5 : 1; hasar *= 1 + (HIS_AYAR.kilPayi.hasarCarpan - 1) * zr; denge *= HIS_AYAR.kilPayi.dengeCarpan; }   // boss/mini boss: karşı vuruş daha az işler
       const r = h.vurul(hasar, { denge, yon, itme: T.itme * (karsi ? 1.6 : 1), tur: S.ad, arka, yukaridan: !!T.pike, gardKir: karsi ? 9 : T.gardKir, kalkanKir: T.kalkanKir || karsi, suikast: ozel === 'suikast',
         agirlik: karsi ? 'agir' : T.agirlik, hava: !!T.hava && !T.pike });
+      if (wid === 'nobet') FenerSilah.nobetVurdu(D, S, h, r, hk);
       if (r !== 'yok' && r !== 'blok' && T.hava && !T.pike && !p.onGround && h.durum === 'havada') { p.vy = Math.min(p.vy, -TEPKI.havaKombo.oyuncu); p.canDouble = true; }   // havada kombo: ikisi de asılı kalır
       if (karsi && r !== 'yok') { this.karsiT = 0; this.donma = Math.max(this.donma, HIS_AYAR.kilPayi.durak); D.ses('karsi'); this.efekt.push({ tur: 'kritik', gx: (hk.x0 + hk.x1) / 2, gy: (hk.y0 + hk.y1) / 2, t: 14, t0: 14, yazi: 'karşı' }); }
       if (D.golge > 0) D.golge = 0;
@@ -473,7 +480,7 @@ const Savas = {
     const yas = e.t0 - e.t, f = e.face, cx = e.gx - kx, cy = e.gy - ky, St = this.izStil(e.ad);
     const parlak = yas <= e.akt ? 1 : Math.max(0, 1 - (yas - e.akt) / (e.t0 - e.akt));   // vuruş anında tam, sonra söner
     if (parlak <= 0.02) return;
-    if ((e.ad.startsWith('mizrak') && e.ad !== 'mizrak3' && e.ad !== 'mizrakYukari') || e.ad === 'kapmaMizrak' || e.ad === 'bitir_mizrak') {          // mızrak: düz, kalın, uca doğru incelen bir şerit
+    if ((e.ad.startsWith('mizrak') && e.ad !== 'mizrak3' && e.ad !== 'mizrakYukari') || e.ad === 'kapmaMizrak' || e.ad === 'bitir_mizrak' || e.ad === 'zipkin1' || e.ad === 'zipkinHava') {          // mızrak: düz, kalın, uca doğru incelen bir şerit
       const T = SALDIRI[e.ad] || SALDIRI.mizrak1, [a, b, y0, y1] = T.kutu || [14, 60, 4, 14], yy = cy + (y0 + y1) / 2, capraz = T.capraz ? 0.55 : 0;
       const ileri = Math.min(1, (yas + 1) / e.akt), uc = a + (b - a) * (0.55 + 0.45 * ileri), kuyruk = a + (b - a) * Math.min(0.85, Math.max(0, (yas - e.akt) / 6) * 0.85);
       g.globalAlpha = parlak;
@@ -661,6 +668,7 @@ class YerEsya {
     if (this.tur === 'mizrak') { g.fillStyle = PAL.gece[0]; g.fillRect(x - 6, y + 3, 24, 3); g.fillStyle = PAL.kabuk[3]; g.fillRect(x - 5, y + 4, 19, 1); g.fillStyle = PAL.kemik[0]; g.fillRect(x + 14, y + 3, 4, 2); }
     if (this.tur === 'mesale') { g.fillStyle = PAL.kabuk[2]; g.fillRect(x + 2, y - 2, 2, 9); g.fillStyle = PAL.kabuk[1]; g.fillRect(x + 1, y - 4, 4, 3); g.fillStyle = (D.t >> 2) % 2 ? PAL.kehribar[4] : PAL.kehribar[3]; g.fillRect(x + 2, y - 7, 2, 3); g.fillStyle = PAL.tehlike[2]; g.fillRect(x + 2, y - 8, 1, 1); }
     if (this.tur === 'kazma') { g.fillStyle = PAL.kabuk[3]; g.fillRect(x, y + 3, 11, 1); g.fillStyle = PAL.tas[1]; for (let k = -3; k <= 3; k++) g.fillRect(x + 10 + Math.abs(k) * 0, y + 3 + k, 1, 1); }
+    if (this.tur === 'kurek') { g.fillStyle = PAL.gece[0]; g.fillRect(x - 6, y + 3, 24, 3); g.fillStyle = PAL.kabuk[4]; g.fillRect(x - 5, y + 4, 16, 1); g.fillStyle = PAL.kabuk[3]; g.fillRect(x + 10, y + 2, 7, 4); }
     if (this.tur === 'balta') { g.fillStyle = PAL.gece[0]; g.fillRect(x - 1, y + 2, 13, 4); g.fillStyle = PAL.kabuk[3]; g.fillRect(x, y + 3, 11, 1); g.fillStyle = PAL.tas[1]; g.fillRect(x + 8, y, 3, 5); g.fillStyle = PAL.kemik[0]; g.fillRect(x + 10, y, 1, 5); }
     if ((D.t >> 4) % 2) { g.fillStyle = PAL.kehribar[3]; g.fillRect(x + 5, y - 4, 1, 1); }
   }

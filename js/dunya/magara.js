@@ -109,7 +109,7 @@ const Magara = {
     g.globalAlpha = 1;
     // sağlamlaştırma 3b: düşmanlar karanlıkta da seçilir (soluk bir kopya karanlığın üstüne), gözleri parlar
     for (const v of D.varliklar) if (v instanceof Dusman && v.canli && v.durum !== 'gizli' && D.komsular(o).has(v.oda) && !(typeof DumanBoss === 'function' && v instanceof DumanBoss && !v.gorunur(D))) {
-      const m = v.merkez(); if (m.gx - kx < -60 || m.gx - kx > VW + 60) continue; g.globalAlpha = A.dusmanAlfa; v.draw(g, D, kx, ky); g.globalAlpha = 1; }
+      const m = v.merkez(); if (m.gx - kx < -60 || m.gx - kx > VW + 60) continue; g.globalAlpha = A.dusmanAlfa; D.kopyaCiz = true; v.draw(g, D, kx, ky); D.kopyaCiz = false; g.globalAlpha = 1; }
     for (const v of D.varliklar) if (v instanceof Dusman && v.canli && D.komsular(o).has(v.oda)) {              // düşman gözleri
       const m = v.merkez(), ex = Math.round(m.gx - kx + v.face * (v.w / 3)), ey = Math.round(v.kutu(D).y0 - ky + Math.min(8, v.h / 4));
       if (ex < -4 || ex > VW + 4) continue; g.fillStyle = v.uyariKalan && v.uyariKalan() >= 0 ? PAL.tehlike[2] : v.T.aile === 'sisli' ? PAL.kemik[0] : PAL.kristal[4];

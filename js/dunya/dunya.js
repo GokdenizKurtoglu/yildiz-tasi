@@ -52,7 +52,7 @@ class Oda {
     if (c === 'V') return Dunya.kapiAcik(this.id + '_V') ? '.' : '#';
     if (c === 'T') return Dunya.kapiAcik(this.id + '_T') ? '.' : '#';
     if (c === 'R') return Dunya.kapiAcik(this.id + '_R') ? '.' : '#';             // kök perdesi (Phase 5.1: Ninni çözülünce)
-    if (c === 'Ü') return typeof Arena === 'object' && Arena.kilitli(this.id) ? '#' : '.';   // dövüş odasının geçidi: dövüş sürerken kapalı
+    if (c === 'Ü') return typeof Arena === 'object' && (Arena.kilitli(this.id) || typeof Fener === 'object' && Fener.kilitli(this.id)) ? '#' : '.';   // dövüş odasının geçidi: dövüş sürerken kapalı
     return c === '#' || c === '=' || c === '^' ? c : '.';
   }
   tile(tx, ty) {
@@ -686,6 +686,7 @@ const Dunya = {
     if (typeof Dilim === 'object') Dilim.dusmanOldu(this, e, nasil);
     if (typeof Silah === 'object') Silah.dusmanOldu(this, e, nasil);
     if (typeof Arena === 'object') Arena.dusmanOldu(this, e, nasil);
+    if (typeof FenerDusman === 'object') FenerDusman.dusmanOldu(this, e, nasil);
     if (typeof MagaraKisi === 'object') MagaraKisi.dusmanOldu(this, e, nasil);
     this.kaydet();
   },
@@ -834,7 +835,7 @@ const Dunya = {
     else if (n.tip === 'O') Odul.sandikAc(this, o, n.sid);
     else if (n.tip === 'Ö') GorevEk.etkiles(this, o, n);
     else if (n.tip === 'Ş') Magara.etkiles(this, o, n);
-    else if ('ygdkfc'.includes(n.tip) && typeof Fener === 'object') Fener.etkiles(this, o, n);
+    else if ('ygdkfcn'.includes(n.tip) && typeof Fener === 'object') Fener.etkiles(this, o, n);
     else if ((n.tip === 'ü' || n.tip === 'ı') && typeof MagaraMekanik === 'object') MagaraMekanik.etkiles(this, o, n);
     else if (n.tip === 'npc') Kisi.konus(n.id, this);
     else if (n.tip === 'iz') { this.soyle([['not', n.metin]]); Anlati.olay('iz_' + n.id); this.kaydet(); if (typeof Dilim === 'object') Dilim.izEk(this, n); }
@@ -1049,7 +1050,7 @@ const Dunya = {
     }
     const sx = Math.round(x + 5 - (Figur.OX + 9)), sy = Math.round(y + 29 - (Figur.OY + 34));
     const ciz = (im, dx = 0, dy = 0) => { if (face >= 0) g.drawImage(im, sx + dx, sy + dy); else { g.save(); g.translate(sx + Figur.W - dx, sy + dy); g.scale(-1, 1); g.drawImage(im, 0, 0); g.restore(); } };
-    if (kenar) { const a = g.globalAlpha; g.globalAlpha = a * kenar[1]; ciz(kenar[0], -1, 0); ciz(kenar[0], 1, 0); ciz(kenar[0], 0, -1); ciz(kenar[0], 0, 1); g.globalAlpha = a; }
+    if (kenar && !this.kopyaCiz) { const a = g.globalAlpha; g.globalAlpha = a * kenar[1]; ciz(kenar[0], -1, 0); ciz(kenar[0], 1, 0); ciz(kenar[0], 0, -1); ciz(kenar[0], 0, 1); g.globalAlpha = a; }
     ciz(img);
     if (ust) { const a = g.globalAlpha; g.globalAlpha = a * ust[1]; ciz(ust[0]); g.globalAlpha = a; }
   },
