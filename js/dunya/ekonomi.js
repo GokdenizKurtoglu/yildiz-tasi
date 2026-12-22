@@ -12,6 +12,12 @@ const Ekonomi = {
     barut: { ad: 'Barut (4 mermi)', ver: () => { Game.save.world.barut += 4; } },
     testi: { ad: 'Barut Testisi', ver: () => { Game.save.world.testi += 1; } },
     ekmek: { ad: 'Somun ekmek', ver: h => { h.ekmek = (h.ekmek || 0) + 1; } },
+    // derinlik turu 5a: biriktirmeye değer eşyalar (her biri bir kez; oynanışı değiştirir)
+    merhemKabi: { ad: 'Ardıç merhemi kabı (+1 merhem)', ver: () => Odul.ver(Dunya, { merhemEk: 1 }, 'dukkan') },
+    fenerCami: { ad: 'Bekçi fener camı (yağ daha az yanar)', ver: () => Odul.ver(Dunya, { aracYuk: 'fener' }, 'dukkan') },
+    zincirHalka: { ad: 'Dövme zincir halkası (zincir daha uzağa)', ver: () => Odul.ver(Dunya, { aracYuk: 'zincir' }, 'dukkan') },
+    kuburlukNamlu: { ad: 'Kuburluk namlusu (daha çabuk dolum)', ver: () => Odul.ver(Dunya, { aracYuk: 'kuburluk' }, 'dukkan') },
+    haritaOrman: { ad: 'Merve\'nin orman haritası (gezmediğin yerlerin kaba hatları)', ver: () => { Game.save.world.haritaParca.orman = true; } },
   },
   /* grubun gücü: parça sayısı + dünyadaki olayların etkisi */
   guc(g) {

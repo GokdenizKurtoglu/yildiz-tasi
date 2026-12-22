@@ -253,6 +253,25 @@ window.derinlikTests = function () {
       R.arena_ayi_bagislaninca_riza = Anlati.oldu('ayi_bagislandi') && Anlati.oldu('yardim_riza');
       const n = o.nesneler.find(x => x.tip === 'O'), ac = Odul.sandikAc(Dunya, o, n.sid); R.arena_sandik_acilir = ac && !!Dunya.d.catalHak.balta; if (!R.arena_sandik_acilir) window.__dbgArena = JSON.stringify({ ac, s: Dunya.d.state.sandik, hak: Dunya.d.catalHak, c: Dunya.d.catal }); Dunya.yazi = null; Dunya.kuyruk = []; }
     { const o = koy('ayi_ini', 12); Arena.aktif = null; kare(3); for (let i = 0; i < 5; i++) kare(1); Dunya.p.can = 0; Dunya.olum('can'); kare(3); R.arena_olumde_sifirlanir = !Arena.aktif; Arena.aktif = null; }
+
+    /* ---- 5a: ödül altyapısı, dükkân, araç yükseltmeleri, düdük ---- */
+    { koy('kamp', 14); Anlati.h.akce = 200; const n0 = HIKAYE_VERI.satici.tolga.stok.length;
+      R.dukkan_biriktirmelik = ['merhemKabi', 'fenerCami', 'zincirHalka', 'kuburlukNamlu', 'haritaOrman'].every(e => Ekonomi.ESYA[e] && HIKAYE_VERI.satici.tolga.stok.some(m => m.esya === e));
+      const m0 = Dunya.merhemMax(); Ekonomi.al('tolga', 'merhemKabi'); R.dukkan_merhem_kabi = Dunya.merhemMax() === m0 + 1 && Ekonomi.stok('tolga', 'merhemKabi') === 0;
+      Dunya.d.esya.fener = true; Ekonomi.al('tolga', 'fenerCami'); Object.assign(Dunya.d, { yuvalar: ['fener', null], yag: 100 }); kare(60, { arac1Basili: true }); const harcanan = 100 - Dunya.d.yag;
+      R.yukseltme_fener_az_yakar = Dunya.aracYuk('fener') && harcanan < 60 * YAG_HIZ * 0.8;
+      Ekonomi.al('tolga', 'haritaOrman'); R.dukkan_harita = !!Dunya.d.haritaParca.orman; }
+    // görev ödülü: bitince ekranda ve Defter'de
+    { koy('kamp', 14); HIKAYE_VERI.gorev.__test = { ad: 'Deneme işi', baslat: ['olay:__t0'], bitis: 'b', odul: { akce: 3 }, odulSonuc: { iyi: { merhemEk: 1 } }, sonucSecim: '__ts',
+        asamalar: [{ id: 'a', metin: 'a', tamam: ['olay:__t0'] }, { id: 'b', metin: 'b', tamam: ['olay:secim:__ts'] }] };
+      const a0 = Anlati.h.akce; Anlati.olay('__t0'); Anlati.secim('__ts', 'iyi', 'deneme');
+      const g = Anlati.h.gorev.__test; R.gorev_odul_verilir = g && g.bitti && Anlati.h.akce === a0 + 3 && Dunya.merhemMax() === HIS_AYAR.iyilesme.merhemMax + 1 && Dunya.afis && /Ödül/.test(Dunya.afis.alt || '');
+      R.gorev_odul_defterde = Defter.satirlar('gorev').some(([m]) => m.startsWith('Ödül:'));
+      delete HIKAYE_VERI.gorev.__test; delete Anlati.h.gorev.__test; }
+    // düdük: emanet alınınca araç olur; yakındaki sisliyi durdurur (sersem); ses düşman çeker
+    { koy('kamp', 14); Dunya.d.state.pitircikDudugu = true; Dunya.odayaGir(Dunya.aktif); R.duduk_arac = !!Dunya.d.esya.duduk && Dunya.d.yuvalar.includes('duduk');
+      const sis = dusman('oduncu', 'kamp', 17, false); sis.fark = 2; sis.durumAyarla('kovala'); Dunya.d.yuvalar = ['duduk', null]; kare(1, { arac1: true }); kare(2);
+      R.duduk_sisli_dinler = sis.durum === 'sersem' && Savas.bekleme.duduk > 0; }
   } catch (err) { R.istisna = String(err && err.stack || err).slice(0, 500); }
   finally { Kayit.store = asilStore; Game.save = asilSave; Object.assign(UI.opts, asilOpts); Savas.sifirla(); Dunya.yavas = 0; Secenek.sifirla(); Sahne.sifirla(); Telsiz.sifirla(); }
   return R;

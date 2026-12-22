@@ -64,6 +64,7 @@ const Ses = {
       case 'sarj': this.ton(330, 0.12, 'triangle', 0.04, 330); this.ton(880, 0.1, 'sine', 0.03, 0, 0.1); return true;
       case 'oyuncu_hasar': this.gur(0.18, 0.2, 'lowpass', 1400, 200, 1); this.ton(150, 0.25, 'sawtooth', 0.05, -80); return true;
       case 'olum_oyuncu': this.ton(196, 0.9, 'triangle', 0.06, -120); this.gur(1.2, 0.05, 'lowpass', 600, 80, 1, 0.2); return true;
+      case 'duduk': this.ton(1568, 0.22, 'square', 0.025, 0); this.ton(1318, 0.3, 'square', 0.022, 0, 0.24); this.ton(1568, 0.18, 'sine', 0.02, 0, 0.56); return true;
       case 'kac': this.gur(0.14, 0.07, 'bandpass', 1200, 2600, 1.5); return true;
       case 'mizrak': this.gur(0.09, 0.08, 'bandpass', 2600, 4200, 3); this.ton(420, 0.05, 'triangle', 0.02, 200); return true;
       case 'balta': this.gur(0.26, 0.12, 'bandpass', 700, 260, 1.4); this.ton(95, 0.24, 'triangle', 0.08, -40); return true;

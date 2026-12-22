@@ -15,6 +15,7 @@ const Defter = {
         L.push([g.ad + (g.bitti ? ' · bitti' : ''), 'baslik']);
         for (const A of g.asamalar) L.push([(A.tamam ? '✓ ' : '· ') + A.metin + (A.gizli ? ' (bulundu)' : ''), A.tamam ? 'tamam' : 'normal']);
         if (g.sonucMetin) L.push([g.sonucMetin, 'vurgu']);
+        if (g.odul && g.odul.length) L.push(['Ödül: ' + g.odul.join(' · '), 'tamam']);
       }
     } else if (id === 'secim') {
       if (!h.secim.length) L.push(['Henüz bir karar vermedin. Bu da bir karar.', 'soluk']);

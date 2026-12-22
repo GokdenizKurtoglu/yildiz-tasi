@@ -247,7 +247,9 @@ const HIKAYE_VERI = {
   /* ---------------- ekonomi (4.8) ---------------- */
   satici: {
     tolga: { ad: 'Tolga\'nın Tezgâhı', npc: 'tolga', grup: null,
-      stok: [{ esya: 'yagSise', taban: 14, adet: 3 }, { esya: 'barut', taban: 6, adet: 3 }, { esya: 'testi', taban: 11, adet: 1 }],
+      stok: [{ esya: 'yagSise', taban: 14, adet: 3 }, { esya: 'barut', taban: 6, adet: 3 }, { esya: 'testi', taban: 11, adet: 1 },
+        { esya: 'merhemKabi', taban: 34, adet: 1 }, { esya: 'fenerCami', taban: 40, adet: 1, kosul: ['esya:fener'] }, { esya: 'zincirHalka', taban: 30, adet: 1, kosul: ['esya:zincir'] },
+        { esya: 'kuburlukNamlu', taban: 30, adet: 1, kosul: ['esya:kuburluk'] }, { esya: 'haritaOrman', taban: 16, adet: 1 }],
       ek: [{ metin: 'Bir sır sat.', kosul: ['kanit>=1'], fn: 'sirSat' }],
       kapali: [['tolga', 'Bugün kapalıyım. Sana.']] },
     mumcu: { ad: 'Mumcu Hasan\'ın sofrası', npc: 'mumcu', grup: 'tarikat',

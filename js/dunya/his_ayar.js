@@ -146,6 +146,14 @@ const ARAC = {
   zincir:   { ad: 'Çeki Zinciri', kisa: 'Zincir', tur: 'bas', bekleme: 40 },
   kuburluk: { ad: 'Kuburluk', kisa: 'Kuburluk', tur: 'bas', dolum: 75, sayac: 'barut', hasar: 4, denge: 8 },
   testi:    { ad: 'Barut Testisi', kisa: 'Testi', tur: 'bas', bekleme: 30, sayac: 'testi', hasar: 4, denge: 8 },
+  duduk:    { ad: 'Posta Düdüğü', kisa: 'Düdük', tur: 'bas', bekleme: 360, r: 170, dinle: 130 },   // Pıtırcık'ın emaneti: sisliler sesi tanır, durup dinler (sersemler); ses düşman da çeker
+};
+/* araç yükseltmeleri (dükkân, görev): fener yağı daha az yanar · zincir daha uzağa · kuburluk daha çabuk dolar · testi daha geniş patlar */
+const ARAC_YUK = {
+  fener: { ad: 'Bekçi fener camı', yagCarpan: 0.7 },
+  zincir: { ad: 'Dövme zincir halkası', menzil: 170 },
+  kuburluk: { ad: 'Kuburluk namlusu', dolum: 48 },
+  testi: { ad: 'Testi fitili', r: 50 },
 };
 
 /* düşmanlar. Saray Muhafızı (HİS TURU 1): kalkanı önden tutar ama "imkânsız duvar" değil:

@@ -18,11 +18,11 @@ const Savas = {
   sarj: 0,              // X basılı kare
   donma: 0,             // vuruş duraklaması
   efekt: [],            // kesik yayları, namlu alevi, patlama halkası
-  bekleme: { zincir: 0, testi: 0 }, dolum: 0, aracAnim: null,
+  bekleme: { zincir: 0, testi: 0, duduk: 0 }, dolum: 0, aracAnim: null,
   bagislaT: 0, bagislaHedef: null, sonVurus: null, komboSon: null,
   kars: null, karsBekle: 0, karsiT: 0,      // karşılama durumu, yeniden kullanma beklemesi, kıl payından sonraki karşı vuruş penceresi
   cifteFisek: 2, cifteDolum: 0, baltaUcuyor: false, havaSarj: 0,
-  sifirla() { this.cifteFisek = SILAH.cifte.fisek; this.cifteDolum = 0; this.baltaUcuyor = false; this.havaSarj = 0; this.kars = null; this.karsBekle = 0; this.karsiT = 0; this.komboSon = null; this.s = null; this.sarj = 0; this.donma = 0; this.efekt = []; this.bekleme = { zincir: 0, testi: 0 }; this.dolum = 0; this.aracAnim = null; this.bagislaT = 0; this.bagislaHedef = null; },
+  sifirla() { this.cifteFisek = SILAH.cifte.fisek; this.cifteDolum = 0; this.baltaUcuyor = false; this.havaSarj = 0; this.kars = null; this.karsBekle = 0; this.karsiT = 0; this.komboSon = null; this.s = null; this.sarj = 0; this.donma = 0; this.efekt = []; this.bekleme = { zincir: 0, testi: 0, duduk: 0 }; this.dolum = 0; this.aracAnim = null; this.bagislaT = 0; this.bagislaHedef = null; },
 
   /* -------- hedefler: düşmanlar (Dusman) ve test hedefleri; hepsi Dunya.varliklar'da, vurul(h, o) yöntemiyle -------- */
   hedefler(D) { const K = D.komsular(D.aktif); return D.varliklar.filter(v => v.vurul && !v.sil && K.has(v.oda) && v.canli !== false); },
@@ -294,6 +294,7 @@ const Savas = {
       if (ad === 'zincir' && !this.bekleme.zincir) this.zincirAt(D, G);
       else if (ad === 'kuburluk') this.kuburlukAt(D);
       else if (ad === 'testi' && !this.bekleme.testi) this.testiAt(D);
+      else if (ad === 'duduk' && !this.bekleme.duduk) this.dudukCal(D);
     }
   },
   mermiAt(D, tur) {
@@ -311,7 +312,7 @@ const Savas = {
     const d = D.d, p = D.p;
     if (this.dolum > 0) return;
     if (!(d.barut > 0)) { D.ses('nope'); return; }
-    d.barut--; this.dolum = ARAC.kuburluk.dolum;
+    d.barut--; this.dolum = D.aracYuk('kuburluk') ? ARAC_YUK.kuburluk.dolum : ARAC.kuburluk.dolum;
     this.aracAnim = { poz: 'atis', kare: 3, hiz: 6, t: 0, silah: 'kuburluk' };
     const { gx, gy } = this.oyuncuMerkez(D), y = gy + 13;
     // anlık atış: 220 px'e kadar ilk engel ya da hedef
@@ -328,6 +329,14 @@ const Savas = {
     D.patla(gx + p.face * 16, y, 8, [PAL.kehribar[4], PAL.kehribar[3], PAL.tas[1]], 1.5);
     for (let i = 0; i < 6; i++) D.parca.push({ x: gx + p.face * 16, y: y - 2, vx: p.face * (0.3 + Math.random() * 0.5), vy: -0.2 - Math.random() * 0.3, life: 50 + Math.random() * 30 | 0, c: PAL.tas[i % 2], g: -0.005 });
     if (vurulan) { const r = vurulan.vurul(ARAC.kuburluk.hasar, { denge: ARAC.kuburluk.denge, yon: p.face, itme: 3.2, tur: 'kuburluk', arka: vurulan.face === p.face, kalkanKir: true, agirlik: 'agir' }); this.vurusSonucu(D, r, { durak: 6, sars: 6, agirlik: 'agir' }, x, y, p.face, null, vurulan); }
+  },
+  /* Posta Düdüğü: yakındaki sisliler sesi tanır, durup dinler (sersem: Bitir ya da Bağışla). Ses yüksek: başka düşmanlar da duyar. */
+  dudukCal(D) {
+    const A = ARAC.duduk, { gx, gy } = this.oyuncuMerkez(D); this.bekleme.duduk = A.bekleme;
+    D.ses('duduk'); D.gurultu({ gx, gy }, 240); this.efekt.push({ tur: 'halka', gx, gy: gy + 10, r: A.r, t: 20, t0: 20 }); this.aracAnim = { poz: 'atis', kare: 3, hiz: 6, t: 0, silah: 'yok' };
+    let n = 0; for (const h of this.hedefler(D)) if (h instanceof Dusman && h.T.aile === 'sisli' && h.T.bagislanir && !h.T.boss && !h.T.mini && h.durum !== 'sersem') { const m = h.merkez();
+      if (Math.hypot(m.gx - gx, m.gy - gy - 15) < A.r) { h.durumAyarla('sersem'); h.dt = 220 - A.dinle; h.face = Math.sign(gx - m.gx) || h.face; h.denge = 0; n++; } }
+    if (n && typeof Anlati === 'object') Anlati.olay('duduk_sisli');
   },
   testiAt(D) {
     const d = D.d, p = D.p;
@@ -515,7 +524,7 @@ class Kapan {
 /* Çeki Zinciri: ileri (ya da ↑ basılıysa çapraz yukarı) fırlar. Kanca halkasına (H) takılırsa lideri çeker; düşmana değerse vurur,
    kalkanlıyı kalkanından eder. Duvara değerse geri döner. */
 class Zincir {
-  constructor(oda, gx, gy, face, yukari) { Object.assign(this, { oda, x0: gx, y0: gy, gx, gy, face, vx: face * (yukari ? 5 : 7), vy: yukari ? -5 : 0, t: 0, durum: 'git', menzil: 120 }); }
+  constructor(oda, gx, gy, face, yukari) { Object.assign(this, { oda, x0: gx, y0: gy, gx, gy, face, vx: face * (yukari ? 5 : 7), vy: yukari ? -5 : 0, t: 0, durum: 'git', menzil: Dunya.aracYuk('zincir') ? ARAC_YUK.zincir.menzil : 120 }); }
   update(D) {
     this.t++;
     const p = D.p, { gx: px, gy: py } = Savas.oyuncuMerkez(D);
@@ -562,7 +571,7 @@ class Testi {
     if (this.t >= 55 || temas) this.patla(D);
   }
   patla(D) {
-    this.sil = true; const r = 38;
+    this.sil = true; const r = D.aracYuk('testi') ? ARAC_YUK.testi.r : 38;
     D.ses('patlama'); D.gurultu({ gx: this.gx, gy: this.gy }, 220); D.sarsinti = Math.max(D.sarsinti, 12); Savas.donma = Math.max(Savas.donma, 4);
     Savas.efekt.push({ tur: 'halka', gx: this.gx, gy: this.gy, r, t: 14, t0: 14 });
     D.patla(this.gx, this.gy, 26, [PAL.kehribar[4], PAL.kehribar[3], PAL.kehribar[2], PAL.tas[0]], 3);
