@@ -190,15 +190,22 @@ const Dilim = {
   pitircikOlum(D) {
     if (Anlati.oldu('pitircik_oldu')) return;
     const son = this.pitircikSonu(), O = ORMAN.dilim.olum, R = D.odalar.koy_sokak, x0 = R.x * TS, y0 = (R.y + 11) * TS - 30;
-    const adim = [{ aktor: { kim: 'pitircik', gx: x0 + 11 * TS, gy: y0, face: 1 } }, { fn: () => { const a = Sahne.aktor('pitircik'); if (a) a.poz = 'in'; } }];
-    if (son === 'kavusur') for (const tx of [13, 14, 9]) adim.push({ aktor: { kim: 'koylu', gx: x0 + tx * TS, gy: y0, face: tx < 11 ? 1 : -1 } });
+    D.afis.t = 0;                                                    // sahne sırasında oda başlığı çıkmaz
+    const px = x0 + 11 * TS, p = D.p, pgx = D.aktif.x * TS + p.x, yon = pgx >= px ? 1 : -1;
+    if (Math.abs(pgx - px) < 3 * TS || Math.abs(pgx - px) > 9 * TS) { p.x = px + yon * 5 * TS - D.aktif.x * TS; p.vx = 0; }
+    p.face = -yon;                                                   // Göko ona döner
+    const adim = [{ aktor: { kim: 'pitircik', gx: px, gy: y0, face: yon } }, { fn: () => { const a = Sahne.aktor('pitircik'); if (a) { a.poz = 'otur'; a.kare = 0; } } }];
+    if (son === 'kavusur') {                                         // kuzenler: ikisi çitin ardında, biri yanında diz çökmüş (Göko'yla arası açık kalır)
+      for (const tx of [7, 8.2, 12.4]) adim.push({ aktor: { kim: 'koylu', gx: x0 + tx * TS, gy: y0, face: tx < 11 ? yon : -yon } });
+      adim.push({ fn: () => { const L = Sahne.aktorler.filter(a => a.kim === 'koylu'); if (L[2]) { L[2].poz = 'in'; L[2].kare = 0; } } });
+    }
     if (Sound.ctx && typeof Ses === 'object') Ses.sus(8);
-    adim.push({ soyle: [...O.giris, ...O[son]] }, { fn: () => { const a = Sahne.aktor('pitircik'); if (a) { a.poz = 'olum'; a.kare = 3; } } }, { bekle: 60 });
+    adim.push({ soyle: [...O.giris, ...O[son]] }, { fn: () => { const a = Sahne.aktor('pitircik'); if (a) { a.poz = 'otur'; a.kare = 1; } } }, { bekle: 60 });
     adim.push({ fn: D2 => this.pitircikSonrasi(D2, son) });
     adim.push({ soyle: son === 'kavusur' ? O.mektupTam : son === 'yarim' ? O.mektupYarim : [['not', 'Melisa\'nın mektubu yok. Saray onu aldı.']] });
     if (Game.save.world.state.pitircikDudugu) adim.push({ soyle: O.dudukYok });
     adim.push({ sor: O.karar }, { soyle: O.son });
-    Sahne.baslat(adim, D2 => { for (const a of Sahne.aktorler) a.sil = true; for (const k of [1, 2, 3]) Anlati.olay('pitircik_yas_' + k); Anlati.olay('dilim_bitti'); D2.afis = { ad: 'Birinci Perde · Son', t: 220 }; D2.kaydet(); });
+    Sahne.baslat(adim, D2 => { for (const a of Sahne.aktorler) a.sil = true; for (const k of [1, 2, 3]) Anlati.olay('pitircik_yas_' + k); Anlati.olay('dilim_bitti'); D2.afis = { ust: 'Birinci perdenin sonu', ad: 'Unutmayanlar', t: 220 }; D2.kaydet(); });
   },
   pitircikSonrasi(D, son) {
     const K = Kisi.kayit('pitircik'); K.eskiYer = { oda: 'koy_sokak', tx: 11, ty: 10 };          // izi (çantası) ölüm yerinde kalır
@@ -308,10 +315,22 @@ const Dilim = {
       this.evCiz(g, x, y, w, h, n, yanik, t, 1);
       return true;
     }
+    if (tip === 'cit') {                             // tahta çit: dikmeler ve iki kuşak (a: karo genişliği)
+      const w = a * TS;
+      g.fillStyle = PAL.gece[0]; g.fillRect(x, y - 1, w, 1);
+      for (let i = 0; i <= w; i += 7) { const h = 15 + (i * 5 % 3); g.fillStyle = PAL.kabuk[1]; g.fillRect(x + i, y - h, 3, h); g.fillStyle = PAL.kabuk[3]; g.fillRect(x + i, y - h, 1, h); g.fillStyle = PAL.gece[1]; g.fillRect(x + i + 2, y - h, 1, h); }
+      for (const ry of [11, 5]) { g.fillStyle = PAL.kabuk[2]; g.fillRect(x - 1, y - ry, w + 3, 2); g.fillStyle = PAL.kabuk[3]; g.fillRect(x - 1, y - ry, w + 3, 1); }
+      g.fillStyle = PAL.kabuk[1]; g.fillRect(x + w - 6, y - 9, 6, 1);        // kırık kuşak ucu
+      return true;
+    }
     if (tip === 'evArka') {                          // meydanın arkasındaki evler: koyu silüet, birkaç pencere
       const kar = this.g('toren');
       for (let i = 0; i < a; i++) { const ex = x + i * 74 + (i * 37 % 19), ew = 50 + (i * 13 % 18), eh = 38 + (i * 7 % 14);
-        this.evCiz(g, ex, y - 22, ew, eh, 2, kar ? (i % 3 === 0 ? 1 : 0) : 2, t + i * 17, 0); }
+        this.evCiz(g, ex, y - 10, ew, eh, 2, kar ? (i % 3 === 0 ? 1 : 0) : 2, t + i * 17, 0);
+        g.fillStyle = PAL.gece[1]; g.fillRect(ex - 1, y - 10, ew + 2, 10);                     // taş temel: ev zemine oturur
+        g.fillStyle = PAL.tas[0]; for (let k = 0; k < ew; k += 6) g.fillRect(ex + k + (k % 12 ? 0 : 2), y - 7 + (k % 12 ? 0 : 3), 4, 2); }
+      g.fillStyle = PAL.gece[1]; for (let k = 0; k < a * 74; k += 5) g.fillRect(x + k, y - 6 - (k % 3), 2, 6 + (k % 3));   // evlerin önünde alçak çit
+      g.fillStyle = PAL.gece[2]; g.fillRect(x, y - 4, a * 74, 1);
       return true;
     }
     if (tip === 'tezgah') {                          // şenlik tezgâhı: tente, tahta; tören sonrası devrik

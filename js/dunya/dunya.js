@@ -17,7 +17,7 @@ class Oda {
   constructor(id, D) {
     Object.assign(this, { id, ad: D.ad, x: D.x, y: D.y, w: D.w, h: D.h, karanlik: D.karanlik, malzeme: D.malzeme, ic: !!D.ic, sis: D.sis,
       giris: D.giris, gizli: !!D.gizli, dekor: D.dekor || [], notlar: D.notlar || {}, ilk: D.ilk || [], esyalar: D.esya || [], efsun: D.efsun || null,
-      koy: !!D.koy, sahne: D.sahne || null, sonra: D.sonra || null });
+      koy: !!D.koy, sahne: D.sahne || null, sonra: D.sonra || null, bolgeAdi: D.bolgeAdi || null, kimlik: D.kimlik || null });
     this.grid = D.harita.map(r => r.split(''));
     this.nesneler = [];
     for (let ty = 0; ty < this.h; ty++) for (let tx = 0; tx < this.w; tx++) {
@@ -365,6 +365,8 @@ const Dunya = {
   get d() { return Game.save.world; },
   kapiAcik(id) { const d = Game.save && Game.save.world; return !!(d && d.gates && d.gates[id]); },
   /* arkadaş ekipte mi (ölmemiş, ayrılmamış)? Akıbet alanı yoksa herkes ekipte. */
+  /* oda başlığının üstündeki bölge adı: odanın bolgeAdi'si, köy odalarında Pırıltı Köyü, yoksa Fısıltı Ormanı */
+  bolgeAdi(o) { return o && (o.bolgeAdi || (o.koy ? 'Pırıltı Köyü' : null)) || ORMAN.ad; },
   arkadasVar(kim) { const f = Game.save && Game.save.fate; return !f || !f[kim] || f[kim] === 'ekip'; },
   telsizSoyle(satirlar) { if (satirlar.every(s => s[0] === 'goko' || s[0] === 'not' || this.arkadasVar(s[0]))) Telsiz.soyle(satirlar); },
   kaydet() { if (Game.save.world) { const z = new Date(), i = n => String(n).padStart(2, '0'); Game.save.world.zaman = `${z.getFullYear()}-${i(z.getMonth() + 1)}-${i(z.getDate())} ${i(z.getHours())}:${i(z.getMinutes())}`; } writeSave(Game.save); },
@@ -857,15 +859,22 @@ const Dunya = {
     // arka plan
     if (o.ic) g.drawImage(A.ic, 0, 0);
     else {
-      g.drawImage(A.gok, 0, 0);
+      const KM = o.kimlik || {};                                    // oda kimliği (derinlik turu 1b): gök, uzak silüet, ton, işaret nesnesi
+      g.drawImage(KM.ay ? Sanat.kimlik('gok', KM.ay) : A.gok, 0, 0);
+      if (KM.ton) Sanat.tonCiz(g, KM.ton);
       const kat = (img, k, ky0, kyk) => { const w = img.width, x = -(((kx * k) % w) + w) % w, y = Math.round(ky0 - ky * kyk); for (let xx = x; xx < VW; xx += w) g.drawImage(img, xx, y); };
       // Kayın işaret yapısı: dünyada sabit, derinlikte
       const KX = 89 * TS, kk = 0.55, sx = Math.round(VW / 2 + (KX - (kx + VW / 2)) * kk - A.kayin.width / 2), sy = Math.round(-230 - ky * 0.3);
-      kat(A.uzak, 0.15, 14, 0.12);
-      g.drawImage(A.kayin, sx, sy);
-      kat(A.orta, 0.35, -46, 0.3);
-      // sis bandı karakter boyunda: odanın zemin hizasına bağlı (koyu figür + açık sis = okunur silüet)
+      kat(KM.uzak ? Sanat.kimlik('uzak', KM.uzak) : A.uzak, 0.15, 14, 0.12);
+      if (!KM.kayinYok) g.drawImage(A.kayin, sx, sy);
       const zem = (o.y + (o.giris ? o.giris[1] + 1 : o.h - 3)) * TS - ky;
+      if (KM.isaret) {                                              // işaret nesnesi: odaya bağlı, uzak (parallaks 0.3); tabanı sis bandının üst kenarında
+        const I = Sanat.kimlik('isaret', KM.isaret), ix = (o.x + (KM.ix != null ? KM.ix : o.w / 2)) * TS, ox = Math.round(VW / 2 + (ix - (kx + VW / 2)) * 0.3 - I.w / 2);
+        const oy = Math.round(0.3 * zem + 34 + (KM.iy || 0) - I.h);
+        g.drawImage(I.c, ox, oy); this._isaretIsik = I.isik.length ? { I, ox, oy } : null;
+      } else this._isaretIsik = null;
+      if (!KM.ortaYok) kat(A.orta, 0.35, -46, 0.3);
+      // sis bandı karakter boyunda: odanın zemin hizasına bağlı (koyu figür + açık sis = okunur silüet)
       g.globalAlpha = 0.55 + 0.45 * Math.min(1, o.sis * 1.4); kat(A.bant, 0.42, Math.round(zem - 92 + Math.sin(this.t / 220) * 2), 0); g.globalAlpha = 1;
       g.globalAlpha = 0.3 * o.sis; kat(A.sis2, 0.5, zem - 70 + Math.sin(this.t / 200) * 4, 0); g.globalAlpha = 1;
     }
@@ -909,6 +918,7 @@ const Dunya = {
     for (const id of this.komsular(this.aktif)) {
       const R = this.odalar[id];
       for (const n of Kisi.odadakiler(id)) {
+        if (Sahne.aktorler.some(a => a.kim === n.id)) continue;                  // ara sahnede aynı kişi aktör olarak çiziliyor
         if (n.id === 'ninni' && typeof Dilim === 'object' && Dilim.boss && !Dilim.boss.sil && this.varliklar.includes(Dilim.boss)) continue;      // Ninni'yi boss çizer
         const gx = R.x * TS + n.x, gy = R.y * TS + n.y;
         if (gx - kx < -30 || gx - kx > VW + 30) continue;
@@ -1145,6 +1155,7 @@ const Dunya = {
       }
       if (typeof Dilim === 'object') Dilim.isiklar(this, L, R, rx, ry);
     }
+    if (this._isaretIsik) { const { I, ox, oy } = this._isaretIsik; for (const [x, y] of I.isik) L.push({ x: ox + x, y: oy + y, r: 9, g: 0.5, sic: 0.2 }); }
     return L;
   },
   /* arayüz (640x360 koordinat, keskin yazı) */
@@ -1156,7 +1167,7 @@ const Dunya = {
     if (this.afis && this.afis.t > 0) {
       const a = Math.min(1, this.afis.t / 30, (150 - this.afis.t) / 20);
       c.globalAlpha = Math.max(0, a);
-      text(c, ORMAN.ad.toLocaleUpperCase('tr'), 320, 64, 13, PAL.kehribar[3], 'center', 700);
+      text(c, (this.afis.ust || this.bolgeAdi(o)).toLocaleUpperCase('tr'), 320, 64, 13, PAL.kehribar[3], 'center', 700);
       text(c, this.afis.ad, 320, 92, 26, PAL.kemik[0], 'center', 700);
       c.fillStyle = PAL.kehribar[1]; c.fillRect(250, 100, 140, 1);
       c.globalAlpha = 1;
@@ -1284,7 +1295,7 @@ const Dunya = {
     const x0 = Math.min(...R.map(r => r.x)), y0 = Math.min(...R.map(r => r.y)), x1 = Math.max(...R.map(r => r.x + r.w)), y1 = Math.max(...R.map(r => r.y + r.h));
     const s = Math.min(560 / (x1 - x0), 250 / (y1 - y0)), ox = 320 - (x1 - x0) * s / 2, oy = 70;
     c.fillStyle = 'rgba(7,8,12,0.94)'; c.fillRect(0, 0, 640, 360);
-    text(c, 'Harita · ' + ORMAN.ad, 320, 40, 22, PAL.kehribar[3], 'center', 700);
+    text(c, 'Harita · ' + this.bolgeAdi(this.aktif), 320, 40, 22, PAL.kehribar[3], 'center', 700);
     const X = gx => ox + (gx - x0) * s, Y = gy => oy + (gy - y0) * s;
     for (const r of R) {
       if (!d.rooms[r.id]) continue;

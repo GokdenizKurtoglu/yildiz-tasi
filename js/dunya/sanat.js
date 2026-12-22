@@ -233,6 +233,115 @@ const Sanat = {
     for (let y = 0; y < 90; y++) for (let x = 0; x < 160; x++) A.vinyet[y * 160 + x] = 0.24 * Math.pow(Math.hypot((x - 80) / 80, (y - 45) / 45), 2.2);
     return (this._arka = A);
   },
+  /* ---------------- oda kimliği (derinlik turu 1b) ----------------
+     Her açık orman odasının kendi göğü (ay), uzak silüeti, ışık tonu ve işaret nesnesi; veride kimlik: { ay, uzak, ton, isaret, ix }.
+     Hepsi bir kez üretilir, önbellekte durur (kare süresi: yalnız birkaç drawImage). */
+  _kim: {},
+  kimlik(tur, ad) { const k = tur + ':' + ad; return this._kim[k] || (this._kim[k] = this['kim_' + tur](ad)); },
+  kim_gok(ay) {
+    const S = PAL.sis, G = PAL.gece, P = this.tampon(VW, VH), R = [G[0], G[1], G[2], S[0], S[1], S[2]];
+    const kapali = ay === 'yok' || ay === 'bulut';
+    for (let y = 0; y < VH; y++) for (let x = 0; x < VW; x++) P.set(x, y, this.ton(R, (kapali ? 1.05 : 0.75) + 2.9 * Math.pow(y / VH, kapali ? 1.1 : 1.35), x, y));
+    const yildiz = ay === 'yok' ? 0 : ay === 'bulut' ? 10 : 46;
+    for (let i = 0; i < yildiz; i++) { const x = this.hash(i, 1, 21 + ay.length) * VW | 0, y = this.hash(i, 2, 21) * 70 | 0; P.set(x, y, this.hash(i, 3, 21) > 0.85 ? PAL.kemik[0] : S[2]); }
+    const AY = { dolunay: [252, 30, 7.5, 0, 15], buyuk: [232, 58, 12, 0, 24], hilal: [64, 24, 6.5, 1, 12], soluk: [168, 20, 6, 0, 30], bulut: [210, 36, 7, 0, 12] }[ay];
+    if (AY) {
+      const [mx, my, r, hilal, hale] = AY, ic = ay === 'soluk' ? S[3] : ay === 'bulut' ? S[2] : PAL.kemik[0];
+      for (let y = -hale; y <= hale; y++) for (let x = -hale; x <= hale; x++) {
+        const d = Math.hypot(x, y);
+        if (d <= r) { if (hilal && Math.hypot(x + 3.2, y + 1.6) <= r - 0.5) continue; P.set(mx + x, my + y, x + y > r * 0.55 ? S[4] : (x - y > r ? S[3] : ic)); }
+        else if (d <= hale && (BAYER4[(my + y) & 3][(mx + x) & 3] / 16) > (d - r) / (hale - r) + 0.3) P.set(mx + x, my + y, d < r + (hale - r) * 0.45 ? S[2] : S[1]);
+      }
+    }
+    if (kapali) for (let y = 4; y < 96; y++) for (let x = 0; x < VW; x++) {         // bulut kuşakları: düz renk, kenarda dithering
+      const n = this.gurultu(x / 38, y / 9, 91) * 0.75 + this.gurultu(x / 11, y / 5, 92) * 0.25, k = n - 0.42 - Math.abs(y - (ay === 'bulut' ? 40 : 30)) / 120;
+      if (k > 0.08 || (k > 0 && (BAYER4[y & 3][x & 3] / 16) < k / 0.08)) P.set(x, y, k > 0.2 ? S[1] : (ay === 'bulut' ? S[0] : G[2]));
+    }
+    return P.bitir();
+  },
+  /* uzak silüet (640x170, yatay döşenir; arka() içindeki A.uzak ile aynı yerde çizilir) */
+  kim_uzak(tur) {
+    const S = PAL.sis, w = 640, h = 170, P = this.tampon(w, h), R = [S[0], S[1], S[2]];
+    const kut = (x0, y0, ww, hh, v) => { for (let y = Math.max(0, y0); y < Math.min(h, y0 + hh); y++) for (let x = x0; x < x0 + ww; x++) P.set(((x % w) + w) % w, y, this.ton(R, v + (this.gurultu(x * 0.8, y / 14, 7) - 0.5) * 0.3 + 0.35 * ((x - x0) / ww), x, y)); };
+    const cizgi = (x0, y0, x1, y1, k, v) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) kut(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), k, 1, v); };
+    if (tur === 'kesik') {                       // kesilmiş orman: düz kesik tepeli kütükler, birkaç sağ ağaç
+      for (let i = 0; i < 34; i++) { const x = this.hash(i, 1, 81) * w | 0, ww = 5 + (this.hash(i, 2, 81) * 9 | 0), top = 30 + (this.hash(i, 3, 81) * 50 | 0); kut(x, top, ww, h - top, 1.1); kut(x - 1, top, ww + 2, 2, 1.6); }
+      for (let i = 0; i < 4; i++) { const x = this.hash(i, 4, 81) * w | 0; kut(x, 30, 6, h - 30, 1.0); for (let j = 0; j < 30; j++) kut(x - 14 + (this.hash(i, j, 82) * 34 | 0), 24 + (this.hash(i, j, 83) * 40 | 0), 6, 4, 1.25); }
+    } else if (tur === 'olu') {                  // ölü orman: çatallanan çıplak dallar
+      const dal = (x, y, a, l, k, d) => { if (d > 5 || l < 4) return; const x1 = x + Math.cos(a) * l, y1 = y + Math.sin(a) * l; cizgi(x, y, x1, y1, k, 1.15); dal(x1, y1, a - 0.45 - this.hash(x, d, 84) * 0.3, l * 0.68, Math.max(1, k - 1), d + 1); dal(x1, y1, a + 0.4 + this.hash(y, d, 85) * 0.3, l * 0.62, Math.max(1, k - 1), d + 1); };
+      for (let i = 0; i < 13; i++) { const x = this.hash(i, 1, 86) * w | 0, top = 34 + (this.hash(i, 2, 86) * 36 | 0); kut(x, top, 4, h - top, 1.05); dal(x + 2, top, -Math.PI / 2 + (this.hash(i, 3, 86) - 0.5) * 0.5, 24, 3, 0); }
+    } else if (tur === 'tepe') {                 // manzara: iki sırt, uzakta vadi; sırtta seyrek çamlar
+      for (let x = 0; x < w; x++) {
+        const y1 = 30 + Math.round(Math.sin(x / 90) * 12 + this.gurultu(x / 30, 1, 87) * 16), y2 = 56 + Math.round(Math.sin(x / 61 + 2) * 10 + this.gurultu(x / 20, 2, 87) * 14);
+        for (let y = y1; y < h; y++) P.set(x, y, y < y2 ? (y - y1 < 2 ? S[2] : S[1]) : (y - y2 < 2 ? S[1] : S[0]));
+        if (this.hash(x, 5, 88) > 0.93) for (let k = 0; k < 9; k++) for (let j = -Math.floor(k / 3); j <= Math.floor(k / 3); j++) P.set(x + j, y2 - 9 + k, S[0]);
+      }
+    } else if (tur === 'kayalik') {              // kayalık: sivri kaya iğneleri
+      for (let i = 0; i < 16; i++) { const cx = this.hash(i, 1, 89) * w, top = 18 + this.hash(i, 2, 89) * 50, gen = 10 + this.hash(i, 3, 89) * 22;
+        for (let y = Math.floor(top); y < h; y++) { const yar = (y - top) / (h - top) * gen + 2; kut(Math.round(cx - yar), y, Math.round(yar * 2), 1, 0.9 + (this.hash(i, 4, 89) * 0.4)); } }
+    } else if (tur === 'taclar') {               // ağaç taçlarına yukarıdan bakış: alt yarıda yoğun tepe kümeleri
+      for (let i = 0; i < 60; i++) { const cx = this.hash(i, 1, 90) * w, cy = 56 + this.hash(i, 2, 90) * 50, r = 10 + this.hash(i, 3, 90) * 16;
+        for (let y = Math.floor(cy - r); y < h; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) if (Math.hypot(x - cx, (y - cy) * 1.4) < r * (0.75 + 0.3 * this.gurultu(x / 4, y / 4, 93))) P.set(((x % w) + w) % w, y, this.ton(R, 0.9 + 0.7 * (1 - (y - cy + r) / (2 * r)), x, y)); }
+    } else if (tur === 'sik') {                  // sık gövdeler: gök neredeyse görünmez
+      for (let i = 0; i < 46; i++) { const x = this.hash(i, 1, 94) * w | 0, ww = 3 + (this.hash(i, 2, 94) * 11 | 0); kut(x, 0, ww, h, 0.7 + this.hash(i, 3, 94) * 0.5); }
+    } else if (tur === 'yigin') {                // kütük yığınları: üst üste kesik uçlar
+      for (let i = 0; i < 9; i++) { const x0 = this.hash(i, 1, 95) * w | 0, n = 3 + (this.hash(i, 2, 95) * 3 | 0);
+        for (let r = 0; r < n; r++) for (let k = 0; k < n - r; k++) { const cx = x0 + k * 11 + r * 5, cy = 86 - r * 10; for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) { const d = Math.hypot(x, y); if (d <= 5) P.set(((cx + x) % w + w) % w, cy + y, d > 4 ? S[0] : d > 2.5 ? S[1] : S[2]); } } }
+      kut(0, 90, w, h - 90, 0.8);
+      for (let i = 0; i < 6; i++) { const x = this.hash(i, 3, 95) * w | 0; kut(x, 20, 5, h - 20, 1.0); for (let j = 0; j < 26; j++) kut(x - 12 + (this.hash(i, j, 96) * 28 | 0), 14 + (this.hash(i, j, 97) * 34 | 0), 6, 4, 1.25); }
+    }
+    return P.bitir();
+  },
+  /* işaret nesnesi: odayı tanıtan uzak bir yapı (koyu silüet + küçük sıcak ışık). Dönen: { c, w, h, isik: [[x, y], ...] } */
+  kim_isaret(tur) {
+    const G = PAL.gece, S = PAL.sis, K = PAL.kehribar, T = { koy: [150, 70], saray: [140, 110], ocak: [60, 110], oluk: [150, 90], vinc: [90, 100], teleferik: [220, 90],
+      taslar: [130, 40], planor: [110, 100], nobet: [50, 100], sinama: [60, 80], mumlar: [180, 50], kok: [170, 90] }[tur] || [40, 40];
+    const [w, h] = T, P = this.tampon(w, h), isik = [];
+    const r = (x, y, ww, hh, c) => { for (let j = 0; j < hh; j++) for (let i = 0; i < ww; i++) P.set(Math.round(x + i), Math.round(y + j), c); };
+    const cizgi = (x0, y0, x1, y1, c, k = 1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) r(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, k, k, c); };
+    const C = G[2], C2 = S[0];
+    if (tur === 'koy') {                          // köyün çatıları ve şenlik kulesi (ormandan geriye bakış)
+      for (let i = 0; i < 6; i++) { const x = 8 + i * 22, eh = 12 + (i * 7 % 6), y = h - eh; r(x, y, 18, eh, C); for (let k = 0; k < 7; k++) r(x - 2 + k, y - k, 22 - k * 2, 1, C); if (i % 2) { r(x + 6, y + 4, 2, 2, K[3]); isik.push([x + 7, y + 5]); } }
+      r(118, 8, 6, h - 8, C); r(114, 6, 14, 3, C); cizgi(121, 0, 121, 6, C);
+      for (let k = 0; k < 5; k++) { r(116 + k * 2, 12 + k * 9, 1, 1, K[2]); }
+    } else if (tur === 'saray') {                 // uzak dağ ve Saray'ın gözcü kulesi
+      for (let y = 30; y < h; y++) { const yar = (y - 30) * 0.9; r(70 - yar, y, yar * 2, 1, y < 44 ? S[1] : C2); }
+      r(64, 14, 10, 24, C); r(62, 10, 14, 4, C); for (let k = 0; k < 4; k++) r(62 + k * 4, 7, 2, 3, C); r(68, 20, 2, 3, K[3]); isik.push([69, 21]);
+    } else if (tur === 'ocak') {                  // kömür ocağı: kubbe ve duman sütunu
+      for (let y = 0; y < 22; y++) { const yar = Math.sqrt(Math.max(0, 22 * 22 - (22 - y) * (22 - y))) * 0.9; r(30 - yar, h - 22 + y, yar * 2, 1, C); }
+      r(26, h - 9, 7, 6, K[1]); isik.push([29, h - 6]);
+      for (let y = 0; y < h - 24; y++) { const x = 30 + Math.sin(y / 9) * 4 + (h - 24 - y) * 0.12, yar = 2 + y * 0.06; if (this.hash(y, 1, 98) > 0.15) r(x - yar, y, yar * 2, 1, y < 30 ? S[1] : S[2]); }
+    } else if (tur === 'oluk') {                  // kütük kaydırma oluğu: eğik tahta yol ve ayaklar
+      cizgi(0, 10, w - 1, h - 6, C, 3); for (let i = 1; i < 6; i++) { const x = i * 25, y = 10 + (h - 16) * x / w; cizgi(x, y + 2, x - 3, h, C, 2); }
+      r(w - 30, h - 10, 14, 6, C); r(w - 28, h - 12, 10, 2, C2);
+    } else if (tur === 'vinc') {                  // tahta vinç, sarkan halat ve asılı kütük
+      cizgi(20, h, 30, 10, C, 3); cizgi(30, 10, 80, 18, C, 2); cizgi(40, h, 30, 40, C, 2); cizgi(70, 18, 70, 58, S[1]); r(58, 58, 24, 7, C); r(58, 58, 24, 1, C2);
+    } else if (tur === 'teleferik') {             // teleferik direği ve sarkan, kopuk halat
+      cizgi(40, h, 48, 14, C, 3); cizgi(56, h, 48, 14, C, 3); r(38, 12, 22, 3, C); for (let y = 20; y < h; y += 12) cizgi(42, y, 54, y + 8, C);
+      for (let x = 48; x < w; x++) { const u = (x - 48) / (w - 48); if (x > 170 && x < 180) continue; r(x, 14 + Math.round(Math.sin(u * Math.PI) * 26) + (x > 180 ? Math.round((x - 180) * 0.9) : 0), 1, 1, S[1]); }
+    } else if (tur === 'taslar') {                // dikili taş sırası
+      for (let i = 0; i < 7; i++) { const x = 6 + i * 18, th = 14 + (i * 5 % 9), egik = (i % 3) - 1; for (let y = 0; y < th; y++) r(x + Math.round(egik * y / th * 2), h - th + y, 7 - (y < 2 ? 2 : 0), 1, C); }
+    } else if (tur === 'planor') {                // ölü ağaca takılmış planör kuyruğu ve kanat
+      cizgi(50, h, 52, 20, C, 4); cizgi(52, 40, 24, 22, C, 2); cizgi(52, 34, 80, 18, C, 2);
+      cizgi(20, 44, 96, 30, S[1], 2); r(64, 24, 3, 16, S[1]); cizgi(64, 24, 72, 38, S[1]); r(22, 44, 3, 3, C2);
+    } else if (tur === 'nobet') {                 // Saray nöbet kulesi, mangal ışığı
+      cizgi(12, h, 20, 26, C, 2); cizgi(38, h, 30, 26, C, 2); cizgi(14, 70, 36, 50, C); cizgi(36, 70, 14, 50, C); r(10, 20, 30, 6, C); r(14, 12, 22, 8, C);
+      r(22, 14, 6, 3, K[3]); r(23, 11, 4, 2, K[2]); isik.push([25, 15]);
+    } else if (tur === 'sinama') {                // Sınama Taşı: dört köşeli yıldız oyulmuş dikili taş
+      for (let y = 6; y < h; y++) { const yar = 12 + (y - 6) * 0.12; r(30 - yar, y, yar * 2, 1, C); }
+      for (let k = -6; k <= 6; k++) { r(30 + k, 30, 1, 1, S[2]); r(30, 30 + k, 1, 1, S[2]); }
+    } else if (tur === 'mumlar') {                // tepede dizili mumlar (Tarikat yolcuları)
+      for (let x = 0; x < w; x++) { const y = 26 + Math.round(Math.sin(x / 40) * 8); r(x, y, 1, h - y, C); if (x % 13 === 5) { r(x, y - 4, 1, 4, S[2]); r(x, y - 6, 1, 2, K[3]); isik.push([x, y - 5]); } }
+    } else if (tur === 'kok') {                   // dev kök kemerleri
+      for (let i = 0; i < 3; i++) { const cx = 30 + i * 55, rr = 24 + i * 4; for (let a = 0; a < Math.PI; a += 0.02) r(cx + Math.cos(a) * rr, h - Math.sin(a) * rr * 1.6, 5, 5, C); }
+    }
+    return { c: P.bitir(), w, h, isik };
+  },
+  /* ışık tonu: ufka doğru artan, düz renk kuşaklar (dithering'siz; kafes görüntüsü olmasın) */
+  tonCiz(g, ton) {
+    const c = { kehribar: PAL.kehribar[1], soguk: PAL.gece[2], yesil: PAL.yaprak[2], kul: PAL.tas[0], sis: PAL.sis[3] }[ton]; if (!c) return;
+    g.fillStyle = c; for (let i = 0; i < 6; i++) { g.globalAlpha = 0.05 + i * 0.04; g.fillRect(0, 40 + i * 16, VW, 16); } g.globalAlpha = 0.26; g.fillRect(0, 136, VW, VH - 136); g.globalAlpha = 1;
+  },
   /* dokulu ağaç gövdesi (önbellekli): yakin = sıcak kabuk rampası, aydınlık (örnekteki dev gövde); değilse orta plan, koyu ve soğuk */
   _govde: {},
   govde(w, s, yakin, yildiz) {

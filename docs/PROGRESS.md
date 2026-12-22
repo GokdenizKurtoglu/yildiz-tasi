@@ -3,6 +3,39 @@
 Ana yönerge: `docs/YILDIZ_TASI_DIRECTIVE.md`. Her aşamanın sonunda kullanıcı onayı beklenir; onay gelmeden sonraki aşamaya geçilmez.
 Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa durum panosudur.
 
+## DERİNLİK TURU + PHASE 5.2 ÇALIŞMA PLANI (otomatik çalışma, 2026-12-22, üçüncü tur)
+
+Kullanıcı talimatı: "Aksiyon, silah, görev ve karar derinliği + Phase 5.2". Bölümler sırayla; her adım: plan → uygula → `node test/run.mjs` → commit → push.
+Aynı talimat yeniden gelirse bu tablodan "bitti" olmayan ilk adımdan devam edilir. 8. bölüm bitince DUR (5.3'e geçilmez).
+Kullanıcının cevapları: T-1 G. kalır · T-4 etkiler 6. bölüme göre ağırlaşır · T-5 "Aynı gece." güvene bağlanır · Sisli Koru'nun 3. odası = Doğan'ın son konakladığı yer.
+
+| Adım | Plan | Durum |
+|---|---|---|
+| 1a | Düzeltmeler: meydanın arka evleri zemine oturur (temel + arka çit); Pıtırcık yaralı oturma pozu ve çit, Göko ona döner, sahne sırasında oda başlığı çıkmaz; köy odalarının başlığı "Pırıltı Köyü"; perde kapanışı hikâye diliyle | bitti |
+| 1b | Orman odalarının kimliği: her odaya kendi silüeti (uzak katman biçimi), ışık rengi/ay hâli ve bir işaret nesnesi (veride `kimlik`) | bitti (pafta: `test/cikti/pafta_orman.png`, araç `node test/pafta.mjs`) |
+| 2a | Karşılama (parry), kıl payı kaçış (kısa ağır çekim + güçlü karşı vuruş), Ayarlar: sarsıntı / parlama / ağır çekim azaltma | |
+| 2b | Ağırlığa göre düşman tepkileri (irkilme, savrulma, havaya kalkma, duvara çarpıp sersemleme, dikene/boşluğa itilme), havada süren kombo | |
+| 2c | Katmanlı vuruş sesi (silah × yüzey: zırh, ahşap, beden, sis); silah başına kısa Bitir animasyonu (vahşetsiz) | |
+| 2d | Çevreyle savaş: barut fıçısı, düşen kütük, kopan halat (en az üç); kalabalıkta sıra ve roller (saldıran, kuşatan, bekleyen) | |
+| 3a | Ana silah altyapısı: Göko'nun silah yuvası, kayıt feneri menüsünde değiştirme, kayıt göçü; her silahın dizisi/şarjı/hava vuruşu/sesi/izi | |
+| 3b | Dört yeni kalıcı ana silah (Orman 2, Mağara 2 — mağaradakiler 8. bölümde yerleşir), çatallı yükseltme (her silahta iki yön), geçici silahların çoğalması | |
+| 4 | Orman düşmanları: Ağ Örümceği, Aç Tilkiler, Mantar Ana, mini boss Sisli Ayı; türler arası etkileşim; isteğe bağlı ödüllü dövüş odası | |
+| 5a | Görev verisine ödül alanı, ödül ekranı ve Defter; açılan sandıklar (elle yerleştirilmiş içerik); dükkân eşyaları; Pıtırcık'ın düdüğüne işlev | |
+| 5b | Yeni yan görevler (Doğan'ın son konakladığı yer, Pıtırcık'ın son mektupları, üç kişisel görev ve diğerleri) + mevcut 4 görevin derinleşmesi | |
+| 6 | Kararların ağırlığı: üç aşamalı sonuç (sahne / bölge / sonraki perde), süreli karar (susmak da cevap; ayardan kapanır), sözler, Pıtırcık kararının iki yolu ve çizmeli Saray adamı, Defter > Seçimler'de yaşanan sonuçlar | |
+| 7 | İlişkiler: perde başına arkadaş başına iki kamp konuşması (önceki cevaba göre), güvenin somut etkileri, arkadaşlar arası anlar, NPC'lerin değişmesi | |
+| 8a | Phase 5.2 Yankı Mağaraları: oda iskeleti (~20 ana + Kristal Galeri), görünüş (gerçek karanlık, kristal, pas), ses mekaniği, ışık yakıtı, Yankı Çanı | |
+| 8b | Mağara düşmanları + mini boss; Tosun Dede, Yankı, Madenci Usta; en az 5 ödüllü yan görev; toplu mezar; 1. perdenin sonuçları | |
+| 8c | Boss Çavuş Duman ve Göko'nun büyük seçimi; arkadaş tepkileri; köye dönüş (köy değişir); iki perdelik oynanış testi; rapor | |
+
+## OTOMATİK KARARLAR (derinlik turu + 5.2)
+
+Her satır: karar · neden · geri alma yolu.
+- **D-1** Perde kapanışı: geliştirici satırı yerine dört satırlık kapanış (gömülme, Kova Nine'nin beşinci tabağı, Merve'nin çizimi, kuyudan gelen kazma sesi → Mağara'ya köprü); başlık "Birinci perdenin sonu · Unutmayanlar". · `ORMAN.dilim.olum.son`, `Dilim.pitircikOlum`.
+- **D-2** Oda başlığının üstündeki bölge adı odadan gelir (`bolgeAdi`; köy odaları "Pırıltı Köyü"); afişe `ust` alanı. Mağara odaları kendi adını taşıyacak. · `Dunya.bolgeAdi`.
+- **D-3** Orman odalarının kimliği: gök (6 ay hâli), uzak silüet (7 tür), ton, işaret nesnesi (12 tür), iki odada orta plan ağaçsız (manzara). Kodla, önbellekli; kare süresi değişmedi (en kötü p95 4,8 ms). · `koy.js > ODA_KIMLIK` (satırı silmek eski görünüşe döndürür).
+- **D-4** Ara sahnede aktör olarak çizilen kişinin NPC kopyası çizilmez (Pıtırcık iki kez görünüyordu). · `Dunya.kisiCiz`.
+
 ## OTOMATİK ÇALIŞMA RAPORU (Phase 5.1 tamamlama; 2026-12-22, ikinci tur)
 
 Gözetimsiz çalışıldı; bitince durdum, **5.2'ye geçilmedi.** Her adım ayrı commit, `yeniden-tasarim`'e push edildi; `main`'e dokunulmadı; pixellab/elevenlabs

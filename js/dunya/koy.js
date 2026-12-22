@@ -107,7 +107,7 @@ Object.assign(ORMAN.odalar, {
       '##############################',
       '##############################',
     ],
-    dekor: [["ev", 1, 10, 7, 3, 0], ["ev", 17, 10, 6, 2, 3], ["kandil", 0, 5, 30, 4], ["mezarlik", 24, 10]],
+    dekor: [["ev", 1, 10, 7, 3, 0], ["ev", 17, 10, 6, 2, 3], ["cit", 9, 10, 2], ["kandil", 0, 5, 30, 4], ["mezarlik", 24, 10]],
     esya: ['akce'],
     notlar: {
       1: "On iki ev, on iki kapı. Her kapının üstünde bir fener kancası. Yarısında fener yok.",
@@ -651,7 +651,12 @@ ORMAN.dilim = {
       { metin: 'Bunu yapanı bulacağım.', secim: ['pitircik_hesap', 'intikam', 'Pıtırcık\'ı öldüreni bulacağına yemin ettin.'], satirlar: [['goko', 'Bunu yapanı bulacağım. Saray\'da hangi kapının ardında saklanırsa saklansın.'], ['melisa', 'Bulduğunda ne yapacaksın, Göko? Onu da düşün.']] },
       { metin: 'Sus. Melisa\'nın elini tut.', secim: ['pitircik_hesap', 'sessiz', 'Pıtırcık\'ın ölümüne sessiz kaldın; yasını tuttun.'], satirlar: [['melisa', 'Onu kuzenlerinin yanına gömeriz. Adını taşa yazarız. Biri yazmazsa unutulur.']] },
     ] },
-    son: [['not', '*Fısıltı Ormanı* bitti. Birinci perdenin dikey dilimi burada sona eriyor.']],
+    son: [
+      ['not', 'Pıtırcık\'ı ertesi sabah gömdüler. Kova Nine dört kişilik sofrasına beşinci bir tabak koydu; kimse kaldırmadı.'],
+      ['not', 'Merve mezarın başına bir çizim bıraktı: dört çöp adam, bir de omzunda çanta olan küçük biri.'],
+      ['not', 'Gece kuyunun dibinden bir ses geldi: taşa vurulan bir kazma, sonra uzun bir yankı. Melisa kapağı kapattı, sürgüyü çekmedi.'],
+      ['goko', 'Ormanın unuttuğunu öğrendik. Aşağıda unutulan daha çok.'],
+    ],
   },
   /* Fısıltı Ağacı: sır karşılığı fısıltı (bir dize) */
   agac: {
@@ -661,3 +666,22 @@ ORMAN.dilim = {
     hepsi: [['fisilti', 'Bildiğim her dizeyi sana fısıldadım. Başka sır getirme; yer kalmadı.']],
   },
 };
+
+/* Derinlik turu 1b: orman odalarının kimliği. Her açık odanın kendi göğü (ay: dolunay / buyuk / hilal / soluk / bulut / yok), uzak silüeti
+   (kesik, olu, tepe, kayalik, taclar, sik, yigin; yoksa sık orman), ışık tonu ve uzakta bir işaret nesnesi (ix: odada hangi karo sütununa bağlı).
+   Çizim: Sanat.kimlik ve Dunya.draw. Bir oda bu listeden çıkarılırsa eski ortak görünüşe döner. */
+const ODA_KIMLIK = {
+  kenar:       { ay: 'dolunay', isaret: 'koy', ix: 6 },                                    // ormandan köye geriye bakış: çatılar, kule
+  kenar_tepe:  { ay: 'buyuk', uzak: 'tepe', isaret: 'saray', ortaYok: true },                              // manzara: vadi, uzakta Saray'ın gözcü kulesi
+  kamp:        { ay: 'bulut', uzak: 'kesik', ton: 'kul', isaret: 'ocak', ix: 22 },          // kesilmiş orman, kömür ocağının dumanı
+  kamp_yamac:  { ay: 'hilal', uzak: 'kesik', isaret: 'oluk' },                             // kütük kaydırma oluğu
+  kamp_depo:   { ay: 'yok', uzak: 'yigin', ton: 'kul', isaret: 'vinc' },                    // kütük yığınları, tahta vinç
+  kayin_dibi:  { ay: 'hilal', ton: 'yesil', isaret: 'kok' },                                // Kayın'ın kök kemerleri
+  kayin_dal:   { ay: 'buyuk', uzak: 'taclar', isaret: 'teleferik' },                        // taçların üstü, kopuk teleferik
+  mum_sofrasi: { ay: 'dolunay', ton: 'kehribar', isaret: 'mumlar' },                        // tepede dizili mumlar
+  sisli_gecit: { ay: 'yok', uzak: 'olu', ton: 'sis', isaret: 'taslar' },                    // ölü ağaçlar, dikili taşlar
+  sisli_koru:  { ay: 'soluk', uzak: 'olu', ton: 'soguk', isaret: 'planor', ix: 12, ortaYok: true },        // ölü ağaca takılmış planör kuyruğu
+  koru_derin:  { ay: 'yok', uzak: 'sik', ton: 'soguk', isaret: 'nobet', kayinYok: true },   // sık gövdeler, Saray nöbet ateşi
+  koru_sinama: { ay: 'hilal', uzak: 'kayalik', isaret: 'sinama' },                          // kayalık, dikili Sınama Taşı
+};
+for (const [id, K] of Object.entries(ODA_KIMLIK)) if (ORMAN.odalar[id]) ORMAN.odalar[id].kimlik = K;
