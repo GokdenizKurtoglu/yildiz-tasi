@@ -311,11 +311,12 @@ const Dunya = {
   set merhem(v) { if (this.kisa) this.kisa.merhem = v; else this.d.merhem = v; },
   merhemAdim(G) {
     const p = this.p, A = HIS_AYAR.iyilesme;
-    const olur = G.asagi && !G.sag && !G.sol && p.onGround && p.durum === 'normal' && !Savas.s && !Savas.aracAnim && !p.kilit && Math.abs(p.vx) < 0.4 && p.can < p.canMax && this.merhem > 0;
+    const ekmek = !(this.merhem > 0) && !this.kisa && (Anlati.h.ekmek || 0) > 0;      // merhem bitince ↓ basılı: somun ekmek (+1 can)
+    const olur = G.asagi && !G.sag && !G.sol && p.onGround && p.durum === 'normal' && !Savas.s && !Savas.aracAnim && !p.kilit && Math.abs(p.vx) < 0.4 && p.can < p.canMax && (this.merhem > 0 || ekmek);
     if (!olur) { p.merhemT = 0; return; }
     p.merhemT++; p.vx *= 0.5; p.poz = 'in'; p.kare = 0;
     if (p.merhemT % 8 === 1) { const { gx, gy } = Savas.oyuncuMerkez(this); this.parca.push({ x: gx + (Math.random() - 0.5) * 8, y: gy + 20, vx: 0, vy: -0.4, life: 20, c: PAL.yaprak[4], g: 0 }); }
-    if (p.merhemT >= A.merhemSure) { p.merhemT = 0; this.merhem = this.merhem - 1; this.iyiles(A.merhemCan, 'merhem'); if (!this.kisa) this.kaydet(); }
+    if (p.merhemT >= A.merhemSure) { p.merhemT = 0; if (ekmek) { Anlati.h.ekmek--; this.iyiles(1, 'ekmek'); } else { this.merhem = this.merhem - 1; this.iyiles(A.merhemCan, 'merhem'); } if (!this.kisa) this.kaydet(); }
   },
 
   kur() {
@@ -749,6 +750,7 @@ const Dunya = {
     if (n.tip === 'A') return this.fenerYanik ? (d.adlar.includes('saadet') ? null : 'dinle') : null;
     if (n.tip === 'F') return null;
     if (n.tip === 'E') { const E = this.esyaTanim(this.aktif, n); return d.state.alinan[E.id] ? null : 'al'; }
+    if (n.tip === 'Ö') return typeof GorevEk === 'object' ? GorevEk.istem(this, this.aktif, n) : null;
     if (n.tip === 'O') return d.state.sandik[n.sid] || !Anlati.kosul(SANDIK[n.sid].kosul) ? null : 'sandığı aç';
     if (n.tip === 'B') return d.state.gorulen.eftu_kuzey || !this.arkadasVar('eftu') || this.kisa ? null : 'Eftu\'nun telsizi';
     if (n.tip === 'X') return this.kisa ? 'telsizi aç: dön' : null;
@@ -809,6 +811,7 @@ const Dunya = {
       this.kaydet(); this.soyle(ORMAN.metin.esya[E.ad] || [['not', E.ad]]);
     }
     else if (n.tip === 'O') Odul.sandikAc(this, o, n.sid);
+    else if (n.tip === 'Ö') GorevEk.etkiles(this, o, n);
     else if (n.tip === 'npc') Kisi.konus(n.id, this);
     else if (n.tip === 'iz') { this.soyle([['not', n.metin]]); Anlati.olay('iz_' + n.id); this.kaydet(); if (typeof Dilim === 'object') Dilim.izEk(this, n); }
     else if (n.tip === 'B') this.kisaBasla('eftu_kuzey');
@@ -1068,6 +1071,7 @@ const Dunya = {
       const [tip, tx, ty, a, b] = e, x = rx + tx * TS, y = ry + (ty + 1) * TS;
       if (x < -200 || x > VW + 200 || y < -120 || y > VH + 160) continue;
       if (typeof Dilim === 'object' && Dilim.dekorCiz(this, g, tip, x, y, a, b, R, e)) continue;
+      if (typeof GorevEk === 'object' && GorevEk.dekorCiz(this, g, tip, x, y, a, b, R)) continue;
       if (tip === 'flama') {                       // iki dal arası yırtık bayraklar
         const w = a * TS, sark = b;
         for (let i = 0; i <= w; i++) { const yy = y - TS * 2 + Math.round(Math.sin(i / w * Math.PI) * sark); g.fillStyle = PAL.kabuk[3]; g.fillRect(x + i, yy, 1, 1);

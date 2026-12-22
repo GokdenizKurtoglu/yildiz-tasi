@@ -272,6 +272,49 @@ window.derinlikTests = function () {
     { koy('kamp', 14); Dunya.d.state.pitircikDudugu = true; Dunya.odayaGir(Dunya.aktif); R.duduk_arac = !!Dunya.d.esya.duduk && Dunya.d.yuvalar.includes('duduk');
       const sis = dusman('oduncu', 'kamp', 17, false); sis.fark = 2; sis.durumAyarla('kovala'); Dunya.d.yuvalar = ['duduk', null]; kare(1, { arac1: true }); kare(2);
       R.duduk_sisli_dinler = sis.durum === 'sersem' && Savas.bekleme.duduk > 0; }
+
+    /* ---- 5b: yan görevler ---- */
+    const yazBitir = () => { for (let i = 0; i < 80 && (Dunya.yazi || Dunya.kuyruk.length || Sahne.aktif); i++) { if (Dunya.yazi) Dunya.sonrakiYazi(); else kare(1); } };
+    const nesne = (oda, id) => { const o = Dunya.odalar[oda]; return o.nesneler.find(n => n.tip === 'Ö' && GorevEk.tanim(o, n) === id); };
+    R.gorev_sayisi = Object.keys(HIKAYE_VERI.gorev).length >= 9;
+    R.gorev_yapisi = ['dogan', 'mektuplar', 'eftu_senet', 'mete_ambar', 'esref_olcum'].every(id => { const G = HIKAYE_VERI.gorev[id]; return G.kisi && G.asamalar.length >= 3 && G.asamalar.some(A => A.gizli) && G.sonucSecim && (G.odul || G.odulSonuc); })
+      && ['ninni', 'kuzenler', 'kova', 'saadet'].every(id => { const G = HIKAYE_VERI.gorev[id]; return G.kisi && (G.odul || G.odulSonuc); });
+    // Doğan: enkaz → konak → iki not → karar; ödül pala çatal hakkı (+ sonuca göre)
+    { koy('dogan_konak', 3); Anlati.olay('dogan_enkaz'); Dunya.odayaGir(Dunya.aktif); const o = Dunya.aktif, n = nesne('dogan_konak', 'dogan_karar');
+      R.dogan_konak_erisilir = !!dunyaErisim().dugum.some(([x, y]) => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h);
+      R.dogan_once_notlar = Dunya.istem(n) === 'küllerin başı'; Anlati.olay('not_dogan_konak_2'); Anlati.olay('not_dogan_konak_3');
+      GorevEk.etkiles(Dunya, o, n); Secenek.sec(1); yazBitir();
+      const G = Anlati.h.gorev.dogan; R.dogan_bitti_odul = !!(G && G.bitti && Dunya.d.catalHak.pala && Anlati.oldu('yardim_ekip_dogan')); if (!R.dogan_bitti_odul) window.__dbgDogan = JSON.stringify({ G, hak: Dunya.d.catalHak, y: Anlati.oldu('yardim_ekip_dogan'), s: Anlati.oldu('secim:dogan_notlar'), sec: !!Secenek.aktif }); }
+    // mektuplar: çanta → üç mektup; Tolga'nınki okunursa sır ve çizmelinin adı; sonuç okuma sayısına göre
+    { koy('koy_sokak', 10); Anlati.olay('pitircik_oldu'); GorevEk.mektupAl(); R.mektup_gorev_basladi = Anlati.h.gorev.mektuplar && !Anlati.h.gorev.mektuplar.bitti;
+      GorevEk.mektupVer('kova'); Secenek.sec(0); yazBitir(); GorevEk.mektupVer('melisa'); Secenek.sec(0); yazBitir();
+      GorevEk.mektupVer('tolga'); Secenek.sec(1); yazBitir(); if (Secenek.aktif) Secenek.sec(0); yazBitir();
+      R.mektup_tolga_sir = Anlati.oldu('mektup_tolga_okundu') && Anlati.oldu('cizmeli_adi');
+      R.mektup_sonuc_karisik = Anlati.kosul('secim:mektuplar=karisik') && Anlati.h.gorev.mektuplar.bitti;
+      R.mektup_dunyada = Anlati.oldu('melisa_kuyu_feneri') && Dunya.d.state.koy.pencere >= 1; }
+    { koy('koy_sokak', 10); GorevEk.mektupAl(); for (const k of ['kova', 'tolga', 'melisa']) { GorevEk.mektupVer(k); Secenek.sec(0); yazBitir(); }
+      R.mektup_muhurlu_odul = Anlati.kosul('secim:mektuplar=okumadin') && Dunya.aracYuk('duduk') && Anlati.oldu('tolga_yakti') && !Anlati.oldu('cizmeli_adi'); }
+    // Eftu: senet → dönüş (Doğan ödemiş) → karar; kırılma düşer
+    const kisisel = (oda, id, sec) => { koy(oda, 4); Game.save.rupt = { eftu: 40, mete: 40, esref: 40 }; const n = nesne(oda, id); GorevEk.etkiles(Dunya, Dunya.odalar[oda], n); yazBitir(); if (Secenek.aktif) Secenek.sec(sec); yazBitir(); };
+    kisisel('koru_derin', 'eftu_senet', 0);
+    R.eftu_senet_doner = Anlati.oldu('senet_okundu') && Anlati.h.gorev.eftu_senet.bitti && Anlati.kosul('secim:eftu_senet=ver');
+    R.eftu_kirilma_duser = Game.save.rupt.eftu === 40 + HIKAYE_AYAR.kisiselGorev.eftu.ver && Anlati.oldu('yardim_eftu');
+    kisisel('koru_derin', 'eftu_senet', 2); R.eftu_sakla_kanit = Anlati.h.kanit.ece_seneti && Game.save.rupt.eftu > 40;
+    // Mete: un → Tarikat mührü → köye; fırın açılır
+    kisisel('kamp_depo', 'mete_un', 0);
+    R.mete_ambar_koye = Anlati.oldu('un_muhur') && Game.save.rupt.mete === 40 + HIKAYE_AYAR.kisiselGorev.mete.koye && Anlati.oldu('satici_firin') && Anlati.oldu('ambar_koye');
+    kisisel('kamp_depo', 'mete_un', 1); R.mete_ambar_anlat = !!Anlati.h.kanit.tarikat_un_muhuru && Game.save.rupt.mete < 40;
+    // Eşref: fener yanarken üç ölçüm → dönüş → karar
+    { koy('kayin_dibi', 4); Game.save.rupt = { eftu: 40, mete: 40, esref: 40 }; Anlati.olay('esref_olcum_istek'); Dunya.fenerYanik = false;
+      const o1 = nesne('kayin_dibi', 'olcum_1'); R.olcum_fenersiz_olmaz = (GorevEk.etkiles(Dunya, Dunya.odalar.kayin_dibi, o1), !Anlati.oldu('olcum_1')); yazBitir();
+      for (const [oda, id] of [['kayin_dibi', 'olcum_1'], ['sisli_gecit', 'olcum_2'], ['sisli_koru', 'olcum_3']]) { Dunya.fenerYanik = true; GorevEk.etkiles(Dunya, Dunya.odalar[oda], nesne(oda, id)); yazBitir(); }
+      if (Secenek.aktif) Secenek.sec(1); yazBitir(); Dunya.fenerYanik = false;
+      R.esref_olcum_meclis = Anlati.oldu('olcum_tamam') && Anlati.h.gorev.esref_olcum.bitti && Game.save.rupt.esref === 40 + HIKAYE_AYAR.kisiselGorev.esref.meclis && Anlati.h.kanit.isik_olcumleri; }
+    // mevcut görevler: sonuca göre ödül (Ninni bitir: beşik zinciri; uyut: ninni yardımı)
+    { koy('kamp', 4); Anlati.olay('ninni_gordu'); Anlati.secim('ninni', 'bitir', 'x'); R.ninni_bitir_odulu = Dunya.aracYuk('zincir');
+      koy('kamp', 4); Anlati.olay('ninni_gordu'); Anlati.secim('ninni', 'uyut', 'x'); R.ninni_uyut_odulu = Anlati.oldu('yardim_ninni') && !Dunya.aracYuk('zincir'); }
+    // ekmek: merhem bitince ↓ ile yenir
+    { koy('kamp', 14); Dunya.d.merhem = 0; Anlati.h.ekmek = 1; Dunya.p.can = 2; kare(HIS_AYAR.iyilesme.merhemSure + 2, { asagi: true }); R.ekmek_yenir = Dunya.p.can === 3 && Anlati.h.ekmek === 0; }
   } catch (err) { R.istisna = String(err && err.stack || err).slice(0, 500); }
   finally { Kayit.store = asilStore; Game.save = asilSave; Object.assign(UI.opts, asilOpts); Savas.sifirla(); Dunya.yavas = 0; Secenek.sifirla(); Sahne.sifirla(); Telsiz.sifirla(); }
   return R;

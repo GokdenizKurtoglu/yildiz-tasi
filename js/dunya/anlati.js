@@ -190,7 +190,7 @@ const Tepki = {
     for (const R of this.adaylar(kanal, opt)) if (!en || (R.oncelik || 0) > (en.oncelik || 0)) en = R;
     return en;
   },
-  isaretle(R) { const h = Anlati.h; h.said[R.id] = (h.said[R.id] || 0) + 1; if (R.grup) h.said['grup:' + R.grup] = 1; },
+  isaretle(R) { const h = Anlati.h; h.said[R.id] = (h.said[R.id] || 0) + 1; if (R.grup) h.said['grup:' + R.grup] = 1; if (R.olay) Anlati.olay(R.olay); },   // R.olay: söylenince yaşanan olay (görev başlangıcı)
 };
 
 /* ---------------- ilişkiler (4.3): Güven, Korku, Borç ----------------

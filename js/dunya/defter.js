@@ -13,6 +13,7 @@ const Defter = {
       if (!G.length) L.push(['Henüz bir iş yok. Vadi sessiz değil; sen dinlemedin.', 'soluk']);
       for (const g of G) {
         L.push([g.ad + (g.bitti ? ' · bitti' : ''), 'baslik']);
+        if (g.kisi) L.push(['Kimin derdi: ' + g.kisi, 'soluk']);
         for (const A of g.asamalar) L.push([(A.tamam ? '✓ ' : '· ') + A.metin + (A.gizli ? ' (bulundu)' : ''), A.tamam ? 'tamam' : 'normal']);
         if (g.sonucMetin) L.push([g.sonucMetin, 'vurgu']);
         if (g.odul && g.odul.length) L.push(['Ödül: ' + g.odul.join(' · '), 'tamam']);

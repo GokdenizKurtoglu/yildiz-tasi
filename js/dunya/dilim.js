@@ -268,7 +268,10 @@ const Dilim = {
   },
   /* Pıtırcık'ın çantası: son mektup (tuhaf son "Teslim Edilemedi") */
   izEk(D, n) {
-    if (n.id !== 'pitircik' || Anlati.oldu('tuhaf_mektup')) return;
+    if (n.id !== 'pitircik') return;
+    if (typeof GorevEk === 'object' && GorevEk.mektupAl()) {                  // derinlik turu 5b: çantadaki üç mektup (teslim edilmemiş)
+      D.soyle([['not', 'Çantada dört mektup. Üçünün üstünde köyden adlar: Kova Nine, Tolga Hoca, Melisa. Mühürleri sağlam.'], ['goko', 'İlk iş günüydü. Bitireyim.']]); D.kaydet(); }
+    if (Anlati.oldu('tuhaf_mektup')) return;
     D.soyle([], () => Secenek.ac({ soru: ['not', 'Mühürlü mektubun üstünde senin adın.'], secenekler: [
       { metin: 'Mektubu aç.', olay: 'tuhaf_mektup', satirlar: [['not', 'İçinde tek satır, tanıdık bir el yazısıyla: "Feneri yakma, Göko. Yaktığın an seni de görürler." İmza: D.'], ['goko', 'Bu benim için değildi. Ya da on iki yıl geç geldi.']] },
       { metin: 'Dokunma.' }] }));
