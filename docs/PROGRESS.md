@@ -3,14 +3,109 @@
 Ana yönerge: `docs/YILDIZ_TASI_DIRECTIVE.md`. Her aşamanın sonunda kullanıcı onayı beklenir; onay gelmeden sonraki aşamaya geçilmez.
 Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa durum panosudur.
 
+## OTOMATİK ÇALIŞMA RAPORU (Phase 5.1 tamamlama; 2026-12-22, ikinci tur)
+
+Gözetimsiz çalışıldı; bitince durdum, **5.2'ye geçilmedi.** Her adım ayrı commit, `yeniden-tasarim`'e push edildi; `main`'e dokunulmadı; pixellab/elevenlabs
+kullanılmadı. Onayladığın **P5-10** (Merve bulunur) uygulandı; **P5-9** ve **P5-4** istediğin gibi değişti. Diğer P5 kararları ve Phase 2, 3, 4 **kullanıcı onayı bekliyor.**
+
+### 1. Yapılanlar ve yapılamayanlar
+
+| Adım | Ne | Commit |
+|---|---|---|
+| 1 | **Görsel:** kafes görüntüsünün iki kaynağı vardı: sis bandının her pikselde dithering'i ve ışık katmanının her yerde dithering'li karanlığı. İkisi de artık düz; dithering yalnız ton geçişinin ortasında (ART 1.6). **Evler:** dolu çatı, kiremit sıraları, saçak, baca (tören öncesi duman), kapı. **Meydan:** arkada ev sırası, şenlik tezgâhları, kalabalık silüeti; tören sonrası tezgâhlar devrik, kalabalık yok, pencereler sönük. **Merve:** ayrı çocuk çizimi (12x24, diğerleriyle aynı piksel ölçeği; küçültme kalktı). **Kule iskelesi** kiriş + X destek. Bütün odalar paftayla gözden geçirildi | `2a29073` |
+| 2 | **Altı yeni oda** (aşağıda). Sisli Koru'ya **üçüncü oda eklenmedi**: anlamlı fikir kalmadı, dolgu olurdu | `8d9f99b` |
+| 3a | **Lider seçimi:** Eftu, Mete, Eşref "kilitli" görünür, seçilemez (Göko'ya yönlendirme kalktı) | `5a095a7` |
+| 3b | **Pıtırcık'ın ölümü** (aşağıda) | `28a145f` |
+| 4 | **Baştan sona oynanış testi** (gerçek tuş olayları) + bulduğu hata: **Sisli Koru'nun dibinden geri çıkılamıyordu** (düzeltildi) + "her odadan dönülür" ölçütü + diyalog okuması | `54fdf40` |
+
+**Yeni odalar (amaçları):**
+- **Kenar Meşesi** (Orman Kenarı'nın üstü): tırmanış ve manzara; dalda yepyeni bir **Saray dürbün sehpası**, kampı görüyor (Pıtırcık ipucu 1). İki pusucu.
+- **Bekçi Zulası** (gizli; Kenar Meşesi'nin çatlak duvarının ardı, **barut testisiyle** açılır): Bekçilerin yağ listesi, **can kabı**.
+- **Oduncu Yamacı** (kampın üstü): muhafız devriyesi ve pusucu; **Pıtırcık'ın ikinci sahnesi**, açılmış **Saray kâtibi zarfı** ve sırtta bir **gölge** (ipucu 2-3).
+- **Kütük Deposu** (yamacın üstü): dikenli **ödüllü meydan okuma** (yağ şişesi ve barut).
+- **Koru Derinliği** (Sisli Koru'nun doğusu): pusucu sürüsü ve muhafız; asılı pelerin ve muhafızın kayıt defteri: "Ulak kampta. Mühürlü zarf. Emir bekleniyor." (ipucu 4).
+- **Sınama Taşı** (Sisli Koru'nun üstü): fenerle kolaylaşan dikenli **ödüllü meydan okuma** (**can kabı**).
+Düşman yerleşimi: ağaç dallarında pusucu, devriyeli muhafız, pusucu sürüsü + muhafız, meydan okuma içinde karışık.
+
+**Pıtırcık (her oynayışta ölür):**
+- **Mektup:** G. (son Bekçi) şenlikten önceki gece Pıtırcık'a verdi; Melisa'ya ve Meclis'e. İçinde **Saray'ın kendi baskın defterinden bir yaprak**:
+  otuz yıl önce Fener'de öldürülenlerin adları, altında Kont'un mührüyle tek kelime: **UNUTUN.** Eftu'nun paketini veren aynı pelerinli adam, **aynı gece.**
+- **Önce sevdir:** kampta dileği (dağın öbür yanına mektup götürmek; oraya otuz yıldır kimse mektup göndermedi), korkusu (emanetin yanlış ele geçmesi),
+  **emanet** (posta düdüğü: "Bulduğunda çal"). Yamaçta mektubu gösterir, kayışı kesik çantadan kuşkulanır, **"Melisa'nın kapısına beraber gidelim mi?" · "Beraber."**
+- **Zaman:** Merve'yle Melisa kavuştuktan hemen sonra Köy Yolu'ndan "Göko!" sesi; Melisa'nın kapısına on adım kala.
+- **Üç sonuç (kuzenler):** **dördü döndüyse** kuzenlerine kavuşur, zarfı sana verir: **tam kanıt** (G.'nin mektubu) · **dördü öldüyse** yalnız ölür, zarfın
+  yerinde Saray kâtibinin boş zarfı: **mektup Saray'da** · **arada** ise zarfın **yarısı** (mühür ve "UNUTUN" var, adlar yok): **öbür yarısı sonraki perdelerde aranır.**
+- **Kalıcı iz:** köy mezarlığında mezarı (kavuştuysa yedi küçük taş ve asılı çanta; yalnızsa adsız; yarımsa yarım kazınmış ad); çantası ve içindeki **son mektup**
+  ("Teslim Edilemedi" sonu, artık köyde); düdük **miras** olur. Telsizde Eftu ("Aynı gece."), Mete, Eşref; köy meydanının fenerinde üçünün **kamp** konuşmaları.
+  Eftu'nun kırılması +10 (sırrı ağırlaşır), Mete +4, Eşref +2. **Göko'nun kararı:** "Bunu yapanı bulacağım" (Saray -15, Bekçiler +5) ya da "Sus. Melisa'nın elini tut"
+  (Meclis +5). G.'nin mektubu kanıt sayılır (sonlarda kanıt sayısına girer) ve Tolga'ya **satılabilir** (Saray +10, Meclis -15).
+- Anlatım: kan ve vahşet yok; yarım kalan cümle ("Bir mektup daha vardı; dağın öbür..."), söz ve geride kalanlar. Merve kuralı değişmedi.
+
+**Yapılamayanlar / sınırlar:**
+- **Elle oynanmadı.** Uçtan uca test gerçek tuşla oynuyor ama odalar arası geçişte oyuncuyu taşıyor: her taşımadan önce, o anki kapı ve eşyalarla oraya
+  liderin gerçek zıplama yörüngeleriyle **yol olduğu** doğrulanıyor. Düz yollar (meydan, bahçe → kenar, bahçe → sokak) gerçek ok tuşlarıyla yürünüyor.
+  Testte can dolu tutuluyor (zorluk ölçülmedi).
+- Sisli Koru +3 yerine +2. "Sonra dönerim" noktaları haritada simgesiz. Süre hâlâ tahmin (~50-60 dk; yeni odalarla).
+- Kenar Meşesi'ndeki "gölge" ipucu yalnız Yamaç'ta sahne içinde; ayrıca Kenar'da yürüyen bir gölge çizilmedi (dürbün sehpası var).
+
+### 2. Testler
+
+`node test/run.mjs` → **GEÇTİ** (konsol hatası 0). **oynanis 21/21** (yeni; ~2 dk) · **dilim 82/82** (Pıtırcık'ın üç sürümü, kalıcılık, ölümün hiçbir yeri kilitlememesi,
+emanet, yamaç sahnesi, kilitli lider) · **dunya 95/95** (yeni: **her odanın dibinden başlangıca dönülür**; düzeltme olmadan Sisli Koru hatasını yakaladığı denendi) ·
+kisi 50/50 · ihanet 66/66 · **ihsim 6884/6884**. Bilerek değişen ölçütler: kuzenler 4 ölünce Pıtırcık artık kaybolmaz, kampta "yalnız" kalır; dönüş özetinde Pıtırcık yok
+(ölüm sahnesine taşındı); bilinçli çıkmaz odalar veride `cikmaz: true`.
+Ekran görüntüleri `test/cikti/`: `pafta_odalar.png`, `pafta_yeni.png` (yeni odalar), `50_onsoz`, `51_toren_tas_kirilir`, `53_koy_sonra`, `54_pitircik_olum`, `11x/12x_oda_*`.
+Oynanış testinin geçiş günlüğü: `test/cikti/oynanis_gunluk.txt`.
+
+### 3. Önemli kararlar (ayrıntı: "OTOMATİK KARARLAR (Phase 5.1 tamamlama)")
+
+T-1 mektubun yazarı ve içeriği · T-2 ölüm yeri ve zamanı · T-3 üç sürümün eşiği · T-4 Göko'nun kararı ve etkileri · T-5 Eftu bağlantısı ("aynı gece") ·
+T-6 düdük emaneti ve mirası · T-7 Sisli Koru +2 · T-8 gizli oda barutla · T-9 bağışlama ışık payı · T-10 kilitli lider.
+
+### 4. Nasıl denenir
+
+`index.html` → **Yolculuk** → **boş bir yuva.** Önsöz → kule → tören → orman → kampta **Pıtırcık** (düdük) → **Oduncu Yamacı** (kampın sol üstündeki dallardan;
+mektup ve söz) → … → Ninni çözülünce Kök Yolu → bahçe → batıya **Köy Yolu**: Pıtırcık'ın ölümü.
+**Üç sonucu görmek için üç yuva:**
+- **Kavuşur:** kuzen sislilerden **dördünü bağışla** (fenerin ya da kayıt fenerinin ışığında ↑/A basılı). Kuzenler: Kenar (fenerin yanında), Kamp ×2, Sisli Geçit,
+  Sisli Koru ×2, Ninninin Eşiği.
+- **Yalnız:** dördünü **X ile bitir.**
+- **Yarım:** dördüne ulaşmadan (ör. 2 bağış, 1 ölüm) Ninni'yi çöz ve köye dön.
+Sonra: Köy Yolu'nun mezarlığı (mezarın farkı), Pıtırcık'ın çantası (son mektup), köy meydanının fenerinde arkadaşlar, Esc > Defter > Seçimler/Görevler.
+Gizli oda: Kayın Dibi'ndeki **Barut Testisi**'ni al, Kenar Meşesi'nin batı duvarına at.
+
+### 5. Benden beklenen kararlar
+
+- **T-1** Mektubun yazarı G. ve içeriği ("UNUTUN" yaprağı) uygun mu? (Seçenek: yazar Doğan, 12 yıl önce yazılmış, postada bekletilmiş.)
+- **T-4** Göko'nun kararının etkileri (Saray -15 / Meclis +5) yeterince ağır mı?
+- **T-5** Eftu'nun "Aynı gece." ipucu erken mi? (3. perdede açığa çıkacak sırrı ima ediyor.)
+- Sisli Koru'nun üçüncü odası: istersen 5.2'den önce bir **hikâye odası** (Doğan'ın son konakladığı yer) eklenebilir.
+- Bunlar ve diğer P5 kararları, Phase 2, 3, 4: dilimi oynadıktan sonra.
+
+## OTOMATİK KARARLAR (Phase 5.1 tamamlama)
+
+Her satır: karar · neden · geri alma yolu.
+- **T-1** Pıtırcık'ın mektubu: yazarı **G.** (Gece, son Bekçi); alıcısı Melisa ve Köy Meclisi; içinde Saray'ın baskın defterinden "UNUTUN" mühürlü ad yaprağı.
+  Neden: Kırık Kut'un "unutturulmuş suç" çekirdeği; G.'nin Eftu'yu da kullanması ihanet hattını besler. · `ORMAN.dilim.olum.mektupTam`, `kisi_veri.js > pitircik`.
+- **T-2** Ölüm yeri Köy Yolu (Melisa'nın kapısına on adım), zaman Merve'nin kavuşma sahnesinin hemen ardından; dönüş özetinden Pıtırcık çıkarıldı. · `Dilim.donus`, `Dilim.pitircikOlum`.
+- **T-3** Üç sürüm: kuzen seçimi `kurtuldu` → kavuşur, `kayboldu` → yalnız, ikisi de değil → yarım. Ölümden sonra kuzen sonucu onu "eve döndürmez". · `Dilim.pitircikSonu`, `pitircikSonrasi`.
+- **T-4** Göko'nun kararı: intikam (Saray -15, Bekçiler +5, Mete kırılma +3, `dunya.pitircikIntikam`) · sessiz (Meclis +5, Eftu güveni +3). Sonraki perdelerde bayraklar okunur. · `HIKAYE_VERI.etki['secim:pitircik_hesap=…']`.
+- **T-5** Eftu: telsizde "Aynı gece." (paketini aldığı gece); kırılma +10; köy meydanında "Benimkini kimse öldürmedi. Henüz." · `tepki.pitircik_eftu`, `kamp_pitircik_eftu`.
+- **T-6** Emanet: posta düdüğü (tanışmada); ölümle `world.state.dudukMiras` (henüz mekaniği yok). · `etki.pitircik_gordu`, `pitircikSonrasi`.
+- **T-7** Sisli Koru +2 oda (Derinlik, Sınama Taşı); üçüncüsü dolgu olacağı için yok.
+- **T-8** Gizli oda Bekçi Zulası barut testisiyle açılır (çatlak duvar; Mete çağrı noktası yok). · `koy.js > zula`, kapı `kenar_tepe_C`.
+- **T-9** Kayıt feneri ışığında bağışlama payı 92 → 120 px; ilk sisli fenere yakın (sütun 10). Neden: vuruşla itilen sisli ışıktan çıkıyordu (oynanış testi buldu). · `Dilim.kayitIsigi`.
+- **T-10** Lider seçimi: yazılmamış üç lider "kilitli" görünür, seçilemez (Secenek'e `kilitli`). · `ORMAN.dilim.liderSor`, `Secenek.sec`.
+- **T-11** Teknik: bilinçli çıkmaz odalar `cikmaz: true`; kapılı açıklıklar (R, C) bağlantı sayılır; "her odanın dibinden dönülür" ölçütü.
+
 ## PHASE 5.1 TAMAMLAMA PLANI (otomatik çalışma, 2026-12-22, ikinci tur)
 
 | Adım | Plan | Durum |
 |---|---|---|
 | 1 | Görsel: sis bandı ve ışık katmanında dithering yalnız geçişte (kafes kalktı); evlere dolu çatı, kiremit, saçak, baca, kapı; meydana arka ev sırası, tezgâhlar, kalabalık (tören sonrası devrik/boş); Merve ayrı çocuk çizimi (12x24, aynı piksel ölçeği); kule iskelesi; bütün odalar pafta hâlinde gözden geçirildi (`test/cikti/pafta_odalar.png`) | bitti |
 | 2 | Eksik odalar: Kenar Meşesi (tırmanış, manzara, Saray dürbünü), Bekçi Zulası (gizli; çatlak duvar, barut testisi; can kabı), Oduncu Yamacı (savaş; Pıtırcık'ın ikinci sahnesi), Kütük Deposu (ödüllü meydan okuma: yağ ve barut), Koru Derinliği (pusu; Saray muhafızının kayıt defteri), Sınama Taşı (ödüllü meydan okuma: can kabı). Sisli Koru'ya üçüncü oda eklenmedi (dolgu olurdu). Bilinçli çıkmazlar veride `cikmaz: true` | bitti |
-| 3 | Pıtırcık'ın ölümü (Saray'ın mektubu; üç sonuç; kalıcı iz) ve lider seçiminde kilitli kahramanlar | bekliyor |
-| 4 | Baştan sona gerçek tuş olaylı test; diyalog okuması | bekliyor |
+| 3 | Pıtırcık'ın ölümü (Saray'ın mektubu; üç sonuç; kalıcı iz) ve lider seçiminde kilitli kahramanlar | bitti (`5a095a7`, `28a145f`) |
+| 4 | Baştan sona gerçek tuş olaylı test; diyalog okuması | bitti (`54fdf40`) |
 
 ## OTOMATİK ÇALIŞMA RAPORU (Phase 5.1: dikey dilim; 2026-12-22)
 
@@ -138,10 +233,19 @@ Her satır: karar · neden · geri alma yolu.
 
 Her satır: karar · geri alma/değiştirme yolu. "Onaylıyorum" ya da "şunu değiştir" demen yeterli. (Phase 5.1 sonunda güncellendi.)
 
+**Phase 5.1 tamamlama (ayrıntı: "OTOMATİK KARARLAR (Phase 5.1 tamamlama)" T-1…T-11):**
+- T-1 · Pıtırcık'ın mektubu: yazar G., Saray'ın "UNUTUN" yaprağı (seçenek: yazar Doğan) · `ORMAN.dilim.olum`
+- T-3 · Üç sürüm eşiği (4 bağış / 4 ölüm / arada) · `Dilim.pitircikSonu`
+- T-4 · Göko'nun kararı ve itibar etkileri · `etki['secim:pitircik_hesap=…']`
+- T-5 · Eftu'nun "Aynı gece." ipucu ve kırılma +10 · `tepki.pitircik_eftu`
+- T-7/8 · Sisli Koru +2; gizli oda barutla · `koy.js`
+- T-9 · Bağışlama ışık payı 120 px · `Dilim.kayitIsigi`
+- P5-10 onaylandı (Merve bulunur). P5-9 ve P5-4 senin kararınla değişti (Pıtırcık ölür; liderler kilitli).
+
 **Phase 5.1 (dikey dilim; ayrıntı yukarıda "OTOMATİK KARARLAR (Phase 5.1)" P5-1…P5-24):**
-- P5-10 · **Merve 1. perdenin sonunda Ninni'nin yuvasında bulunur** (seçenek B: yalnız çizimleri bulunur, kayıp kalır) · `ORMAN.dilim.merveUyanir`
-- P5-9 · Pıtırcık insan (17 yaşında posta çırağı); yedi kuzen oduncu sislileri; 4 bağış / 4 ölüm eşiği · `kisi_veri.js > pitircik`
-- P5-4 · Lider seçimi dört seçenekle görünür, yalnız Göko yazılı · `ORMAN.dilim.liderSor`
+- P5-10 · Merve 1. perdenin sonunda bulunur · **onaylandı**
+- P5-9 · **değişti:** Pıtırcık insan ve her oynayışta ölür (bkz. T-1…T-6)
+- P5-4 · **değişti:** yazılmamış liderler kilitli (T-10)
 - P5-12 · Dört ninni dizesinin metni ve yerleri; Fısıltı Ağacı sır karşılığı dize verir · `ORMAN.dilim.dizeler`
 - P5-11 · Ninni'nin dört çözümü; canı bitince ölmez, yıkılır · `NinniBoss`
 - P5-13/14 · Orman parçası dört yol; Mete'nin Tarikat sofrası telsizle · `kisi_veri.js > oncu`
@@ -150,7 +254,7 @@ Her satır: karar · geri alma/değiştirme yolu. "Onaylıyorum" ya da "şunu de
 - P5-1 · Komedi yok: ton oranı ve tuhaf sonlar · NARRATIVE > 1, 7
 - P5-2 · Görsel değerler (karartma, sis bandı, dev gövde) · `Dunya.draw`, `Sanat.arka`
 - P5-19/20 · Boss sayıları, ses düzeyleri · `his_ayar.js`, `ses.js`
-- **Phase 5.1: bitti, kullanıcı onayı bekliyor. Phase 2, 3, 4: hâlâ kullanıcı onayı bekliyor.**
+- **Phase 5.1 (tamamlama dahil): bitti, kullanıcı onayı bekliyor. Phase 2, 3, 4: hâlâ kullanıcı onayı bekliyor.**
 
 **Phase 2 ve 3 (önceki otomatik çalışma; ayrıntı aşağıda "ÖNEMLİ KARARLAR" A-K):**
 - A · Dörtlü açılışta bilerek ayrılır · `ORMAN.sahneler.acilis`

@@ -652,11 +652,21 @@ düşmanlar uçurum kenarında durur ama dikenleri tanımaz; muhafızın devriye
   Merve küçültülmüş figürle çiziliyor (piksel ölçeği farklı); WORLD > 8'deki oda sayıları tam değil (bkz. PROGRESS raporu).
 - **Kalanlar:** kullanıcı onayı (Phase 2, 3, 4, 5.1); elle oynanış turu; Phase 5.2'ye geçilmedi.
 
+## Oturum 17 (2026-12-22, gözetimsiz): Phase 5.1 tamamlama
+
+- **Yapılan:** görsel düzeltmeler (kafes görünümü, evler, meydan, Merve çizimi, kule); altı yeni oda (Kenar Meşesi, gizli Bekçi Zulası, Oduncu Yamacı,
+  Kütük Deposu, Koru Derinliği, Sınama Taşı); lider seçiminde kilitli kahramanlar; Pıtırcık'ın ölümü (G.'nin mektubu, üç sürüm, mezar, telsiz/kamp, Göko'nun kararı);
+  baştan sona gerçek tuşla oynanış testi; Sisli Koru'da geri dönülemeyen yer hatası; diyalog okuması.
+- **Değişen dosyalar:** js/dunya/{dilim, koy, orman, sanat, dunya, sahne, figur, kisi_veri, hikaye_veri}.js, test/{run.mjs, dilim, dunya, ihanet}.js, docs/{PROGRESS, NARRATIVE_DIRECTION, GELISTIRME_GUNLUGU}.md.
+- **Testler:** `node test/run.mjs` GEÇTİ; yeni `oynanis` 21/21; dilim 82/82; dunya 95/95; ihsim 6884/6884.
+- **Bilinmeyenler:** elle oynanmadı; süre tahmin; oynanış testinde odalar arası geçiş doğrulanmış yolla taşıma; can testte dolu.
+- **Kalanlar:** kullanıcı onayı (Phase 2-4, 5.1 kararları, T-1…T-11).
+
 ## Sıradaki adım
 
 **Geçerli (yeniden tasarım):**
 1. Kullanıcı `PROGRESS.md` > "DÖNÜNCE ONAYLANACAKLAR"ı okur; Phase 2, 3, 4 ve 5.1'i onaylar ya da düzeltme ister.
-2. Dikey dilimi baştan sona oynar (Yolculuk > boş yuva): PROGRESS > Phase 5.1 raporu > "Nasıl denenir". Notlarıyla bir his/denge turu.
+2. Dikey dilimi baştan sona oynar (Yolculuk > boş yuva): PROGRESS > Phase 5.1 tamamlama raporu > "Nasıl denenir" (Pıtırcık'ın üç sonucu için üç yuva). Notlarıyla bir his/denge turu.
 3. Onaydan sonra Phase 5.2 (Yankı Mağaraları). Kullanıcı onayı olmadan sonraki bölgeye geçilmez.
 
 **Eski "Sıradaki adım" listesi — GEÇERSİZ, tarihçe olarak duruyor** (her maddenin akıbeti `docs/PROJECT_AUDIT.md` > 6):
