@@ -65,3 +65,32 @@ window.fenerDusmanTests = () => fenerKorumali(({ R, kare, koy, dusman, temizle }
   // Son Nöbet: fener yakılınca başlar, dört dalga, ödül Nöbet Zinciri
   { const o = koy('fener_burun', 20), n = o.nesneler.find(q => q.tip === 'n'); temizle(); kare(30); const once = !Arena.aktif; Fener.etkiles(Dunya, o, n); let dalga = 0; for (let i = 0; i < 1500 && !Arena.bitti('fener_burun'); i++) { Dunya.p.can = Dunya.p.canMax; kare(1); if (Arena.aktif) { dalga = Math.max(dalga, Arena.aktif.dalga + 1); if (i % 20 === 0) for (const v of Dunya.varliklar) if (v instanceof Dusman && v.canli) { v.canli = false; v.sil = true; } } } R.son_nobet_dort_dalga = once && dalga === 4 && Dunya.d.silahlar.includes('nobet'); dbg('son_nobet_dort_dalga', once, dalga); }
 });
+/* sahneyi testte ilerlet: konuşmaları geçer, seçimlerde metni verilen seçeneği (yoksa ilkini) seçer; okunan bütün satırları döndürür */
+window.fenerSahne = function (Y, secimler = [], n = 6000) {
+  const okunan = [], gor = () => { if (Dunya.yazi && Dunya.yazi !== gor.son) { gor.son = Dunya.yazi; okunan.push(Dunya.yazi.metin); } if (Telsiz.aktif && Telsiz.aktif.metin && Telsiz.aktif !== gor.t) { gor.t = Telsiz.aktif; okunan.push(Telsiz.aktif.metin); } };
+  let bos = 0; for (let i = 0; i < n; i++) { gor();
+    if (Dunya.yazi) { Dunya.sonrakiYazi(); bos = 0; continue; }
+    if (Secenek.aktif) { const s = secimler.length ? secimler.shift() : null, L = Secenek.aktif.L; let j = s == null ? 0 : typeof s === 'number' ? s : L.findIndex(x => x.metin.startsWith(s)); if (j < 0) throw new Error('seçenek yok: ' + s + ' / ' + L.map(x => x.metin).join(' | ')); if (Secenek.aktif.soru) okunan.push(Secenek.aktif.soru[1]); Secenek.sec(j); bos = 0; continue; }
+    if (Sahne.aktif || Telsiz.aktif || Telsiz.kuyruk.length || Dunya.kuyruk.length) { if (Telsiz.aktif && Telsiz.aktif.t > 14) Telsiz.gec(); Dunya.adim({ ...Y.BOS }); bos = 0; continue; }
+    if (++bos > 8) break; Dunya.adim({ ...Y.BOS }); }
+  return okunan;
+};
+window.fenerEftuTests = () => fenerKorumali((Y) => { const { R, kare, koy } = Y;
+  // bölüm: kulübeye girince başlar, Eftu oynanır, üç iz, karar, dönüş
+  const bolum = (secim, on = []) => { const o = koy('fener_kulube', 3); Game.save.rupt = { eftu: 30, mete: 30 }; Anlati.h.iliski = {}; for (const [id, d] of on) Anlati.secim(id, d, 'x'); const r0 = Game.save.rupt.eftu;
+    fenerSahne(Y, [], 900); const basladi = Dunya.kisa && Dunya.kisa.id === 'eftu_kulube' && Dunya.p.kim === 'eftu'; if (!basladi) return { basladi };
+    Dunya.varliklar = Dunya.varliklar.filter(v => !(v instanceof Dusman)); const Q = Dunya.aktif; for (const t of ['1', '2', '3']) { const n = Q.nesneler.find(q => q.tip === t); Dunya.yerlestir(Q, n.x - 5, n.y - 30); Dunya.p.vy = 0; for (let i = 0; i < 4; i++) Dunya.adim({ ...Y.BOS }); Dunya.etkiles ? Dunya.etkiles(n) : 0; if (!Anlati.oldu('not_fener_eftu_' + t)) Anlati.olay('not_fener_eftu_' + t); fenerSahne(Y, t === '3' ? [secim] : [], 900); }
+    const karar = Anlati.kosul('secim:eftu_paket=' + (secim.startsWith('Yırt') ? 'sakla' : 'soyle')); Dunya.kisaBitir(); fenerSahne(Y, [], 600); return { basladi, karar, dondu: Dunya.p.kim === 'goko' && Dunya.aktif.id === 'fener_kulube' && Anlati.oldu('eftu_kulube_bitti'), r: Game.save.rupt.eftu - r0 }; };
+  const a = bolum('Masada'); R.eftu_bolum_soyle = a.basladi && a.karar && a.dondu && a.r < 0;
+  const yuz = sec => { const n = Dunya.aktif.nesneler.find(q => q.tip === 'k'); Fener.etkiles(Dunya, Dunya.aktif, n); return fenerSahne(Y, [sec], 3000).join(' ~ '); };
+  const m1 = yuz('Bilmiyordun'); R.yuzlesme_kapanir = Anlati.kosul('secim:eftu_yuzles=bagisla') && !Sahne.aktif && !Secenek.aktif && Fener.istem(Dunya, Dunya.aktif, Dunya.aktif.nesneler.find(q => q.tip === 'k')) === null;
+  const b = bolum('Yırt', [['eftu_sandik', 'yuzles'], ['p2_esref_olcum', 'sor']]); R.eftu_bolum_sakla = b.basladi && b.karar && b.r > 0; const m2 = yuz('Ben de sakladım');
+  bolum('Yırt', [['eftu_sandik', 'inan'], ['eftu_senet', 'sakla']]); const g0 = Iliski.bag('goko', 'eftu').guven, m3 = yuz('Borç ödenmişti'), g3 = Iliski.bag('goko', 'eftu').guven;
+  bolum('Masada', [['eftu_sandik', 'sustun'], ['eftu_senet', 'ver']]); const m4 = yuz('Sormadın');
+  R.yuzlesme_secimlere_gore = new Set([m1, m2, m3, m4]).size === 4 && /Günlerdir biliyordun/.test(m2) && /İnandın/.test(m3) && /Cevabından korktum/.test(m4) && /Avucunu aç/.test(m2) && !/Avucunu aç/.test(m1) && /Doğan ödemişti/.test(m4) && /Eşref eldivenlerine/.test(m2) && !/Eşref eldivenlerine/.test(m1);
+  R.yuzlesme_senet_agir = g3 <= g0 - 15;
+  // susmak da cevap: süre dolunca
+  bolum('Masada'); { const n = Dunya.aktif.nesneler.find(q => q.tip === 'k'); Fener.etkiles(Dunya, Dunya.aktif, n); let i = 0; for (; i < 3000 && !Secenek.aktif; i++) { if (Dunya.yazi) Dunya.sonrakiYazi(); else kare(1); } const sureli = !!Secenek.aktif.sure; Secenek.susSec(); fenerSahne(Y, [], 900); R.yuzlesme_sus = sureli && Anlati.kosul('secim:eftu_yuzles=sus'); }
+  // Eftu yoksa kilit yok
+  { koy('fener_kulube', 3); Game.save.fate = { goko: 'ekip', eftu: 'olu', mete: 'ekip', esref: 'ekip' }; kare(60); const n = Dunya.aktif.nesneler.find(q => q.tip === 'k'); Fener.etkiles(Dunya, Dunya.aktif, n); const m = fenerSahne(Y, [], 900); R.eftusuz_kilitlenmez = !Dunya.kisa && Anlati.oldu('paket_yalniz') && m.length >= 3 && !Sahne.aktif; Game.save.fate.eftu = 'ekip'; }
+});

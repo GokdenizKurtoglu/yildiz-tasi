@@ -75,6 +75,8 @@ const Fener = {
   /* ---------------- her kare ---------------- */
   adim(D, G) {
     const o = D.aktif, p = D.p;
+    if (typeof EftuKulube === 'object') EftuKulube.adim(D);
+    if (typeof FenerHikaye === 'object') FenerHikaye.adim(D, G);
     if (!o.fener) { p.suda = false; return; }
     this.magaraSuyu(D);
     const st = D.d.state, once = this.gelgitDurum(D).ad;
@@ -123,7 +125,8 @@ const Fener = {
     if (n.tip === 'g') return D.d.esya.gelgit ? null : 'gelgit tablosunu al';
     if (n.tip === 'c') { const a = this.gelgitDurum(D).ad; return a === 'alcak' ? 'çarkı çevir: suyu yükselt' : a === 'yuksek' ? 'çarkı çevir: suyu indir' : 'çark dönüyor'; }
     if (n.tip === 'd') return D.d.esya.dalgic ? null : 'Dalgıç Feneri\'ni al';
-    if (n.tip === 'k' || n.tip === 'f') return typeof FenerHikaye === 'object' ? FenerHikaye.istem(D, o, n) : null;
+    if (n.tip === 'k') return EftuKulube.istem();
+    if (n.tip === 'f') return typeof FenerHikaye === 'object' ? FenerHikaye.istem(D, o, n) : null;
     return undefined;
   },
   etkiles(D, o, n) {
@@ -135,7 +138,8 @@ const Fener = {
       if (ilk) D.soyle([['not', 'Çark önce direndi, sonra bütün kule inledi. Aşağıda deniz, birinin sözünü hatırlamış gibi yön değiştirdi.'], ['not', 'Kapaklar suyu bir buçuk dakika tutar. Sonra deniz yine kendi saatine döner.']]); else D.ipucu && D.ipucu(yuk ? 'Kapaklar açıldı: su yükseliyor.' : 'Kapaklar kapandı: su çekiliyor.'); return true; }
     if (n.tip === 'd' && !D.d.esya.dalgic) { D.d.esya.dalgic = true; Anlati.olay('dalgic_feneri'); Sound.sfx('secret'); D.kaydet(); D.patla(o.x * TS + n.x, o.y * TS + n.y - 8, 16, [PAL.kehribar[3], PAL.deniz[4]], 1.2);
       D.soyle([['not', 'Kemik parmakların arasında pirinç bir fener; camı hâlâ sağlam. Kayışında bir ad: SELİM, BEKÇİ DALGICI.'], ['not', '*Dalgıç Feneri.* Suyun altında daha uzun kalırsın ve önünü görürsün. Batık yollar artık açık.']]); return true; }
-    if ((n.tip === 'k' || n.tip === 'f') && typeof FenerHikaye === 'object') return FenerHikaye.etkiles(D, o, n);
+    if (n.tip === 'k') { EftuKulube.yuzlesme(D); return true; }
+    if (n.tip === 'f' && typeof FenerHikaye === 'object') return FenerHikaye.etkiles(D, o, n);
     return false;
   },
 

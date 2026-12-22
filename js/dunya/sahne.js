@@ -185,7 +185,8 @@ const Secenek = {
   },
   draw(c) {
     const A = this.aktif; if (!A) return;
-    const h = 36 + A.L.length * 26 + (A.soru ? 26 : 0), y0 = 346 - h;
+    const h = 36 + A.L.length * 26 + (A.soru ? 26 : 0), P = typeof Dunya === 'object' && Dunya.p, ayak = P && Dunya.aktif ? (Dunya.aktif.y * TS + P.y + P.h - Dunya.kgy) * 2 : 0;
+    const y0 = ayak > 346 - h + 8 && ayak - 64 > 16 + h ? 16 : 346 - h;                  // karakterler ekranın altındaysa kutu üste çıkar: sahnedekiler görünür kalır
     c.fillStyle = 'rgba(7,8,12,0.92)'; c.fillRect(40, y0, 560, h);
     c.fillStyle = PAL.kehribar[1]; c.fillRect(40, y0, 560, 1); c.fillRect(40, y0 + h - 1, 560, 1);
     let y = y0 + 24;
