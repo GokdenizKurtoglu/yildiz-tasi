@@ -15,6 +15,9 @@ const PAL = {
   yaprak: ['#0b120f', '#13201a', '#1f3024', '#34432b', '#5e5a32'],
   kabuk: ['#120e10', '#241a1b', '#3b2a25', '#5e4231', '#8c6440'],
   kemik: ['#c9c2a8'],
+  // Phase 5.2 Yankı Mağaraları bölge renkleri (ART > 2.2 taslağından kesinleşti): camgöbeği kristal ve pas; kömür gece ve taş rampalarından
+  kristal: ['#0f2a2f', '#1d4a52', '#2f7c80', '#4fb3b0', '#7fe0d8'],
+  pas: ['#2a1712', '#4b2a1c', '#7a4428'],
 };
 const BAYER4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
 const RGB = {};
@@ -55,7 +58,7 @@ const Sanat = {
 
   /* ---------------- oda karoları ---------------- */
   odaKarolari(oda, katiMi) {
-    const W = oda.w * TS, H = oda.h * TS, P = this.tampon(W, H), odun = oda.malzeme === 'odun';
+    const W = oda.w * TS, H = oda.h * TS, P = this.tampon(W, H), odun = oda.malzeme === 'odun', kaya = oda.malzeme === 'kaya';
     const toprak = (tx, ty) => katiMi(tx, ty) === '#';
     // yüzeye uzaklık (karo): derin iç kısımlar koyulaşır
     const der = [];
@@ -66,7 +69,12 @@ const Sanat = {
     const KAB = PAL.kabuk, YAP = PAL.yaprak, G = PAL.gece;
     for (let ty = 0; ty < oda.h; ty++) for (let tx = 0; tx < oda.w; tx++) {
       const ch = oda.ham(tx, ty), X0 = tx * TS, Y0 = ty * TS, GX = (oda.x + tx) * TS, GY = (oda.y + ty) * TS;
-      if (ch === '#' || (ch === 'C' && katiMi(tx, ty) === '#')) {
+      if (ch === 'Q' && katiMi(tx, ty) === '#') {                    // kristal duvar (Yankı Çanı ya da kazma kırar): camgöbeği yüzeyler
+        for (let py = 0; py < TS; py++) for (let px = 0; px < TS; px++) { const gx = GX + px, gy = GY + py, f = ((gx * 2 + gy) % 9 < 4) ? 1 : 0, n = this.gurultu(gx / 4, gy / 4, 31);
+          P.set(X0 + px, Y0 + py, n > 0.72 ? PAL.kristal[4] : n > 0.5 ? PAL.kristal[3] : f ? PAL.kristal[2] : PAL.kristal[1]); }
+        continue;
+      }
+      if (ch === '#' || ((ch === 'C' || ch === 'Ğ' || ch === 'Ü') && katiMi(tx, ty) === '#')) {
         const ust = !toprak(tx, ty - 1) && oda.ham(tx, ty - 1) !== 'C', alt = !toprak(tx, ty + 1), sol = !toprak(tx - 1, ty), sag = !toprak(tx + 1, ty);
         for (let py = 0; py < TS; py++) for (let px = 0; px < TS; px++) {
           const x = X0 + px, y = Y0 + py, gx = GX + px, gy = GY + py;
@@ -76,6 +84,11 @@ const Sanat = {
             col = derz ? G[1] : (py % 8 === 0 || (px + kay) % 8 === 0) ? PAL.tas[1] : PAL.tas[0];
             const cr = Math.abs(((gy * 3 + Math.floor(this.gurultu(gx / 5, gy / 9, 3) * 9)) % 23) - (gx % 23));
             if (cr < 1) col = G[0];
+          } else if (kaya) {                                        // mağara kayası: kömür grisi, pas lekeleri, ince kristal damarı
+            const n = this.gurultu(gx / 7, gy / 6, 41) * 0.7 + this.gurultu(gx / 2.5, gy / 2.5, 42) * 0.3, v = 1.5 + n * 1.4 - der[ty][tx] * 0.4;
+            col = this.ton([G[0], G[1], G[2], PAL.tas[0]], v, x, y);
+            const pas = this.gurultu(gx / 14, gy / 30, 43); if (pas > 0.7 && der[ty][tx] < 3 && (gy + gx) % 3 === 0) col = PAL.pas[pas > 0.82 ? 2 : 1];
+            const dam = Math.abs(((gx * 0.7 + gy * 1.3 + this.gurultu(gx / 9, gy / 9, 44) * 30) % 61) - 30); if (dam < 0.8 && der[ty][tx] < 4) col = this.hash(gx, gy, 45) > 0.6 ? PAL.kristal[3] : PAL.kristal[1];
           } else if (odun) {                                        // ağaç içi: dikey lif, halkalar
             const lif = this.gurultu(gx / 2.2, gy / 18, 5), v = 1.2 + lif * 1.6 - der[ty][tx] * 0.35;
             col = this.ton([KAB[0], KAB[1], KAB[2], KAB[3]], v, x, y);
@@ -88,8 +101,9 @@ const Sanat = {
               if (e < 1) col = y < sy - ry * 0.5 && x < sx ? PAL.tas[1] : PAL.tas[0]; else if (e < 1.6 && y > sy) col = G[1];
             }
           }
-          if (ust && ch === '#') {                                  // yüzey: yosun ya da kabuk
-            if (odun) { if (py === 0) col = KAB[3]; else if (py === 1) col = this.hash(gx, gy, 2) > 0.7 ? KAB[4] : KAB[3]; else if (py < 4) col = this.ton([KAB[1], KAB[2]], 1.4 - py * 0.3, x, y); }
+          if (ust && ch === '#') {                                  // yüzey: yosun ya da kabuk (mağarada açık taş kenar: karanlıkta da seçilir)
+            if (kaya) { if (py === 0) col = PAL.tas[1]; else if (py === 1) col = this.hash(gx, gy, 2) > 0.6 ? PAL.tas[1] : PAL.tas[0]; else if (py === 2 && this.hash(gx, 0, 9) > 0.8) col = PAL.pas[2]; }
+            else if (odun) { if (py === 0) col = KAB[3]; else if (py === 1) col = this.hash(gx, gy, 2) > 0.7 ? KAB[4] : KAB[3]; else if (py < 4) col = this.ton([KAB[1], KAB[2]], 1.4 - py * 0.3, x, y); }
             else {
               const yos = 3 + Math.floor(this.gurultu(gx / 5, 0, 4) * 3);
               if (py === 0) col = this.hash(gx, gy, 3) > 0.55 ? YAP[4] : YAP[3];
@@ -102,15 +116,15 @@ const Sanat = {
           if (alt && py === TS - 1) col = G[0];
           P.set(x, y, col);
         }
-        if (ust && ch === '#' && !odun) for (let px = 0; px < TS; px++) {      // çimen ve ot sapları üst karoya taşar
+        if (ust && ch === '#' && !odun && !kaya) for (let px = 0; px < TS; px++) {      // çimen ve ot sapları üst karoya taşar
           const gx = GX + px, r = this.hash(gx, GY, 7);
           if (r > 0.72) { const h = 1 + Math.floor(this.hash(gx, GY, 8) * (r > 0.93 ? 5 : 3)); for (let k = 1; k <= h; k++) P.set(X0 + px, Y0 - k, k === h ? YAP[4] : YAP[3]); }
         }
         if (alt) for (let px = 2; px < TS - 2; px++) {              // sarkan kökler
           const gx = GX + px, r = this.hash(gx, GY, 11);
-          if (r > 0.86) { const h = 2 + Math.floor(this.hash(gx, GY, 12) * 6); for (let k = 0; k < h; k++) P.set(X0 + px + (k > 3 ? 1 : 0), Y0 + TS + k, odun ? KAB[2] : KAB[1]); }
+          if (r > 0.86) { const h = 2 + Math.floor(this.hash(gx, GY, 12) * 6); for (let k = 0; k < h; k++) P.set(X0 + px + (k > 3 ? 1 : 0), Y0 + TS + k, kaya ? (k === h - 1 ? PAL.kristal[2] : G[2]) : odun ? KAB[2] : KAB[1]); }
         }
-      } else if (ch === '=') {                                      // dal: ağır, yaşlı, uçları incelen
+      } else if (ch === '=' || (ch === 'Ç' && katiMi(tx, ty) === '=')) {      // dal: ağır, yaşlı, uçları incelen (Ç: kuzenlerin köprü tahtası)
         const solU = oda.ham(tx - 1, ty) !== '=', sagU = oda.ham(tx + 1, ty) !== '=';
         for (let px = 0; px < TS; px++) {
           const gx = GX + px, kal = (solU && px < 3) || (sagU && px > TS - 4);

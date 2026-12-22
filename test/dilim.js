@@ -214,7 +214,7 @@ window.dilimTests = function () {
     // ---------- 8) erişim: yeni nesneler (dize, sonra, ağaç, sahne, adlar) ulaşılabilir ----------
     const kapilar = { sisli_gecit_C: true, mum_sofrasi_T: true, ninni_yuva_R: true };
     const S = dunyaErisim({ kapilar, fener: true });
-    const Ol = Object.values(Dunya.odalar).filter(r => !r.gizli);
+    const Ol = Object.values(Dunya.odalar).filter(r => !r.gizli && !r.magara);
     R.erisim_dilim_nesneleri = Ol.every(r => r.nesneler.filter(n => 'NWIJA'.includes(n.tip)).every(n => S.ulasir(r, n) || (R['erisemez_' + r.id + '_' + n.tip + n.tx] = true, false)));
     // köyden ormana, ormandan Ninni'ye (fenersiz, Mete'nin duvarı yıkık), kestirmeden köye: tek parça dünya
     const S0 = dunyaErisim({ kapilar: { sisli_gecit_C: true } });

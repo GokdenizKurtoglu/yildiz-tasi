@@ -359,6 +359,21 @@ window.derinlikTests = function () {
       R.taraf_tutma_baglari_degistirir = Iliski.al('bag:goko-mete').guven > b0 && Iliski.al('bag:eftu-mete').guven < e0; }
     // köylüler değişir
     R.koylu_tepkileri = ['melisa', 'merve', 'kova', 'tolga'].every(k => HIKAYE_VERI.tepki.some(t => t.kanal === 'npc' && t.kim === k && (t.gerek || []).length)) && !!KISI_VERI.rifat;
+
+    /* ---- 8a: Yankı Mağaraları iskeleti ---- */
+    { const M = Object.values(Dunya.odalar).filter(r => r.magara); R.magara_oda_sayisi = M.length >= 18 && M.length <= 24 && M.every(r => Object.keys(r.notlar).length > 0);
+      koy('kok_yolu', 10); const K = Dunya.odalar.kok_yolu; R.perde_kapisi_kapali = K.solid(7, 10); Anlati.olay('dilim_bitti'); K.tuval = null; R.perde_kapisi_acilir = !K.solid(7, 10);
+      const S = dunyaErisim({ fener: true, kapilar: { kok_yolu_Ğ: true, magara_tosun_Q: true, magara_kristal_Q: true, ninni_yuva_R: true } }); R.magara_hepsi_erisilir = M.every(r => S.odaDugum[r.id] > 0); }
+    { const o = koy('magara_kuyu', 12); R.perde2_baslar = Anlati.h.perde === 2 && Anlati.oldu('perde2_basladi');
+      Dunya.sesler = []; kare(40, { sag: true }); const kosu = Dunya.sesler.length; Dunya.sesler = []; koy('magara_kuyu', 12); Dunya.sesler = []; const x0 = Dunya.p.x; kare(40, { sag: true, asagi: true }); 
+      R.ses_kosu_duyulur = kosu > 0; R.ses_sinsi_sessiz = Dunya.sesler.length === 0 && Dunya.p.x - x0 > 10 && Dunya.p.x - x0 < 40 * HIS_AYAR.hareket.yer * 0.6; }
+    { const o = koy('magara_kuyu', 6); Dunya.d.esya.fener = true; Dunya.d.yag = 10; const n = o.nesneler.find(x => x.tip === 'Ş'); Magara.etkiles(Dunya, o, n); yazBitir();
+      R.sizinti_yag = Dunya.d.yag === 10 + MAGARA_AYAR.sizinti && Dunya.istem(n) === null; }
+    { const o = koy('magara_kristal', 26); Object.assign(Dunya.d, { yuvalar: ['can', null] }); Dunya.d.esya.can = true; Dunya.p.x = 26 * TS; const e2 = dusman('oduncu', 'magara_kristal', 22, false); e2.fark = 2; e2.durumAyarla('kovala');
+      kare(1, { arac1: true }); kare(2); R.can_kristal_kirar = Dunya.kapiAcik('magara_kristal_Q') && !o.solid(29, 13); R.can_sersemletir = e2.durum === 'sendele'; R.can_yanki_haritasi = Dunya.yankiT > 0; }
+    { const o = koy('magara_tosun', 4, -1); Object.assign(Dunya.d, { silahlar: Silah.SIRA.slice(), silah: 'kazma' }); Dunya.p.x = 1 * TS + 2; Dunya.p.face = -1; Dunya.p.y = 16 * TS - 30; sira(4);
+      R.kazma_kristal_duvar = Dunya.kapiAcik('magara_tosun_Q'); }
+    R.magara_karanlik = Object.values(Dunya.odalar).filter(r => r.magara).every(r => MAGARA_AYAR.karanlikTaban + r.karanlik * MAGARA_AYAR.karanlikKat >= 0.75);
   } catch (err) { R.istisna = String(err && err.stack || err).slice(0, 500); }
   finally { Kayit.store = asilStore; Game.save = asilSave; Object.assign(UI.opts, asilOpts); Savas.sifirla(); Dunya.yavas = 0; Secenek.sifirla(); Sahne.sifirla(); Telsiz.sifirla(); }
   return R;

@@ -64,6 +64,7 @@ const Ses = {
       case 'sarj': this.ton(330, 0.12, 'triangle', 0.04, 330); this.ton(880, 0.1, 'sine', 0.03, 0, 0.1); return true;
       case 'oyuncu_hasar': this.gur(0.18, 0.2, 'lowpass', 1400, 200, 1); this.ton(150, 0.25, 'sawtooth', 0.05, -80); return true;
       case 'olum_oyuncu': this.ton(196, 0.9, 'triangle', 0.06, -120); this.gur(1.2, 0.05, 'lowpass', 600, 80, 1, 0.2); return true;
+      case 'can': this.ton(196, 2.2, 'sine', 0.08, -2); this.ton(294, 1.8, 'sine', 0.05, -2, 0.01); this.ton(466, 1.2, 'triangle', 0.02, -4, 0.02); this.gur(0.08, 0.1, 'bandpass', 2200, 1800, 4); return true;
       case 'duduk': this.ton(1568, 0.22, 'square', 0.025, 0); this.ton(1318, 0.3, 'square', 0.022, 0, 0.24); this.ton(1568, 0.18, 'sine', 0.02, 0, 0.56); return true;
       case 'kac': this.gur(0.14, 0.07, 'bandpass', 1200, 2600, 1.5); return true;
       case 'mizrak': this.gur(0.09, 0.08, 'bandpass', 2600, 4200, 3); this.ton(420, 0.05, 'triangle', 0.02, 200); return true;
@@ -92,6 +93,7 @@ const Ses = {
     ic: { ruzgar: [180, 0.02], yaprak: [900, 0.002], dron: [55, 0.006], olay: ['gicirti', 'damla'], ara: [8, 18] },
     yuva: { ruzgar: [150, 0.018], dron: [49, 0.008], yaprak: [1800, 0.003], olay: ['fisilti', 'gicirti'], ara: [7, 14], kutu: 'ninni' },
     senlik: { ruzgar: [600, 0.008], yaprak: [700, 0.006], olay: ['kalabalik'], ara: [5, 10], kutu: 'senlik' },
+    magara: { ruzgar: [120, 0.014], dron: [41, 0.007], yaprak: [600, 0.002], olay: ['damla', 'gicirti', 'damla'], ara: [4, 10] },    // Phase 5.2: damla, uzak yankı, maden gıcırtısı
     karanlik: { ruzgar: [320, 0.026], yaprak: [2600, 0.004], olay: ['baykus', 'gicirti', 'kutuBozuk'], ara: [9, 20] },
   },
   /* motifler (MIDI): şenlik melodisi müzik kutusunda; ninni dört dizenin ezgisi (aynı motifin minör ve yavaş biçimi) */
@@ -103,6 +105,7 @@ const Ses = {
     const o = D.aktif; if (!o) return null;
     if (o.id === 'ninni_yuva' && !(typeof Dilim === 'object' && Dilim.g('ninni_cozuldu'))) return 'yuva';
     if (o.koy) return typeof Dilim === 'object' && Dilim.g('toren') ? 'karanlik' : 'senlik';
+    if (o.magara) return 'magara';
     if (o.ic) return 'ic';
     return o.sis >= 0.9 ? 'sisli' : 'orman';
   },

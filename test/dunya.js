@@ -122,19 +122,19 @@ window.dunyaTests = function () {
     // 1) veri
     R.veri_boyutlar = O.every(r => ORMAN.odalar[r.id].harita.length === r.h && ORMAN.odalar[r.id].harita.every(s => s.length === r.w));
     R.veri_cakisma_yok = O.every((a, i) => O.every((b, j) => j <= i || !(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h)));
-    R.oda_sayisi_dilim = O.length >= 14 && O.length <= 24;                       // Phase 5.1: önsöz + Fısıltı Ormanı dikey dilimi
+    R.oda_sayisi_dilim = O.length >= 40 && O.length <= 60;                       // Phase 5.1 + 5.2: köy, orman (27) ve Yankı Mağaraları (20)
     R.ekrandan_kucuk_oda_yok = O.every(r => r.w * TS >= VW && r.h * TS >= VH);
     R.her_odada_anlati_nesnesi = O.every(r => Object.keys(r.notlar).length > 0);              // Phase 5.1: boş geçiş odası yok (WORLD > 5)
     R.tekil_nesneler_tekrarsiz = O.every(r => ['P', 'F', 'L', 'M', 'A', 'H', 'K', 'J', 'I'].every(t => t === 'A' && ORMAN.odalar[r.id].adlar ? r.nesneler.filter(n => n.tip === t).length === ORMAN.odalar[r.id].adlar.length : r.nesneler.filter(n => n.tip === t).length <= 1));
     // 2) sınır tutarlılığı: yandaki açıklık bir odaya açılmalı; odalar birbirine bağlı
     const yanAcik = [], bag = {};
     for (const r of O) for (let ty = 0; ty < r.h; ty++) for (const [tx, dx] of [[0, -1], [r.w - 1, 1]]) {
-      if (r.fizik(r.grid[ty][tx]) === '#' && r.grid[ty][tx] !== 'R' && r.grid[ty][tx] !== 'C') continue;      // kapılı açıklıklar (kök perdesi, çatlak duvar) de bağlantıdır
+      if (r.fizik(r.grid[ty][tx]) === '#' && !'RCQTÜĞ'.includes(r.grid[ty][tx])) continue;      // kapılı açıklıklar (kök perdesi, çatlak duvar, kristal duvar, grup kapısı, perde kapısı) de bağlantıdır
       const n = Dunya.odaBul(r.x + tx + dx, r.y + ty);
       if (!n) yanAcik.push(r.id + '@' + tx + ',' + ty); else (bag[r.id] = bag[r.id] || new Set()).add(n.id);
     }
     for (const r of O) for (let tx = 0; tx < r.w; tx++) for (const [ty, dy] of [[0, -1], [r.h - 1, 1]]) {
-      if (r.fizik(r.grid[ty][tx]) === '#' && r.grid[ty][tx] !== 'D') continue;
+      if (r.fizik(r.grid[ty][tx]) === '#' && !'DĞÜ'.includes(r.grid[ty][tx])) continue;
       const n = Dunya.odaBul(r.x + tx, r.y + ty + dy); if (n) { (bag[r.id] = bag[r.id] || new Set()).add(n.id); (bag[n.id] = bag[n.id] || new Set()).add(r.id); }
     }
     R.yan_aciklik_bosluga_acilmaz = yanAcik.length === 0;

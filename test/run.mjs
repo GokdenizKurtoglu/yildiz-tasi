@@ -210,7 +210,7 @@ async function oynanisTesti() {
     // 12) takılma yok: sondan bütün odalar (gizli kısa bölümler hariç) ulaşılır; kapılı olanlar açılmış kapılarla
     R.sonda_her_yer_erisilir = await ev(`(() => { const p = Dunya.p, o = Dunya.aktif, d = Game.save.world, k = { kenar_tepe_C: true, kamp_V: true, mum_sofrasi_T: true }; for (const g in d.gates) if (d.gates[g]) k[g] = true;
       const S = dunyaErisim({ bas: [o.x + Math.floor((p.x + 5) / TS), o.y + Math.floor((p.y + p.h + 1) / TS)], kapilar: k, fener: true });
-      const yok = Object.values(Dunya.odalar).filter(r => !r.gizli && !(S.odaDugum[r.id] > 0)).map(r => r.id); return yok.length ? yok.join() : true; })()`) === true;
+      const yok = Object.values(Dunya.odalar).filter(r => !r.gizli && !r.magara && !(S.odaDugum[r.id] > 0)).map(r => r.id); return yok.length ? yok.join() : true; })()`) === true;
   } catch (e) { R.istisna = e.message; }
   const son = await ev(`JSON.stringify({ oda: Dunya.aktif.id, x: Dunya.p.x | 0, y: Dunya.p.y | 0, yazi: Dunya.yazi && Dunya.yazi.metin, sahne: !!Sahne.aktif, sec: Secenek.aktif && Secenek.aktif.L.map(x => x.metin), kenar1: Dunya.d.state.dusman.kenar_1, merhamet: Dunya.merhametIstem && Dunya.merhametIstem.id })`);
   writeFileSync(OUT + '/oynanis_gunluk.txt', 'Geçişler: ' + yollar.join(' ') + '\nSon durum: ' + son + '\n' + JSON.stringify(R, null, 1));

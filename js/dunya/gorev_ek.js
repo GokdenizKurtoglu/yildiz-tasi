@@ -176,6 +176,7 @@ const GorevEk = {
   /* ↑ istemi: null = gösterme */
   istem(D, o, n) {
     const id = this.tanim(o, n); if (!id) return null;
+    if (this.EK && this.EK[id]) return this.EK[id].istem(D, o, n);              // başka bölgelerin görev nesneleri (Mağara: js/dunya/magara.js)
     if (id === 'dogan_karar') return Anlati.oldu('secim:dogan_notlar') ? null : Anlati.oldu('not_dogan_konak_2') && Anlati.oldu('not_dogan_konak_3') ? 'günlüğü al' : 'küllerin başı';
     if (id === 'eftu_senet') return Anlati.oldu('senet_bulundu') ? null : 'kâtibin çantası';
     if (id === 'mete_un') return Anlati.oldu('un_bulundu') ? null : 'çuvallar';
@@ -184,6 +185,7 @@ const GorevEk = {
   },
   etkiles(D, o, n) {
     const id = this.tanim(o, n); if (!id) return false;
+    if (this.EK && this.EK[id]) return this.EK[id].etkiles(D, o, n);
     if (id === 'dogan_karar') return this.doganKarar(D);
     if (id === 'eftu_senet') return this.senet(D);
     if (id === 'mete_un') return this.un(D);

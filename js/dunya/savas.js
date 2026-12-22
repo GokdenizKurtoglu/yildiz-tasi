@@ -18,11 +18,11 @@ const Savas = {
   sarj: 0,              // X basılı kare
   donma: 0,             // vuruş duraklaması
   efekt: [],            // kesik yayları, namlu alevi, patlama halkası
-  bekleme: { zincir: 0, testi: 0, duduk: 0 }, dolum: 0, aracAnim: null,
+  bekleme: { zincir: 0, testi: 0, duduk: 0, can: 0 }, dolum: 0, aracAnim: null,
   bagislaT: 0, bagislaHedef: null, sonVurus: null, komboSon: null,
   kars: null, karsBekle: 0, karsiT: 0,      // karşılama durumu, yeniden kullanma beklemesi, kıl payından sonraki karşı vuruş penceresi
   cifteFisek: 2, cifteDolum: 0, baltaUcuyor: false, havaSarj: 0,
-  sifirla() { this.cifteFisek = SILAH.cifte.fisek; this.cifteDolum = 0; this.baltaUcuyor = false; this.havaSarj = 0; this.kars = null; this.karsBekle = 0; this.karsiT = 0; this.komboSon = null; this.s = null; this.sarj = 0; this.donma = 0; this.efekt = []; this.bekleme = { zincir: 0, testi: 0, duduk: 0 }; this.dolum = 0; this.aracAnim = null; this.bagislaT = 0; this.bagislaHedef = null; },
+  sifirla() { this.cifteFisek = SILAH.cifte.fisek; this.cifteDolum = 0; this.baltaUcuyor = false; this.havaSarj = 0; this.kars = null; this.karsBekle = 0; this.karsiT = 0; this.komboSon = null; this.s = null; this.sarj = 0; this.donma = 0; this.efekt = []; this.bekleme = { zincir: 0, testi: 0, duduk: 0, can: 0 }; this.dolum = 0; this.aracAnim = null; this.bagislaT = 0; this.bagislaHedef = null; },
 
   /* -------- hedefler: düşmanlar (Dusman) ve test hedefleri; hepsi Dunya.varliklar'da, vurul(h, o) yöntemiyle -------- */
   hedefler(D) { const K = D.komsular(D.aktif); return D.varliklar.filter(v => v.vurul && !v.sil && K.has(v.oda) && v.canli !== false); },
@@ -213,6 +213,7 @@ const Savas = {
       if (r !== 'yok') vurdu = true;
     }
     // kalın sarmaşık: yalnız balta (ve Kor efsunu) keser
+    if (T.kristalKir && !S.kristal && typeof Magara === 'object' && Magara.kristalVur(D, K)) { S.kristal = true; vurdu = true; }      // kazma kristal duvarı kırar
     if ((T.sarmasik || T.yak) && !S.sarmasik) { const genis = S.ad === 'baltaSarj' && Silah.catal('balta') === 'koksokucu' ? { x0: K.x0 - 80, x1: K.x1 + 80, y0: K.y0, y1: K.y1 } : K;
       if (D.sarmasikKes(genis)) { S.sarmasik = true; vurdu = true; if (T.kapma) this.kapmaKullan(D); } }
     if (vurdu && T.pike) { p.vy = -5.4; p.canDouble = true; p.havaKac = true; p.glideT = 0; this.bitir(D); D.ses('jump2'); }
@@ -295,6 +296,7 @@ const Savas = {
       else if (ad === 'kuburluk') this.kuburlukAt(D);
       else if (ad === 'testi' && !this.bekleme.testi) this.testiAt(D);
       else if (ad === 'duduk' && !this.bekleme.duduk) this.dudukCal(D);
+      else if (ad === 'can' && !this.bekleme.can && typeof Magara === 'object') Magara.canCal(D);
     }
   },
   mermiAt(D, tur) {

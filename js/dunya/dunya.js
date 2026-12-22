@@ -17,12 +17,12 @@ class Oda {
   constructor(id, D) {
     Object.assign(this, { id, ad: D.ad, x: D.x, y: D.y, w: D.w, h: D.h, karanlik: D.karanlik, malzeme: D.malzeme, ic: !!D.ic, sis: D.sis,
       giris: D.giris, gizli: !!D.gizli, dekor: D.dekor || [], notlar: D.notlar || {}, ilk: D.ilk || [], esyalar: D.esya || [], efsun: D.efsun || null,
-      koy: !!D.koy, sahne: D.sahne || null, sonra: D.sonra || null, bolgeAdi: D.bolgeAdi || null, kimlik: D.kimlik || null });
+      koy: !!D.koy, sahne: D.sahne || null, sonra: D.sonra || null, bolgeAdi: D.bolgeAdi || null, kimlik: D.kimlik || null, magara: !!D.magara });
     this.grid = D.harita.map(r => r.split(''));
     this.nesneler = [];
     for (let ty = 0; ty < this.h; ty++) for (let tx = 0; tx < this.w; tx++) {
       const c = this.grid[ty][tx];
-      if ('#.=^CDGVTRÜ'.includes(c)) continue;
+      if ('#.=^CDGVTRÜQĞÇ'.includes(c)) continue;
       this.grid[ty][tx] = '.';
       if (c === 'P') this.baslangic = [tx, ty];
       else this.nesneler.push({ tip: c, tx, ty, x: tx * TS + 8, y: ty * TS + TS });   // x: karo ortası, y: ayak hizası
@@ -45,6 +45,7 @@ class Oda {
   }
   ham(tx, ty) { return tx >= 0 && ty >= 0 && tx < this.w && ty < this.h ? this.grid[ty][tx] : null; }
   fizik(c) {
+    if ((c === 'Q' || c === 'Ğ' || c === 'Ç') && typeof Magara === 'object') return Magara.fizik(this, c);   // Phase 5.2: kristal duvar, perde kapısı, köprü tahtası
     if (c === 'C') return Dunya.kapiAcik(this.id + '_C') ? '.' : '#';
     if (c === 'D') return Dunya.kapiAcik(this.id + '_D') ? '.' : '#';
     if (c === 'G') return Dunya.fenerYanik ? '=' : '.';
@@ -154,7 +155,7 @@ class Lider {
       this.poz = 'kac'; this.kare = Math.min(3, Math.floor((H.kacSure - this.kacT) / (H.kacSure / 4)));
       if (this.durum === 'kac') return;
     }
-    const yavas = (this.landT > 0 && this.agirInis ? H.inisCarpan : 1) * (this.agT > 0 ? 0.35 : 1);
+    const yavas = (this.landT > 0 && this.agirInis ? H.inisCarpan : 1) * (this.agT > 0 ? 0.35 : 1) * (typeof Magara === 'object' && Magara.sinsi(D, g, dir, this) ? MAGARA_AYAR.sinsiHiz : 1);   // mağarada ↓ basılı: sessiz yürüyüş
     const kilitli = this.durum === 'saldir' && this.onGround;  // yerde saldırırken yürüyüş durur (savas.js küçük bir adım verir)
     if (dir && !kilitli && this.durum !== 'saldir') this.face = dir;
     const top = (this.onGround ? H.yer : H.hava) * yavas, hedef = kilitli ? 0 : dir * top, acc = this.onGround ? H.ivme : H.havaIvme, dec = this.onGround ? H.fren : H.havaFren;
@@ -258,6 +259,7 @@ const Dunya = {
   /* gürültü: kaçış, ağır iniş, vuruş, silah sesi. Düşmanlar yarıçap içindeyse şüphelenir (js/dunya/dusman.js). */
   gurultu(kaynak, r) {
     if (kaynak === this.p && this.p.kim === 'eftu') r *= HIS_AYAR.eftu.sessizGurultu;        // Eftu sessiz
+    if (this.aktif && this.aktif.magara && typeof MAGARA_AYAR === 'object') r *= MAGARA_AYAR.sesCarpan;   // mağarada ses uzağa gider
     const o = this.aktif, gx = kaynak.gx != null ? kaynak.gx : o.x * TS + kaynak.x + (kaynak.w || 0) / 2, gy = kaynak.gy != null ? kaynak.gy : o.y * TS + kaynak.y + (kaynak.h || 0) / 2;
     this.sesNo = (this.sesNo || 0) + 1; this.sesler.push({ gx, gy, r, t: this.t, n: this.sesNo });
     if (this.sesler.length > 20) this.sesler.shift();
@@ -465,6 +467,7 @@ const Dunya = {
     this.solma = ilk ? 24 : 10;
     if (typeof Dilim === 'object') Dilim.odayaGir(this, oda, yeni);
     if (d.state.pitircikDudugu && !d.esya.duduk) { d.esya.duduk = true; this.yuvayaKoy('duduk'); }      // Pıtırcık'ın emaneti: Posta Düdüğü (araç)
+    if (typeof Magara === 'object') Magara.odayaGir(this, oda);
     if (typeof Karar === 'object') Karar.odaGir(this, oda);                                              // kararların bölgedeki sonucu
     if (typeof IliskiEk === 'object') IliskiEk.odaGir(this, oda);                                        // arkadaşlar arası anlar (taraf tutma)
   },
@@ -553,6 +556,7 @@ const Dunya = {
     if (p.olu > 0) { if (typeof Arena === 'object' && Arena.aktif) Arena.sifirla(this); this.olumAdim(); this.varlikGuncelle(); this.parcalar(); return; }
     p.update(this, G);
     this.merhemAdim(G);
+    if (typeof Magara === 'object') Magara.adim(this, G);
     Savas.merhamet(this, G);                     // Bitir istemi normal saldırıdan önce
     Savas.update(this, G);
     Efsun.update(this, G);
@@ -753,6 +757,7 @@ const Dunya = {
     if (n.tip === 'F') return null;
     if (n.tip === 'E') { const E = this.esyaTanim(this.aktif, n); return d.state.alinan[E.id] ? null : 'al'; }
     if (n.tip === 'Ö') return typeof GorevEk === 'object' ? GorevEk.istem(this, this.aktif, n) : null;
+    if (n.tip === 'Ş') return typeof Magara === 'object' ? Magara.istem(this, this.aktif, n) : null;
     if (n.tip === 'O') return d.state.sandik[n.sid] || !Anlati.kosul(SANDIK[n.sid].kosul) ? null : 'sandığı aç';
     if (n.tip === 'B') return d.state.gorulen.eftu_kuzey || !this.arkadasVar('eftu') || this.kisa ? null : 'Eftu\'nun telsizi';
     if (n.tip === 'X') return this.kisa ? 'telsizi aç: dön' : null;
@@ -799,7 +804,7 @@ const Dunya = {
     const n = en.n;
     if (typeof Dilim === 'object' && n.tip !== 'npc' && n.tip !== 'iz' && Dilim.etkilesim(this, n)) return;
     if (n.tip === 'S') {
-      d.kayit = { oda: o.id, x: n.x - 5, y: n.y - 30 }; d.yag = YAG_MAX; this.yagUyari = false; this.p.can = this.p.canMax; d.merhem = this.merhemMax(); this.dusmanSifirla(); this.kaydet(); Sound.sfx('lantern');
+      d.kayit = { oda: o.id, x: n.x - 5, y: n.y - 30 }; d.yag = YAG_MAX; d.state.sizinti = {}; this.yagUyari = false; this.p.can = this.p.canMax; d.merhem = this.merhemMax(); this.dusmanSifirla(); this.kaydet(); Sound.sfx('lantern');
       this.soyle(ORMAN.metin.kayit, () => { if (this.fenerMenuGerek()) this.aracMenu = { sec: 0 }; });
     }
     else if (n.tip === 'E') {
@@ -814,6 +819,7 @@ const Dunya = {
     }
     else if (n.tip === 'O') Odul.sandikAc(this, o, n.sid);
     else if (n.tip === 'Ö') GorevEk.etkiles(this, o, n);
+    else if (n.tip === 'Ş') Magara.etkiles(this, o, n);
     else if (n.tip === 'npc') Kisi.konus(n.id, this);
     else if (n.tip === 'iz') { this.soyle([['not', n.metin]]); Anlati.olay('iz_' + n.id); this.kaydet(); if (typeof Dilim === 'object') Dilim.izEk(this, n); }
     else if (n.tip === 'B') this.kisaBasla('eftu_kuzey');
@@ -930,7 +936,8 @@ const Dunya = {
   draw() {
     const g = bg, o = this.aktif, A = Sanat.arka(), kx = this.kgx + (this.sarsinti ? (Math.random() - 0.5) * this.sarsinti * 0.4 * this.sarsKat() | 0 : 0), ky = this.kgy;
     // arka plan
-    if (o.ic) g.drawImage(A.ic, 0, 0);
+    if (o.magara && typeof Magara === 'object') Magara.arkaCiz(g, this, kx, ky);
+    else if (o.ic) g.drawImage(A.ic, 0, 0);
     else {
       const KM = o.kimlik || {};                                    // oda kimliği (derinlik turu 1b): gök, uzak silüet, ton, işaret nesnesi
       g.drawImage(KM.ay ? Sanat.kimlik('gok', KM.ay) : A.gok, 0, 0);
@@ -984,7 +991,8 @@ const Dunya = {
     if (!o.ic) { g.globalAlpha = 0.16 * o.sis; const w = A.sis1.width, x = -(((kx * 1.2 + this.t * 0.25) % w) + w) % w; for (let xx = x; xx < VW; xx += w) g.drawImage(A.sis1, xx, VH - 70 + Math.sin(this.t / 140) * 6); g.globalAlpha = 1; }
     if (!o.ic) this.onPlanCiz(g, o, kx, ky);
     // ışık: oda karanlığı örnek sahnedeki ortam ışığına göre hafifletildi (Phase 5.1); vinyet Sanat'ta
-    Sanat.isikCiz(g, this.isiklar(kx, ky), o.ic ? 0.06 + o.karanlik * 0.36 : 0.05 + o.karanlik * 0.4);
+    Sanat.isikCiz(g, this.isiklar(kx, ky), o.magara && typeof MAGARA_AYAR === 'object' ? MAGARA_AYAR.karanlikTaban + o.karanlik * MAGARA_AYAR.karanlikKat : o.ic ? 0.06 + o.karanlik * 0.36 : 0.05 + o.karanlik * 0.4);
+    if (typeof Magara === 'object') Magara.secilirlik(g, this, kx, ky);                 // gerçek karanlıkta: kenarlar, oyuncu silüeti, düşman gözleri
     if (this.solma > 0) { g.fillStyle = PAL.gece[0]; g.globalAlpha = Math.min(1, this.solma / 10); g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
   },
   /* NPC'ler (etkin oda ve komşular) ve izleri */
@@ -1074,6 +1082,7 @@ const Dunya = {
       if (x < -200 || x > VW + 200 || y < -120 || y > VH + 160) continue;
       if (typeof Dilim === 'object' && Dilim.dekorCiz(this, g, tip, x, y, a, b, R, e)) continue;
       if (typeof GorevEk === 'object' && GorevEk.dekorCiz(this, g, tip, x, y, a, b, R)) continue;
+      if (typeof Magara === 'object' && Magara.dekorCiz(this, g, tip, x, y, a, b, R, e)) continue;
       if (tip === 'flama') {                       // iki dal arası yırtık bayraklar
         const w = a * TS, sark = b;
         for (let i = 0; i <= w; i++) { const yy = y - TS * 2 + Math.round(Math.sin(i / w * Math.PI) * sark); g.fillStyle = PAL.kabuk[3]; g.fillRect(x + i, yy, 1, 1);
@@ -1214,7 +1223,7 @@ const Dunya = {
   },
   isiklar(kx, ky) {
     const L = [], p = this.p, o = this.aktif, px = o.x * TS + p.x + p.w / 2 - kx, py = o.y * TS + p.y + 12 - ky;
-    L.push({ x: px, y: py, r: o.ic ? 64 : 46, g: o.ic ? 0.7 : 0.55, renk: PAL.sis[4], sic: 0.04 });                          // gözün alıştığı yakın çevre
+    L.push({ x: px, y: py, r: o.magara ? MAGARA_AYAR.isik : o.ic ? 64 : 46, g: o.ic ? 0.7 : 0.55, renk: PAL.sis[4], sic: 0.04 });                          // gözün alıştığı yakın çevre
     if (this.fenerYanik) { const z = this.d.yag < 20 ? 0.6 + Math.random() * 0.3 : 1; L.push({ x: px + p.face * 8, y: py + 4, r: 112 * z, g: 1, sic: 0.2 }); }
     else if (this.d.esya.fener) L.push({ x: px + p.face * 8, y: py + 4, r: 14, g: 0.5, sic: 0.1 });
     for (const R of Object.values(this.odalar)) {
@@ -1233,6 +1242,7 @@ const Dunya = {
         else if (tip === 'mum') L.push({ x, y: y - 7, r: 44 + (this.t % 13 < 6 ? 2 : 0), g: 0.85, sic: 0.16 });
       }
       if (typeof Dilim === 'object') Dilim.isiklar(this, L, R, rx, ry);
+      if (typeof Magara === 'object') Magara.isiklar(this, L, R, rx, ry);
     }
     for (const l of this.gecIsik) L.push({ x: l.gx - kx, y: l.gy - ky, r: l.r * Math.min(1, l.t / 30), g: 0.8, sic: 0.22 });
     if (p.kapma && KAPMA[p.kapma.tur] && KAPMA[p.kapma.tur].isik) L.push({ x: px + p.face * 6, y: py - 2, r: 70, g: 0.9, sic: 0.24 });      // meşale
