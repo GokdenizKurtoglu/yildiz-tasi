@@ -166,6 +166,10 @@ r.oy(1, 1, 44, 14).oy(45, 9, 45, 12).plat(6, 12, 11).plat(32, 38, 11).plat(18, 2
 r.not_(28, 14, 1, 'Muhtarın masası. Defter açık; son sayfada köylülerin adları, hepsinin üstü çizilmiş. Altında boş bir satır.')
 r.dek('masa', 27, 14).dek('batikEv', 2, 14, 0)
 
+# ---------------- görev nesneleri (Ö) ve sandıklar (5c-4) ----------------
+for k, x, y in [('fener_gelgit', 5, 17), ('fener_kule', 18, 13), ('batik_giris', 9, 7), ('batik_ambar', 24, 11), ('fener_tepe', 26, 10), ('fener_burun', 2, 8), ('batik_meydan', 42, 12)]: ODALAR[k].koy(x, y, 'Ö')
+ODALAR['fener_kayalik'].dek('sandik', 5, 9); ODALAR['batik_giris'].dek('sandik', 42, 12)
+
 # ---------------- düşmanlar (tür, karo x, karo y [, yön]) ----------------
 DUSMAN = {
     'fener_yol': [('karga', 8, 8), ('kabuklu', 22, 12), ('karga', 24, 7)],

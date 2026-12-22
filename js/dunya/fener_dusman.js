@@ -173,6 +173,7 @@ class GelgitYengeci extends SisliAyi {
     if (faz === 1 && this.faz === 2) { D.afis = { ust: 'Gelgit Yengeci', ad: 'suyu çağırıyor', t: 90 }; this.suYuksel = true; }
   }
   vurul(h, o) { if (this.durum === 'sicra') return 'yok'; return super.vurul(h, o); }
+  ol(D, nasil) { super.ol(D, nasil); Anlati.olay('yengec_oldu'); D.soyle([['not', 'Yengeç yan yattı. Sırtındaki fener bir kez daha yandı, sonra söndü. Kabuğunun açtığı yarıktan deniz içeri dolmaya başladı.']]); }
   /* gelgit dalgası: iki yana yerden giden su; zıplanır. Küçükleri savurur */
   kukre(D) {
     const m = this.merkez(); this.durumAyarla('kukreme'); D.ses('stomp'); D.ses('agir'); D.sarsinti = Math.max(D.sarsinti, 9); const y = this.R.y * TS + this.y + this.h, v = this.T.dalga.hiz * (this.faz === 2 ? 1.15 : 1);

@@ -78,6 +78,7 @@ const Fener = {
     if (typeof EftuKulube === 'object') EftuKulube.adim(D);
     if (typeof FenerHikaye === 'object') FenerHikaye.adim(D, G);
     if (typeof MeteIhanet === 'object') MeteIhanet.adim(D);
+    if (typeof FenerGorev === 'object') FenerGorev.adim(D);
     if (!o.fener) { p.suda = false; return; }
     this.magaraSuyu(D);
     const st = D.d.state, once = this.gelgitDurum(D).ad;
@@ -111,6 +112,7 @@ const Fener = {
       if (typeof Ihanet === 'object' && !Anlati.oldu('perde_3')) Ihanet.perdeBasla(3);
       D.afis = { ust: 'Üçüncü Perde', ad: 'Fener Burnu', t: 150 }; D.kaydet();
     }
+    if (typeof FenerKanca === 'object') FenerKanca.odayaGir(D, oda);
     if (oda.bolgeAdi === 'Batık Köy' && !Anlati.oldu('batik_goruldu')) { Anlati.olay('batik_goruldu'); D.afis = { ust: 'Fener Burnu', ad: 'Batık Köy', t: 120 }; }
   },
   /* ---------------- yolculuk (kamyonet) ---------------- */
@@ -122,7 +124,7 @@ const Fener = {
   },
   istem(D, o, n) {
     if (n.tip === 'y') return !this.yolculukAcik() ? null : o.fener ? 'kamyonet: köye dön' : 'kamyonet: Fener Burnu\'na';
-    if (n.tip === 'n') return Arena.bitti('fener_burun') || Arena.kilitli('fener_burun') ? null : 'nöbet fenerini yak';
+    if (n.tip === 'n') return Arena.kilitli('fener_burun') || Anlati.oldu('secim:son_nobet') ? null : Arena.bitti('fener_burun') ? 'taşların arkasını oku' : 'nöbet fenerini yak';
     if (n.tip === 'g') return D.d.esya.gelgit ? null : 'gelgit tablosunu al';
     if (n.tip === 'c') { const a = this.gelgitDurum(D).ad; return a === 'alcak' ? 'çarkı çevir: suyu yükselt' : a === 'yuksek' ? 'çarkı çevir: suyu indir' : 'çark dönüyor'; }
     if (n.tip === 'd') return D.d.esya.dalgic ? null : 'Dalgıç Feneri\'ni al';
@@ -134,11 +136,11 @@ const Fener = {
     if (n.tip === 'y') { if (!this.yolculukAcik()) return true; this.sur(D, o.fener ? 'koy' : 'fener'); return true; }
     if (n.tip === 'g' && !D.d.esya.gelgit) { D.d.esya.gelgit = true; Anlati.olay('gelgit_tablosu'); Sound.sfx('secret'); D.kaydet();
       D.soyle([['not', '*Gelgit Tablosu.* Bekçilerin el yazısıyla, yılın her günü için suyun saati. Gelgitin dönmesine kalan süreyi artık biliyorsun.'], ['not', 'Su yükselince yüksek çıkıntılara yüzerek çık; çekilince kumsalın ve batık evlerin yolu açılır.']]); return true; }
-    if (n.tip === 'n') { if (Arena.bitti(o.id) || Arena.kilitli(o.id)) return true; Arena.istendi = o.id; Anlati.olay('son_nobet_yakildi'); D.ses('dolum'); return true; }
+    if (n.tip === 'n') { if (Arena.bitti(o.id) && !Anlati.oldu('secim:son_nobet')) { Anlati.olay('not_fener_burun_1'); FenerGorev.sonNobet(D); return true; } if (Arena.bitti(o.id) || Arena.kilitli(o.id)) return true; Anlati.olay('not_fener_burun_1'); Arena.istendi = o.id; Anlati.olay('son_nobet_yakildi'); D.ses('dolum'); return true; }
     if (n.tip === 'c') { const ilk = !Anlati.oldu('gelgit_cark'), yuk = this.gelgitDurum(D).ad === 'alcak'; if (!this.carkCevir(D)) return true;
       if (ilk) D.soyle([['not', 'Çark önce direndi, sonra bütün kule inledi. Aşağıda deniz, birinin sözünü hatırlamış gibi yön değiştirdi.'], ['not', 'Kapaklar suyu bir buçuk dakika tutar. Sonra deniz yine kendi saatine döner.']]); else D.ipucu && D.ipucu(yuk ? 'Kapaklar açıldı: su yükseliyor.' : 'Kapaklar kapandı: su çekiliyor.'); return true; }
     if (n.tip === 'd' && !D.d.esya.dalgic) { D.d.esya.dalgic = true; Anlati.olay('dalgic_feneri'); Sound.sfx('secret'); D.kaydet(); D.patla(o.x * TS + n.x, o.y * TS + n.y - 8, 16, [PAL.kehribar[3], PAL.deniz[4]], 1.2);
-      D.soyle([['not', 'Kemik parmakların arasında pirinç bir fener; camı hâlâ sağlam. Kayışında bir ad: SELİM, BEKÇİ DALGICI.'], ['not', '*Dalgıç Feneri.* Suyun altında daha uzun kalırsın ve önünü görürsün. Batık yollar artık açık.']]); return true; }
+      D.soyle([['not', 'Kemik parmakların arasında pirinç bir fener; camı hâlâ sağlam. Kayışında bir ad: HARUN, BEKÇİ DALGICI.'], ['not', '*Dalgıç Feneri.* Suyun altında daha uzun kalırsın ve önünü görürsün. Batık yollar artık açık.']]); return true; }
     if (n.tip === 'k') { EftuKulube.yuzlesme(D); return true; }
     if (n.tip === 'f' && typeof FenerHikaye === 'object') return FenerHikaye.etkiles(D, o, n);
     return false;
@@ -185,7 +187,8 @@ const Fener = {
       else if (tip === 'dalgic' && !D.d.esya.dalgic) L.push({ x: x + 8, y: y - 6, r: 28, g: 0.6, sic: 0.2 });
       else if (tip === 'pencere' && this.parlak > 0) L.push({ x: x + 8, y: y - 8, r: 50, g: 0.6, renk: PAL.deniz[4], sic: 0.05 });
     }
-    for (const n of R.nesneler) if (n.tip === 'n' && (Arena.kilitli(R.id) || Arena.bitti(R.id))) L.push({ x: rx + n.x, y: ry + n.y - 11, r: 110, g: 1, sic: 0.2 });
+    for (const n of R.nesneler) if (n.tip === 'n' && (Arena.kilitli(R.id) || Arena.bitti(R.id) && !Anlati.kosul('secim:son_nobet=sondur'))) L.push({ x: rx + n.x, y: ry + n.y - 11, r: 110, g: 1, sic: 0.2 });
+    for (const [tip, tx, ty, a] of R.dekor) if (tip === 'p3lamba' && Anlati.kosul(a)) L.push({ x: rx + tx * TS + 4, y: ry + (ty + 1) * TS - 6, r: 46, g: 0.8, sic: 0.18 });
     for (const n of R.nesneler) if (n.tip === 'y') L.push({ x: rx + n.x, y: ry + n.y - 10, r: 30, g: 0.5, sic: 0.2 });
     if (D.aktif === R && D.d.esya.dalgic && this.basSuda(D)) { const p = D.p; L.push({ x: rx + p.x + p.w / 2 + p.face * 10, y: ry + p.y + 10, r: 90, g: 0.9, renk: PAL.deniz[4], sic: 0.05, acik: 0.9 }); }
   },
@@ -198,6 +201,7 @@ const Fener = {
   },
   /* ---------------- dekor ---------------- */
   dekorCiz(D, g, tip, x, y, a, b, R, e) {
+    if (tip.startsWith('p3')) return typeof FenerGorev === 'object' && FenerGorev.izCiz(D, g, tip, x, y, a) || typeof MeteIhanet === 'object' && MeteIhanet.dekorCiz(D, g, tip, x, y);
     if (!R.fener && tip !== 'kamyonet') return false;
     if (FenerKimlik.dekorCiz(D, g, tip, x, y, a, R) || typeof MeteIhanet === 'object' && MeteIhanet.dekorCiz(D, g, tip, x, y)) return true;
     const t = D.t, G = PAL.gece, K = PAL.kabuk, DZ = PAL.deniz, TZ = PAL.tuz;
@@ -247,7 +251,7 @@ const Fener = {
   /* kulenin taş tabanı: karoların üstüne örme taş (karo çiziminden sonra) */
   dinamikCiz(D, g, R, rx, ry) {
     if (!R.fener) return;
-    for (const n of R.nesneler) if (n.tip === 'n') { const x = Math.round(rx + n.x), y = Math.round(ry + n.y), yan = Arena.kilitli(R.id) || Arena.bitti(R.id); g.fillStyle = PAL.tas[0]; g.fillRect(x - 5, y - 6, 11, 6); g.fillStyle = PAL.tas[1]; g.fillRect(x - 5, y - 6, 11, 1); g.fillStyle = PAL.pas[2]; g.fillRect(x - 3, y - 17, 7, 1); g.fillRect(x - 3, y - 17, 1, 11); g.fillRect(x + 3, y - 17, 1, 11); g.fillStyle = yan ? PAL.kehribar[D.t % 11 < 6 ? 4 : 3] : PAL.gece[1]; g.fillRect(x - 1, y - 14, 3, 6); }
+    for (const n of R.nesneler) if (n.tip === 'n') { const x = Math.round(rx + n.x), y = Math.round(ry + n.y), yan = Arena.kilitli(R.id) || Arena.bitti(R.id) && !Anlati.kosul('secim:son_nobet=sondur'); g.fillStyle = PAL.tas[0]; g.fillRect(x - 5, y - 6, 11, 6); g.fillStyle = PAL.tas[1]; g.fillRect(x - 5, y - 6, 11, 1); g.fillStyle = PAL.pas[2]; g.fillRect(x - 3, y - 17, 7, 1); g.fillRect(x - 3, y - 17, 1, 11); g.fillRect(x + 3, y - 17, 1, 11); g.fillStyle = yan ? PAL.kehribar[D.t % 11 < 6 ? 4 : 3] : PAL.gece[1]; g.fillRect(x - 1, y - 14, 3, 6); }
     for (const [tip, tx, ty, a] of R.dekor) if (tip === 'fenerTaban') {
       const w = a * TS, h = (ty + 1) * TS;
       if (!R._taban) { const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d');
