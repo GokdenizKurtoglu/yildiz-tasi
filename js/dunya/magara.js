@@ -136,6 +136,7 @@ const Magara = {
   },
   isiklar(D, L, R, rx, ry) {
     if (!R.magara) return;
+    if (typeof DumanSon === 'object') DumanSon.isik(D, L, R, rx, ry);
     for (const e of R.dekor) { const x = rx + e[1] * TS + 8, y = ry + (e[2] + 1) * TS;
       if ((e[0] === 'kristal' || e[0] === 'kristalDev') && !this.yendi(R, e))
         L.push({ x, y: y - 10, r: e[0] === 'kristalDev' ? 74 : 46, g: 0.8, renk: PAL.kristal[4], sic: 0.12 });

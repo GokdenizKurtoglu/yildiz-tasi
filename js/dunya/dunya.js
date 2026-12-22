@@ -469,6 +469,7 @@ const Dunya = {
     if (d.state.pitircikDudugu && !d.esya.duduk) { d.esya.duduk = true; this.yuvayaKoy('duduk'); }      // Pıtırcık'ın emaneti: Posta Düdüğü (araç)
     if (typeof Magara === 'object') Magara.odayaGir(this, oda);
     if (typeof MagaraKisi === 'object') MagaraKisi.odayaGir(this, oda);
+    if (typeof DumanSon === 'object') DumanSon.odayaGir(this, oda);
     if (typeof Karar === 'object') Karar.odaGir(this, oda);                                              // kararların bölgedeki sonucu
     if (typeof IliskiEk === 'object') IliskiEk.odaGir(this, oda);                                        // arkadaşlar arası anlar (taraf tutma)
   },
@@ -558,6 +559,7 @@ const Dunya = {
     p.update(this, G);
     this.merhemAdim(G);
     if (typeof Magara === 'object') Magara.adim(this, G);
+    if (typeof DumanSon === 'object') DumanSon.adim(this);
     Savas.merhamet(this, G);                     // Bitir istemi normal saldırıdan önce
     Savas.update(this, G);
     Efsun.update(this, G);
@@ -994,7 +996,7 @@ const Dunya = {
     if (!o.ic) { g.globalAlpha = 0.16 * o.sis; const w = A.sis1.width, x = -(((kx * 1.2 + this.t * 0.25) % w) + w) % w; for (let xx = x; xx < VW; xx += w) g.drawImage(A.sis1, xx, VH - 70 + Math.sin(this.t / 140) * 6); g.globalAlpha = 1; }
     if (!o.ic) this.onPlanCiz(g, o, kx, ky);
     // ışık: oda karanlığı örnek sahnedeki ortam ışığına göre hafifletildi (Phase 5.1); vinyet Sanat'ta
-    Sanat.isikCiz(g, this.isiklar(kx, ky), o.magara && typeof MAGARA_AYAR === 'object' ? MAGARA_AYAR.karanlikTaban + o.karanlik * MAGARA_AYAR.karanlikKat : o.ic ? 0.06 + o.karanlik * 0.36 : 0.05 + o.karanlik * 0.4);
+    Sanat.isikCiz(g, this.isiklar(kx, ky), o.magara && typeof MAGARA_AYAR === 'object' ? Math.min(0.96, MAGARA_AYAR.karanlikTaban + o.karanlik * MAGARA_AYAR.karanlikKat + (this.dumanT > 0 ? 0.2 : 0)) : o.ic ? 0.06 + o.karanlik * 0.36 : 0.05 + o.karanlik * 0.4);
     if (typeof Magara === 'object') Magara.secilirlik(g, this, kx, ky);                 // gerçek karanlıkta: kenarlar, oyuncu silüeti, düşman gözleri
     if (this.solma > 0) { g.fillStyle = PAL.gece[0]; g.globalAlpha = Math.min(1, this.solma / 10); g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
   },
@@ -1083,6 +1085,7 @@ const Dunya = {
     for (const e of R.dekor) {
       const [tip, tx, ty, a, b] = e, x = rx + tx * TS, y = ry + (ty + 1) * TS;
       if (x < -200 || x > VW + 200 || y < -120 || y > VH + 160) continue;
+      if (typeof DumanSon === 'object' && DumanSon.dekorCiz(this, g, tip, x, y, a, b, R)) continue;
       if (typeof Dilim === 'object' && Dilim.dekorCiz(this, g, tip, x, y, a, b, R, e)) continue;
       if (typeof GorevEk === 'object' && GorevEk.dekorCiz(this, g, tip, x, y, a, b, R)) continue;
       if (typeof Magara === 'object' && Magara.dekorCiz(this, g, tip, x, y, a, b, R, e)) continue;

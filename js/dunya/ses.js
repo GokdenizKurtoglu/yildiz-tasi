@@ -38,6 +38,7 @@ const Ses = {
     switch (n) {
       case 'pala': this.gur(0.11, 0.09, 'bandpass', 3800, 1400, 2.5); this.ton(1700, 0.05, 'triangle', 0.012, -700); return true;
       case 'hancer': this.gur(0.06, 0.07, 'bandpass', 5200, 2600, 3); this.gur(0.05, 0.05, 'bandpass', 4800, 2400, 3, 0.06); return true;
+      case 'borazan': this.ton(233, 0.5, 'sawtooth', 0.025, 0); this.ton(349, 0.35, 'sawtooth', 0.018, 0); return true;
       case 'agir': this.gur(0.22, 0.12, 'lowpass', 1600, 300, 1); this.ton(110, 0.2, 'triangle', 0.08, -50); return true;
       case 'arbalet': this.ton(900, 0.04, 'square', 0.03, -300); this.gur(0.12, 0.06, 'bandpass', 2000, 800, 4, 0.02); return true;
       case 'vurus': this.gur(0.09, 0.22, 'lowpass', 900, 200, 1); this.ton(90, 0.12, 'sine', 0.16, -40); this.gur(0.04, 0.08, 'highpass', 3000, 2000, 1); return true;

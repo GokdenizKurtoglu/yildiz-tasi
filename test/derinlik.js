@@ -409,6 +409,37 @@ window.derinlikTests = function () {
     { koy('magara_kopru', 4); Anlati.olay('yardim_kuzenler'); Dunya.odayaGir(Dunya.aktif); yazBitir(); R.kuzen_koprusu = Anlati.oldu('kopru_kuruldu') && Dunya.odalar.magara_kopru.tile(18, 14) === '=';
       koy('magara_ocak', 4); Anlati.olay('yardim_riza'); Dunya.odayaGir(Dunya.aktif); yazBitir(); R.riza_kestirmesi = Dunya.kapiAcik('magara_ocak_D');
       koy('magara_kuyu', 12); Anlati.secim('orman_parcasi', 'zorla', 'x'); Dunya.odayaGir(Dunya.aktif); yazBitir(); R.perde_kancasi_yasanir = Anlati.oldu('sonuc_perde_secim:orman_parcasi=zorla') && Anlati.oldu('tarikat_dusman'); }
+    /* ---- 8c: Çavuş Duman, büyük seçim, köye dönüş ---- */
+    const secBekle = () => { let s = false; for (let i = 0; i < 400 && !s; i++) { if (Dunya.yazi) Dunya.sonrakiYazi(); kare(1); s = !!Secenek.aktif; } return s; };
+    const metinSec = m => { const i = Secenek.aktif.L.findIndex(x => x.metin.startsWith(m)); if (i >= 0) Secenek.sec(i); return i >= 0; };
+    { koy('magara_duman', 6); Dunya.odayaGir(Dunya.aktif); const s = secBekle(); const B = Dunya.varliklar.find(v => v instanceof DumanBoss);
+      R.duman_karsilasir = s && !!B && Anlati.oldu('duman_tanisti'); metinSec('Kılıcını'); yazBitir(); kare(2);
+      const askerler = Dunya.varliklar.filter(v => v.dumanAskeri); R.duman_evre1_askerler = B.evreNo === 1 && askerler.length === 2 && B.vurul(5, { yon: 1, denge: 1, itme: 0 }) === 'blok';
+      for (const a of askerler) { a.can = 0; a.canli = false; a.durumAyarla('olu'); } kare(2); yazBitir();
+      R.duman_evre2_karanlik = B.evreNo === 2 && Dunya.dumanT > 0 && !B.gorunur(Dunya) === !(B.sesT > 0 || Dunya.yankiT > 0 || DumanSon.fisekT > 0);
+      for (let i = 0; i < 20 && B.evreNo === 2; i++) { B.vurul(4, { yon: 1, denge: 0, itme: 0, tur: 'yan' }); kare(1); }
+      R.duman_olmez_yikilir = B.evreNo === 3 && B.can > 0 && Dunya.dumanT === 0; const s2 = secBekle();
+      R.buyuk_secim_kanitsiz_iki = s2 && Secenek.aktif.L.length === 2; metinSec('Bağışla'); yazBitir(); for (let i = 0; i < 200 && (Dunya.yazi || Sahne.aktif || Dunya.kuyruk.length); i++) { if (Dunya.yazi) Dunya.sonrakiYazi(); kare(1); }
+      R.koye_donus_perde_sonu = Anlati.kosul('secim:duman_karar=bagisla') && Anlati.oldu('perde2_koy') && Dunya.aktif.id === 'koy_meydan' && Dunya.afis && Dunya.afis.ust === 'İkinci perdenin sonu';
+      R.duman_tanik_kanit = !!Anlati.h.kanit.duman_tanik && Anlati.h.gorev.duman && Anlati.h.gorev.duman.bitti;
+      R.sonraki_perde_bayragi = Karar.perde('secim:duman_karar=bagisla') && Anlati.oldu('duman_tanik'); }
+    // erken çözüm (adlar) ve Meclis seçeneği iki kanıtla
+    { koy('magara_duman', 6); Anlati.h.kanit.toplu_mezar = true; Anlati.h.kanit.garnizon_cizelgesi = true; delete Anlati.h.olay.duman_tanisti; Sahne.sifirla(); Secenek.aktif = null; Dunya.yazi = null; Dunya.kuyruk = [];
+      Dunya.varliklar = Dunya.varliklar.filter(v => !(v instanceof DumanBoss)); Dunya.odayaGir(Dunya.aktif); secBekle(); const var_ = metinSec('Adlarını'); yazBitir();
+      const s = secBekle(); R.duman_erken_adlar = var_ && Anlati.oldu('duman_erken_adlar') && s; R.meclis_secenegi_kanitla = s && Secenek.aktif.L.length === 3;
+      metinSec('Öldür'); for (let i = 0; i < 200 && (Dunya.yazi || Sahne.aktif || Dunya.kuyruk.length); i++) { if (Dunya.yazi) Dunya.sonrakiYazi(); kare(1); }
+      R.oldur_sonucu = Anlati.kosul('secim:duman_karar=oldur') && Anlati.oldu('perde2_koy'); }
+    // iki perde bir arada: 1. perde biter → Kök Yolu'nun tabanındaki kapı açılır → gerçek fizikle mağaraya düş → 2. perde → Duman → köy
+    { const o = koy('kok_yolu', 7); Anlati.olay('dilim_bitti'); o.tuval = null; Object.assign(Dunya.p, { x: 7 * TS + 3, y: 9 * TS - 30, vx: 0, vy: 0 }); let indi = false;
+      for (let i = 0; i < 240 && !indi; i++) { if (Dunya.yazi) Dunya.sonrakiYazi(); kare(1); indi = Dunya.aktif.id === 'magara_kuyu'; }
+      const perde2 = indi && Anlati.oldu('perde2_basladi') && Anlati.h.perde >= 2;
+      koy('magara_duman', 6); Anlati.olay('dilim_bitti'); Anlati.olay('perde2_basladi'); Anlati.h.perde = 2; secBekle(); metinSec('Kılıcını'); yazBitir(); kare(2);
+      for (const v of Dunya.varliklar) if (v.dumanAskeri) { v.can = 0; v.canli = false; v.durumAyarla('olu'); } kare(2); yazBitir(); const B = Dunya.varliklar.find(v => v instanceof DumanBoss);
+      for (let i = 0; i < 20 && B.evreNo === 2; i++) { B.vurul(4, { yon: 1, denge: 0, itme: 0, tur: 'yan' }); kare(1); } secBekle(); metinSec('Bağışla');
+      for (let i = 0; i < 300 && (Dunya.yazi || Sahne.aktif || Dunya.kuyruk.length); i++) { if (Dunya.yazi) Dunya.sonrakiYazi(); kare(1); }
+      R.iki_perde_akisi = perde2 && Anlati.oldu('perde2_koy') && Dunya.aktif.id === 'koy_meydan'; }
+    // üç arkadaş ayrı tepki verir (her yol için üç farklı satır)
+    R.uc_arkadas_tepki = ['oldur', 'bagisla', 'meclis'].every(y => { const f = DumanSon.sonuc.toString(); return f.includes(y + ':'); }) && ['eftu', 'mete', 'esref'].every(k => (DumanSon.sonuc.toString().match(new RegExp("\\['" + k + "'", 'g')) || []).length >= 3);
     R.magara_gorev_sayisi = ['kenan', 'yanki_ad', 'otuz', 'halil', 'sabri', 'yalniz', 'yarim'].filter(id => HIKAYE_VERI.gorev[id]).length >= 7;
   } catch (err) { R.istisna = String(err && err.stack || err).slice(0, 500); }
   finally { Kayit.store = asilStore; Game.save = asilSave; Object.assign(UI.opts, asilOpts); Savas.sifirla(); Dunya.yavas = 0; Secenek.sifirla(); Sahne.sifirla(); Telsiz.sifirla(); }
