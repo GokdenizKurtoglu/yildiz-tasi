@@ -48,7 +48,9 @@ const Ihanet = {
     S.fate[kim] = 'ayrildi'; I.olan.push(kim);
     // hain bir parçayı kendi grubuna taşır: önce oyuncunun, sonra ittifakın, sonra kendi grubunda olmayan herhangi biri
     const P = S.shards, ittifak = hedef.startsWith('grup:') ? hedef.slice(5) : null;
-    const al = Object.keys(P).find(k => P[k] === 'oyuncu') || (ittifak && Object.keys(P).find(k => P[k] === ittifak)) || Object.keys(P).find(k => P[k] && P[k] !== grup);
+    // gerçek oyunda henüz ortaya çıkmamış parça verilemez (3. perdede fener parçası suyun dibinde, bulut parçası iyelerde)
+    const ortada = k => !Anlati.oldu('perde3_basladi') || neden !== 'pencere' || p !== 3 || k === 'p1' || k === 'p2', PK = Object.keys(P).filter(ortada);
+    const al = PK.find(k => P[k] === 'oyuncu') || (ittifak && PK.find(k => P[k] === ittifak)) || PK.find(k => P[k] && P[k] !== grup);
     if (al) P[al] = grup;
     if (ittifak) Itibar.degis(ittifak, -20);
     Itibar.degis(grup, 10);

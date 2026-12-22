@@ -77,6 +77,7 @@ const Fener = {
     const o = D.aktif, p = D.p;
     if (typeof EftuKulube === 'object') EftuKulube.adim(D);
     if (typeof FenerHikaye === 'object') FenerHikaye.adim(D, G);
+    if (typeof MeteIhanet === 'object') MeteIhanet.adim(D);
     if (!o.fener) { p.suda = false; return; }
     this.magaraSuyu(D);
     const st = D.d.state, once = this.gelgitDurum(D).ad;
@@ -198,7 +199,7 @@ const Fener = {
   /* ---------------- dekor ---------------- */
   dekorCiz(D, g, tip, x, y, a, b, R, e) {
     if (!R.fener && tip !== 'kamyonet') return false;
-    if (FenerKimlik.dekorCiz(D, g, tip, x, y, a, R)) return true;
+    if (FenerKimlik.dekorCiz(D, g, tip, x, y, a, R) || typeof MeteIhanet === 'object' && MeteIhanet.dekorCiz(D, g, tip, x, y)) return true;
     const t = D.t, G = PAL.gece, K = PAL.kabuk, DZ = PAL.deniz, TZ = PAL.tuz;
     switch (tip) {
       case 'tuzCit': { const w = a * TS; for (let i = 0; i < w; i += 9) { const h = 13 - (i * 7 % 4); g.fillStyle = K[1]; g.fillRect(x + i, y - h, 2, h); g.fillStyle = TZ[0]; g.fillRect(x + i, y - h, 2, 1); }

@@ -122,3 +122,30 @@ window.fenerHikayeTests = () => fenerKorumali((Y) => { const { R, kare, koy } = 
   // eski kayıt: anı alanı yokken Defter ve liste çalışır
   { kur('fener_yol', 34); delete Anlati.h.ani; R.eski_kayit_ani = Array.isArray(Defter.satirlar('secim')) && Ani.h.verilen.length === 0; }
 });
+window.fenerMeteTests = () => fenerKorumali((Y) => { const { R, kare, koy } = Y;
+  const adim = n => { for (let i = 0; i < n && !Sahne.aktif && !Dunya.yazi && !Secenek.aktif; i++) Dunya.adim({ ...Y.BOS }); };
+  /* pencereye kadar getir: rupt ham değeri, parçaların sahibi, geçmiş seçimler */
+  const basla = (rupt, shards, sec = [], once) => { Game.save.fate = { goko: 'ekip', eftu: 'ekip', mete: 'ekip', esref: 'ekip' }; Game.save.fac = { saray: 0, tarikat: 0, bekciler: 0, meclis: 0, iyeler: 0 }; delete Game.save.hikaye;
+    const o = koy('fener_kule', 5); Game.save.rupt = { mete: rupt, eftu: 20, esref: 20 }; Game.save.shards = { p1: 'tarikat', p2: 'tarikat', p3: 'bekciler', p4: 'iyeler', ...shards }; Anlati.olay('gece_tanisti'); Anlati.olay('gece_anlatti'); for (const [a, b] of sec) Anlati.secim(a, b, 'x ' + a); Game.save.rupt.mete = rupt; if (once) once(); };
+  const oyna = (alay, son) => { adim(10); const m1 = fenerSahne(Y, [], 2500).join(' ~ '); const bolum = !!Dunya.kisa && Dunya.kisa.id === 'mete_alay' && Dunya.p.kim === 'mete'; let m2 = '';
+    if (bolum) { Y.temizle(); const Q = Dunya.aktif; for (const tx of [5, 15, 22, 41, 49]) { Dunya.yerlestir(Q, tx * TS, 13 * TS - 30); adim(6); m2 += fenerSahne(Y, tx === 49 ? [alay] : [], 3000).join(' ~ '); } Dunya.kisaBitir(); fenerSahne(Y, [], 900); }
+    const D2 = Dunya.odalar.fener_kule_dip; Dunya.yerlestir(D2, 20 * TS, 13 * TS - 30); Dunya.odayaGir(D2); Y.temizle(); adim(12); const m3 = fenerSahne(Y, son ? [son] : [], 6000).join(' ~ '); return { m1, m2, m3, bolum }; };
+  // ihanet: bölüm oynanır, yüz yüze gelinir, Mete ayrılır; parça kimdeyse bedeli ona göre
+  const sonuc = {}; for (const [ad, sh] of [['oyuncu', { p2: 'oyuncu' }], ['meclis', { p2: 'meclis' }], ['bekciler', { p2: 'bekciler' }], ['saray', { p2: 'saray' }], ['yok', { p1: 'tarikat', p2: null }]]) { basla(95, sh, [['mete_sofra', 'satma']]); const f0 = { ...Game.save.fac }, r = oyna(ad === 'oyuncu' ? 'Gece' : 'Önce', 'Dört çentik');
+    sonuc[ad] = { ...r, kimde: Ihanet.I.kayit.mete && Ihanet.I.kayit.mete.kimde, p2: Game.save.shards.p2, p3: Game.save.shards.p3, fate: Game.save.fate.mete, fac: Game.save.fac, f0, yag: Dunya.d.state.koy.yag || 0, yarali: Anlati.oldu('gece_yarali') }; }
+  const S = sonuc; R.ihanet_oynanir_ve_gorulur = Object.values(S).every(x => x.bolum && x.fate === 'ayrildi' && x.m3.length > 600 && /Sakine Teyze/.test(x.m2 + x.m3)); if (!R.ihanet_oynanir_ve_gorulur) R['dbg_ih_' + Object.entries(S).map(([k, x]) => [k, x.bolum, x.fate, x.m2.length, x.m3.length].join(':')).join('_')] = true;
+  R.ihanet_parcaya_gore_bedel = Object.entries(S).every(([k, x]) => x.kimde === k) && new Set(Object.values(S).map(x => x.m3)).size === 5 && S.oyuncu.p2 === 'tarikat' && S.meclis.p2 === 'tarikat' && S.meclis.fac.meclis < 0 && Object.values(S).every(x => x.p3 === 'bekciler');
+  R.ihanet_nasil_oyuncunun = !S.oyuncu.yarali && S.meclis.yarali && S.meclis.yag >= 2 && S.oyuncu.yag === 0;
+  R.ihanet_sebep_gecmisten = /Bir sofraya bizi satma/.test(S.oyuncu.m3); basla(95, {}, [['p2_mete_ekmek', 'soz']]); { const r = oyna('Gece', 'Git'); R.ihanet_sebep_gecmisten = R.ihanet_sebep_gecmisten && /Söz vermiştin/.test(r.m3); }
+  // yokluğu: telsiz, köylüler, atkı; Mete bir daha konuşmaz
+  { const say = HIKAYE_VERI.tepki.filter(t => (t.gerek || []).includes('olay:ihanet_mete')).length; Telsiz.sifirla(); Game.save.world.rooms.fener_kayalik = true; Telsiz.tetikle('oda:fener_kayalik'); const k1 = Telsiz.kuyruk.length > 0; const kova = Tepki.sec('npc', { kim: 'kova' }); R.yoklugu_hissedilir = say >= 7 && k1 && !!kova && /Dört kişilik/.test(kova.satirlar[0][1]) && !Tepki.adaylar('kamp').some(t => t.kim === 'mete') && ORMAN.odalar.fener_kule_dip.dekor.some(e => e[0] === 'p3atki'); }
+  R.gece_esir_alinir = Anlati.oldu('gece_esir') && !Kisi.gorunur('gece') && Kisi.izler('fener_tepe').length === 1;
+  // etmezse: nedeni görülür ve geçmişe göre değişir
+  const sadik = (sec, once) => { basla(10, { p2: 'oyuncu' }, sec, once); const r = oyna(null, null); return { m: r.m3, fate: Game.save.fate.mete, n: Anlati.h.olay.mete_kaldi && Anlati.h.olay.mete_kaldi.neden, p2: Game.save.shards.p2, bolum: r.bolum }; };
+  const a = [sadik([], () => Ihanet.dertCoz('mete')), sadik([['mete_esik', 'dinle']]), sadik([['p2_mete_otuz', 'inan']]), sadik([['p2_mete_ekmek', 'soz']]), sadik([])];
+  R.sadakat_nedeni_gorulur = a.every(x => x.fate === 'ekip' && !x.bolum && x.p2 === 'oyuncu' && /mumu parmaklarıyla söndürdü/.test(x.m)) && new Set(a.map(x => x.n)).size === 5; if (!R.sadakat_nedeni_gorulur) R['dbg_sad_' + a.map(x => [x.fate, x.bolum, x.n, x.m.length].join(':')).join('_')] = true;
+  // Mete baştan yoksa sahne kilitlemez
+  { basla(10, {}, [], () => { Game.save.fate.mete = 'olu'; }); const r = oyna(null, null); R.metesiz_kilitlenmez = Anlati.oldu('alay_metesiz') && !Sahne.aktif && !Dunya.kisa && Game.save.fate.mete === 'olu'; }
+  // baskı sahneleri: sofra cevabı kırılmayı oynatır; köy doyduysa baskı yok
+  { const sof = c => { basla(30, {}); const o = koy('fener_iskele', 33, { ust: 1 }); Game.save.rupt.mete = 30; adim(30); const r0 = 30; fenerSahne(Y, [c], 2500); return Game.save.rupt.mete - r0; }; const x = sof('Kalk'), y = sof('Bir sofraya'), z = sof('Doydun'); R.sofra_cevabi_oynatir = Anlati.oldu('tarikat_sofrasi') && y > x && y > z && x > 0; if (!R.sofra_cevabi_oynatir) R['dbg_sofra_' + [x, y, z].join('_')] = true; }
+});

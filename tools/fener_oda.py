@@ -106,7 +106,7 @@ r = Oda('fener_kule_dip', 'Fener Kulesi Dibi', -422, -2, 36, 16, karanlik=0.5, m
 r.oy(0, 0, 35, 12).dol(8, 0, 29, 9).oy(16, 0, 19, 9).plat(16, 19, 3).plat(16, 19, 6).plat(16, 19, 9)
 r.koy(32, 12, 'S')
 r.not_(5, 12, 1, 'Kulenin kapısında yeni bir kilit. Eski kilit yerde; Saray mührü kazınmış.')
-r.dek('fenerTaban', 8, 12, 22).dek('tuzCit', 30, 12, 5)
+r.dek('fenerTaban', 8, 12, 22).dek('tuzCit', 30, 12, 5).dek('p3atki', 9, 12)
 
 # 9 Fener Kulesi (iç merdiven)
 r = Oda('fener_kule', 'Fener Kulesi', -414, -42, 22, 40, karanlik=0.62, malzeme='kiyi', sis=0.05, ic=True, giris=[7, 36], su=None)

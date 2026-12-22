@@ -742,7 +742,7 @@ const Dunya = {
       if (deneme) { delete D.d.gates[R.id + '_C']; R.tuval = null; for (const v of D.varliklar) if (v.oda === R.id) v.sil = true; D.olenler.clear(); }   // deneme her seferinde baştan
       D.yerlestir(R, g[0] * TS + 3, (g[1] + 1) * TS - 30);
       D.solma = 40; D.komsuKur(R); D.odayaGir(R, true); D.afis = { ad: B.ad, t: 150 }; D.ses('swap');
-    } }]);
+    } }], null, [B.kim]);
   },
   kisaBitir() {
     const K = this.kisa; if (!K) return;

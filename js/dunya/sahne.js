@@ -92,13 +92,14 @@ const Sahne = {
   aktif: null,             // { adimlar, i, bekle, bitince }
   aktorler: [],            // { kim, gx, gy, face, poz, kare, a (saydamlık), hedef, hiz, sil }
   sifirla() { this.aktif = null; this.aktorler = []; },
-  baslat(adimlar, bitince) {
-    this.aktif = { adimlar, i: 0, bekle: 0, bitince };
+  /* gelen: ekipte olmasa da bu sahnede bulunan arkadaşlar (ihanet yüzleşmesi, dönüş) */
+  baslat(adimlar, bitince, gelen) {
+    this.aktif = { adimlar, i: 0, bekle: 0, bitince, gelen: gelen || (this.aktif && this.aktif.gelen) || null };
     if (Dunya.p) { Dunya.p.kilit = true; Dunya.p.vx = 0; }
   },
   aktor(kim) { return this.aktorler.find(a => a.kim === kim); },
   /* ara sahnede konuşabilir mi: lider, NPC ve not her zaman; arkadaş yalnız ekipteyse (ihanet, ölüm, kayıp: çıkar) */
-  mevcut(kim) { return !['goko', 'eftu', 'mete', 'esref'].includes(kim) || kim === Anlati.h.lider || Dunya.arkadasVar(kim); },
+  mevcut(kim) { return !['goko', 'eftu', 'mete', 'esref'].includes(kim) || kim === Anlati.h.lider || Dunya.arkadasVar(kim) || !!(this.aktif && this.aktif.gelen && this.aktif.gelen.includes(kim)) || !!(Dunya.kisa && Dunya.kisa.kim === kim); },
   update(D) {
     // aktörlerin yürüyüşü (sahne bitse de yürüyüp kaybolabilirler)
     for (const a of this.aktorler) {
