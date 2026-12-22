@@ -205,8 +205,8 @@ window.fenerMuhtarTests = () => fenerKorumali((Y) => { const { R, kare, koy } = 
   const a = kos('akilli'), b = kos('kor'), c = kos('kor', ['yardim_esref_kovala', 'yardim_mete', 'yardim_eftu_kovala']); window.__kovala = { a, b, c };
   R.huzmeden_kacilabilir = a.bitti && a.kez === 0; dbg('huzmeden_kacilabilir', JSON.stringify(a)); R.yakalanan_kaybeder_ama_surer = b.bitti && b.kez >= 2 && b.merhem < 3; dbg('yakalanan_kaybeder_ama_surer', JSON.stringify(b)); R.yardimlar_ise_yarar = c.bitti && c.kez < b.kez && c.sure <= b.sure; dbg('yardimlar_ise_yarar', JSON.stringify(c)); R.kovalama_suresi = a.sure >= 35 && a.sure <= 110; dbg('kovalama_suresi', a.sure);
   // son: iki hâl; kamyonete çıkar, defter kanıt olur; Gece gider
-  { const o = koy('fener_kovala', 149); Kovala.kur(Dunya, o); Kovala.son(Dunya); fenerSahne(Y, [], 3000); R.gece_kacar_defter_kalir = Anlati.oldu('gece_gitti') && !!Anlati.h.kanit.gece_defteri && Dunya.aktif.id === 'fener_yol'; }
-  { const o = koy('fener_kovala', 149); Anlati.olay('fener_tarikatta'); Anlati.olay('gece_esir'); Kovala.kur(Dunya, o); Kovala.son(Dunya); fenerSahne(Y, [], 3000); R.tarikat_hali = !Anlati.oldu('gece_gitti') && !!Anlati.h.kanit.gece_defteri && Dunya.aktif.id === 'fener_yol'; }
+  { const o = koy('fener_kovala', 149); Kovala.kur(Dunya, o); Kovala.son(Dunya); fenerSahne(Y, [], 3000); R.gece_kacar_defter_kalir = Anlati.oldu('gece_gitti') && !!Anlati.h.kanit.gece_hesap && Dunya.aktif.id === 'fener_yol'; }
+  { const o = koy('fener_kovala', 149); Anlati.olay('fener_tarikatta'); Anlati.olay('gece_esir'); Kovala.kur(Dunya, o); Kovala.son(Dunya); fenerSahne(Y, [], 3000); R.tarikat_hali = !Anlati.oldu('gece_gitti') && !!Anlati.h.kanit.gece_hesap && Dunya.aktif.id === 'fener_yol'; }
 });
 window.fenerAclikTests = () => fenerKorumali((Y) => { const { R, koy } = Y, SAT = {};
   /* dönüşü oyna: kurulum olayları/seçimleri, köyün yağı ve ekmeği, parça kararı */

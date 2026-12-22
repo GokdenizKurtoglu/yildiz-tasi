@@ -271,8 +271,8 @@ Kural: zorluk can artırarak değil, davranış ve karışımla yükselir.
 |---|---|---|---|---|
 | Ninni Ana | Orman | ağ ve ninni (yavaşlatır) → düşen beşikler → ağlayış (ışık azalır) | ormanda bulunan 4 dizelik ninniyi söylemek | Merve geri alınır; öldürülürse Merve görür, güveni düşer |
 | Çavuş Duman | Mağara | yankılardan emir, askerler dizilir → duman karanlığı, sesinden bulunur → hatırlama | Gece'nin mektubunu göstermek ya da "Adını sordun mu?" | bağışlanırsa bulut yoldaşı |
-| Boğulmuş Muhtar | Batık Köy | gelgit yükseldikçe arena daralır | defterine sahte ad yazmak | gerçek adını verirsen unutma başlar |
-| Gece (kovalamaca) | Fener Burnu | fırtınada fener huzmesinden kaç | kovalamacayı bitirmek | Gece kaçar, defterini bırakır |
+| Boğulmuş Muhtar | Batık Köy | gelgit yükseldikçe arena daralır | defterine sahte ad olarak kendi adını (İlyas) yazdırmak; ad Batık Meydan'da bulunur | gerçek adını verirsen unutma başlar (can tavanı harf harf düşer) |
+| Gece (kovalamaca) | Fener Burnu | fırtınada fener huzmesinden kaç | kovalamacayı bitirmek (yakalanan bir şey kaybeder, sürer) | Gece kaçar, hesap defterini bırakır; Mete ihanet ettiyse feneri Tarikat döndürür |
 | Rüzgâr Kardeşler | Bulut | önce yenilen kardeşin gücü öbürüne geçer | Yel Ana'nın tüyü ya da kardeşleri birbirine vurdurmak | hayatta kalanın tüyü farklı yetenek |
 | Zıpzıp'ın Makinesi | Kule | buhar, dişliler, alarm | Eşref sabote eder | makine kapanınca kule katları değişir |
 | Kont Pus | Kule | o karanlıkta görür; kavanoz kırıp ışık yaparsın → kavanoz yutar, bir arkadaşını taklit eder → ışıklar söner | peruğu düşürmek, ona kendi anısını geri vermek | öl / bağışla / tutukla |

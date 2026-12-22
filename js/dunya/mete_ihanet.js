@@ -171,8 +171,8 @@ const MeteIhanet = {
   t('yok_mete_batik', 'batik_giris', [['esref', 'Onun için de hava hesapladım. Alışkanlık. Dört kişilik.']], ['ekip:esref']);
   t('yok_mete_meydan', 'batik_meydan', [['goko', 'Mete, burada bir... '], ['not', 'Telsizi indirdin. Kimse sormadı.']]);
   t('yok_mete_koy', 'koy_meydan', [['not', 'Mete\'nin anneannesi kapıda. "Kırk araba geldi" dedi. "Benim oğlan hangisindeydi?"']]);
-  T.push({ id: 'yok_mete_kova', kanal: 'npc', kim: 'kova', oncelik: 9, gerek: ih, satirlar: [['kova', 'Dört kişilik koydum sofrayı. Elim alışmış.'], ['kova', 'Tabağını kaldırmadım. Ekmeğini ona onlar veriyor; tabağını ben tutarım.']] },
-    { id: 'yok_mete_melisa', kanal: 'npc', kim: 'melisa', oncelik: 9, gerek: ih, satirlar: [['melisa', 'Mete çocuklarımızı doyurdu. Sonra gidip bizi sattı. İkisi de doğru, Göko. İkisini de söylüyorum.']] },
+  T.push({ id: 'yok_mete_kova', kanal: 'npc', kim: 'kova', oncelik: 9, gerek: [...ih, '!olay:koy_tarikat'], satirlar: [['kova', 'Dört kişilik koydum sofrayı. Elim alışmış.'], ['kova', 'Tabağını kaldırmadım. Ekmeğini ona onlar veriyor; tabağını ben tutarım.']] },
+    { id: 'yok_mete_melisa', kanal: 'npc', kim: 'melisa', oncelik: 9, gerek: [...ih, '!olay:koy_tarikat'], satirlar: [['melisa', 'Mete çocuklarımızı doyurdu. Sonra gidip bizi sattı. İkisi de doğru, Göko. İkisini de söylüyorum.']] },
     { id: 'kaldi_mete_kova', kanal: 'npc', kim: 'kova', oncelik: 8, gerek: ['olay:mete_kaldi'], satirlar: [['kova', 'Mete\'nin parmakları su toplamış. Mum yanığı. Nasıl oldu diye sordum; "düşerken tutundum" dedi.']] });
 }
 Object.assign(HIKAYE_VERI.etki, {

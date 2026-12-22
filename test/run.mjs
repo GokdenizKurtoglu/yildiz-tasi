@@ -348,7 +348,7 @@ async function perde23(yari, { R, tusla, durum, ilerle, git, yuru, dovus, etkile
     R.tahta = await etkiles('batik_meydan', 9, 6, /incele/) && await oldu('not_batik_meydan_1');
     R.muhtar = await git('batik_muhtar', 34, 12, [hain ? 'Söylemem.' : 'İlyas.']) && (await olana(hain ? `Anlati.oldu('muhtar_dovus')` : `Anlati.oldu('muhtar_bitti')`, [hain ? 'Söylemem.' : 'İlyas.'])) && (!hain || await azalt('muhtar', 7) && await boss('muhtar', `Anlati.oldu('muhtar_bitti')`, ['Defteri'], 60000)) && await oldu('muhtar_bitti');
     await ilerle(); R.kovalama_baslar = await git('fener_kiyi', 40, 12) && await olana(`Dunya.aktif.id === 'fener_kovala'`);
-    R.kovalama = await kosu(1, `Anlati.oldu('kovalama_bitti')`, 75000) && await olana(`Dunya.aktif.id === 'fener_yol' && !!Anlati.h.kanit.gece_defteri`, [], 9000);
+    R.kovalama = await kosu(1, `Anlati.oldu('kovalama_bitti')`, 75000) && await olana(`Dunya.aktif.id === 'fener_yol' && !!Anlati.h.kanit.gece_hesap`, [], 9000);
     R.koye_donus = await etkiles('fener_yol', 41, 12, /köye dön/) && await olana(`Anlati.oldu('perde3_koy')`, [hain ? 'Fenerde' : 'Meclis'], 12000);
     R.koyun_hali = await ev(`Aclik.hal === ${JSON.stringify(hain ? 'tarikat' : 'tok')}`);
     // kilitlenme yok: sondan köyün, ormanın ve Fener Burnu'nun odaları gezilir; kamyonet yeniden götürür

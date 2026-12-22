@@ -62,14 +62,14 @@ const Kovala = {
   /* kıyının sonu: ışık durur */
   son(D) {
     Anlati.olay('kovalama_bitti'); const o = D.aktif, gy = 13 * TS - 30 + o.y * TS, T = this.tarikat(), temiz = !this.kez, cok = this.kez >= 3; D.p.vx = 0; if (typeof Ses === 'object' && Ses.tema) Ses.tema(null);
-    const bitir = D2 => { const R = D2.odalar.fener_yol; Sahne.aktorler = []; D2.solma = 40; D2.yerlestir(R, 36 * TS, 13 * TS - 30); D2.odayaGir(R); Anlati.h.kanit.gece_defteri = true; Anlati.olay('perde3_donus'); D2.kaydet(); };
+    const bitir = D2 => { const R = D2.odalar.fener_yol; Sahne.aktorler = []; D2.solma = 40; D2.yerlestir(R, 36 * TS, 13 * TS - 30); D2.odayaGir(R); Anlati.h.kanit.gece_hesap = true; Anlati.olay('perde3_donus'); D2.kaydet(); };
     if (T) return Sahne.baslat([{ soyle: this.suz([['not', 'Kıyının sonunda huzme sana yetişti. Durdu. Gözünü kapattın.'], ['not', 'Bir şey olmadı. Işık yavaşça denize döndü, orada kaldı.'], ['esref', 'Biri merceği elle çevirdi. İçeriden biri.'], ['not', 'Telsizin dördüncü kanalında bir tık. Sonra yine ilahi.'], ['goko', '...Sağ ol, kanka.'],
-      ['mert', 'Pelerinli adam bana bir defter verdi. Alıp götürmelerinden önce. "Doğan\'ın oğluna" dedi. Okumadım.'], ['not', '*Gece\'nin defteri.* Kaç kişinin yutulacağını hesapladığı sayfa yırtılmış. Yerine adlar yazılmış; her biri başka bir gece, başka bir kalemle.']]) }], bitir);
+      ['mert', 'Pelerinli adam bana bir defter verdi. Alıp götürmelerinden önce. "Doğan\'ın oğluna" dedi. Okumadım.'], ['not', '*Gece\'nin hesap defteri.* Kaç kişinin yutulacağını hesapladığı sayfa yırtılmış. Yerine adlar yazılmış; her biri başka bir gece, başka bir kalemle.']]) }], bitir);
     Sahne.baslat([{ aktor: { kim: 'gece', gx: (o.x + o.w - 3) * TS, gy, face: -1 } }, { bekle: 30 },
       { soyle: [['not', 'Kıyının sonunda Gece duruyor. Yukarıda fener kendi kendine dönüyor; ışığı artık kimseyi aramıyor.'], ['gece', temiz ? 'Bir kez bile yakalanmadın. Doğan bile üç kez yakalanırdı.' : cok ? 'Her seferinde kalktın. Işık bir şeyini aldı, yine kalktın.' : 'Yakalandın, durmadın.'],
         ['gece', 'Bir gün o parçayı sen de fenere tutacaksın. Ya da Kont\'un masasına koyacaksın. Üçüncü bir yol bulamadım ben.'], ['goko', 'Orada ben değil Ömer olsaydı yine ışığı tutar mıydın?'], ['gece', '...Tuttum. Bir kez. Yanında değildim.'],
-        ['not', Anlati.kosul('secim:omer_lamba=gece') ? 'Elinde Ömer\'in lambası var. Yanıyor.' : 'Ellerine baktı. Otuz yılın kurumu, tırnaklarının altında.'], ['gece', 'Defterim. İçinde hepsi var. Kaç kişi yutulacağını hesapladığım sayfa da. Onu yırtmadım. Okusunlar.'], ['gece', 'Ben gidiyorum. Kaçıyorum. Adını doğru koyalım.']] },
-      { yuru: 'gece', gx: 'sag', hiz: 1.4, sil: true, bekle: false }, { bekle: 70 }, { soyle: [['not', '*Gece\'nin defteri.* Son sayfada tek satır, mürekkebi yaş: "Taşı kırmak ışığı geri getirmez. Yusuf."']] }, { fn: () => { Anlati.olay('gece_gitti'); } }], bitir, ['gece']);
+        ['not', Anlati.kosul('secim:omer_lamba=gece') ? 'Elinde Ömer\'in lambası var. Yanıyor.' : 'Ellerine baktı. Otuz yılın kurumu, tırnaklarının altında.'], ['gece', 'Hesap defterim. Kulübedeki değil, bu. İçinde hepsi var. Kaç kişi yutulacağını hesapladığım sayfa da. Onu yırtmadım. Okusunlar.'], ['gece', 'Ben gidiyorum. Kaçıyorum. Adını doğru koyalım.']] },
+      { yuru: 'gece', gx: 'sag', hiz: 1.4, sil: true, bekle: false }, { bekle: 70 }, { soyle: [['not', '*Gece\'nin hesap defteri.* Son sayfada tek satır, mürekkebi yaş: "Taşı kırmak ışığı geri getirmez. Yusuf."']] }, { fn: () => { Anlati.olay('gece_gitti'); } }], bitir, ['gece']);
   },
   /* ---------------- çizim ---------------- */
   /* siper: karanlık, büyük gövde (oyuncunun arkasında); işarette kenarı parlar */

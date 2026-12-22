@@ -672,12 +672,22 @@ düşmanlar uçurum kenarında durur ama dikenleri tanımaz; muhafızın devriye
 - **Doğrulanmayan:** mağara ve yeni dövüşler elle oynanmadı; denge sayıları tahmin; bölüm süreleri ölçülmedi.
 - **Kalanlar:** kullanıcı onayı (Phase 2-4, 5.1, derinlik turu + 5.2; PROGRESS > rapor > 6).
 
+## Oturum 19 (2026-12-22, gözetimsiz): sağlamlaştırma + Phase 5.3 (Fener Burnu + Batık Köy)
+
+- **Yapılan:** talimatın 0-6. adımları (PROGRESS > en üstteki rapor). 5.4'e geçilmedi.
+- **Değişen dosyalar:** yeni `js/dunya/{fener, fener_veri, fener_kimlik, fener_silah, fener_dusman, fener_hikaye, fener_gorev, eftu_kulube, mete_ihanet, perde3_arkadas, muhtar, kovalama, aclik}.js`, `tools/fener_oda.py`, `test/fener.js`, `test/veri/oynanis_*.json`; değişen `js/dunya/{dunya, dilim, dusman, dusman2, dusman3, magara, magara_kisi, mete_esik, parca_karar, sahne, ihanet, arena}.js`, `test/{run.mjs, bossbot, saglam, dunya}`, `index.html`, `docs/`.
+- **Sistemler:** `Fener`, `FenerKimlik`, `FenerHikaye`, `Ani`, `FenerGorev`, `FenerKanca`, `EftuKulube`, `MeteIhanet`, `MuhtarSon`, `Kovala`, `Aclik`; `ParcaKarar.ozel`.
+- **Testler:** `node test/run.mjs` GEÇTİ (162 sn; aynı anda en çok 9 tarayıcı). Yeni: `fsilah, fdusman, feftu, fhikaye, fmete, fgorev, fmuhtar, faclik, oynanis4, 4b, 5, 5h, 6, 6h`.
+- **Bilinen hatalar:** test kapsamında yok. Batık Meydan'ın kare süresi bütçeye yakın (p95 13-15,7 ms; bütçe 16,7).
+- **Doğrulanmayan:** elle oynanış, tempo, ses, zorluk hissi; ayrıntı raporun 6. maddesi.
+- **Kalanlar:** kullanıcı onayı (Phase 2-5.3).
+
 ## Sıradaki adım
 
 **Geçerli (yeniden tasarım):**
-1. Kullanıcı `PROGRESS.md`'nin en üstündeki raporu (derinlik turu + 5.2) ve "DÖNÜNCE ONAYLANACAKLAR"ı okur; Phase 2, 3, 4, 5.1 ve 5.2'yi onaylar ya da düzeltme ister.
-2. Orman ve mağarayı elle oynar (rapor > 5 "Nasıl denenir"); notlarıyla his/denge turu (özellikle mağaranın karanlığı ve Duman).
-3. Onaydan sonra Phase 5.3 (Fener Burnu). Kullanıcı onayı olmadan sonraki bölgeye geçilmez.
+1. Kullanıcı `PROGRESS.md`'nin en üstündeki raporu (Phase 5.3) ve "DÖNÜNCE ONAYLANACAKLAR"ı okur; Phase 2, 3, 4, 5.1, 5.2 ve 5.3'ü onaylar ya da düzeltme ister.
+2. Üç perdeyi elle oynar (rapor > 5); notlarıyla his/denge turu (özellikle Muhtar, kovalamaca ve gelgit).
+3. Onaydan sonra Phase 5.4. Kullanıcı onayı olmadan sonraki bölgeye geçilmez.
 
 **Eski "Sıradaki adım" listesi — GEÇERSİZ, tarihçe olarak duruyor** (her maddenin akıbeti `docs/PROJECT_AUDIT.md` > 6):
 

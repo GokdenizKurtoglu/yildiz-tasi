@@ -3,6 +3,73 @@
 Ana yönerge: `docs/YILDIZ_TASI_DIRECTIVE.md`. Her aşamanın sonunda kullanıcı onayı beklenir; onay gelmeden sonraki aşamaya geçilmez.
 Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa durum panosudur.
 
+## OTOMATİK ÇALIŞMA RAPORU (Phase 5.3: Fener Burnu + Batık Köy; 2026-12-22, beşinci tur)
+
+**Durum:** Talimatın 0-6. adımları bitti; her adım test edilip `yeniden-tasarim`'a push edildi. **5.4'e geçilmedi.** `main`'e dokunulmadı, dosya silinmedi, pixellab/elevenlabs kullanılmadı.
+Phase 2-5.2 "kullanıcı onayı bekliyor" olarak duruyor; 5.3 de onay bekliyor. Oyun elle (bir insan tarafından) **oynanmadı**; aşağıdaki her şey otomatik testtir.
+
+### 1. Yapılanlar
+| Adım | Özet |
+|---|---|
+| 0 | Testler onarıldı; boss ölçütü 7 silahla; Kerim'in basamak kilidi; Göko karanlıkta kendi renkleriyle |
+| 5a | 16 oda (12 Fener Burnu, 4 Batık Köy), her birinin kimliği; gelgit, yüzme, nefes, gelgit çarkı |
+| 5b | 4 düşman, mini boss Gelgit Yengeci, 2 ana silah, 1 kapma silahı |
+| 5c | Eftu'nun bölümü ve yüzleşme; Gece ve gerçek tarih; Kör Fitil; Kayıkçı'nın anı ücreti; Yağ Deposu; Mete'nin oynanan ihaneti (ya da sadakati); 6 yan görev; arkadaş başına 2 kamp konuşması; telsiz; 13 eski karar izi |
+| 5d | Boğulmuş Muhtar (üç yol) ve Gece kovalamacası |
+| 5e | Köye dönüş: tok / kıt / aç / Tarikat'ın köyü; kim yaşar; dükkânlar; fener parçasının kararı; kapanış |
+| 6 | 2. ve 3. perde gerçek tuşla, 3. perde ihanetli ve ihanetsiz; ekran görüntüleri ve diyaloglar gözden geçirildi |
+
+**6. adımda bulunup düzeltilenler:** (1) Mete'nin Ölülerin Eşiği bölümü bitirilemiyordu: çukur 6 karoydu, Mete en çok ~4 karo zıplıyor. (2) Garnizon Kapısı'nın verisi yoktu, hiç açılmıyordu.
+(3) Gece'nin iki defteri aynı kanıta yazılıyordu. (4) Unutan köyde Kova Nine ve Melisa, Mete'yi hâlâ hatırlayabiliyordu. (5) Fener metinde sönüyor, görüntüde yanıyordu.
+
+### 2. Ölçütler
+| Ölçüt | Hedef | Ölçülen |
+|---|---|---|
+| Tam test koşusu | hepsi geçer | geçti; ~162 sn (gerçek tuşlu 6 yeni oyun eklendi, eskiden ~80 sn) |
+| Ezberci bot | hiçbir boss'u yenemez | 0/6 (7 boss/mini boss × 7 silah) |
+| Dikkatli bot | en az 4/6 | en düşük 4/6 |
+| Mini boss süresi, palayla | 25-60 sn | Ayı 35, Kenan 29, Kerim 51, Yengeç 41 |
+| Boss süresi, palayla | 75-180 sn | Ninni 86, Muhtar 90; Duman da aralıkta |
+| Kovalamaca | kaçılabilir; yakalanan baştan başlamaz | dikkatli koşu 0 yakalanma; hiç durmayan 3 kez yakalandı, yine bitirdi |
+| Mete'nin ihaneti (rastgele oyuncu) | ~1/3 | %28 (ihmal eden %100, emek veren %0) |
+| İhanet simülasyonu | 0 hata | 6884/6884 |
+| Kare süresi, p95 | ≤ 16,7 ms | en kötü 15,0 ms (Batık Meydan; art arda koşularda 13-15,7). Pay az |
+| Yan görev / kamp | ≥ 6 / ≥ 2 | 6 / arkadaş başına 2 (+ satılan anı konuşması) |
+
+### 3. Önemli kararlar
+Gerekçe ve geri alma yolu aşağıda "OTOMATİK KARARLAR" S-26…S-45'te. En çok bakman gerekenler: **S-36** (Gece'nin asıl adı Yusuf, Ömer kardeşi), **S-39** (yağ kararı Mete'nin ihanetini etkiler), **S-42** (sahte ad = Muhtar'ın kendi adı), **S-44** (Kova Nine ölebilir).
+
+### 4. Yeni silahlar ve görevler
+| Silah | Nerede | Çatal |
+|---|---|---|
+| Zıpkın | Kayıkçı: bir anı karşılığı ya da görevinde gerçeği söylersen | Çapa / Makara |
+| Nöbet Zinciri | Burun Ucu, Son Nöbet dövüşü | Dolama / Kor |
+| Kürek (kapma) | Boğulmuşlardan düşer | yok |
+
+| Görev | Kimin | Nerede başlar | Ödül (çözüme göre) |
+|---|---|---|---|
+| Son Nöbet | Göko | Burun Ucu, mezar taşları | Nöbet Zinciri çatalı / can kabı |
+| Kayıkçı'nın Yükü | Kayıkçı | Bekçi İskelesi | zıpkın ve çatalı / Burun Ucu'na yolculuk ve merhem |
+| Ömer'in Lambası | Gece | Fener Kulesi, gevşek taş | kanıt / can kabı / daha az yağ yakan fener |
+| Mühürlü Küpler | Mete | Su Altı Ambarı | merhem ve köye ekmek / kanıt / akçe |
+| Ece'nin Çıngırağı | Eftu | Gelgit Kulesi | kovalamacada açık geçit / daha çabuk kaçış |
+| Fuarın Ölçüsü | Eşref | Bekçi İskelesi'ndeki kamp konuşması | kanıt / huzmeyi bir kez keser / akçe |
+
+### 5. Nasıl denersin
+1. `index.html` > Yolculuk. 3. perde, 2. perde bitince köy meydanındaki kamyonetle başlar.
+2. Her şeyi denemek için: `node test/run.mjs`. Yalnız 3. perde: `node test/run.mjs oynanis5 oynanis6` (Mete kalıyor), `oynanis5h oynanis6h` (Mete gidiyor).
+3. İhaneti görmek için Mete'yi ihmal et, yağı kendine sakla, sofrada "Bir sofraya bizi satma" de. Muhtar'ı dövüşsüz çözmek için önce Batık Meydan'daki tahtayı oku.
+
+### 6. Elle doğrulanmayanlar
+- Hiçbir bölüm bir insan tarafından oynanmadı: zorluk hissi, tempo, ses ve müzik, bölüm süresi bilinmiyor.
+- Gerçek tuş testinde can sabit tutuldu, boss'ların canı indirildi (tam dövüşler botla ölçüldü); odalar arası yol yürünerek değil erişim aramasıyla doğrulandı.
+- İhanetli yolda Mete'nin kırılması testte elle 88'e çıkarıldı (önceki perdelerin seçimlerini temsil etsin diye). İhanet oranını ayrı simülasyon ölçer.
+- Yan görevler ve Kayıkçı dışındaki seçimler tuşla değil, kod üzerinden denendi. Bağcık ödülünün hissi denenmedi.
+- Makinede 01:06'da açılmış, önceki oturumdan kalma 10 süreçlik bir başsız Edge duruyor (`yildiz-tasi-edge-22832`); kare sürelerini kötüleştirmiş olabilir. Ben açmadığım için kapatmadım.
+
+### 7. Senden beklenen kararlar
+"DÖNÜNCE ONAYLANACAKLAR"ın başındaki Phase 5.3 listesi. Onaydan sonra sıradaki iş 5.4.
+
 ## SAĞLAMLAŞTIRMA + PHASE 5.3 ÇALIŞMA PLANI (otomatik çalışma, 2026-12-22, dördüncü ve beşinci tur)
 
 Kullanıcı talimatı: "2. perdeyi sağlamlaştırma + Phase 5.3 (Fener Burnu)". Bölümler sırayla; her adım: plan → uygula → `node test/run.mjs` → commit → push.
@@ -34,7 +101,7 @@ Kullanıcının cevapları: D-13, D-28, D-40/D-42, D-43 önerildiği gibi kalır
 | 4d | Kırılma dengesi (gerçek seçim verisiyle simülasyon; ~1/3 rastgele oyuncuda Mete ihanet); kırılma işaretleri | bitti (rastgele %30, ihmal %100, emek %0; `kirsim` takımı) |
 | 4e | Duman sonrası parça kararı (tut / Bekçiler / Meclis / Tarikat / Saray / yok et); grupların isteği, teklif, tehdit; taşımanın ağırlığı | bitti (`parca_karar.js`) |
 | 4f | Orman parçasının sonuçları aynı ağırlıkta | bitti (elindeyse aynı karar ve aynı ağırlık) |
-| 5 | Phase 5.3 Fener Burnu + Batık Köy (1-4 bitti; alt adımlar aşağıda) | sürüyor |
+| 5 | Phase 5.3 Fener Burnu + Batık Köy (alt adımlar aşağıda) | bitti; kullanıcı onayı bekliyor |
 | 0 | Beşinci tur başı: testler, boss'ların ağır silaha cevabı, Kerim döngüsü, Göko'nun karanlıktaki görünüşü | bitti (S-26…S-29) |
 | 5a | Oda iskeleti (16 oda: Fener Burnu 12 + Batık Köy 4; üreteç `tools/fener_oda.py`), fırtına görünüşü (yağmur, şimşek, uzakta dönen huzmeli fener), gelgit (yollar açılır/kapanır), yüzme ve nefes, kamyonetle yolculuk, 3. perde başlangıcı | bitti (`fener*.js`; test `saglam`) |
 | 5b | Düşmanlar (Boğulmuş, Fener Pervanesi, Leş Kargası, Tuzlu Kabuklu), 2 yeni ana silah + 1 kapma silahı; silah × düşman tablosu | bitti (S-32…S-34; `fsilah`, `fdusman`, `sdenge`, `boss`) |
@@ -42,7 +109,7 @@ Kullanıcının cevapları: D-13, D-28, D-40/D-42, D-43 önerildiği gibi kalır
 | | *5c ayrıntı (hikâye planı):* **1)** Gece'nin Kulübesi'ne ilk varışta Eftu telsizden ayrılır, oyuncu Eftu'yu oynar (`fener_eftu`): paketin üç izi (yıldız mühür, kendi düğümü, Gece'nin defteri: "sormadığı için seçtim"), seçim: Göko'ya söyle / sakla. Sonra kulübede dördünün yüzleşmesi; 1. ve 2. perde seçimlerine göre dört hâl. **2)** Fener Odası'nda Gece: gerçek tarih; Ömer Gece'nin kardeşi, o gece lambayı Gece tutacaktı. Sisi bilerek saldı. Ayartma: "Kör Fitil" (vuruş ×1,25; yağ tavanı 60). Parça onda değil: suya attı, Boğulmuş Muhtar buldu. **3)** Kayıkçı (iskele kapısı üç yol: işaret / anı / yüzerek); ücret bir arkadaşla yaşanmış gerçek bir anı; Defter'den silinir, arkadaş hatırlar. **4)** Yağ Deposu: köy / Bekçiler / fenerim / Saray'la pazarlık (Mete'nin penceresinden önce verilebilir ve onu değiştirir). **5)** Mete'nin penceresi: Fener Odası'ndan inerken kıyıda mum alayı; ihanet ederse kule dibinde yüz yüze oynanan sahne, etmezse mumu söndürdüğü sahne. **6)** Muhtar'dan sonra fener parçası kararı. **7)** Yan görevler: Harun'un Son Dalışı, Kayıkçı'nın Yükü, Üç Ekmek (Mete), Batık Şenlik Defteri / Ece'nin Kurdelesi (Eftu), Fuarın Ölçüsü (Eşref), Son Nöbet (Göko). | |
 | 5d | Boss'lar: Gece kovalamacası (fırtınada huzmeden kaç), Boğulmuş Muhtar (gelgit yükselir, arena daralır; sahte ad / gerçek ad); botlar | bitti |
 | 5e | Köye dönüş: köyde açlık (yağ kararına ve köyün durumuna göre), 3. perdenin sonu | bitti |
-| 6 | Kontrol: 2. ve 3. perde gerçek tuşla, ihanetli/ihanetsiz; kare süresi; ekran görüntüleri ve diyaloglar; rapor | |
+| 6 | Kontrol: 2. ve 3. perde gerçek tuşla, ihanetli/ihanetsiz; kare süresi; ekran görüntüleri ve diyaloglar; rapor | bitti |
 
 ## OTOMATİK KARARLAR (sağlamlaştırma + 5.3)
 
@@ -465,7 +532,17 @@ Her satır: karar · neden · geri alma yolu.
 
 ## DÖNÜNCE ONAYLANACAKLAR
 
-Her satır: karar · geri alma/değiştirme yolu. "Onaylıyorum" ya da "şunu değiştir" demen yeterli. (Derinlik turu + 5.2 sonunda güncellendi.)
+Her satır: karar · geri alma/değiştirme yolu. "Onaylıyorum" ya da "şunu değiştir" demen yeterli. (Phase 5.3 sonunda güncellendi.)
+
+**Phase 5.3 (ayrıntı: "OTOMATİK KARARLAR (sağlamlaştırma + 5.3)" S-26…S-45):**
+- S-44 · Kova Nine açlıktan ölebilir (yağ ve ekmek yoksa, parça Tarikat'a ya da Saray'a verilmezse) · `aclik.js`. Önerim: kalsın
+- S-36 · Gece'nin asıl adı Yusuf; Ömer kardeşi; Kayıkçı baskın askerlerini taşımış, dalgıç Harun onun oğlu · `fener_hikaye.js`, `fener_gorev.js`
+- S-40 · Mete'nin ihaneti oynanır; ihanet ederse köy tok ama unutmuş olur · `mete_ihanet.js`, `aclik.js`
+- S-42 · Muhtar'ın dövüşsüz çözümü onun kendi adını bulmak; herhangi bir yalan yetmez · `muhtar.js`
+- S-37/38 · Kör Fitil'in kalıcı bedeli (yağ tavanı 60); satılan anı Defter'den silinir · `HIKAYE_AYAR.fener`
+- S-43 · Kovalamacada yakalanmanın bedeli: merhem, yağ, akçe ya da can · `FENER_AYAR.huzme`
+- S-26 · Boss'ların ağır silaha direnci (bütün boss'ları etkiler) · `his_ayar.js`
+- S-45 · 2. perde düzeltmeleri: Ölülerin Eşiği çukuru, Garnizon Kapısı'nın dört yolu · `mete_esik.js`, `magara_kisi.js`
 
 **Derinlik turu + Phase 5.2 (ayrıntı: "OTOMATİK KARARLAR (derinlik turu + 5.2)" D-1…D-44):**
 - D-13 · Göko'nun ana silahı değişir (5 silah); arkadaşlar imza silahında · `js/dunya/silah.js`, GDD 5.2

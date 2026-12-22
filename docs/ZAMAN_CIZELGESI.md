@@ -24,7 +24,10 @@ Bütün oyun içi metinler bu çizelgeye uyar. Yeni bir yaş ya da tarih yazmada
 | Şenlik gecesi (önsöz) | Taş kırılır, sis döner, Merve kaybolur | Önsöz |
 | 1. perde | Fısıltı Ormanı; Merve bulunur; Pıtırcık (17) öldürülür (Kerim, Duman'ın yaveri) | Orman, Köy Yolu |
 | 2. perde | Yankı Mağaraları; Duman'ın itirafı ve yargısı | Mağara |
-| 3. perde | Fener Burnu; Gece ve gerçek tarih | Fener Burnu |
+| ~30 yıl önce (baskın gecesi) | Gece (Yusuf, 17) nöbeti kardeşi **Ömer**'e (14) bırakıp balığa çıkmış. Kayıkçı otuz akçeye Duman'ın otuz askerini fenere taşımış. Oğlu dalgıç Harun batan köyden on dört kişi çıkarmış, geri inince ölmüş | Fener Odası, Ömer'in Lambası, Kayıkçı'nın Yükü |
+| ~30 yıl önce | Muhtar İlyas mühürlü tahılı sorunca ertesi gece bendi açmışlar: Batık Köy, 114 kişi (İlyas'la 115) | Muhtarın Evi |
+| 3. perde | Fener Burnu; paketin yüzleşmesi, Gece ve gerçek tarih, Mete'nin gidişi ya da kalışı, Muhtar, kovalamaca | Fener Burnu |
+| 3. perde sonu | Köye dönüş. Sakine Teyze (Mete'nin komşusu), Mete'nin anneannesi ve Kova Nine açlıktan ölebilir; Ebe Hatice'yi sis alabilir | Köy |
 
 ## 2. Kişiler (şimdiki yaş)
 
@@ -49,7 +52,8 @@ Bütün oyun içi metinler bu çizelgeye uyar. Yeni bir yaş ya da tarih yazmada
 | Kerim | otuzlarında | Duman'ın yaveri; Pıtırcık'ın katili |
 | Gülsüm (Ninni Ana) | ~55 | Oğlu Ayaz (2) baskında Saray mutfağına alındı; Ayaz bugün ~32 |
 | Ömer | 14'te öldü | Bekçilerin en küçüğü; lambayı tutan çocuk |
-| Gece | ~47 | Son Bekçi; baskında ~17. (Fener Burnu'nda yazılacak; Ömer'le bağı 5.3'te kesinleşir) |
+| Gece (Yusuf) | ~47 | Son Bekçi; baskında ~17. Ömer'in ağabeyi |
+| Kayıkçı | yetmişlerinde | Harun'un babası; adını söylemez |
 | Doğan | 12 yıl önce öldü | Planörcü, gizli Bekçi ulağı |
 
 ## 3. Denetim kuralları
