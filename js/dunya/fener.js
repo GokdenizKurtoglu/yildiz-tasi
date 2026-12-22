@@ -79,6 +79,8 @@ const Fener = {
     if (typeof FenerHikaye === 'object') FenerHikaye.adim(D, G);
     if (typeof MeteIhanet === 'object') MeteIhanet.adim(D);
     if (typeof FenerGorev === 'object') FenerGorev.adim(D);
+    if (typeof MuhtarSon === 'object') MuhtarSon.adim(D);
+    if (typeof Kovala === 'object') Kovala.adim(D);
     if (!o.fener) { p.suda = false; return; }
     this.magaraSuyu(D);
     const st = D.d.state, once = this.gelgitDurum(D).ad;
@@ -97,7 +99,7 @@ const Fener = {
     else this.parlak = 0;
   },
   /* Deniz Mağarası: Gelgit Yengeci yaşadıkça ağzı tıkalıdır, su bilekte kalır (dövüş karada olur; yarı canda biraz yükselir). Ölünce deniz içeri döner, gelgit raftaki dalgıca ulaştırır */
-  kilitli(id) { return id === 'fener_magara' && Dunya.varliklar.some(v => v.tur === 'yengec' && v.canli && v.fark === 2 && !v.donuk) && !Dunya.p.olu; },
+  kilitli(id) { return typeof MuhtarSon === 'object' && MuhtarSon.kilitli(id) || id === 'fener_magara' && Dunya.varliklar.some(v => v.tur === 'yengec' && v.canli && v.fark === 2 && !v.donuk) && !Dunya.p.olu; },
   magaraSuyu(D) {
     const Y = D.varliklar.find(v => v.tur === 'yengec' && v.canli); if (D.aktif.id !== 'fener_magara' && !Y) return;
     if (Y) this.ozel.fener_magara = Y.suYuksel ? Math.max(12.15, (this.ozel.fener_magara || 12.4) - 0.004) : 12.4;
@@ -105,6 +107,7 @@ const Fener = {
   },
   /* 3. perde: bölgeye ilk giriş */
   odayaGir(D, oda) {
+    if (typeof MuhtarSon === 'object') MuhtarSon.odayaGir(D, oda);
     if (!oda.fener) return;
     const h = Anlati.h;
     if (!Anlati.oldu('perde3_basladi')) {
@@ -162,7 +165,7 @@ const Fener = {
       g.globalAlpha = 1;
       if (R.su[0] !== R.su[1] && this.ozel[R.id] == null) { const uy = Math.round(ry + Math.min(R.su[0], R.su[1]) * TS), G = this.gelgitDurum(D), acele = G.ad === 'alcak' && G.kalan < 300;      // yüksek su izi: suyun nereye çıkacağı önceden belli; dönüşe yakın parlar
         if (uy < y0 - 6) { g.globalAlpha = acele ? 0.4 + 0.4 * ((D.t >> 3) % 2) : 0.28; g.fillStyle = PAL.tuz[1]; for (let x = x0 - ((x0 + kx) % 10 + 10) % 10; x < x1; x += 10) g.fillRect(x, uy, 5, 1); g.globalAlpha = 1; } }
-      for (let x = x0; x < x1; x++) { const gx = x + kx, dy = Math.round(Math.sin(gx / 9 + D.t / 14) * 1.2 + Math.sin(gx / 3.7 - D.t / 9) * 0.6); g.fillStyle = PAL.deniz[4]; g.fillRect(x, y0 + dy, 1, 1); if ((gx + (D.t >> 2)) % 7 === 0) { g.fillStyle = PAL.tuz[1]; g.fillRect(x, y0 + dy - 1, 1, 1); } }
+      const sat = Math.floor(s / TS + 0.2), kati = {}; for (let x = x0; x < x1; x++) { const gx = x + kx, kx2 = Math.floor((x - rx) / TS); if (kati[kx2] ?? (kati[kx2] = R.solid(kx2, sat))) continue; const dy = Math.round(Math.sin(gx / 9 + D.t / 14) * 1.2 + Math.sin(gx / 3.7 - D.t / 9) * 0.6); g.fillStyle = PAL.deniz[4]; g.fillRect(x, y0 + dy, 1, 1); if ((gx + (D.t >> 2)) % 7 === 0) { g.fillStyle = PAL.tuz[1]; g.fillRect(x, y0 + dy - 1, 1, 1); } }
     }
     const o = D.aktif;
     if (!o.ic) FenerKimlik.yagmur(g, D, kx, ky, o, 1);
@@ -195,12 +198,15 @@ const Fener = {
   hud(c, D) {
     const o = D.aktif; if (!o.fener) return;
     FenerKimlik.gosterge(c, D);
+    if (typeof MuhtarSon === 'object') MuhtarSon.hud(c, D);
+    if (typeof Kovala === 'object') Kovala.hud(c, D);
     let y = (D.hudAlt || 70) + 4;
     if (D.d.esya.gelgit) { const G = this.gelgitDurum(D), ad = { alcak: 'gelgit alçak', yukseliyor: 'su yükseliyor', yuksek: 'gelgit yüksek', iniyor: 'su çekiliyor' }[G.ad];
       text(c, `${ad} · ${Math.ceil(G.kalan / 60)} sn` + (D.d.state.gelgitTut > 0 ? ' (çark tutuyor)' : ''), 20, y + 8, 10, G.ad === 'yukseliyor' ? PAL.deniz[4] : PAL.sis[4], 'left'); }
   },
   /* ---------------- dekor ---------------- */
   dekorCiz(D, g, tip, x, y, a, b, R, e) {
+    if (typeof Kovala === 'object' && Kovala.dekorCiz(D, g, tip, x, y, a)) return true;
     if (tip.startsWith('p3')) return typeof FenerGorev === 'object' && FenerGorev.izCiz(D, g, tip, x, y, a) || typeof MeteIhanet === 'object' && MeteIhanet.dekorCiz(D, g, tip, x, y);
     if (!R.fener && tip !== 'kamyonet') return false;
     if (FenerKimlik.dekorCiz(D, g, tip, x, y, a, R) || typeof MeteIhanet === 'object' && MeteIhanet.dekorCiz(D, g, tip, x, y)) return true;

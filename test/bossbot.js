@@ -28,6 +28,8 @@ window.BossBot = {
     ninni() { const o = Dunya.testBaslat('ninni_yuva', { sifirla: true, dusman: true }); const B = Dunya.varliklar.find(v => v instanceof NinniBoss);
       Dunya.varliklar = Dunya.varliklar.filter(v => !(v instanceof Dusman) || v === B); BossBot.oyuncuKoy(o, Math.max(3, Math.round(B.x / TS) - 10)); B.savasBaslat(Dunya);
       return { B, kazandi: () => ['yikildi', 'olu', 'cozuldu'].includes(B.durum) }; },
+    muhtar() { const o = Dunya.testBaslat('batik_muhtar', { sifirla: true }); Anlati.olay('perde3_basladi'); MuhtarSon.odayaGir(Dunya, o); MuhtarSon.sahneBekle = false; const B = MuhtarSon.B;
+      BossBot.oyuncuKoy(o, 33); Dunya.p.y = 13 * TS - 30; Dunya.p.face = -1; MuhtarSon.basla(Dunya, B, 'sus'); return { B, kazandi: () => ['yikildi', 'karar'].includes(B.durum) || !B.canli }; },
     duman() { const o = Dunya.testBaslat('magara_duman', { sifirla: true }); Anlati.olay('duman_tanisti'); const B = DumanSon.bossKur(Dunya, o);
       BossBot.oyuncuKoy(o, 7); DumanSon.basla(Dunya, B); return { B, kazandi: () => ['yikildi', 'karar'].includes(B.durum) || !B.canli }; },
   },
@@ -40,7 +42,7 @@ window.BossBot = {
     const D = Dunya, p = D.p, o = Savas.oyuncuMerkez(D), G = { ...this.BOS };
     const uzak = e => { const m = e.merkez(); return { dx: m.gx - o.gx, dy: m.gy - (o.gy + 15), d: Math.hypot(m.gx - o.gx, m.gy - (o.gy + 15)) }; };
     const dusmanlar = D.varliklar.filter(v => v instanceof Dusman && v.canli && uzak(v).d < 400);
-    const oda = this.oda || D.aktif, sol = oda.x * TS + 26, sag = (oda.x + oda.w) * TS - 26;   // dövüş odasından çıkma (komşu odaların düşmanları uyanır)
+    const oda = this.oda || D.aktif, sn = B.sinir ? B.sinir() : null, sol = sn ? (oda.x + sn[0]) * TS + 14 : oda.x * TS + 26, sag = sn ? (oda.x + sn[1] + 1) * TS - 14 : (oda.x + oda.w) * TS - 26;   // dövüş odasından çıkma (komşu odaların düşmanları uyanır)
     const yonel = dx => { if (dx > 0 && o.gx < sag) G.sag = true; else if (dx < 0 && o.gx > sol) G.sol = true; };
     const askerler = dusmanlar.filter(e => e !== B), hedef = askerler.length ? askerler.reduce((a, e) => uzak(e).d < uzak(a).d ? e : a) : B;
     if (!hedef) return G;
@@ -50,6 +52,8 @@ window.BossBot = {
       if (Math.abs(H.dx) > 22) yonel(H.dx); else if (Math.sign(H.dx) !== p.face) yonel(H.dx);
       G.vur = (t + (hafiza.faz || 0)) % (hafiza.ritim || 4) === 0; return G;
     }
+    if (p.durum === 'tutun' && sn) { G.yukari = G.yukariBasili = true; return G; }
+    if (sn && p.suda || sn && (o.gx < sol - 16 || o.gx > sag + 16)) { if (o.gx < (sol + sag) / 2) G.sag = true; else G.sol = true; G.ziplaBasili = true; G.zipla = p.suda ? t % 14 === 0 : p.vy > 0 && t % 3 === 0; return G; }      // döşemenin dışında, suda: yüz, zıpla, çık
     if (p.durum === 'tutun') { G.asagi = true; return G; }      // kenara tutunduysa bırak (dövüşte duvar kenarında takılma)
     // dikkatli: önce tehlike
     if (hafiza.kacti > 0) hafiza.kacti--; if (hafiza.kars > 0) hafiza.kars--;
@@ -156,7 +160,7 @@ BossBot.normal = function (tur, silah, grup) {
 };
 /* silah × düşman tablosu (bilgi): sıradan düşmanlar ezberciyle, mini boss ve boss'lar dikkatli botla; her silahın en iyi ve en kötü olduğu düşman */
 window.silahTablosu = function () {
-  const S = Silah.SIRA, N = ['oduncu', 'pusucu', 'muhafiz', 'tilki', 'orumcek', 'mantar', 'madenci', 'sarkit', 'kemirgen', 'sumuklu', 'yarasa', 'bogulmus', 'karga', 'kabuklu', 'pervane'], B = ['ayi', 'kenan', 'kerim', 'yengec', 'ninni', 'duman'], T = {};
+  const S = Silah.SIRA, N = ['oduncu', 'pusucu', 'muhafiz', 'tilki', 'orumcek', 'mantar', 'madenci', 'sarkit', 'kemirgen', 'sumuklu', 'yarasa', 'bogulmus', 'karga', 'kabuklu', 'pervane'], B = ['ayi', 'kenan', 'kerim', 'yengec', 'ninni', 'duman', 'muhtar'], T = {};
   for (const n of N) T[n] = Object.fromEntries(S.map(w => [w, BossBot.normal(n, w)]));
   for (const b of B) T[b] = Object.fromEntries(S.map(w => [w, BossBot.kos(b, 'dikkatli', { silah: w })]));
   return T;
@@ -164,7 +168,7 @@ window.silahTablosu = function () {
 /* Ölçüt (S-26): her boss × her ana silah × 6 farklı dövüş (tohum: zamanlama sapması, basış ritmi, başlangıç yeri).
      ezberci hiçbirinde kazanamaz (ne yener ne de sonsuza dek ayakta kalır: 300 sn dolması da kalma sayılır) · dikkatli her silahla dövüşlerin en az 2/3'ünü kazanır
      palayla ortanca süre mini boss 25-60, boss 75-180 sn; öbür silahlarda pay var (×0,55 .. ×1,6) */
-BossBot.MINI = ['ayi', 'kenan', 'kerim', 'yengec']; BossBot.BOSS = ['ninni', 'duman']; BossBot.TOHUM = [1, 2, 3, 4, 5, 6];
+BossBot.MINI = ['ayi', 'kenan', 'kerim', 'yengec']; BossBot.BOSS = ['ninni', 'duman', 'muhtar']; BossBot.TOHUM = [1, 2, 3, 4, 5, 6];
 window.bossBotTests = function () {
   const R = {}, tablo = {}, orta = L => L.slice().sort((a, b) => a - b)[L.length >> 1];
   for (const ad of [...BossBot.MINI, ...BossBot.BOSS]) {

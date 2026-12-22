@@ -162,9 +162,9 @@ r.not_(15, 11, 1, 'Ambarın küpleri mühürlü. Mühür Saray\'ın. Köy açken
 r.dek('kup', 12, 11).dek('kup', 16, 11).dek('kup', 20, 11).dek('kemikAg', 34, 11)
 
 r = Oda('batik_muhtar', 'Muhtarın Evi', -440, 14, 46, 18, karanlik=0.7, malzeme='kiyi', sis=0.05, ic=True, giris=[42, 12], su=[16.6, 16.6], cikmaz=True, **B)
-r.oy(1, 1, 44, 14).oy(45, 9, 45, 12).plat(6, 12, 11).plat(32, 38, 11).plat(18, 26, 8).plat(3, 7, 5).plat(38, 42, 5).plat(19, 25, 3)
-r.not_(28, 14, 1, 'Muhtarın masası. Defter açık; son sayfada köylülerin adları, hepsinin üstü çizilmiş. Altında boş bir satır.')
-r.dek('masa', 27, 14).dek('batikEv', 2, 14, 0)
+r.oy(1, 1, 44, 12).oy(1, 14, 44, 16).oy(44, 9, 44, 12, 'Ü').plat(3, 7, 9).plat(38, 42, 9).plat(19, 25, 8)      # döşeme (satır 13) dövüşte iki yandan çöker (js/dunya/muhtar.js)
+r.not_(28, 12, 1, 'Muhtarın masası. Defter açık; son sayfada köylülerin adları, hepsinin üstü çizilmiş. Altında boş bir satır.')
+r.dek('masa', 27, 12)
 
 # ---------------- görev nesneleri (Ö) ve sandıklar (5c-4) ----------------
 for k, x, y in [('fener_gelgit', 5, 17), ('fener_kule', 18, 13), ('batik_giris', 9, 7), ('batik_ambar', 24, 11), ('fener_tepe', 26, 10), ('fener_burun', 2, 8), ('batik_meydan', 42, 12)]: ODALAR[k].koy(x, y, 'Ö')

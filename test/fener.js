@@ -180,3 +180,31 @@ window.fenerGorevTests = () => fenerKorumali((Y) => { const { R, kare, koy } = Y
   // önceki kararların izleri: yaşanmadıysa çıkmaz, yaşandıysa bir kez
   { taze(); const o = koy('fener_yol', 34), n0 = Object.keys(Anlati.h.olay).filter(k => k.startsWith('kanca3_')).length; Anlati.secim('kerim', 'birak', 'x'); FenerKanca.odayaGir(Dunya, o); const m = Dunya.yazi && Dunya.yazi.metin; Dunya.yazi = null; Dunya.kuyruk = []; FenerKanca.odayaGir(Dunya, o); R.kancalar = n0 === 0 && /PITIRCIK/.test(m || '') && !Dunya.yazi && FENER_KANCA.length >= 12; }
 });
+window.fenerMuhtarTests = () => fenerKorumali((Y) => { const { R, kare, koy } = Y, ad = 'batik_muhtar';
+  const dbg = (k, ...v) => { if (R[k] !== true) R['dbg_' + k + '_' + v.join('_')] = true; };
+  const gir = (tx = 30) => { const o = koy(ad, tx); Dunya.p.y = 13 * TS - 30; Dunya.p.x = tx * TS; MuhtarSon.odayaGir(Dunya, o); return o; };
+  const basla = (yol, tx) => { const o = gir(tx); MuhtarSon.sahneBekle = false; const B = MuhtarSon.B; MuhtarSon.basla(Dunya, B, yol); return [o, B]; };
+  // karşılaşma sahnesi: sahte ad yalnız tahta okunduysa; dövüşsüz çözülür, parça ve kanıt verir
+  { gir(); for (let i = 0; i < 10; i++) Dunya.adim({ ...Y.BOS }); R.karsilasma_acilir = Sahne.aktif && Anlati.oldu('muhtar_tanisti'); fenerSahne(Y, ['Söylemem'], 2500); const B = MuhtarSon.B; R.susunca_dovus = !!B && B.evreNo === 1 && MuhtarSon.unut === null; }
+  { gir(); Anlati.olay('not_batik_meydan_1'); fenerSahne(Y, ['İlyas'], 3500); R.sahte_ad_dovussuz_cozer = Anlati.oldu('muhtar_bitti') && Anlati.kosul('secim:muhtar=ad') && Game.save.shards.p3 === 'oyuncu' && !!Anlati.h.kanit.batik_defter && !Anlati.oldu('muhtar_dovus'); }
+  // gerçek ad: dövüş boyunca harf harf unutur (can tavanı iner), sonunda geri gelir; Muhtar zayıf başlar
+  { const [o, B] = basla('gercek', 40); B.donuk = true; const c0 = Dunya.p.canMax, U = DUSMAN.muhtar.unutma; R.gercek_ad_zayiflatir = B.can < B.T.can; kare(U.harf * 2 + 30); const orta = Dunya.p.canMax; R.gercek_ad_unutturur = orta === c0 - 2 && MuhtarSon.unut.harf === 2 && Anlati.oldu('ad_deftere_yazildi'); dbg('gercek_ad_unutturur', c0, orta);
+    B.donuk = false; B.evreNo = 3; B.can = 1; kare(2); fenerSahne(Y, ['Defteri'], 3000); R.yikilinca_can_doner = Dunya.p.canMax >= c0 && Anlati.oldu('muhtar_bitti') && Anlati.kosul('secim:muhtar=defter'); dbg('yikilinca_can_doner', Dunya.p.canMax, c0, B.durum); }
+  // su yükselir, arena daralır, kapı kapanır; ölünce baştan
+  { const [o, B] = basla('sus', 24), gen = () => o.grid[13].filter(c => c === '#').length, g1 = gen(), kap = o.solid(44, 11); Dunya.p.canMax = Dunya.p.can = 99; const s1 = Fener.yuzey(Dunya, o); B.can = B.T.can * 0.6; kare(130); const g2 = gen(); B.can = B.T.can * 0.3; kare(130); const g3 = gen(); kare(60); const s3 = Fener.yuzey(Dunya, o);
+    R.arena_daralir = g1 > g2 && g2 > g3 && g3 >= 16 && s3 < s1 - 16 && kap; dbg('arena_daralir', g1, g2, g3, s1 | 0, s3 | 0, kap); R.muhtar_suya_dusmez = B.y + B.h <= 13 * TS + 1;
+    Dunya.p.x = 5 * TS; Dunya.p.y = 13 * TS; Dunya.p.can = Dunya.p.canMax = 9; Dunya.p.dokunulmazT = 0; B.donuk = true; let dustu = false; for (let i = 0; i < 260; i++) { kare(1, { ziplaBasili: i % 2 }); if (Dunya.p.can < 9) dustu = true; } R.sudaki_eller = dustu; MuhtarSon.odayaGir(Dunya, o); R.yeniden_girince_bastan = gen() === 46 && MuhtarSon.B.evreNo === 0 && MuhtarSon.B.can === MuhtarSon.B.T.can; }
+  // kovalamaca: açık havaya çıkınca başlar
+  { koy('fener_kiyi', 38); Y.temizle(); Anlati.olay('muhtar_bitti'); Anlati.olay('sis_koyu_yuttu'); for (let i = 0; i < 6; i++) Dunya.adim({ ...Y.BOS }); const s = Sahne.aktif; fenerSahne(Y, [], 2500); R.kovalama_baslar = s && Dunya.aktif.id === 'fener_kovala'; }
+  /* gerçek girdiyle koşu: akilli sipere girip bekler; kor hiç durmaz */
+  const kos = (tip, yardim = []) => { Game.save.hikaye && delete Game.save.hikaye; const o = koy('fener_kovala', 5); Y.temizle(); for (const y of yardim) Anlati.olay(y); Kovala.kur(Dunya, o); Dunya.merhem = 3; Anlati.h.yagSise = 1; let t = 0, enSol = 0;
+    for (; t < 60 * 150 && !Anlati.oldu('kovalama_bitti'); t++) { const p = Dunya.p, [f] = Kovala.faz(), x = p.x + 5; const onde = Kovala.siperler(o).find(s => x < s.x1); let dur = false;
+      if (tip === 'akilli') { const ic = Kovala.siperde(Dunya); const kalan = f === 'karanlik' ? FENER_AYAR.huzme.karanlik - Kovala.t : 0; const sonraki = Kovala.siperler(o).find(s => s.x0 > x); dur = ic && onde && x > onde.x1 - 24 && (f !== 'karanlik' || sonraki && (sonraki.x0 - x) / 1.2 > kalan + FENER_AYAR.huzme.isaret); }
+      const on = Math.floor((p.x + p.w + 6) / TS), engel = o.solid(on, Math.floor((p.y + p.h - 4) / TS)), cukur = p.onGround && !o.solid(on, 13) && o.tile(on, 13) !== '='; kare(1, dur ? {} : { sag: true, zipla: (engel || cukur) && p.onGround || p.suda && t % 10 === 0 || !p.onGround && p.vy > 1.5 && t % 3 === 0 && (engel || !o.solid(Math.floor((p.x + 5) / TS), 13)), ziplaBasili: p.vy < 0 || !!p.suda }); if (p.olu) break; enSol = Math.max(enSol, p.x); }
+    return { bitti: Anlati.oldu('kovalama_bitti'), kez: Kovala.kez, sure: Math.round(t / 6) / 10, merhem: Dunya.merhem, x: Math.round(Dunya.p.x / TS), f: Kovala.faz()[0] }; };
+  const a = kos('akilli'), b = kos('kor'), c = kos('kor', ['yardim_esref_kovala', 'yardim_mete', 'yardim_eftu_kovala']); window.__kovala = { a, b, c };
+  R.huzmeden_kacilabilir = a.bitti && a.kez === 0; dbg('huzmeden_kacilabilir', JSON.stringify(a)); R.yakalanan_kaybeder_ama_surer = b.bitti && b.kez >= 2 && b.merhem < 3; dbg('yakalanan_kaybeder_ama_surer', JSON.stringify(b)); R.yardimlar_ise_yarar = c.bitti && c.kez < b.kez && c.sure <= b.sure; dbg('yardimlar_ise_yarar', JSON.stringify(c)); R.kovalama_suresi = a.sure >= 35 && a.sure <= 110; dbg('kovalama_suresi', a.sure);
+  // son: iki hâl; kamyonete çıkar, defter kanıt olur; Gece gider
+  { const o = koy('fener_kovala', 149); Kovala.kur(Dunya, o); Kovala.son(Dunya); fenerSahne(Y, [], 3000); R.gece_kacar_defter_kalir = Anlati.oldu('gece_gitti') && !!Anlati.h.kanit.gece_defteri && Dunya.aktif.id === 'fener_yol'; }
+  { const o = koy('fener_kovala', 149); Anlati.olay('fener_tarikatta'); Anlati.olay('gece_esir'); Kovala.kur(Dunya, o); Kovala.son(Dunya); fenerSahne(Y, [], 3000); R.tarikat_hali = !Anlati.oldu('gece_gitti') && !!Anlati.h.kanit.gece_defteri && Dunya.aktif.id === 'fener_yol'; }
+});

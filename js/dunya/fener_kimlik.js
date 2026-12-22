@@ -24,7 +24,7 @@ const FENER_KIMLIK = {
   batik_giris:    { arka: 'batiksokak', karanlik: 0.36, dekor: [['isikSutun', 38, 1, 12], ['bio', 14, 12], ['bio', 27, 12], ['bio', 6, 7], ['isikSutun', 14, 1, 12]] },
   batik_meydan:   { arka: 'batikmeydan', karanlik: 0.34, dekor: [['isikSutun', 15, 1, 12], ['isikSutun', 30, 1, 12], ['bio', 3, 12], ['bio', 28, 12], ['bio', 42, 12]] },
   batik_ambar:    { arka: 'ambar', karanlik: 0.4, dekor: [['isikSutun', 30, 0, 8], ['bio', 3, 11], ['bio', 10, 11], ['bio', 22, 11], ['bio', 31, 11], ['bio', 38, 11], ['bio', 9, 3], ['bio', 20, 3], ['bio', 36, 7]] },
-  batik_muhtar:   { arka: 'muhtarev', karanlik: 0.34, dekor: [['kandil', 9, 9], ['kandil', 35, 9], ['kandil', 22, 6], ['kandil', 5, 3], ['kandil', 40, 3], ['bio', 15, 14], ['bio', 33, 14]] },
+  batik_muhtar:   { arka: 'muhtarev', karanlik: 0.34, dekor: [['kandil', 10, 8], ['kandil', 34, 8], ['kandil', 22, 6], ['kandil', 5, 4], ['kandil', 40, 4], ['bio', 15, 16], ['bio', 33, 16]] },
 };
 for (const [id, K] of Object.entries(FENER_KIMLIK)) { const O = ORMAN.odalar[id]; if (!O) continue; O.kimlik = { ...(O.kimlik || {}), fener: K.arka || null, uzakF: K.uzak || null }; O.karanlik = K.karanlik; O.dekor = [...(O.dekor || []), ...K.dekor]; }
 
