@@ -245,7 +245,7 @@ class Lider {
 const HARITA_ACIKLAMA = 'Gezilmeyen yerler boş · kesik çizgi: harita parçası · kırmızı: kapalı geçit · halka: kanca noktası · kehribar: kayıt feneri · küçük kutu: açılmamış sandık';
 const Dunya = {
   odalar: {}, aktif: null, p: null, cam: { x: 0, y: 0 }, t: 0, fenerYanik: false,
-  yazi: null, kuyruk: [], harita: false, durdu: false, dsec: 0, solma: 0, afis: null, parca: [], sarsinti: 0,
+  yazi: null, kuyruk: [], harita: false, durdu: false, dsec: 0, onay: null, sureSay: 0, solma: 0, afis: null, parca: [], sarsinti: 0,
   AD: { goko: 'Göko', eftu: 'Eftu', mete: 'Mete', esref: 'Eşref' },
   gecici: new Map(),       // Eşref'in geçici platformları: "gx,gy" → kalan kare
   gecIsik: [],             // geçici ışıklar (kazma kıvılcımı): { gx, gy, r, t }
@@ -336,7 +336,7 @@ const Dunya = {
   },
 
   /* ---------------- dünya durumu (kayıtta) ---------------- */
-  yeniDurum() { return { ver: 3, rooms: {}, gates: {}, state: { gorulen: {}, telsiz: {}, merhamet: { bitir: 0, bagisla: 0, birak: 0 }, koy: { pencere: 0, mezar: 0 }, dusman: {}, alinan: {}, sandik: {} },
+  yeniDurum() { return { ver: 4, sure: 0, sureEksik: false, rooms: {}, gates: {}, state: { gorulen: {}, telsiz: {}, merhamet: { bitir: 0, bagisla: 0, birak: 0 }, koy: { pencere: 0, mezar: 0 }, dusman: {}, alinan: {}, sandik: {} },
     adlar: [], esya: {}, yuvalar: [null, null], efsun: null, barut: 0, testi: 0, canKabi: 0, merhem: HIS_AYAR.iyilesme.merhemMax, yag: YAG_MAX, kayit: null,
     silahlar: ['pala'], silah: 'pala', catal: {}, catalHak: {} }; },
   durumOnar(d) {
@@ -369,7 +369,10 @@ const Dunya = {
     // sürüm 3 (derinlik turu): ana silahlar ve çatallı yükseltme; eski kayıtta yalnız Pervane Palası
     if (d.ver < 3 || !Array.isArray(d.silahlar)) notlar.push('silahlar (göç: v3)');
     if (typeof Silah === 'object') Silah.onar(d); else { d.silahlar = d.silahlar || ['pala']; d.silah = d.silah || 'pala'; d.catal = d.catal || {}; d.catalHak = d.catalHak || {}; }
-    d.ver = 3;
+    // sürüm 4 (kayıt ekranı): oynama süresi (sn). Eski kayıtta geçmiş bilinmez; sayaç buradan başlar
+    if (typeof d.sure !== 'number' || !(d.sure >= 0)) { d.sure = 0; d.sureEksik = true; }
+    d.sureEksik = !!d.sureEksik;
+    d.ver = 4;
     return { d, notlar };
   },
   /* hikâye durumu (ROADMAP 2.5; GDD > 9): kayıtta üst düzey alanlar. fate: akıbet, fac: grup itibarı (-100..100),
@@ -442,7 +445,7 @@ const Dunya = {
     const d = this.d, k = d.kayit;
     const oda = this.odalar[k ? k.oda : ORMAN.baslangic], bas = oda.baslangic || oda.giris;
     this.yerlestir(oda, k ? k.x : bas[0] * TS + 3, k ? k.y : (bas[1] + 1) * TS - 30);
-    this.yazi = null; this.kuyruk = []; this.harita = false; this.durdu = false; this.parca = []; this.t = 0;
+    this.yazi = null; this.kuyruk = []; this.harita = false; this.durdu = false; this.onay = null; this.parca = []; this.t = 0;
     Telsiz.sifirla(); Sahne.sifirla(); Secenek.sifirla(); Savas.sifirla(); Defter.acik = false; this.yavas = 0; this.yavasSay = 0; this.fenerAcik = false; Efsun.sifirla(); this.gecici.clear(); this.sesler = []; this.varliklar = []; this.olenler = new Set(); this.aracMenu = null;   // ağır çekim yeni başlangıca taşınmaz
     this.komsuKur(oda);
     Game.scene = 'dunya'; Game.play = null; Game.paused = false;
@@ -523,6 +526,7 @@ const Dunya = {
   update() {
     if (this.testDondur) return;                     // ekran görüntüsü testleri: kare olduğu gibi kalsın
     this.t++;
+    if (!this.durdu && this.d && ++this.sureSay >= 60) { this.sureSay = 0; this.d.sure = (this.d.sure || 0) + 1; }      // oynama süresi (durdur menüsünde saymaz)
     if (this.solma > 0) this.solma--;
     if (this.afis && this.afis.t > 0) this.afis.t--;
     if (this.ipucuT > 0) this.ipucuT--;
@@ -931,22 +935,32 @@ const Dunya = {
   },
   uDurdu() {
     if (this.tuslar) { if (Input.tap('pause', 'back', 'ok')) { this.tuslar = false; Sound.sfx('ok'); } return; }
-    const S = Dunya.DURDUR;
+    if (this.onay) { const r = OnayKutusu.update(this.onay); if (r) { const f = this.onay.fn; this.onay = null; if (r === 'evet') f(); } return; }
+    const S = Dunya.DURDUR; let tik = false;
+    if (Input.click) S.forEach((_, i) => { if (inBox(Input.click, 180, 92 + i * 34, 280, 32)) { this.dsec = i; tik = true; } });
     if (Input.tap('up')) { this.dsec = (this.dsec + S.length - 1) % S.length; Sound.sfx('select'); }
     if (Input.tap('down')) { this.dsec = (this.dsec + 1) % S.length; Sound.sfx('select'); }
     if (Input.tap('pause', 'back')) { this.durdu = false; return; }
-    if (Input.tap('ok')) {
+    if (tik || Input.tap('ok')) {
       Sound.sfx('ok'); this.durdu = false;
       const sec = S[this.dsec];
       if (sec === 'Haritayı aç') this.harita = true;
       else if (sec === 'Defter') Defter.ac();
       else if (sec === 'Tuşlar') { this.durdu = true; this.tuslar = true; }
       else if (sec === 'Kahraman denemesi') this.denemeMenu();
-      else if (sec === 'Kahraman dene (prototip)') this.kahramanDene();
-      else if (sec === 'Hikâye masası (prototip)') HikayeMasasi.ac();
-      else if (sec === 'Prototipi baştan başlat') this.baslat(true);
+      else if (sec === 'Yolculuğu baştan başlat') this.bastanSor();
       else if (sec === 'Ana menüye dön') { this.kaydet(); Game.toTitle(); }
     }
+  },
+
+  /* yolculuğu baştan başlat: önce son hâl kaydedilir, sorulur, yedeklenir (yedek yazılamazsa hiçbir şey silinmez) */
+  bastanSor() {
+    this.durdu = true; this.kaydet(); const n = Kayit.yuva, o = Kayit.ozetHam(JSON.stringify(Game.save));
+    this.onay = OnayKutusu.yap(YuvaEkrani.soru(n, 'baştan başlasın mı?', 'Baştan başlat', () => {
+      const m = Game.save.muted, r = Kayit.bastan(n, JSON.stringify(Game.save));
+      if (!r.ok) { this.onay = OnayKutusu.yap({ baslik: 'Baştan başlatılmadı', satirlar: [r.hata] }, -40); return; }
+      Game.save = Kayit.yukle(); Game.save.muted = m; this.baslat();
+    }, o), -40);
   },
 
   /* ---------------- çizim ---------------- */
@@ -1315,16 +1329,17 @@ const Dunya = {
     if (Defter.acik) Defter.draw(c);
     if (this.durdu) {
       c.fillStyle = 'rgba(7,8,12,0.78)'; c.fillRect(0, 0, 640, 360);
-      text(c, 'Durduruldu', 320, 74, 28, PAL.kehribar[3], 'center', 700);
+      text(c, 'Durduruldu', 320, 66, 28, PAL.kehribar[3], 'center', 700);
       if (this.tuslar) { this.tuslarCiz(c); return; }
       this.DURDUR.forEach((l, i) => {
-        const on = i === this.dsec, y = 96 + i * 30;
-        if (on) { c.fillStyle = 'rgba(138,74,28,0.55)'; c.fillRect(180, y, 280, 28); c.fillStyle = PAL.kehribar[2]; c.fillRect(180, y, 2, 28); }
-        text(c, l, 320, y + 20, 17, on ? PAL.kehribar[4] : PAL.kemik[0], 'center', 700);
+        const on = i === this.dsec, y = 92 + i * 34;
+        if (on) { c.fillStyle = 'rgba(138,74,28,0.55)'; c.fillRect(180, y, 280, 32); c.fillStyle = PAL.kehribar[2]; c.fillRect(180, y, 2, 32); }
+        text(c, l, 320, y + 22, 17, on ? PAL.kehribar[4] : PAL.kemik[0], 'center', 700);
       });
+      if (this.onay) OnayKutusu.draw(c, this.onay);
     }
   },
-  DURDUR: ['Devam et', 'Haritayı aç', 'Defter', 'Tuşlar', 'Kahraman denemesi', 'Kahraman dene (prototip)', 'Hikâye masası (prototip)', 'Prototipi baştan başlat', 'Ana menüye dön'],
+  DURDUR: ['Devam et', 'Haritayı aç', 'Defter', 'Tuşlar', 'Kahraman denemesi', 'Yolculuğu baştan başlat', 'Ana menüye dön'],
   /* kahraman denemeleri (HİS TURU 1): her kahramanın kısa bölümü; hikâyeye yazılmaz, istendiği kadar tekrarlanır */
   DENEMELER: [['eftu_kuzey', 'Eftu · Kuzey Yolu (suikast, kritik, Gölge Adımı)'], ['mete_deneme', 'Mete · Değirmen Yolu (balyoz, şok dalgası, hücum, çakılma)'], ['esref_deneme', 'Eşref · Saray Deposu (cıvata, delici, kapan, platform)']],
   denemeMenu() {
@@ -1473,34 +1488,6 @@ const Dunya = {
   testSahneBitir(n = 3000) { for (let i = 0; i < n && (Sahne.aktif || this.yazi || Sahne.aktorler.some(a => a.sil)); i++) { if (this.yazi) this.sonrakiYazi(); else this.adim(); } return !Sahne.aktif && !this.yazi; },
 };
 
-/* ---------------- kayıt yuvası seçimi (GDD > 11: 3 yuva) ---------------- */
-const YuvaEkrani = {
-  sec: 0,
-  ac() { this.sec = Kayit.yuva - 1; Game.scene = 'yuva'; Game.t = 0; Sound.sfx('select'); },
-  update() {
-    if (Input.tap('up')) { this.sec = (this.sec + 2) % 3; Sound.sfx('select'); }
-    if (Input.tap('down')) { this.sec = (this.sec + 1) % 3; Sound.sfx('select'); }
-    if (Input.tap('back', 'pause')) { Sound.sfx('ok'); Game.toTitle(); return; }
-    if (Input.tap('ok')) { Sound.sfx('ok'); const m = Game.save.muted; Game.save = Kayit.yuvaSec(this.sec + 1); Game.save.muted = m; Dunya.baslat(); }
-  },
-  draw(c) {
-    c.fillStyle = PAL.gece[0]; c.fillRect(0, 0, 640, 360);
-    text(c, 'Kayıt yuvası', 320, 70, 26, PAL.kehribar[3], 'center', 700);
-    text(c, 'Her yuva ayrı bir yolculuk', 320, 96, 13, PAL.sis[3], 'center');
-    for (let i = 0; i < 3; i++) {
-      const o = Kayit.ozet(i + 1), on = i === this.sec, y = 122 + i * 62;
-      c.fillStyle = on ? 'rgba(138,74,28,0.4)' : 'rgba(43,61,69,0.25)'; c.fillRect(150, y, 340, 52);
-      c.fillStyle = on ? PAL.kehribar[2] : PAL.sis[1]; c.fillRect(150, y, 2, 52);
-      text(c, (i + 1) + '. yuva' + (i + 1 === Kayit.yuva ? '  ·  son kullanılan' : ''), 166, y + 20, 15, on ? PAL.kehribar[4] : PAL.kemik[0], 'left', 700);
-      const R = o.oda && Dunya.odalar[o.oda];
-      const alt = o.bozuk ? 'okunamadı (açılırsa karantinaya alınır, silinmez)' : o.bos ? 'boş: yeni yolculuk' : !o.dunya ? 'yalnız eski oyun kaydı var' :
-        `${R ? R.ad : 'başlangıç'} · ${o.odaSayisi} yer gezildi · ${o.adlar} ad${o.zaman ? ' · ' + o.zaman : ''}`;
-      text(c, alt, 166, y + 40, 12, PAL.sis[4], 'left');
-    }
-    text(c, '↑ ↓ seç · Enter başla · Esc geri', 320, 340, 12, PAL.sis[3], 'center');
-  },
-};
-
 /* ---------------- oyuna bağlama ---------------- */
 Game.u_dunya = function () { Dunya.update(); };
 /* dokunmatik: dünyada yeni eylem düğmeleri (Z zıpla, X vur, C kaç, A/S araçlar, Q efsun, ↑ etkileşim, ▼, harita); başka sahnelerde eski düğmeler.
@@ -1510,8 +1497,6 @@ Dunya.dokunmatikMod = function (scene) {
   if (T && T.dataset.mod !== m) T.dataset.mod = m;
 };
 { const gu = Game.update; Game.update = function () { gu.call(this); Dunya.dokunmatikMod(this.scene); }; }
-Game.u_yuva = function () { Dunya.kur(); YuvaEkrani.update(); };
-Game.d_yuva = function () { Dunya.kur(); YuvaEkrani.draw(ctx); };
 Game.d_dunya = function () { Dunya.draw(); ctx.drawImage(buf, 0, 0, 640, 360); Dunya.drawUI(ctx); };
 {
   /* ana menü (ROADMAP 4.1): yeni oyun önde; eski oyun (şakacı metinleri ve eski sahneleriyle) yalnız "Eski oyun (arşiv)" altında.

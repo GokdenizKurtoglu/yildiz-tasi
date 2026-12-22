@@ -326,10 +326,10 @@ window.dunyaTests = function () {
     R.dunya_kaydi_korunur = yuk.world && yuk.world.gates.sisli_gecit_C === true && yuk.world.adlar[0] === 'saadet' && yuk.world.rooms.kamp === true;
     const bozuk = Dunya.durumOnar({ rooms: [], gates: null, adlar: 'x', yag: -5, kayit: { oda: 'yok', x: 1 }, esya: 3 });
     R.dunya_bozuk_onarilir = Array.isArray(bozuk.d.adlar) && bozuk.d.yag === YAG_MAX && bozuk.d.kayit === null && typeof bozuk.d.rooms === 'object' && !Array.isArray(bozuk.d.rooms) && bozuk.notlar.length >= 5;
-    R.dunya_yok_onarilir = Dunya.durumOnar(undefined).d.ver === 3;
+    R.dunya_yok_onarilir = Dunya.durumOnar(undefined).d.ver === 4;
     // gece prototipinin (sürüm 1) kaydı yeni adlara taşınır
     const v1 = Dunya.durumOnar({ ver: 1, gezilen: { kamp: true }, kapilar: { sisli_gecit_C: true }, gorulen: { x: 1 }, adlar: [], esya: {}, yag: 50, kayit: null }).d;
-    R.dunya_v1_tasinir = v1.rooms.kamp === true && v1.gates.sisli_gecit_C === true && v1.state.gorulen.x === 1 && !('gezilen' in v1) && v1.ver === 3 && v1.silahlar.join() === 'pala';
+    R.dunya_v1_tasinir = v1.rooms.kamp === true && v1.gates.sisli_gecit_C === true && v1.state.gorulen.x === 1 && !('gezilen' in v1) && v1.ver === 4 && v1.silahlar.join() === 'pala';
     // kayıttan devam: kayıt fenerinde başlar
     Game.save.world.kayit = { oda: 'kayin_dal', x: 400, y: 100 }; Dunya.baslat();
     R.kayittan_devam = Dunya.aktif.id === 'kayin_dal' && Dunya.p.x === 400;

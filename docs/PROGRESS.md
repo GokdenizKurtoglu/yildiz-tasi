@@ -3,6 +3,14 @@
 Ana yönerge: `docs/YILDIZ_TASI_DIRECTIVE.md`. Her aşamanın sonunda kullanıcı onayı beklenir; onay gelmeden sonraki aşamaya geçilmez.
 Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa durum panosudur.
 
+## KAYIT EKRANI: bitti (2026-12-22)
+
+8 kayıt yuvası, kayan liste (`js/dunya/yuva_ekrani.js`, saklama `js/kayit.js`). Dolu yuvada menü: Devam et, Kopyala, Baştan başla, Sil, Vazgeç; boş yuvada Enter yeni yolculuk.
+Sil ve Baştan başla onay sorar (imleç Vazgeç'te) ve önce yedek alır (`yildiz-tasi-v3-silinen`, son 5 kayıt); yedek yazılamazsa silinmez. "Son silineni geri al" eski yuvaya, doluysa ilk boş yuvaya döndürür.
+Yuvada perde, yer, süre, tarih ve arkadaşlar yazar; süre dünya durumu sürüm 4 ile eklendi (`sure`, `sureEksik`; eski kayıtta "bilinmiyor", sonradan oynanan kısım parantezde).
+"Baştan başla" aynı yuvadaki eski oyun ilerlemesini bırakır. Yalnız ses ayarı yazılmış yuva boş sayılır; okunamayan kaydın üstüne küçük ayar yazılmaz.
+Durdur menüsü 7 satır; "Yolculuğu baştan başlat" aynı onayı ve yedeği kullanır. Test: `node test/run.mjs yuva` (gerçek tuş, fare, dokunma, sayfa yenileme; 53 ölçüt).
+
 ## OTOMATİK ÇALIŞMA RAPORU (Phase 5.3: Fener Burnu + Batık Köy; 2026-12-22, beşinci tur)
 
 **Durum:** Talimatın 0-6. adımları bitti; her adım test edilip `yeniden-tasarim`'a push edildi. **5.4'e geçilmedi.** `main`'e dokunulmadı, dosya silinmedi, pixellab/elevenlabs kullanılmadı.

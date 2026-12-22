@@ -329,7 +329,7 @@ Her yükseltme oyunda bir şeyi değiştirmeli (yeni hamle, yeni yol, yeni çöz
 
 ## 11. Kayıt (yönerge Bölüm 28)
 
-- Yeni anahtar `yildiz-tasi-v3`, `ver` alanı, sıralı göç fonksiyonları, eksik alan onarımı, 3 kayıt yuvası (lider başına oyun tutmak için).
+- Yeni anahtar `yildiz-tasi-v3`, `ver` alanı, sıralı göç fonksiyonları, eksik alan onarımı, 8 kayıt yuvası (sil, kopyala, baştan başla, geri al) (lider başına oyun tutmak için).
 - **Eski kayıtlar: Arşivle** (kullanıcı kararı). `yildiz-tasi-v2` hiç değiştirilmez, ayrıca yedek anahtara kopyalanır; yeni oyun temiz başlar.
   Eski kaydı olan oyuncuya ana menüde kısa bir not ve gizli bir mektup (ton uygun, şakasız).
 

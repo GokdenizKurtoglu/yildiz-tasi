@@ -174,7 +174,7 @@ window.derinlikTests = function () {
       Dunya.p.y -= 40; Dunya.p.onGround = false; Dunya.p.vy = 1; kare(1, { asagi: true, vur: true }); let yuksel = false; for (let i = 0; i < 8; i++) { kare(1, { asagi: true }); yuksel = yuksel || Dunya.p.vy < -2; } R.cifte_hava_asagi_kaldirir = yuksel; }
     // kayıt göçü: eski dünya kaydında yalnız pala
     { const eski = Dunya.yeniDurum(); delete eski.silahlar; delete eski.silah; delete eski.catal; delete eski.catalHak; eski.ver = 2; const r = Dunya.durumOnar(eski).d;
-      R.kayit_goc_silah = r.ver === 3 && r.silahlar.join() === 'pala' && r.silah === 'pala' && typeof r.catal === 'object'; }
+      R.kayit_goc_silah = r.ver === 4 && r.silahlar.join() === 'pala' && r.silah === 'pala' && typeof r.catal === 'object'; }
     // fener menüsü: silah değiştirilir; çatal hakkı olmadan seçilmez, seçilince öbürü kapanır
     { silahli('pala'); Dunya.d.silahlar = ['pala', 'mizrak']; Silah.sec(Dunya, 'mizrak'); R.fener_silah_degisir = Dunya.d.silah === 'mizrak' && Dunya.fenerMenuGerek();
       R.catal_haksiz_secilmez = !Silah.catalSec(Dunya, 'pala', 'girdap'); Silah.hakVer(Dunya, 'pala', 'test'); const ok = Silah.catalSec(Dunya, 'pala', 'girdap');

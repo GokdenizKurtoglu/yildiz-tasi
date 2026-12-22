@@ -90,6 +90,7 @@ const ozet = Object.entries(r.T || {}).map(([k, v]) => k + ': ' + Object.entries
   fgorev: { ad: 'Phase 5.3: altı yan görev (iki yoldan), kamp, telsiz, satılan anı, önceki kararların izleri', file: 'fener', run: `fenerGorevTests()`, check: allTrue },
   fmuhtar: { ad: 'Phase 5.3: Boğulmuş Muhtar (üç yol, unutma, yükselen su) ve Gece kovalamacası (huzme, kayıp, yardımlar)', file: 'fener', run: `fenerMuhtarTests()`, check: allTrue },
   faclik: { ad: 'Phase 5.3: köye dönüş ve açlık (dört hâl, kim yaşar, dükkânlar, fener parçasının kararı, kapanış)', file: 'fener', run: `fenerAclikTests()`, check: allTrue },
+  yuva: { ad: 'Kayıt ekranı: sil, geri al, kopyala, baştan başla, yeni oyun (gerçek tuş, fare, dokunma, sayfa yenileme)', cdp: () => yuvaTesti(), check: allTrue },
   klavye: { ad: 'Gerçek klavye olayları (CDP keydown/keyup → KEYMAP → eylem → oyun)', cdp: () => klavyeTesti(), check: allTrue },
   oynanis1: { ad: 'Oynanış 1. perde: önsöz, kule, tören (gerçek tuşla konuşma, seçim, dövüş, etkileşim; geçişler erişim aramasıyla doğrulanır)', cdp: () => oynanisTesti(1), check: allTrue },
   oynanis1b: { ad: 'Oynanış 1. perde: bahçeden Fener Kulübesi\'ne (ara kayıttan)', cdp: () => oynanisTesti(1.5), check: allTrue },
@@ -130,7 +131,7 @@ const ozet = Object.entries(r.T || {}).map(([k, v]) => k + ': ' + Object.entries
    (ör. bir dosyanın KEYMAP'i sonradan yeniden yazması). */
 const TUS = {
   KeyZ: ['z', 90], KeyX: ['x', 88], KeyC: ['c', 67], KeyV: ['v', 86], KeyA: ['a', 65], KeyS: ['s', 83], KeyD: ['d', 68], KeyW: ['w', 87],
-  KeyQ: ['q', 81], KeyJ: ['j', 74], KeyK: ['k', 75], KeyL: ['l', 76], KeyU: ['u', 85], KeyI: ['i', 73], KeyO: ['o', 79], KeyP: ['p', 80], KeyH: ['h', 72],
+  KeyQ: ['q', 81], KeyJ: ['j', 74], KeyK: ['k', 75], KeyL: ['l', 76], KeyU: ['u', 85], KeyI: ['i', 73], KeyO: ['o', 79], KeyP: ['p', 80], KeyH: ['h', 72], KeyM: ['m', 77],
   Tab: ['Tab', 9], Escape: ['Escape', 27], Enter: ['Enter', 13], Space: [' ', 32], ShiftLeft: ['Shift', 16, 1],
   ArrowUp: ['ArrowUp', 38], ArrowDown: ['ArrowDown', 40], ArrowLeft: ['ArrowLeft', 37], ArrowRight: ['ArrowRight', 39], Digit1: ['1', 49],
 };
@@ -204,7 +205,7 @@ async function oynanisTesti(yari) {
       await dovus(); if (!(await git(oda, tx, ty))) return false;
       if (once) await once();
       await sleep(150); const ist = await ev(`Dunya.yakinNesne ? Dunya.yakinNesne.ist : ''`);
-      if (re.test(ist)) { await tusla('ArrowUp'); await ilerle(sec); return true; }
+      if (re.test(ist)) { await tusla('ArrowUp'); for (let i = 0; i < 12 && !(await ev(`!!(Dunya.yazi || Sahne.aktif || Secenek.aktif)`)); i++) await sleep(50); await ilerle(sec); return true; }      // yük altında sahne birkaç kare geç açılabilir
       yollar.push(`\nistem ${oda} ${tx},${ty}: '${ist}'`);
     }
     return false;
@@ -380,6 +381,83 @@ async function perde23(yari, { R, tusla, durum, ilerle, git, yuru, dovus, etkile
     await araBitir(4);
   }
 }
+/* Kayıt ekranı. Tarayıcının kendi localStorage'ı kullanılır (test profili; oyuncunun kayıtlarına dokunmaz); sonunda eski hâline döner. */
+async function yuvaTesti() {
+  const t0y = Date.now(), R = new Proxy({}, { set(o, k, v) { o[k] = v; if (process.env.YT_IZ) console.error(((Date.now() - t0y) / 1000).toFixed(1), k, v); return true; } }), ara = n => JSON.parse(readFileSync(ARA(n), 'utf8')).save, V3 = 'yildiz-tasi-v3', K = n => n === 1 ? V3 : V3 + '-yuva' + n, tus_ = async (code, n = 1) => { for (let i = 0; i < n; i++) { await bas(code); await sleep(45); await birak(code); await sleep(45); } };
+  const J = JSON.stringify, ham = n => ev(`localStorage.getItem(${J(K(n))})`), hepsi = () => ev(`JSON.stringify(Object.fromEntries(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)])))`).then(JSON.parse);
+  const ac = async () => { await cmd('Page.navigate', { url: 'about:blank' }); await sleep(100); const e0 = errors.length; await cmd('Page.navigate', { url: 'file:///' + ROOT + '/index.html' }); for (let i = 0; i < 60; i++) { await sleep(150); if (await ev(`typeof Game === 'object' && Game.t > 5`) === true) break; } await ev(`(Sound.muted = true, window.focus(), Input.clear(), 1)`); return errors.length === e0 && await ev(`Game.scene === 'title'`); };
+  const kur = async o => { await ev(`(() => { localStorage.clear(); const o = ${J(o)}; for (const k in o) localStorage.setItem(k, o[k]); window.onbeforeunload = null; return 1; })()`); return ac(); };
+  const ekran = async () => { await tus_('Enter'); await sleep(80); return ev(`Game.scene === 'yuva'`); }, git = async n => { for (let i = 0; i < 12 && await ev(`YuvaEkrani.sec`) !== n - 1; i++) await tus_('ArrowDown'); return ev(`YuvaEkrani.sec === ${n - 1}`); };
+  const sahne = () => ev(`Game.scene`), S = () => ev(`({ menu: YuvaEkrani.menu && YuvaEkrani.menu.sec, onay: YuvaEkrani.onay && { sec: YuvaEkrani.onay.sec, b: YuvaEkrani.onay.baslik, s: YuvaEkrani.onay.satirlar }, mesaj: YuvaEkrani.mesaj && YuvaEkrani.mesaj.metin })`);
+  const ayni = (a, b, haric = []) => Object.keys({ ...a, ...b }).filter(k => (k === V3 || k.startsWith(V3 + '-yuva') || k.startsWith('yildiz-tasi-arsiv') || k === 'yildiz-tasi-v2') && !k.includes('yedek') && !haric.includes(k)).every(k => a[k] === b[k]);
+  const baslikta = async () => { for (let i = 0; i < 40; i++) { if (await ev(`Game.scene === 'title' && !Game.trans`)) return true; await sleep(60); } return false; };      // geçiş animasyonu bitsin
+  const iz = async a => { if (process.env.YT_IZ) console.error(a, await ev(`JSON.stringify([Game.scene, Dunya.durdu, Dunya.dsec, !!Dunya.yazi, !!Sahne.aktif, !!Secenek.aktif, Dunya.harita])`)); };
+  const menude = async () => { await iz('menude'); await tus_('Escape'); await iz('esc'); await tus_('ArrowUp'); await tus_('Enter'); return baslikta(); };     // Esc, en alttaki 'Ana menüye dön'
+  const kutu = await ev(`(() => { const r = document.getElementById('game').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()`), P = (x, y) => ({ x: kutu[0] + x * kutu[2] / 640, y: kutu[1] + y * kutu[3] / 360 });
+  const fare = async (x, y) => { const p = { ...P(x, y), button: 'left', clickCount: 1 }; await cmd('Input.dispatchMouseEvent', { type: 'mousePressed', ...p }); await cmd('Input.dispatchMouseEvent', { type: 'mouseReleased', ...p }); };
+  const dokunus = async (x, y) => { await cmd('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [P(x, y)] }); await sleep(40); await cmd('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(90); };
+  const goruntu = async ad => { await sleep(120); await canvasShot('yuva_' + ad); };
+  const v2 = J({ step: 12, avo: 77, best: { '1-1': { avos: 30 } }, lives: 2 }), koru = { 'yildiz-tasi-v2': v2, 'yildiz-tasi-arsiv-v2': v2 }, asil = await hepsi();
+  const zamanli = (n, z) => { const s = ara(n); s.world.zaman = z; delete s.world.sure; s.world.ver = 3; s.eskiKayit = { arsiv: 'yildiz-tasi-arsiv-v2', goruldu: true }; return J(s); }, A = zamanli(5, '2026-12-20 21:14'), B = zamanli(3, '2026-12-21 09:02'), C = zamanli(7, '2026-12-22 18:40'), uc = { [K(1)]: A, [K(2)]: B, [K(3)]: C, 'yildiz-tasi-yuva': '2', ...koru };
+  try {
+    R.acilis = await kur(uc) && await ekran() && await ev(`YuvaEkrani.sec === 1 && YuvaEkrani.ozet.length === 8`);
+    R.eski_uc_kayit_dokunulmadi = ayni(uc, await hepsi()); await goruntu('1_liste');
+    // tuşlar: menü 'Devam et'te açılır; onay 'Vazgeç'te durur; art arda Enter silmez
+    await tus_('Enter'); R.menu_devamda = (await S()).menu === 0; await goruntu('2_menu'); await tus_('ArrowDown', 3); await tus_('Enter'); const o1 = (await S()).onay;
+    R.onay_vazgecte = !!o1 && o1.sec === 0 && /2\. yuva/.test(o1.b) && /1\. perde/.test(o1.s[0]) && /2026-12-21/.test(o1.s[0]); await goruntu('3_onay');
+    await tus_('Enter', 9); R.art_arda_enter_silmez = ayni(uc, await hepsi()) && (await sahne()) === 'yuva';
+    if (!(await S()).onay) await tus_('Enter'); await tus_('ArrowDown'); await tus_('Enter'); let h = await hepsi(); R.sil = h[K(2)] === undefined && ayni(uc, h, [K(2)]) && /silindi/.test((await S()).mesaj); await goruntu('4_silindi');
+    // geri al: en alttaki satır (birinciden yukarı)
+    await git(1); await tus_('ArrowUp'); await tus_('Enter'); R.geri_al = ayni(uc, await hepsi()) && /2\. yuvaya geri/.test((await S()).mesaj);
+    await git(1); await tus_('Enter'); await tus_('ArrowDown'); await tus_('Enter'); h = await hepsi(); R.kopyala = h[K(4)] === A && ayni(uc, h, [K(4)]) && await ev(`YuvaEkrani.sec === 3`); await goruntu('5_kopya');
+    // baştan başla: onayda Enter'lar silmez, sonra sıfırlanır ve oyun açılır
+    await git(3); await tus_('Enter'); await tus_('ArrowDown', 2); await tus_('Enter'); await tus_('Enter', 4); R.bastan_enter_silmez = (await ham(3)) === C; if (!(await S()).onay) await tus_('Enter'); await tus_('ArrowDown'); await tus_('Enter'); await sleep(300);
+    h = await hepsi(); R.bastan = (await sahne()) === 'dunya' && await ev(`Kayit.yuva === 3 && Anlati.h.perde === 1 && !Dunya.d.esya.fener && Dunya.d.sureEksik === false`) && ayni({ ...uc, [K(4)]: A }, h, [K(3)]) && h[K(3)] !== C;
+    await sleep(1300); R.sure_sayar = await ev(`Dunya.d.sure >= 1`);
+    await ev(`(Sahne.sifirla(), Secenek.sifirla(), Dunya.yazi = null, Dunya.kuyruk = [], 1)`); R.menuye_doner = await menude(); const c2 = await ham(3);
+    await ekran(); await git(1); await tus_('ArrowUp'); await tus_('Enter'); h = await hepsi(); R.dolu_yuvadan_geri_al = h[K(5)] === C && h[K(3)] === c2 && ayni({ ...uc, [K(4)]: A }, h, [K(3), K(5)]); await goruntu('6_dolu_geri_al');
+    // boş yuvada Enter: yeni yolculuk
+    await git(6); await tus_('Enter'); await sleep(300); const once6 = h; h = await hepsi(); R.yeni_yolculuk = (await sahne()) === 'dunya' && await ev(`Kayit.yuva === 6`) && !!h[K(6)] && ayni(once6, h, [K(6)]);
+    // durdur menüsü: aynı onay, yedek
+    await ev(`(Sahne.sifirla(), Secenek.sifirla(), Dunya.yazi = null, Dunya.kuyruk = [], Anlati.h.akce = 77, 1)`); await tus_('Escape'); await goruntu('7_durdur'); await tus_('ArrowUp', 2); await tus_('Enter'); R.durdur_onay = await ev(`!!Dunya.onay && Dunya.onay.sec === 0 && /6\\. yuva/.test(Dunya.onay.baslik)`); await goruntu('8_durdur_onay');
+    await tus_('Enter', 4); R.durdur_enter_silmez = await ev(`Anlati.h.akce === 77 && Dunya.durdu`); if (!(await ev(`!!Dunya.onay`))) await tus_('Enter'); await tus_('ArrowDown'); await tus_('Enter'); await sleep(250);
+    R.durdur_bastan = await ev(`Anlati.h.akce !== 77 && !Dunya.durdu && Kayit.yuva === 6 && JSON.parse(Kayit.silinenler().pop().ham).hikaye.akce === 77`) && ayni(once6, await hepsi(), [K(6)]);
+    R.menu_prototipsiz = await ev(`Dunya.DURDUR.every(x => !/prototip/i.test(x)) && Dunya.DURDUR.includes('Yolculuğu baştan başlat')`);
+    // eski kayda devam: süre 'bilinmiyor', göçle eklenir; sonra son kullanılan yuva silinir, sayfa yenilenir
+    await ev(`(Sahne.sifirla(), Secenek.sifirla(), Dunya.yazi = null, Dunya.kuyruk = [], 1)`); await menude(); await ekran(); R.sure_bilinmiyor = await ev(`YuvaMetin.sure(Kayit.ozet(1)) === 'bilinmiyor' && YuvaMetin.sure(Kayit.ozet(6)) !== 'bilinmiyor'`); R.yanindakiler = await ev(`YuvaMetin.yanindakiler(Kayit.ozet(5)) === 'Eftu, Eşref' && YuvaMetin.yanindakiler(Kayit.ozet(1)) === 'Eftu, Mete, Eşref'`);
+    await git(1); await tus_('Enter', 2); await sleep(300); R.devam = (await sahne()) === 'dunya' && await ev(`Kayit.yuva === 1 && Dunya.d.sureEksik === true && Anlati.h.perde >= 2`);
+    await ev(`(Sahne.sifirla(), Secenek.sifirla(), Dunya.yazi = null, Dunya.kuyruk = [], 1)`); await menude(); await ekran(); await git(1); await tus_('Enter'); await tus_('ArrowDown', 3); await tus_('Enter'); await tus_('ArrowDown'); await tus_('Enter'); R.son_kullanilan_silinir = (await ham(1)) === null;
+    await tus_('Escape'); await baslikta(); await tus_('KeyM'); R.ses_silineni_geri_yazmaz = await ev(`Kayit.ozet(1).bos && !JSON.parse(Kayit.store.get(SAVE_KEY) || '{}').world`); R.silinince_acilir = await ac() && await ekran() && await ev(`Kayit.ozet(1).bos`); await tus_('Enter'); await sleep(250); R.silinen_yuvada_yeni = (await sahne()) === 'dunya';
+    // bozuk, yalnız eski oyun, eski sürüm, yeni sürüm: silinir, geri alınır, açılır
+    const bozuk = '{"ver":2,"world":{', eski = J({ ver: 2, step: 9, avo: 40, best: { '1-1': { avos: 3 } } }), v1 = J({ ver: 1, step: 0, dunya: { ver: 1, gezilen: { kamp: true }, kapilar: {}, adlar: [] } }), yeni = J({ ver: 9, world: { x: 1 } }), T = { [K(1)]: bozuk, [K(2)]: eski, [K(3)]: v1, [K(4)]: yeni, [K(5)]: '[1,2]', 'yildiz-tasi-yuva': '1', ...koru };
+    R.bozukla_acilir = await kur(T) && ayni(T, await hepsi()); await ekran(); await goruntu('9_bozuk');
+    for (const n of [1, 2, 3, 4, 5]) { await git(n); await tus_('Enter'); await tus_('ArrowDown', 3); await tus_('Enter'); await tus_('ArrowDown'); await tus_('Enter'); const s = (await ham(n)) === null && ayni(T, await hepsi(), [K(n)]); await git(1); await tus_('ArrowUp'); await tus_('Enter'); R['ozel_sil_geri_' + n] = s && ayni(T, await hepsi()); }
+    for (const n of [1, 2, 3, 4, 5]) { if ((await sahne()) !== 'yuva') await ekran(); await git(n); await tus_('Enter', 2); await sleep(250); h = await hepsi();
+      R['ozel_acilir_' + n] = (await sahne()) === 'dunya' && await ev(`Kayit.yuva === ${n}`) && (![1, 4, 5].includes(n) || Object.keys(h).some(k => k.startsWith('yildiz-tasi-karantina') && h[k] === T[K(n)])) && (n !== 2 || JSON.parse(h[K(2)]).step === 9);
+      await ev(`(Sahne.sifirla(), Secenek.sifirla(), Dunya.yazi = null, Dunya.kuyruk = [], 1)`); await menude(); }
+    R.arsiv_dokunulmadi = (h = await hepsi(), h['yildiz-tasi-v2'] === v2 && h['yildiz-tasi-arsiv-v2'] === v2 && Object.keys(h).filter(k => k.startsWith('yildiz-tasi-arsiv')).length === 1);
+    // depolama dolu: gerçekten doldur; silinmez, söylenir. Boş yuva yokken kopya ve geri alma
+    await kur(uc); await ekran(); await ev(`(() => { let b = 1 << 20; while (b >= 1) { try { localStorage.setItem('dolgu', (localStorage.getItem('dolgu') || '') + 'x'.repeat(b)); } catch (_) { b >>= 1; } } return 1; })()`);
+    await git(2); await tus_('Enter'); await tus_('ArrowDown', 3); await tus_('Enter'); await tus_('ArrowDown'); await tus_('Enter'); R.dolu_depoda_silmez = ayni(uc, await hepsi()) && /Depolama dolu/.test((await S()).mesaj); await goruntu('10_depo_dolu');
+    await git(1); await tus_('Enter'); await tus_('ArrowDown', 2); await tus_('Enter'); await tus_('ArrowDown'); await tus_('Enter'); R.dolu_depoda_bastan_baslamaz = ayni(uc, await hepsi()) && (await sahne()) === 'yuva';
+    await git(1); await tus_('Enter'); await tus_('ArrowDown'); await tus_('Enter'); R.dolu_depoda_kopya_yok = ayni(uc, await hepsi()) && /Depolama dolu/.test((await S()).mesaj);
+    const sekiz = { ...koru, 'yildiz-tasi-yuva': '8' }; for (let n = 1; n <= 8; n++) sekiz[K(n)] = [A, B, C][n % 3]; sekiz[V3 + '-silinen'] = J([{ yuva: 2, ham: B, zaman: 'z' }]); await kur(sekiz); await ekran();
+    R.sekizinci_gorunur = await ev(`YuvaEkrani.sec === 7 && YuvaEkrani.ust === 4`); await tus_('Enter'); await tus_('ArrowDown'); await tus_('Enter'); R.bos_yoksa_soyler = /Boş yuva yok/.test((await S()).mesaj) && ayni(sekiz, await hepsi()); await goruntu('11_sekiz_dolu');
+    await tus_('ArrowDown'); await tus_('Enter'); R.geri_alacak_yer_yok = /Boş yuva yok/.test((await S()).mesaj) && ayni(sekiz, await hepsi()) && await ev(`Kayit.silinenler().length === 1`);
+    // fare: ok kaydırır, satır menü açar, 'Sil'e çift tıklama silmez, sonra onaylanınca siler; dokunma ve tekerlek
+    await kur(uc); await fare(320, 210); await sleep(90); R.fare_menuden = (await sahne()) === 'yuva'; await fare(591, 260); await sleep(80); R.fare_ok = await ev(`YuvaEkrani.sec === 2`);
+    await fare(300, 130); await sleep(90); R.fare_satir = (await S()).menu === 0; await fare(320, 231); await sleep(30); await fare(320, 231); await fare(320, 268); await sleep(120); R.cift_tik_silmez = ayni(uc, await hepsi()) && !!(await S()).onay;
+    await sleep(300); await fare(320, 268); await sleep(100); R.fare_siler = (await ham(2)) === null && ayni(uc, await hepsi(), [K(2)]);
+    await dokunus(300, 294); R.dokunma_geri_alir = ayni(uc, await hepsi()); await dokunus(300, 70); R.dokunma_menu = (await S()).menu === 0; await dokunus(320, 259); R.dokunma_vazgec = (await S()).menu === null && ayni(uc, await hepsi());
+    await cmd('Input.dispatchMouseEvent', { type: 'mouseWheel', ...P(300, 150), deltaX: 0, deltaY: 100 }); await sleep(120); R.tekerlek = await ev(`YuvaEkrani.sec === 1`);
+    // yazılar tuvalden taşmaz: en uzun yer adlarıyla her satır ve kutu
+    R.yazi_tasmaz = await ev(`(() => { const L = [], as = window.text; window.text = (c, s, x, y, size, col, al = 'left', w = 600) => { c.font = w + ' ' + size + 'px ' + FONT; const g = c.measureText(s).width, a = al === 'center' ? x - g / 2 : al === 'right' ? x - g : x; if (a < 4 || a + g > 636 || y > 356) L.push(s); };
+      const oz = YuvaEkrani.ozet; try { for (const id in Dunya.odalar) { const o = { bos: false, dunya: true, oda: id, perde: 3, zaman: '2026-12-22 18:40', sure: 359940, sureEksik: true, fate: null }; YuvaEkrani.ozet = Array(8).fill(o); YuvaEkrani.silinen = { yuva: 8, ozet: o }; YuvaEkrani.draw(ctx); YuvaEkrani.onay = OnayKutusu.yap(YuvaEkrani.soru(8, 'baştan başlasın mı?', 'Baştan başla', () => 1, o)); YuvaEkrani.draw(ctx); YuvaEkrani.onay = null; } } finally { window.text = as; YuvaEkrani.yenile(); } window.__tasan = L; return L.length === 0; })()`);
+    if (R.yazi_tasmaz !== true) R['tasan_' + await ev(`(window.__tasan || []).slice(0, 3).join(' | ')`)] = false;
+  } catch (e) { R.istisna = e.message; }
+  await kur(asil); for (const f of files) await ev(readFileSync(`${ROOT}/test/${f}.js`, 'utf8') + ';"ok"');
+  return R;
+}
 async function klavyeTesti() {
   const R = {};
   await cmd('Page.bringToFront'); await ev(`(window.focus(), Input.clear(), 1)`);
@@ -417,7 +495,7 @@ async function klavyeTesti() {
     window.__sald = [], window.__baslat = Savas.baslat, Savas.baslat = function (D, ad) { __sald.push(ad); return __baslat.call(this, D, ad); }, 1)`);
   await bas('ArrowDown'); await sleep(1100); await birak('ArrowDown'); await sleep(60);
   R.his_asagi_basili_merhem = await ev(`Dunya.p.can === 1 + HIS_AYAR.iyilesme.merhemCan && Dunya.d.merhem === 0`);
-  await bas('KeyC'); await sleep(50); await bas('KeyX'); await sleep(40); await birak('KeyX'); await birak('KeyC'); await sleep(400);
+  for (let i = 0; i < 3 && !(await ev(`__sald.includes('atilma')`)); i++) { await bas('KeyC'); await sleep(50); await bas('KeyX'); await sleep(40); await birak('KeyX'); await birak('KeyC'); await sleep(600); }      // kaçış 16 kare sürer: yük altında kaçan basış yeniden denenir
   R.his_kacista_x_atilma = await ev(`__sald.includes('atilma')`);
   await ev(`(Dunya.p = Object.assign(new Lider(Dunya.p.x, Dunya.p.y, 'esref'), { safe: Dunya.p.safe }), __sald.length = 0, 1)`); await sleep(100);
   await bas('KeyX'); await sleep(1400); await birak('KeyX'); await sleep(100);   // ilk basış atar, basılı kalınca dolar
@@ -462,20 +540,22 @@ function statikTarama() {
   R.kodda_yasak_sozcuk_yok = dosyalar.every(f => !yasak.test(kod(f)));
   return R;
 }
-const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'derin', 'saglam', 'boss', 'sdenge', 'kirsim', 'fsilah', 'fdusman', 'feftu', 'fhikaye', 'fmete', 'fgorev', 'fmuhtar', 'faclik', 'klavye', 'oynanis1', 'oynanis1b', 'oynanis2', 'oynanis3', 'oynanis4', 'oynanis4b', 'oynanis5', 'oynanis5h', 'oynanis6', 'oynanis6h', 'fps1', 'fps2', 'shots1', 'shots2'];       // shots1: başlık ve odaların ilk yarısı; shots2: öbür yarısı ve sahneler (shots: ikisi)
+const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'derin', 'saglam', 'boss', 'sdenge', 'kirsim', 'fsilah', 'fdusman', 'feftu', 'fhikaye', 'fmete', 'fgorev', 'fmuhtar', 'faclik', 'klavye', 'yuva', 'oynanis1', 'oynanis1b', 'oynanis2', 'oynanis3', 'oynanis4', 'oynanis4b', 'oynanis5', 'oynanis5h', 'oynanis6', 'oynanis6h', 'fps1', 'fps2', 'shots1', 'shots2'];       // shots1: başlık ve odaların ilk yarısı; shots2: öbür yarısı ve sahneler (shots: ikisi)
 /* argümansız koşu: birbirinden bağımsız takımlar ayrı süreç, ayrı tarayıcı, ayrı port ve çıktı klasöründe aynı anda koşar; sonuç tek raporda birleşir.
    Bütün takımlar aynen koşar. Tek süreçte sırayla koşmak için: node test/run.mjs sirali */
 /* en çok ES grup aynı anda (gerçek tuşlu oyunlar gerçek zamanlıdır: işlemci boğulursa yanlış kalır); uzunlar önce başlar */
 const ES = Math.max(4, Math.min(9, Math.floor(cpus().length * 0.6)));
-const GRUPLAR = [['oynanis5h'], ['oynanis6h'], ['oynanis1'], ['oynanis6'], ['oynanis4b'], ['oynanis2'], ['oynanis1b'], ['oynanis5'], ['oynanis3', 'klavye'], ['oynanis4'], ['fps1'], ['fps2'], ['dunya'], ['boss', 'derin', 'sdenge'], ['saglam'], ['shots1'], ['shots2']]; GRUPLAR.push(DEFAULT.filter(k => !GRUPLAR.flat().includes(k)));
+const GRUPLAR = [['oynanis5h'], ['oynanis6h'], ['oynanis1'], ['oynanis6'], ['oynanis4b'], ['oynanis2'], ['oynanis1b'], ['oynanis5'], ['oynanis3', 'klavye'], ['yuva'], ['oynanis4'], ['fps1'], ['fps2'], ['dunya'], ['boss', 'derin', 'sdenge'], ['saglam'], ['shots1'], ['shots2']]; GRUPLAR.push(DEFAULT.filter(k => !GRUPLAR.flat().includes(k)));
 if (process.argv.length <= 2) {
   const t0 = Date.now(); mkdirSync(OUT, { recursive: true });
   // kare süresi ölçümü öbür takımlarla işlemciyi paylaşırsa yanlış çıkar: ikinci aşamada koşar (dunya'nın içinde de bir süre ölçütü var)
-  const kos = async G => { const sonuc = [], sira = G.map((g, i) => [g, i]), isci = async () => { while (sira.length) { const [g, i] = sira.shift(); sonuc[i] = await tek(g, i); } }; await Promise.all(Array.from({ length: Math.min(ES, G.length) }, isci)); return sonuc; };
+  const kos = async (G, en = ES) => { const sonuc = [], sira = G.map((g, i) => [g, i]), isci = async () => { while (sira.length) { const [g, i] = sira.shift(); sonuc[i] = await tek(g, i); } }; await Promise.all(Array.from({ length: Math.min(en, G.length) }, isci)); return sonuc; };
   const tek = (g, i) => new Promise(coz => {
     const out = g[0].startsWith('shots') ? OUT : `${OUT}/grup_${g[0]}`, c = spawn(process.execPath, [fileURLToPath(import.meta.url), ...g], { env: { ...process.env, YT_OUT: out, YT_PORT: String(PORT + 500 + i) } });
     let s = ''; c.stdout.on('data', d => s += d); c.stderr.on('data', d => s += d); c.on('close', kod => coz({ g, kod, s, out })); });
-  const fpsMi = g => g[0].startsWith('fps') || g[0] === 'dunya', L = [...await kos(GRUPLAR.filter(g => !fpsMi(g))), ...await kos(GRUPLAR.filter(fpsMi))];
+  const fpsMi = g => g[0].startsWith('fps') || g[0] === 'dunya', tusMu = g => g[0].startsWith('oynanis') || g[0] === 'yuva',
+    // gerçek zamanlı tuş testleri kendi aşamasında: işlemciyi dolduran takımlarla (boss botu, erişim araması, görüntüler) birlikte koşunca basışlar kaçıyordu
+    L = [...await kos(GRUPLAR.filter(tusMu), Math.max(3, Math.min(7, Math.floor(cpus().length * 0.45)))), ...await kos(GRUPLAR.filter(g => !tusMu(g) && !fpsMi(g))), ...await kos(GRUPLAR.filter(fpsMi))];
   const eksik = DEFAULT.filter(k => !GRUPLAR.some(g => g.includes(k))), gecti = !eksik.length && L.every(x => x.kod === 0);
   const govde = L.map(x => x.s.trim()).join('\n') + (eksik.length ? `\n✗ koşulmayan takım: ${eksik}` : ''), sure = ((Date.now() - t0) / 1000).toFixed(1);
   writeFileSync(OUT + '/rapor.md', `# Test raporu\n\nTarih: ${new Date().toISOString()} · süre ${sure} sn · sonuç: **${gecti ? 'GEÇTİ' : 'KALDI'}**\n\n` + govde.split('\n').map(s => '- ' + s).join('\n') + '\n');
