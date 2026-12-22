@@ -85,6 +85,7 @@ const ozet = Object.entries(r.T || {}).map(([k, v]) => k + ': ' + Object.entries
   fsilah: { ad: 'Phase 5.3: yeni silahlar (zıpkın, nöbet zinciri, kürek)', file: 'fener', run: `fenerSilahTests()`, check: allTrue },
   fdusman: { ad: 'Phase 5.3: düşmanlar ve etkileşimleri, Gelgit Yengeci, Son Nöbet', file: 'fener', run: `fenerDusmanTests()`, check: allTrue },
   feftu: { ad: 'Phase 5.3: Eftu\'nun bölümü (Kulübenin Altı) ve paketin yüzleşmesi', file: 'fener', run: `fenerEftuTests()`, check: allTrue },
+  fhikaye: { ad: 'Phase 5.3: Gece, Kör Fitil, Kayıkçı ve anılar, Yağ Deposu, Deniz Kapısı', file: 'fener', run: `fenerHikayeTests()`, check: allTrue },
   klavye: { ad: 'Gerçek klavye olayları (CDP keydown/keyup → KEYMAP → eylem → oyun)', cdp: () => klavyeTesti(), check: allTrue },
   oynanis1: { ad: 'Oynanış 1. perde: önsöz, kule, tören (gerçek tuşla konuşma, seçim, dövüş, etkileşim; geçişler erişim aramasıyla doğrulanır)', cdp: () => oynanisTesti(1), check: allTrue },
   oynanis1b: { ad: 'Oynanış 1. perde: bahçeden Fener Kulübesi\'ne (ara kayıttan)', cdp: () => oynanisTesti(1.5), check: allTrue },
@@ -221,7 +222,10 @@ async function oynanisTesti(yari) {
     R.ormana_yuru = await git('koy_bahce', 10, 10) && await yuru('ArrowRight', `Dunya.aktif.id === 'kenar'`) && await ilerle() && await ev(`Dunya.d.state.gorulen.acilis === true`);
     // 3) ilk sisli: X ile sersemlet, kayıt fenerinin ışığında ↑ basılı bağışla
     await ev(`(() => { const e = Dunya.varliklar.find(v => v.id === 'kenar_1'); Object.assign(Dunya.p, { x: e.x - 24, y: e.y, vx: 0, face: 1 }); return 1; })()`);
-    for (let i = 0; i < 40 && !(await ev(`(Dunya.varliklar.find(v => v.id === 'kenar_1') || {}).durum === 'sersem'`)); i++) { await tusla('KeyX', 40); await sleep(120); await ilerle(); }
+    for (let i = 0; i < 40 && !(await ev(`(Dunya.varliklar.find(v => v.id === 'kenar_1') || {}).durum === 'sersem'`)); i++) {
+      const dx = await ev(`(() => { const e = Dunya.varliklar.find(v => v.id === 'kenar_1'); return e ? e.merkez().gx - Savas.oyuncuMerkez(Dunya).gx : 0; })()`);      // itilen düşmana yaklaş, yönünü dön, sonra vur
+      if (Math.abs(dx) > 30) { await tusla(dx > 0 ? 'ArrowRight' : 'ArrowLeft', 110); continue; }
+      await tusla(dx > 0 ? 'ArrowRight' : 'ArrowLeft', 20); await tusla('KeyX', 40); await sleep(120); await ilerle(); }
     R.sisli_sersem = await ev(`(Dunya.varliklar.find(v => v.id === 'kenar_1') || {}).durum === 'sersem'`);
     await yuru('ArrowRight', `(() => { const e = Dunya.varliklar.find(v => v.id === 'kenar_1'); return !!e && e.uzaklik(Dunya) < 34; })()`, 2500);
     await bas('ArrowUp'); await sleep(2200); await birak('ArrowUp'); await ilerle();
@@ -351,7 +355,7 @@ function statikTarama() {
   R.kodda_yasak_sozcuk_yok = dosyalar.every(f => !yasak.test(kod(f)));
   return R;
 }
-const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'derin', 'saglam', 'boss', 'sdenge', 'kirsim', 'fsilah', 'fdusman', 'feftu', 'klavye', 'oynanis1', 'oynanis1b', 'oynanis2', 'oynanis3', 'fps1', 'fps2', 'shots1', 'shots2'];       // shots1: başlık ve odaların ilk yarısı; shots2: öbür yarısı ve sahneler (shots: ikisi)
+const DEFAULT = ['flow', 'mem', 'npc', 'rel', 'feas', 'kayit', 'dunya', 'savas', 'anlati', 'kisi', 'grup', 'ihanet', 'ihsim', 'metin', 'statik', 'his', 'dilim', 'derin', 'saglam', 'boss', 'sdenge', 'kirsim', 'fsilah', 'fdusman', 'feftu', 'fhikaye', 'klavye', 'oynanis1', 'oynanis1b', 'oynanis2', 'oynanis3', 'fps1', 'fps2', 'shots1', 'shots2'];       // shots1: başlık ve odaların ilk yarısı; shots2: öbür yarısı ve sahneler (shots: ikisi)
 /* argümansız koşu: birbirinden bağımsız takımlar ayrı süreç, ayrı tarayıcı, ayrı port ve çıktı klasöründe aynı anda koşar; sonuç tek raporda birleşir.
    Bütün takımlar aynen koşar. Tek süreçte sırayla koşmak için: node test/run.mjs sirali */
 const GRUPLAR = [['oynanis1'], ['oynanis1b'], ['oynanis2'], ['oynanis3', 'klavye'], ['fps1'], ['fps2'], ['dunya'], ['boss', 'derin', 'sdenge'], ['saglam'], ['shots1'], ['shots2']]; GRUPLAR.push(DEFAULT.filter(k => !GRUPLAR.flat().includes(k)));

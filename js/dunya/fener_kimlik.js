@@ -121,6 +121,11 @@ const FenerKimlik = {
     for (let y = y0; y < VH; y += VH) for (let x = x0; x < VW; x += VW) g.drawImage(img, x, y);
   },
 
+  kapiCiz(g, x, y, ty, acik) {
+    if (acik) { g.fillStyle = PAL.pas[1]; g.fillRect(x + 12, y, 3, TS); return; }                                    // açık: duvara yaslı
+    g.fillStyle = PAL.tas[0]; for (let i = 1; i < 16; i += 4) g.fillRect(x + i, y, 2, TS); g.fillStyle = PAL.tas[1]; for (let i = 1; i < 16; i += 4) g.fillRect(x + i, y, 1, TS);
+    if (ty % 2 === 0) { g.fillStyle = PAL.pas[2]; g.fillRect(x, y + 6, TS, 2); } else { g.fillStyle = PAL.kehribar[2]; g.fillRect(x + 7, y + 2, 2, 11); g.fillRect(x + 2, y + 7, 12, 2); g.fillRect(x + 5, y + 5, 6, 6); }
+  },
   /* ---------------- ışık dekorları ---------------- */
   dekorCiz(D, g, tip, x, y, a, R) {
     const t = D.t, K = PAL.kristal, A = PAL.arduvaz;

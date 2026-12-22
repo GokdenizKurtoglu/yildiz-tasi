@@ -4,7 +4,7 @@ window.kisiTests = function () {
     const ids = Object.keys(KISI_VERI);
     R.kisi_veri_alanlari = ids.every(id => { const V = KISI_VERI[id]; return V.ad && V.gorunus && V.kisilik && Figur.TIP[V.figur] && ['konus', 'satici', 'gorev'].includes(V.tur) && ORMAN.konusmaci[V.konusmaci || id]; });
     R.kisi_yerler_gecerli = ids.every(id => { const V = KISI_VERI[id], yerler = [V.yer, ...(V.gecis || []).map(g => g.yer).filter(Boolean)];
-      return yerler.every(y => ORMAN.odalar[y.oda] && y.tx >= 0 && y.tx < ORMAN.odalar[y.oda].w && ORMAN.odalar[y.oda].harita[y.ty][y.tx] !== '#' && '#D'.includes(ORMAN.odalar[y.oda].harita[y.ty + 1][y.tx])); });
+      return yerler.every(y => ORMAN.odalar[y.oda] && y.tx >= 0 && y.tx < ORMAN.odalar[y.oda].w && ORMAN.odalar[y.oda].harita[y.ty][y.tx] !== '#' && '#D='.includes(ORMAN.odalar[y.oda].harita[y.ty + 1][y.tx])); });
     R.kisi_durum_figurleri = ids.every(id => Object.values(KISI_VERI[id].durumlar || {}).every(D => !D.figur || Figur.TIP[D.figur]));
     R.kisi_en_az_bes = ids.length >= 5;
     yeni('kenar');

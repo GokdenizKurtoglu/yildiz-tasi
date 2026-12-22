@@ -94,3 +94,31 @@ window.fenerEftuTests = () => fenerKorumali((Y) => { const { R, kare, koy } = Y;
   // Eftu yoksa kilit yok
   { koy('fener_kulube', 3); Game.save.fate = { goko: 'ekip', eftu: 'olu', mete: 'ekip', esref: 'ekip' }; kare(60); const n = Dunya.aktif.nesneler.find(q => q.tip === 'k'); Fener.etkiles(Dunya, Dunya.aktif, n); const m = fenerSahne(Y, [], 900); R.eftusuz_kilitlenmez = !Dunya.kisa && Anlati.oldu('paket_yalniz') && m.length >= 3 && !Sahne.aktif; Game.save.fate.eftu = 'ekip'; }
 });
+window.fenerHikayeTests = () => fenerKorumali((Y) => { const { R, kare, koy } = Y;
+  const taze = () => { Game.save.fate = { goko: 'ekip', eftu: 'ekip', mete: 'ekip', esref: 'ekip' }; Game.save.fac = { saray: 0, tarikat: 0, bekciler: 0, meclis: 0, iyeler: 0 }; Game.save.rupt = { eftu: 30, mete: 40, esref: 20 }; delete Game.save.hikaye; };
+  const kur = (id, tx, sec = [], opt = {}) => { taze(); const o = koy(id, tx, opt); for (const [a, b, c] of sec) Anlati.secim(a, b, c || 'özet ' + a); return o; };
+  // Gece: Duman'ın akıbeti konuşmayı açar; tarih, yargı, ayartma
+  const gece = (sec, cevap, once) => { kur('fener_tepe', 7, sec); if (once) once(); for (let i = 0; i < 4; i++) Dunya.adim({ ...Y.BOS }); return fenerSahne(Y, cevap, 5000).join(' ~ '); };
+  const g1 = gece([['duman_karar', 'oldur']], ['Haklıydın', 'Ver.'], () => { Dunya.d.adlar.push('bekci_omer'); Dunya.d.yag = 100; Dunya.d.esya.fener = true; });
+  R.gece_tarihi = Anlati.oldu('gece_anlatti') && /Unutun/.test(g1) && /Bilerek saldım/.test(g1) && /Denize attım/.test(g1) && /Ömer/.test(g1);
+  R.kor_fitil_guc_ve_bedel = FenerHikaye.vurusKat() > 1.2 && (kare(3), Dunya.d.yag <= HIKAYE_AYAR.fener.korFitil.yagTavan) && Anlati.kosul('tempt:goko_kont') && Iliski.bag('goko', 'mete').guven < 55;
+  { const e = Y.dusman('muhafiz', 'fener_tepe', 9); e.kalkan = false; e.donuk = true; const c = e.can; Dunya.p.face = 1; Dunya.yerlestir(Dunya.aktif, 7 * TS, 11 * TS - 30); kare(1, { vur: true, vurBasili: true }); kare(16); R.kor_fitil_vurusa_islenir = Math.abs((c - e.can) - 1.25) < 0.02; if (!R.kor_fitil_vurusa_islenir) R['dbg_fitil_' + (c - e.can)] = true; }
+  const g2 = gece([['duman_karar', 'meclis'], ['p2_mete_otuz', 'yaz']], ['O mektubu', 'Beni de']), red = FenerHikaye.vurusKat() === 1 && Anlati.kosul('secim:ayartma_goko_kont=ret');
+  const g3 = gece([['duman_karar', 'bagisla']], ['Başka çare', 'Beni de']); R.gece_dumana_gore = /otuz yıl düşündüm/.test(g3) && /Adları ben okudum/.test(g2) && /yorgunum/i.test(g1) && !/Adları ben okudum/.test(g3) && red;
+  // depo: beş yol; köye vermek Mete'nin derdini çözer
+  const depo = (metin, once) => { const o = kur('fener_depo', 21); if (once) once(); const n = o.nesneler.find(q => q.tip === 'f'), r0 = Game.save.rupt.mete; Fener.etkiles(Dunya, o, n); fenerSahne(Y, [metin], 2000); return { r: Game.save.rupt.mete - r0, yag: Dunya.d.state.koy.yag, ist: Fener.istem(Dunya, o, n), sise: Anlati.h.yagSise, akce: Anlati.h.akce, eftu: Game.save.rupt.eftu }; };
+  const d1 = depo('Hepsi köye'), dert = Anlati.oldu('koy_doydu'), d2 = depo('Fenere'), d3 = depo('Benim'), d4 = depo('Saray'), d5 = depo('Yarısı', () => { for (const k of ['a', 'b', 'c', 'd']) Anlati.h.kanit[k] = true; });
+  R.depo_bes_yol = dert && d1.r <= -40 && d1.yag >= 6 && d2.r > 0 && d3.sise >= 8 && d4.akce >= 30 && d4.eftu < 30 && d5.yag === 3 && d5.r < 0 && [d1, d2, d3, d4, d5].every(x => x.ist === null);
+  if (!R.depo_bes_yol) R['dbg_depo_' + JSON.stringify([dert, d1, d2, d3, d4, d5]).replace(/"/g, '')] = true;
+  // Kayıkçı: gerçek anılar; verilen Defter'den silinir, arkadaş etkilenir; kapı ve zıpkın
+  { kur('fener_iskele', 29, [['eftu_yuzles', 'bagisla', 'Eftu\'ya paketi bilmeden taşıdığını söyledin.']]); const L = Ani.liste(); R.ani_yalniz_yasanmis = L.length === 3 && L.find(a => a.kim === 'eftu').id === 'eftu_kulube' && L.find(a => a.kim === 'mete').id === 'mete_centik';
+    const once = Defter.satirlar('secim').map(x => x[0]).join('\n'), g0 = Iliski.bag('goko', 'eftu').guven; FenerHikaye.kayikciUcret(Dunya); const m = fenerSahne(Y, ['Eftu\'nun kulübede'], 2500).join(' ~ '), sonra = Defter.satirlar('secim').map(x => x[0]).join('\n');
+    R.ani_defterden_silinir = /bilmeden taşıdığını/.test(once) && !/bilmeden taşıdığını/.test(sonra) && !/kulübede paketi anlattığı/.test(sonra) && /Burada bir satır vardı/.test(sonra) && Iliski.bag('goko', 'eftu').guven < g0 && Anlati.kosul('secim:eftu_yuzles=bagisla');
+    R.kayikci_gecirir_zipkin = Dunya.aktif.id === 'fener_kule_dip' && Dunya.kapiAcik('fener_iskele_T') && Dunya.d.silahlar.includes('zipkin') && /Ne diyordum/.test(m) && Kisi.veri('kayikci').eylemler[0].kosul.some(k => !Anlati.kosul(k)); }
+  // kapının yolları: Bekçi işareti, anahtar, zorla; ve yalnız kalan oyuncu
+  { const yol = (once) => { kur('fener_iskele', 5); if (once) once(); return Itibar.kapiSecenekleri('fener_iskele_T').filter(x => !x.kosul || Anlati.kosul(x.kosul)).map(x => x.metin); };
+    const a = yol(), b = yol(() => { Game.save.fac.bekciler = 20; }), c = yol(() => Anlati.olay('bekci_iskele_acik')); R.deniz_kapisi_yollari = a.length === 2 && b.length === 3 && c.length === 3 && /anahtar/.test(c[0]); }
+  { kur('fener_iskele', 29); Game.save.fate = { goko: 'ekip', eftu: 'olu', mete: 'ayrildi', esref: 'olu' }; FenerHikaye.kayikciUcret(Dunya); fenerSahne(Y, [], 900); R.yalniz_oyuncu_gecer = Dunya.kapiAcik('fener_iskele_T') && Dunya.aktif.id === 'fener_kule_dip'; }
+  // eski kayıt: anı alanı yokken Defter ve liste çalışır
+  { kur('fener_yol', 34); delete Anlati.h.ani; R.eski_kayit_ani = Array.isArray(Defter.satirlar('secim')) && Ani.h.verilen.length === 0; }
+});

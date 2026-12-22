@@ -225,6 +225,7 @@ const Savas = {
       const wid = Silah.id(p), cat = wid && Silah.catal(wid);
       if (h.T && h.T.yuzey === 'kristal' && T.kristalKir && wid !== 'kazma') hasar *= 2;                     // kristal kıran vuruş (kapma kazma) kristal kabuğa iki kat
       { const e = this.silahEtki(wid, h); hasar *= e; denge *= e; }                                          // silah × yüzey (SILAH_ETKI)
+      if (typeof FenerHikaye === 'object' && p.kim === 'goko') hasar *= FenerHikaye.vurusKat();                // Kör Fitil (Gece'nin teklifi): kalıcı güç
       if (S.ad === 'kazma4' && cat === 'kivilcim') { if (h.T && h.T.aile === 'sisli') hasar += 1; D.gecIsik.push({ gx: (hk.x0 + hk.x1) / 2, gy: hk.y0 + 10, r: 60, t: 90 });
         D.patla((hk.x0 + hk.x1) / 2, hk.y0 + 10, 14, [PAL.kehribar[4], PAL.kehribar[3], PAL.kemik[0]], 2.6); }
       if (S.ad === 'mizrakSarj' && cat === 'saplama') h.saplaT = 30;

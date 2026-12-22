@@ -1170,6 +1170,7 @@ const Dunya = {
       const x = rx + tx * TS, y = ry + ty * TS;
       if (x < -TS || y < -TS || x > VW || y > VH) continue;
       if (c === 'R') { if (typeof Dilim === 'object') Dilim.karoCiz(this, g, c, R, tx, ty, x, y); continue; }
+      if (c === 'T' && R.fener) { FenerKimlik.kapiCiz(g, x, y, ty, this.kapiAcik(R.id + '_T')); continue; }          // Deniz Kapısı: demir parmaklık
       if (c === 'T') {                               // grup kapısı: boydan boya mumlar ve kumaş; açılınca devrik mumlar
         const acik = this.kapiAcik(R.id + '_T');
         if (!acik) { g.fillStyle = PAL.kabuk[2]; g.fillRect(x + 2, y, 3, TS); g.fillStyle = PAL.tas[1]; g.fillRect(x + 6, y, 6, TS); g.fillStyle = PAL.kemik[0]; g.fillRect(x + 7, y + 2, 1, TS - 4);
