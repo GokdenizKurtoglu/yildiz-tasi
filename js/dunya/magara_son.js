@@ -108,7 +108,7 @@ const DumanSon = {
       oldur: [['not', 'Paları kaldırdın. Duman bakmadı; gözünü mahzenin kırık fenerine dikti.'], ['not', 'Bitti. Babanın adı bu taşa yazılmadı; Duman\'ınki de yazılmayacak.'],
         ['eftu', '...Bir kişi daha. Hesap tuttu mu, Göko?'], ['mete', 'Karanlıkta yeni bir ad. Onunki. Fısıltılar onu da sayıyor şimdi.'], ['esref', 'Tanık öldü. Kanıt artık yalnız kâğıt.']],
       bagisla: [['duman', 'Neden?'], ['goko', 'Çünkü ölürsen unutulursun. Yaşarsan anlatırsın.'],
-        ['eftu', 'Saray onu geri ister. Bunu bil.'], ['mete', 'İyi. İyi yaptın, kanka. Fısıltılar sustu bir an.'], ['esref', 'Yaşayan bir tanık. Teorik olarak en güçlü kanıt bu.']],
+        ['eftu', 'Saray onu geri ister. Bunu bil.'], ['mete', 'İyi yaptın, Göko. Fısıltılar bir an sustu.'], ['esref', 'Yaşayan bir tanık. Kâğıttan ağır.']],
       meclis: [['duman', 'Köyün önünde mi? Çocukların önünde mi?'], ['goko', 'Unutturduğun herkesin önünde.'],
         ['eftu', 'Meclis onu asar, Göko. Ya da Saray köyü yakar. İkisini de gördüm.'], ['mete', 'Köy bilsin. Bilsin ki bir daha sormadan ekmek almasın.'], ['esref', 'Tutanak tutulacak. İlk kez.']],
     }[yol].filter(s => !['eftu', 'mete', 'esref'].includes(s[0]) || Dunya.arkadasVar(s[0]));

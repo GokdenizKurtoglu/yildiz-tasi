@@ -180,6 +180,8 @@ Kayıt feneri: can ve yağ dolar, düşmanlar yerine döner; ikiden fazla araç 
 | ~~Yeni: Ekip hamlesi~~ | **Kaldırıldı** (tek kahraman kararı) | Arkadaş yanında olmadığı için tuşla çağrılan vuruşun karşılığı yok. Yerine **hikâye anına bağlı nadir yardım**: bir arkadaş sahnedeyken (boss dövüşü, ara sahne sonrası) senaryolu tek yardım (ör. Mete'nin duvarı yıkması, Eşref'in fişeği). Dört imza silahı kısa bölümlerde ve hain boss'larında oynanır/görülür |
 | Yeni | **Şarjlı vuruş** + **kaçış** | Taahhüt ve okuma derinliği |
 
+**Değişiklik (2026-12-22, derinlik turu, D-13; onay bekliyor):** Göko'nun ana silahı artık değiştirilebilir: Pervane Palası (başlangıç), Muhafız Mızrağı, Ustanın Baltası (Orman), Madenci Kazması, Kırma Çifte (Mağara); kayıt fenerinde seçilir. Eftu, Mete, Eşref imza silahında kalır. Ayrıntı: `docs/PROGRESS.md` > D-13…D-18.
+
 Yükseltme: her imza silahında **çatallı yükseltme** (iki yön, biri seçilince öteki o oyunda kapanır); araçlarda tek yükseltme.
 Sonradan gelen silah otomatik daha güçlü değildir; her aracın üstün olduğu bir durum vardır.
 

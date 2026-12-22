@@ -440,6 +440,8 @@ window.derinlikTests = function () {
       R.iki_perde_akisi = perde2 && Anlati.oldu('perde2_koy') && Dunya.aktif.id === 'koy_meydan'; }
     // üç arkadaş ayrı tepki verir (her yol için üç farklı satır)
     R.uc_arkadas_tepki = ['oldur', 'bagisla', 'meclis'].every(y => { const f = DumanSon.sonuc.toString(); return f.includes(y + ':'); }) && ['eftu', 'mete', 'esref'].every(k => (DumanSon.sonuc.toString().match(new RegExp("\\['" + k + "'", 'g')) || []).length >= 3);
+    { const o = koy('magara_garnizon', 20); const n = o.nesneler.find(x => x.tip === 'Ö'); const ist = GorevEk.istem(Dunya, o, n); GorevEk.etkiles(Dunya, o, n); yazBitir();
+      R.emir_defteri_kanit = ist === 'emir defteri' && !!Anlati.h.kanit.emir_defteri && GorevEk.istem(Dunya, o, n) === null; }
     R.magara_gorev_sayisi = ['kenan', 'yanki_ad', 'otuz', 'halil', 'sabri', 'yalniz', 'yarim'].filter(id => HIKAYE_VERI.gorev[id]).length >= 7;
   } catch (err) { R.istisna = String(err && err.stack || err).slice(0, 500); }
   finally { Kayit.store = asilStore; Game.save = asilSave; Object.assign(UI.opts, asilOpts); Savas.sifirla(); Dunya.yavas = 0; Secenek.sifirla(); Sahne.sifirla(); Telsiz.sifirla(); }

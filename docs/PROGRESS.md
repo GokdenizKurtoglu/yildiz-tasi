@@ -3,6 +3,74 @@
 Ana yönerge: `docs/YILDIZ_TASI_DIRECTIVE.md`. Her aşamanın sonunda kullanıcı onayı beklenir; onay gelmeden sonraki aşamaya geçilmez.
 Ayrıntılı oturum kayıtları `docs/GELISTIRME_GUNLUGU.md`'de. Bu dosya kısa durum panosudur.
 
+## OTOMATİK ÇALIŞMA RAPORU (Derinlik turu + Phase 5.2; 2026-12-22, üçüncü tur)
+
+**Durum:** Talimatın 1-8. bölümleri bitti, her adım test edilip `yeniden-tasarim`'a commit ve push edildi. 8. bölümden sonra durdum; **5.3'e geçilmedi.** `main`'e dokunulmadı; pixellab/elevenlabs kullanılmadı; dosya silinmedi.
+
+### 1. Yapılanlar (bölüm bölüm)
+| Bölüm | Özet | Commit |
+|---|---|---|
+| 1 Düzeltmeler | Meydan evleri zemine oturdu, arka çit; Pıtırcık'ın ölüm sahnesi (oturma pozu, Göko ona döner, kuzenler); perde kapanışı 4 satır; 12 orman odasına kendi kimliği (gök, silüet, ışık, işaret) | f4089bd |
+| 2 Aksiyon | Karşılama (V/H), kıl payı kaçış + ağır çekim, ağırlığa göre tepkiler (kaldırma, savrulma, duvara çarpma, boşluğa itme), havada kombo, katmanlı vuruş sesi, silah başına Bitir, çevreyle savaş (barut fıçısı, asılı kütük, halat), kalabalıkta roller, erişilebilirlik ayarları | 600b10e, 75f728d |
+| 3 Silahlar | Göko'nun ana silahı değişir (fenerde X); 5 ana silah, her birinde çatallı yükseltme; 4 kapma silahı; kayıt göçü (ver 3) | 74566fd, a505202 |
+| 4 Düşmanlar | Aç Tilki, Ağ Örümceği, Mantar Ana, mini boss Sisli Ayı; isteğe bağlı dövüş odası Ayı İni | 83dbaab |
+| 5 Görevler | Ödül alanı + ödül afişi + Defter; 9 sandık; Tolga'nın birer kez alınan eşyaları; Posta Düdüğü; 5 yeni yan görev + 4 eski görev derinleşti | 15f6107, 809675e |
+| 6 Kararlar | Üç aşamalı sonuç (sahne / bölge / sonraki perde, 20+ karar), süreli kararlar, sözler, Pıtırcık kararının ağırlaşması (Sabri, Kerim), T-5 güvene bağlı | 39b1c4e |
+| 7 İlişkiler | Kamp konuşmaları cevaba göre, güvenin somut etkileri, taraf tutma, köylüler değişir, Rıfat | e41d0d0 |
+| 8a Mağara iskeleti | 20 oda, gerçek karanlık, seçilirlik, ses mekaniği, yağ sızıntısı, Yankı Çanı, kristal duvar | 610877d |
+| 8b Mağara içeriği | 5 düşman türü, mini boss Kenan, adlı düşman Kerim, 6 kişi, 7 görev, 1. perde kancaları | 4d057ab |
+| 8c Perde sonu | Boss Çavuş Duman (3 evre), Göko'nun büyük seçimi, 3 arkadaşın tepkisi, köye dönüş ve değişen köy | 242949e + bu commit |
+
+### 2. Silahlar
+| Silah | Tür | Nerede / nasıl | Çatallı yükseltme (hak nereden) |
+|---|---|---|---|
+| Pervane Palası | orta | başlangıç | Kartal / Girdap (Doğan'ın Son Konağı görevi) |
+| Muhafız Mızrağı | uzun, dürtüş | Koru Derinliği: teslim olan muhafızı **bırakırsan** bırakır | Saplama / Siper (Koru Derinliği sandığı) |
+| Ustanın Baltası | ağır | Kütük Deposu'nun dibindeki sandık | Fırlat / Kök Sökücü (Ayı İni sandığı) |
+| Madenci Kazması | hızlı, 4'lü dizi, kristal kırar | Kör Ocak: Kenan'ı bağışla ya da öldür (Kardeşim Kenan) | Kıvılcım / Tırmanış (Kristal Galeri sandığı) |
+| Kırma Çifte | barut, 2 fişek | Barut Deposu'ndaki Saray sandığı | Saçma / Tek Kurşun (Sabri'yi Kurtar) |
+Kapma (geçici): balta (oduncu), mızrak (teslim olan muhafız), meşale (Kayın Dibi, oduncu sandığı), kazma (Kör Madenci). Araçlar: Posta Düdüğü (mektuplar), Yankı Çanı (Çan Odası).
+
+### 3. Görevler
+| Görev | Kimin derdi | Yer | Ödül |
+|---|---|---|---|
+| Doğan'ın Son Konağı | Göko | Koru Derinliği'nin doğusu (yeni oda) | pala çatal hakkı; günlük (kanıt) / arkadaşlar gerçeği bilir / kül |
+| Teslim Edilmemiş Mektuplar | Pıtırcık | köy ve orman | düdük yükseltmesi / mektup sırları (kanıt) / akçe |
+| Ece'nin Senedi | Eftu | Koru Derinliği | Eftu'nun 2. perde yardımı / senet (kanıt) |
+| Boş Ambar | Mete | Kütük Deposu | köy fırını (satıcı) / un mührü (kanıt) / akçe |
+| Üç Ölçüm | Eşref | Kayın Dibi, Sisli Geçit, Sisli Koru | Eşref'in fişeği (Duman'da) / ölçümler (kanıt) / akçe |
+| Kova, Saadet, Ninni, Kuzenler (eski, derinleşti) | Kova Nine, Saadet, Gülsüm, Pıtırcık | köy / orman | merhem kabı, kanıt, ninni yardımı, kuzen köprüsü |
+| Kardeşim Kenan | Madenci Usta | Kör Ocak | **Madenci Kazması**; bağışla → Usta yarı fiyat, öldür → tezgâh kapanır |
+| Yankı'nın Adı | Yankı (Elif) | Kamp + Toplu Mezar | söyle → çan yükseltmesi / sakla → Kör Ocak kestirmesi |
+| Unutulan Otuz | Tosun Dede | Toplu Mezar (kristal duvarın ardı) | kanıt + Tosun'un çentikleri (Duman'da okunur) + akçe |
+| Kova'nın Oğlu | Kova Nine / Halil | Garnizon | Halil kaçar (Duman'da bir asker eksik) / nöbet çizelgesi (kanıt) |
+| Sabri'yi Kurtar | Demirci Sabri | Garnizon hücresi (intikam yolunda) | çifte çatal hakkı; köyde demirhane yeniden tüter |
+| Yalnız İnen | Rıfat ya da Kâmil | Sümüklü Dehliz (sessiz yolunda) | Kerim'in elinden kurtulur |
+| Mektubun Öbür Yarısı | Pıtırcık'a söz | Kerim'de | G.'nin tam mektubu (kanıt; Duman'da erken çözüm) |
+| Çavuş Duman | Göko | Eski Fener Mahzeni | öldür / bağışla (tanık) / Meclis'e götür (iki kanıt ister) |
+
+### 4. Testler
+- `node test/run.mjs`: **GEÇTİ**, 20 takım, konsol hatası 0. `derin` 195/195 (karşılama, kıl payı, silahlar, düşmanlar, sandıklar, ödüller, üç aşamalı sonuçlar, kişisel görevler, mağara, boss, iki perdelik akış), `ihsim` geçti, `oynanis` (gerçek tuşla 1. perde) geçti.
+- Kare süresi: en kötü p95 **4,7 ms** (Kuyu Dibi; sınır 16,7).
+- Görsel denetim: `test/cikti/pafta_*.png` (orman kimliği, Pıtırcık sahnesi, silahlar, düşmanlar, mağara karanlığı, Duman, değişen köy).
+- Diyaloglar okundu; tona uymayan iki satır değişti.
+- **Doğrulanmayan:** mağara elle oynanmadı (iki perdelik akış testi kapıdan gerçek fizikle iniyor, gerisini kodla ilerletiyor); dövüş dengesi sayıları tahmin; süreler ölçülmedi.
+
+### 5. Nasıl denenir
+- `index.html#orman` (ya da ana menü > Yolculuk, **boş bir yuva**). Yeni tuşlar: **V** (ya da H) karşıla; kaçışla saldırının içinden geç = kıl payı; kayıt fenerinde **X** silah değiştir, **V** çatal seç.
+- Mağara 1. perde bitince açılır (Kök Yolu'nun tabanı). Doğrudan denemek için tarayıcı konsolunda (etkin yuvayı sıfırlar; boş yuvada yap):
+  `Dunya.testBaslat('magara_kuyu', { sifirla: true, dusman: true }); Anlati.olay('dilim_bitti'); Dunya.d.esya.fener = true; Dunya.d.yag = 100;`
+- Boss'a: aynı komutta `'magara_duman'`.
+
+### 6. Senden beklenen kararlar
+1. **D-13** Göko'nun değiştirilebilir ana silahı (GDD 5.2'deki "imza silahı sabit" kuralını Göko için kırdı). Seçenekler: a) kalsın (öneri), b) Göko'da da tek silah, diğerleri araç olsun.
+2. **D-28** Pıtırcık kararının sonuçları (Sabri'nin götürülmesi, Kerim). a) kalsın (öneri), b) daha hafif.
+3. **D-40/D-42** Kenan'ın Merve'nin babası olması ve Tosun Dede'nin her zaman ölmesi. a) kalsın (öneri), b) Tosun Dede yalnız mezarı görmeden dönersen yaşasın.
+4. **D-43** Duman'ın üç sonu ve sonraki perde bayrakları. a) kalsın (öneri), b) "Meclis" seçeneği kanıtsız da açık olsun.
+5. **D-37** Mağaranın karanlık düzeyi (elle oynayınca çok karanlık gelirse `MAGARA_AYAR.karanlikKat` düşer).
+6. Phase 2, 3, 4, 5.1 ve bu tur (5.2): onay ya da düzeltme. Sonra 5.3.
+
+
 ## DERİNLİK TURU + PHASE 5.2 ÇALIŞMA PLANI (otomatik çalışma, 2026-12-22, üçüncü tur)
 
 Kullanıcı talimatı: "Aksiyon, silah, görev ve karar derinliği + Phase 5.2". Bölümler sırayla; her adım: plan → uygula → `node test/run.mjs` → commit → push.
@@ -307,7 +375,21 @@ Her satır: karar · neden · geri alma yolu.
 
 ## DÖNÜNCE ONAYLANACAKLAR
 
-Her satır: karar · geri alma/değiştirme yolu. "Onaylıyorum" ya da "şunu değiştir" demen yeterli. (Phase 5.1 sonunda güncellendi.)
+Her satır: karar · geri alma/değiştirme yolu. "Onaylıyorum" ya da "şunu değiştir" demen yeterli. (Derinlik turu + 5.2 sonunda güncellendi.)
+
+**Derinlik turu + Phase 5.2 (ayrıntı: "OTOMATİK KARARLAR (derinlik turu + 5.2)" D-1…D-44):**
+- D-13 · Göko'nun ana silahı değişir (5 silah); arkadaşlar imza silahında · `js/dunya/silah.js`, GDD 5.2
+- D-14 · Çatallı yükseltme öne alındı (ROADMAP 7.1) · `SILAH.*.catal`
+- D-5/6/7 · Karşılama V/H, kıl payı ağır çekim, erişilebilirlik ayarları · `HIS_AYAR.karsila/kilPayi`, `UI.opts`
+- D-19/20 · Orman'ın 4 yeni düşmanı ve Ayı İni · `dusman2.js`, `arena.js`
+- D-24/25 · 5 yeni görev, 4 eski görev derinleşti · `gorev_ek.js`
+- D-27/28/29/30 · Üç aşamalı sonuç, Pıtırcık kararının ağırlaşması, süreli kararlar, sözler · `karar.js`
+- D-31 · T-5: "Aynı gece." güven ≥ 45 · `HIKAYE_AYAR.karar`
+- D-32…35 · İlişkiler, taraf tutma, köylüler · `iliski_ek.js`
+- D-36/37 · Mağara: 20 oda, gerçek karanlık · `magara_veri.js`, `MAGARA_AYAR`
+- D-39/40/41 · Mağara düşmanları, kişiler, 7 görev, 1. perde kancaları · `dusman3.js`, `magara_kisi.js`
+- D-42/43/44 · Duman, büyük seçim, köye dönüş · `magara_son.js`
+- **Derinlik turu ve Phase 5.2: bitti, kullanıcı onayı bekliyor. 5.3'e geçilmedi.**
 
 **Phase 5.1 tamamlama (ayrıntı: "OTOMATİK KARARLAR (Phase 5.1 tamamlama)" T-1…T-11):**
 - T-1 · Pıtırcık'ın mektubu: yazar G., Saray'ın "UNUTUN" yaprağı (seçenek: yazar Doğan) · `ORMAN.dilim.olum`
@@ -1117,6 +1199,7 @@ Her karar: ne seçildi · neden · alternatif · geri alma (commit).
 
 ## Sıradaki adım
 
+00. (Derinlik turu + 5.2 sonrası, geçerli) En üstteki rapor > 6: kararlar ve onay; sonra Phase 5.3. Elle oynama ve his/denge turu.
 0. (Phase 4 sonrası, geçerli) En üstteki "OTOMATİK ÇALIŞMA RAPORU (Phase 4)" > 5.
 1. Kullanıcı prototipi oynar (`index.html#orman`, bkz. en üstteki "OTOMATİK ÇALIŞMA RAPORU" > 4) ve önemli kararlara (A-K) bakar.
 2. His turu: geri bildirime göre değer ayarı (vuruş, kaçış, düşman sayısı/zorluk), dokunmatik eylemler.

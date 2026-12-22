@@ -60,7 +60,7 @@ Her aşamanın sonunda kullanıcı onayı. Oturum sayıları kaba tahmindir (bir
 | # | Madde | Ö | Ölçüt |
 |---|---|---|---|
 | 5.1 | **Dikey dilim: önsöz + Fısıltı Ormanı**, yeni sanat ve ses yönüyle, son kaliteye yakın | M | WORLD > 8 ölçütleri; 35-50 dk; **kullanıcı onayı olmadan sonraki bölgeye geçilmez** |
-| 5.2 | Yankı Mağaraları | M | Bölge yoğunluk kuralları (WORLD > 5); erişilebilirlik testi |
+| 5.2 | Yankı Mağaraları (**bitti 2026-12-22, onay bekliyor**) | M | Bölge yoğunluk kuralları (WORLD > 5); erişilebilirlik testi |
 | 5.3 | Fener Burnu | M | aynı |
 | 5.4 | Bulut Köprüleri | M | aynı |
 | 5.5 | Sis Kulesi (maskeli balo, Eşref'in penceresi, sahte ihanet) | M | aynı |
@@ -81,7 +81,7 @@ Her aşamanın sonunda kullanıcı onayı. Oturum sayıları kaba tahmindir (bir
 
 | # | Madde | Ö | Ölçüt |
 |---|---|---|---|
-| 7.1 | Çatallı yükseltmeler, araç yükseltmeleri, can kapları | M | Her yükseltme oyunda bir şeyi değiştiriyor (liste + test) |
+| 7.1 | Çatallı yükseltmeler, araç yükseltmeleri, can kapları (**öne alındı:** silahların çatalları ve can kapları derinlik turunda yapıldı) | M | Her yükseltme oyunda bir şeyi değiştiriyor (liste + test) |
 | 7.2 | Yankı saldırıları (bağışlanan boss'lar) | S | |
 | 7.3 | Kıymık ve isim aşınması | M | Unutma sırası doğru, Yeni Kont sonuna ulaşılabiliyor |
 | 7.4 | Tuhaf sonlar (8 hedef) | S | Sonlar ekranında görünüyorlar |

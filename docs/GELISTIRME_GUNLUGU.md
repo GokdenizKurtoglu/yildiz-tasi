@@ -662,12 +662,22 @@ düşmanlar uçurum kenarında durur ama dikenleri tanımaz; muhafızın devriye
 - **Bilinmeyenler:** elle oynanmadı; süre tahmin; oynanış testinde odalar arası geçiş doğrulanmış yolla taşıma; can testte dolu.
 - **Kalanlar:** kullanıcı onayı (Phase 2-4, 5.1 kararları, T-1…T-11).
 
+## Oturum 18 (2026-12-22, gözetimsiz): derinlik turu + Phase 5.2 (Yankı Mağaraları)
+
+- **Yapılan:** talimatın 1-8. bölümleri: düzeltmeler ve orman odalarının kimliği; karşılama, kıl payı, ağırlık tepkileri, katmanlı ses, Bitir, çevreyle savaş, kalabalık rolleri, erişilebilirlik ayarları; Göko'nun 5 ana silahı ve çatallı yükseltmeler; 4 orman düşmanı + Ayı İni; ödüller, sandıklar, 5 yeni görev; üç aşamalı karar sonuçları, süreli kararlar, sözler; ilişkiler; Yankı Mağaraları (20 oda, karanlık, ses, çan; 5 düşman, Kenan, Kerim; 6 kişi; 7 görev; Duman; büyük seçim; köye dönüş). 5.3'e geçilmedi.
+- **Değişen dosyalar:** yeni `js/dunya/{cevre, silah, odul, arena, dusman2, dusman3, gorev_ek, karar, iliski_ek, magara_veri, magara, magara_kisi, magara_son}.js`; değişen `js/dunya/{dunya, savas, his_ayar, figur, sanat, dilim, koy, sahne, anlati, gorev, defter, ekonomi, hikaye_veri, ses, dusman}.js`, `js/{engine, ui}.js`, `index.html`; `test/{derinlik.js (yeni), run.mjs, pafta.mjs (yeni), dunya, dilim, ihanet, metin}.js`; `docs/{PROGRESS, GAME_DESIGN_DOCUMENT, ROADMAP, ART_DIRECTION, GELISTIRME_GUNLUGU}.md`.
+- **Sistemler:** `Silah`, `Odul`, `Cevre`, `Arena`, `Karar` (KARAR_SONUC, SOZLER), `IliskiEk`, `Magara`, `MagaraKisi`, `DumanSon`; kayıt göçü ver 3 (silahlar, çatal, ödüller, sandıklar).
+- **Testler:** `node test/run.mjs` GEÇTİ (20 takım, konsol hatası 0); yeni `derin` 195/195; ihsim geçti; en kötü kare p95 4,7 ms.
+- **Bilinen hatalar:** yok (test kapsamında). Test adımlayıcısı (`Dunya.adim`) ekran solmasını azaltmıyor; görüntü alırken elle sıfırlanıyor (oyunda sorun yok).
+- **Doğrulanmayan:** mağara ve yeni dövüşler elle oynanmadı; denge sayıları tahmin; bölüm süreleri ölçülmedi.
+- **Kalanlar:** kullanıcı onayı (Phase 2-4, 5.1, derinlik turu + 5.2; PROGRESS > rapor > 6).
+
 ## Sıradaki adım
 
 **Geçerli (yeniden tasarım):**
-1. Kullanıcı `PROGRESS.md` > "DÖNÜNCE ONAYLANACAKLAR"ı okur; Phase 2, 3, 4 ve 5.1'i onaylar ya da düzeltme ister.
-2. Dikey dilimi baştan sona oynar (Yolculuk > boş yuva): PROGRESS > Phase 5.1 tamamlama raporu > "Nasıl denenir" (Pıtırcık'ın üç sonucu için üç yuva). Notlarıyla bir his/denge turu.
-3. Onaydan sonra Phase 5.2 (Yankı Mağaraları). Kullanıcı onayı olmadan sonraki bölgeye geçilmez.
+1. Kullanıcı `PROGRESS.md`'nin en üstündeki raporu (derinlik turu + 5.2) ve "DÖNÜNCE ONAYLANACAKLAR"ı okur; Phase 2, 3, 4, 5.1 ve 5.2'yi onaylar ya da düzeltme ister.
+2. Orman ve mağarayı elle oynar (rapor > 5 "Nasıl denenir"); notlarıyla his/denge turu (özellikle mağaranın karanlığı ve Duman).
+3. Onaydan sonra Phase 5.3 (Fener Burnu). Kullanıcı onayı olmadan sonraki bölgeye geçilmez.
 
 **Eski "Sıradaki adım" listesi — GEÇERSİZ, tarihçe olarak duruyor** (her maddenin akıbeti `docs/PROJECT_AUDIT.md` > 6):
 

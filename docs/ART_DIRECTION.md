@@ -46,7 +46,7 @@ güçlü ışık-gölge, dithering ve atmosfer; **pastel görünüm hiçbir katm
 | Bölge | 16 rengin özeti (ana tonlar) | Duygu |
 |---|---|---|
 | **Orman** (örnekte, kesin) | sis `#1c2a33` `#2b3d45` `#44595c` `#6b8582` `#a9c4bc` · yaprak `#0b120f` `#13201a` `#1f3024` `#34432b` `#5e5a32` · kabuk `#120e10` `#241a1b` `#3b2a25` `#5e4231` `#8c6440` · kemik `#c9c2a8` | yosun yeşili, kemik beyazı, kehribar ışık |
-| Mağara (taslak) | kömür ve pas kahvesi, **camgöbeği kristal** (`#1d4a52` → `#7fe0d8`) | gerçek karanlık, soğuk parıltı |
+| Mağara (uygulandı, 2026-12-22) | kömür ve pas kahvesi (`PAL.pas`: `#2a1712`, `#4b2a1c`, `#7a4428`), **camgöbeği kristal** (`PAL.kristal`: `#0f2a2f` → `#7fe0d8`) | gerçek karanlık, soğuk parıltı; seçilirlik için platform kenarları ve düşman gözleri soluk çizilir |
 | Fener Burnu (taslak) | arduvaz mavisi (`#1f2a3d` → `#6f86a0`), tuz beyazı, fener altını çekirdekten | rüzgâr, tuz, yalnızlık |
 | Bulut (taslak) | soluk mor (`#2a2338` → `#8f86a8`), fırtına grisi, soğuk beyaz | yükseklik, boşluk |
 | Kule (taslak) | şarap kırmızısı (`#2e0f16` → `#8a3040`), kararmış altın, mürekkep siyahı | çürümüş görkem |

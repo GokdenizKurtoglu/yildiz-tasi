@@ -242,3 +242,21 @@ const MagaraKisi = {
     else { Anlati.secim('kenan', 'bitir', 'Kör Ocak\'ta Kenan\'ı öldürdün.'); D.soyle([['not', 'Kenan yere çöktü. Cebinden katlanmış bir çizim düştü: dört çöp adam ve kasklı bir baba. Merve\'nin çizgisi.']]); }
   },
 };
+
+/* ---------------- görev nesneleri (Ö) ---------------- */
+GOREV_NESNE.magara_garnizon = ['emir_defteri'];
+GOREV_NESNE.magara_sumuk = ['yalniz_iz'];
+Object.assign(GorevEk.EK, {
+  emir_defteri: {                                                                // Duman'ın emir defteri: Meclis yargısı için kanıt
+    istem: () => Anlati.h.kanit.emir_defteri ? null : 'emir defteri',
+    etkiles: D => { if (Anlati.h.kanit.emir_defteri) return true; Anlati.h.kanit.emir_defteri = true; Anlati.olay('emir_defteri'); Sound.sfx('secret');
+      D.soyle([['not', 'Masada mühürlü bir defter. Her sayfada bir köy adı, bir tarih ve aynı söz: "Unutturuldu."'], ['not', 'İlk sayfa otuz yıl önce: Fener. Son sayfa boş; başlığı yazılmış: Kayın Köyü.'], ['not', '*Kanıt: Duman\'ın emir defteri.*']]);
+      D.kaydet(); return true; } },
+  yalniz_iz: {                                                                   // Sümüklü Dehliz: yalnız inenin izi (intikamdan susulduysa) ya da ölü bir madencinin lambası
+    istem: () => Anlati.oldu('yalniz_iz') ? null : Anlati.oldu('yalniz_intikam') ? 'yırtık bir şal' : 'sönük lamba',
+    etkiles: D => { if (Anlati.oldu('yalniz_iz')) return true; Anlati.olay('yalniz_iz');
+      if (Anlati.oldu('yalniz_intikam')) { const kim = Anlati.oldu('pitircik_oldu_kavusur') ? 'Rıfat' : 'Posta Ustası Kâmil';
+        D.soyle([['not', `Bir şal parçası, dikene takılmış. ${kim}'in. Kan yok; sürüklenmiş.`], ['not', 'İzler dehlizin dibine, çizme izlerinin olduğu yere gidiyor.']]); }
+      else { D.d.yag = Math.min(YAG_MAX, D.d.yag + 20); D.ses('dolum'); D.soyle([['not', 'Ölü bir madencinin lambası. İçinde biraz yağ kalmış; fenerine boşalttın.']]); }
+      D.kaydet(); return true; } },
+});
