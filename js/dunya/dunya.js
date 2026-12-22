@@ -456,7 +456,7 @@ const Dunya = {
   },
   yerlestir(oda, x, y) {
     this.aktif = oda; this.p = new Lider(x, y, this.kisa ? this.kisa.kim : 'goko'); this.p.safe = { oda: oda.id, x, y };
-    if (this.d && this.p.kim === 'goko') { this.p.canMax = Lider.KAHRAMAN.goko.can + (this.d.canKabi || 0); this.p.can = this.p.canMax; }
+    if (this.d && this.p.kim === 'goko') { this.p.canMax = Lider.KAHRAMAN.goko.can + (this.d.canKabi || 0) + (typeof ParcaKarar === 'object' ? ParcaKarar.canEk() : 0); this.p.can = this.p.canMax; }
     this.kameraAni();
   },
   odayaGir(oda, ilk) {
@@ -561,6 +561,7 @@ const Dunya = {
     p.update(this, G);
     this.merhemAdim(G);
     if (typeof Magara === 'object') Magara.adim(this, G);
+    if (typeof ParcaKarar === 'object') ParcaKarar.adim(this);
     if (typeof DumanSon === 'object') DumanSon.adim(this);
     Savas.merhamet(this, G);                     // Bitir istemi normal saldırıdan önce
     Savas.update(this, G);
@@ -989,6 +990,7 @@ const Dunya = {
       g.globalAlpha = 1;
       if (p.agT > 0) { const ax = Math.round(o.x * TS + p.x - kx), ay = Math.round(o.y * TS + p.y - ky); g.globalAlpha = 0.7; g.fillStyle = PAL.kemik[0];      // ağa takılmış
         for (let i = 0; i < 5; i++) g.fillRect(ax - 2 + i * 3, ay + 6 + (i * 7) % 20, 1, 8); for (let i = 0; i < 4; i++) g.fillRect(ax - 3, ay + 8 + i * 6, 16, 1); g.globalAlpha = 1; }
+      if (typeof ParcaKarar === 'object') ParcaKarar.ciz(this, g, o.x * TS + p.x + p.w / 2 - kx, o.y * TS + p.y + 13 - ky);
       if (this.d.esya.fener && p.kim === 'goko' && !(p.olu && p.olumTur === 'can')) this.fenerCiz(g, o.x * TS + p.x - kx + p.w / 2 - p.face * 4, o.y * TS + p.y - ky + 20);
     }
     Savas.draw(g, this, kx, ky);

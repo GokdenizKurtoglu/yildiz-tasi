@@ -423,6 +423,7 @@ window.derinlikTests = function () {
       for (let i = 0; i < 400 && B.durum !== 'yikildi' && B.durum !== 'karar'; i++) { if (B.durum !== 'gecis') B.durumAyarla('toparlan'); B.vurul(4, { yon: 1, denge: 0, itme: 0, tur: 'yan' }); kare(1); }
       R.duman_olmez_yikilir = e3 && B.can > 0 && ['yikildi', 'karar'].includes(B.durum); const s2 = secBekle();
       R.buyuk_secim_kanitsiz_iki = s2 && Secenek.aktif.L.length === 2; metinSec('Bağışla'); yazBitir(); for (let i = 0; i < 200 && (Dunya.yazi || Sahne.aktif || Dunya.kuyruk.length); i++) { if (Dunya.yazi) Dunya.sonrakiYazi(); kare(1); }
+      for (let k = 0; k < 3 && Secenek.aktif; k++) { const j = Secenek.aktif.L.findIndex(x => x.secim && x.secim[1] === 'meclis'); Secenek.sec(Math.max(0, j)); for (let i = 0; i < 300 && (Dunya.yazi || Sahne.aktif || Dunya.kuyruk.length) && !Secenek.aktif; i++) { if (Dunya.yazi) Dunya.sonrakiYazi(); kare(1); } }   // sağlamlaştırma 4e: parça kararı
       R.koye_donus_perde_sonu = Anlati.kosul('secim:duman_karar=bagisla') && Anlati.oldu('perde2_koy') && Dunya.aktif.id === 'koy_meydan' && Dunya.afis && Dunya.afis.ust === 'İkinci perdenin sonu';
       R.duman_tanik_kanit = !!Anlati.h.kanit.duman_tanik && Anlati.h.gorev.duman && Anlati.h.gorev.duman.bitti;
       R.sonraki_perde_bayragi = Karar.perde('secim:duman_karar=bagisla') && Anlati.oldu('duman_tanik'); }
@@ -440,6 +441,7 @@ window.derinlikTests = function () {
       for (const v of Dunya.varliklar) if (v.dumanAskeri) { v.can = 0; v.canli = false; v.durumAyarla('olu'); } kare(2); yazBitir(); const B = Dunya.varliklar.find(v => v instanceof DumanBoss);
       for (let i = 0; i < 900 && !['yikildi', 'karar'].includes(B.durum); i++) { if (B.durum !== 'gecis') B.durumAyarla('toparlan'); B.vurul(4, { yon: 1, denge: 0, itme: 0, tur: 'yan' }); if (Dunya.yazi) Dunya.sonrakiYazi(); kare(1); } secBekle(); metinSec('Bağışla');   // üç evreyi geç, yıkılana dek
       for (let i = 0; i < 300 && (Dunya.yazi || Sahne.aktif || Dunya.kuyruk.length); i++) { if (Dunya.yazi) Dunya.sonrakiYazi(); kare(1); }
+      for (let k = 0; k < 3 && Secenek.aktif; k++) { Secenek.sec(0); for (let i = 0; i < 300 && (Dunya.yazi || Sahne.aktif || Dunya.kuyruk.length) && !Secenek.aktif; i++) { if (Dunya.yazi) Dunya.sonrakiYazi(); kare(1); } }
       R.iki_perde_akisi = perde2 && Anlati.oldu('perde2_koy') && Dunya.aktif.id === 'koy_meydan'; }
     // üç arkadaş ayrı tepki verir (her yol için üç farklı satır)
     R.uc_arkadas_tepki = ['oldur', 'bagisla', 'meclis'].every(y => { const f = DumanSon.sonuc.toString(); return f.includes(y + ':'); }) && ['eftu', 'mete', 'esref'].every(k => (DumanSon.sonuc.toString().match(new RegExp("\\['" + k + "'", 'g')) || []).length >= 3);

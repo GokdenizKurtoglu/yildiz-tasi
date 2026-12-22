@@ -163,6 +163,19 @@ window.saglamTests = function () {
       Dunya.testBaslat('magara_duman', { sifirla: true }); Anlati.olay('duman_tanisti'); const B = DumanSon.bossKur(Dunya, Dunya.aktif); Anlati.h.kanit.a = true; Anlati.h.kanit.b = true;
       DumanSon.sonuc(Dunya, B, 'meclis'); Sahne.sifirla(); Dunya.yazi = null;
       R.duman_karari_pencere = Anlati.kosul('secim:ayartma_goko_duman=ret') && Anlati.oldu('goko_adalet'); }
+
+    /* ---- 4e-4f: parçanın kimde kalacağı gerçek bir seçim; taşımanın ağırlığı ---- */
+    { const bos = { sag: false, sol: false, asagi: false, zipla: false, ziplaBasili: false, fener: false, yukari: false, yukariBasili: false, vur: false, vurBasili: false, kac: false, arac1: false, arac1Basili: false, arac2: false, arac2Basili: false, efsun: false, karsila: false };
+      const bekle = () => { for (let i = 0; i < 2500 && !Secenek.aktif; i++) { if (Dunya.yazi) Dunya.sonrakiYazi(); Dunya.adim({ ...bos }); } return Secenek.aktif; };
+      const dene = (yol, p1) => { Dunya.testBaslat('magara_duman', { sifirla: true }); Anlati.olay('dilim_bitti'); Anlati.olay('duman_tanisti'); if (p1) Game.save.shards.p1 = 'oyuncu';
+        const B = DumanSon.bossKur(Dunya, Dunya.aktif); DumanSon.sonuc(Dunya, B, 'bagisla'); const S = bekle(); const L = S ? S.L.map(x => x.metin) : [];
+        const i = S ? S.L.findIndex(x => x.secim && x.secim[1] === yol) : -1; window.__g0 = Iliski.bag('goko', 'mete').guven; if (i >= 0) Secenek.sec(i); for (let k = 0; k < 400; k++) { if (Dunya.yazi) Dunya.sonrakiYazi(); Dunya.adim({ ...bos }); } return L; };
+      const g0 = 40; const L = dene('tut');
+      R.parca_karari_alti_yol = L.length === 6;
+      R.parca_tut_agirlik = Game.save.shards.p2 === 'oyuncu' && ParcaKarar.canEk() === 1 && Anlati.oldu('parca_tasiyor') && Iliski.bag('goko', 'mete').guven < window.__g0;
+      dene('saray'); R.parca_saraya = Game.save.shards.p2 === 'saray' && Itibar.al('saray') > 0;
+      dene('yok'); R.parca_yok_et = Game.save.shards.p2 === null && Anlati.oldu('parca_p2_yok');
+      dene('meclis', true); const S2 = bekle(); R.orman_parcasi_da_karar = !!S2 && /orman/i.test(S2.soru ? S2.soru[1] : ''); }
   } catch (x) { R.hata = x.message + ' ' + (x.stack || '').split('\n')[1]; }
   finally { Kayit.store = asilStore; Game.save = asilSave; Sahne.sifirla(); Dunya.yazi = null; }
   return R;

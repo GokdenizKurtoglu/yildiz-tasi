@@ -250,7 +250,8 @@ const DumanSon = {
     if (Anlati.kosul('secim:kenan=bagisla')) L.push(['melisa', 'Kenan... Dokuz yıl. Merve onu hiç görmemişti. Kaskını tanıdı: her çiziminde o kask var.']);
     else if (Anlati.kosul('secim:kenan=bitir')) L.push(['melisa', 'Usta yukarı geldi. Bir kask getirdi. Merve\'ye vermemi istedi; veremedim.']);
     if (Anlati.oldu('tosun_oldu')) L.push(['mete', 'Tosun Dede\'nin atkısı bende. Köyde kimse onu hatırlamıyor. Ben hatırlıyorum.']);
-    Sahne.baslat([{ soyle: L.filter(s => !['eftu', 'mete', 'esref'].includes(s[0]) || Dunya.arkadasVar(s[0])) }], D2 => { Anlati.olay('perde2_koy'); D2.afis = { ust: 'İkinci perdenin sonu', ad: 'Hatırlayanlar', t: 220 }; D2.kaydet(); });
+    Sahne.baslat([{ soyle: L.filter(s => !['eftu', 'mete', 'esref'].includes(s[0]) || Dunya.arkadasVar(s[0])) }], D2 => { Anlati.olay('perde2_koy'); D2.kaydet(); const son = D3 => { D3.afis = { ust: 'İkinci perdenin sonu', ad: 'Hatırlayanlar', t: 220 }; D3.kaydet(); };
+      if (typeof ParcaKarar === 'object') ParcaKarar.ac(D2, 'p2', D3 => ParcaKarar.ac(D3, 'p1', son)); else son(D2); });   // sağlamlaştırma 4e: parçanın kimde kalacağı
   },
   adim(D) { if (this.fisekT > 0) this.fisekT--; },
   /* 2. perdeden sonra köy: şenlik süsleri indirilmiş; Duman'ın akıbeti meydanda görünür (pala direkte / Saray nöbetçileri / kürsüde Duman) */

@@ -32,8 +32,8 @@ Kullanıcının cevapları: D-13, D-28, D-40/D-42, D-43 önerildiği gibi kalır
 | 4b | Mete'yle kısa bölüm: Tosun Dede'nin Eşiği | bitti (`mete_esik.js`) |
 | 4c | İhanet sistemi gerçek oyuna bağlı (perde başı baskılar, gerçek sahnelerde pencereler) | bitti (2. perde başı `perdeBasla(2)`; Duman kararı Göko'nun penceresi; Mete'nin penceresi 5.3'te sahneyle) |
 | 4d | Kırılma dengesi (gerçek seçim verisiyle simülasyon; ~1/3 rastgele oyuncuda Mete ihanet); kırılma işaretleri | bitti (rastgele %30, ihmal %100, emek %0; `kirsim` takımı) |
-| 4e | Duman sonrası parça kararı (tut / Bekçiler / Meclis / Tarikat / Saray / yok et); grupların isteği, teklif, tehdit; taşımanın ağırlığı | |
-| 4f | Orman parçasının sonuçları aynı ağırlıkta | |
+| 4e | Duman sonrası parça kararı (tut / Bekçiler / Meclis / Tarikat / Saray / yok et); grupların isteği, teklif, tehdit; taşımanın ağırlığı | bitti (`parca_karar.js`) |
+| 4f | Orman parçasının sonuçları aynı ağırlıkta | bitti (elindeyse aynı karar ve aynı ağırlık) |
 | 5 | Phase 5.3 Fener Burnu + Batık Köy (alt adımlar 1-4 bitince yazılır) | |
 | 6 | Kontrol: 2. ve 3. perde gerçek tuşla, ihanetli/ihanetsiz; kare süresi; ekran görüntüleri ve diyaloglar; rapor | |
 
@@ -63,6 +63,7 @@ Her satır: karar · neden · geri alma yolu.
 - **S-21** Mete'nin kısa bölümü "Ölülerin Eşiği" (4b, `mete_esik.js`): Tosun anlattıktan sonra Tosun'un Eşiği'ne girince Mete telsizle ayrılır; oyuncu Mete'yi oynar (balyoz). Gizli oda, sesler yürüdükçe konuşur (Nazlı), sonunda Tarikat mumcusu: dinle (kırılma −12, Tarikat −6) / sustur (mumu alır; kırılma +15, Tarikat +10) / Göko'ya sor (güvene göre). Göko bilmez; avluda kamp konuşmasıyla sezer (mum kokusu, "biri teklif etti"). · Sayılar `HIKAYE_AYAR.meteEsik`.
 - **S-22** İhanet gerçek oyunda (4c): 2. perde ilk girişte `Ihanet.perdeBasla(2)` (perde başı baskıları); Duman kararı Göko'nun (liderin) penceresi: öldürmek ayartmayı kabul (`ayartma_goko_duman`), Meclis'e götürmek Göko'nun derdini çözer (`goko_adalet`, kırılma −45). Mete'nin penceresi 3. perdede gerçek sahneyle (5.3). · `magara.js`, `magara_son.js > sonuc`.
 - **S-23** Kırılma dengesi (4d): simülasyon (`test/kirilma_sim.js`, 20 000 oyun × 3 tip) gerçek seçim tablolarını okur. Önce: rastgele oyuncunun %0,5'inde Mete ihanet ediyordu. Değişiklik: Mete'nin başlangıç kırılması 30 (yeni oyunda; eski kayıtlarda değer korunur, bozuksa 30'a onarılır) ve 3. perdenin kendi baskıları (Tarikat sofrası +14, Gece'nin sisi köyü yutmuş +12; açlık +18 zaten vardı) 5.3'te sahneye bağlanacak. Sonuç: rastgele %30, ihmal eden %100, emek veren %0. Kırılma işaretleri: yalan konum (Mete, Eftu), ilahi sesi ve mum ucu, eksik yollanan ölçümler. · `HIKAYE_AYAR.kirilma.baslangic`, `HIKAYE_AYAR.kirilmaSim`.
+- **S-24** Parçanın kimde kalacağı (4e-4f, `parca_karar.js`): Duman parçayı verir; köye dönüşte Melisa (Meclis), Mum Bacı (Tarikat), çizmeli kâtip (Saray: teklif ve tehdit; Duman yargılanıyorsa "yargıyı biz yaparız") ve G.'nin notu (Bekçiler: "kırın") ister; Eftu Saray'ı (Ece), Mete köyün doymasını, Eşref "sende kalsın"ı söyler. Altı yol: tut (bir can fazla, göğüste atan yıldız, kut fısıltısı, üç arkadaşa güven −6 ve kırılma +4, telsizde kuşku) · Meclis (Meclis +20, Saray −10, Mete −8) · Tarikat (Tarikat +20, Bekçiler −15, Mete −6) · Saray (Saray +25, Bekçiler −20, Meclis −10, Eftu −8, Mete +6) · Bekçiler (Bekçiler +20, Saray −15; 3. perdede gizli iskele bayrağı) · yok et (Bekçiler +12, Saray −12, Tarikat −8). Orman parçası elindeyse aynı karar ve ağırlık onun için de. · Sayılar `HIKAYE_AYAR.parca`.
 
 ## OTOMATİK ÇALIŞMA RAPORU (Derinlik turu + Phase 5.2; 2026-12-22, üçüncü tur)
 
